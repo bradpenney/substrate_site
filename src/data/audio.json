@@ -16,11 +16,11 @@
   "title": "Building and Running Your Image"
  },
  "/containers/day_one/app/debugging/": {
-  "hash": "2ea77aece4e122b1",
+  "hash": "fa67679ab83e6ed5",
   "source": "f9191d92692f3cc8",
   "voice": "bm_george",
-  "seconds": 586,
-  "bytes": 4684746,
+  "seconds": 585,
+  "bytes": 4681290,
   "title": "Debugging a Container That Won't Behave"
  },
  "/containers/day_one/app/first_dockerfile/": {
@@ -591,6 +591,14 @@
   "bytes": 5920051,
   "title": "Safe Exploration"
  },
+ "/linux/day_one/safety_guide/": {
+  "hash": "0650ca35a85f2706",
+  "source": "2d8f61d4dcff9671",
+  "voice": "bm_george",
+  "seconds": 980,
+  "bytes": 7841980,
+  "title": "The \"Don't Do This\" Guide"
+ },
  "/linux/efficiency/capabilities/": {
   "hash": "7cbb15d7344fd1b3",
   "source": "2269e130b05c54dc",
@@ -598,5 +606,85 @@
   "seconds": 811,
   "bytes": 6491445,
   "title": "Linux Capabilities"
+ },
+ "/linux/efficiency/memory_swap_oom/": {
+  "hash": "044dffd0f751cec7",
+  "source": "befada4d824c71a7",
+  "voice": "bm_george",
+  "seconds": 681,
+  "bytes": 5448890,
+  "title": "Swap and the OOM Killer"
+ },
+ "/linux/efficiency/namespaces_cgroups/": {
+  "hash": "8cfccbca518457bb",
+  "source": "f872f60b30d5fb67",
+  "voice": "bm_george",
+  "seconds": 906,
+  "bytes": 7251769,
+  "title": "Namespaces and cgroups"
+ },
+ "/linux/essentials/bash_arguments/": {
+  "hash": "1a8f0317ba4b4e6f",
+  "source": "f116f5f55b44a729",
+  "voice": "bm_george",
+  "seconds": 622,
+  "bytes": 4974075,
+  "title": "Arguments and Exit Codes"
+ },
+ "/linux/essentials/bash_conditionals/": {
+  "hash": "e834532cc7561598",
+  "source": "7aac985cf3ddee68",
+  "voice": "bm_george",
+  "seconds": 672,
+  "bytes": 5380143,
+  "title": "Conditionals"
+ },
+ "/linux/essentials/bash_first_script/": {
+  "hash": "389dc7c33dd22fd7",
+  "source": "7377899f87995d41",
+  "voice": "bm_george",
+  "seconds": 564,
+  "bytes": 4512313,
+  "title": "Your First Bash Script"
+ },
+ "/linux/essentials/bash_functions/": {
+  "hash": "5c6fb773e1867320",
+  "source": "5b94f94355f179d9",
+  "voice": "bm_george",
+  "seconds": 560,
+  "bytes": 4480428,
+  "title": "Functions"
+ },
+ "/linux/essentials/bash_loops/": {
+  "hash": "500a68ab5167a7ce",
+  "source": "a0dc02b2973714d7",
+  "voice": "bm_george",
+  "seconds": 576,
+  "bytes": 4609832,
+  "title": "Loops"
+ },
+ "/linux/essentials/bash_variables/": {
+  "hash": "9adfdc5b9a291fb4",
+  "source": "90786e9e83708c34",
+  "voice": "bm_george",
+  "seconds": 710,
+  "bytes": 5677752,
+  "title": "Variables and Quoting"
+ },
+ "/linux/essentials/command_line_fundamentals/": {
+  "hash": "1bb8e80cfc56a933",
+  "source": "2d7b6dd24c7dee6c",
+  "voice": "bm_george",
+  "seconds": 876,
+  "bytes": 7008700,
+  "title": "Command Line Fundamentals"
+ },
+ "/linux/essentials/file_permissions/": {
+  "hash": "0fd6894fc2b6fc3b",
+  "source": "caeafe99650b7c81",
+  "voice": "bm_george",
+  "seconds": 1370,
+  "bytes": 10957171,
+  "title": "File Permissions"
  }
 }
