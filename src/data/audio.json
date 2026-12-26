@@ -351,6 +351,14 @@
   "bytes": 6177922,
   "title": "Understanding What Helm Created"
  },
+ "/k8s/day_one/kubectl/access/": {
+  "hash": "f8d8a6c06efcb917",
+  "source": "86408c5a7a6775b9",
+  "voice": "bm_george",
+  "seconds": 2473,
+  "bytes": 19784953,
+  "title": "Getting kubectl Access"
+ },
  "/k8s/day_one/kubectl/commands/": {
   "hash": "9d9365b4aad67dd7",
   "source": "e51dbf890b530370",
@@ -375,12 +383,148 @@
   "bytes": 8934846,
   "title": "Understanding What Happened"
  },
+ "/k8s/day_one/what_is_kubernetes/": {
+  "hash": "cf270216a48a8093",
+  "source": "2c3c8af2052f3f58",
+  "voice": "bm_george",
+  "seconds": 934,
+  "bytes": 7468734,
+  "title": "What Is Kubernetes and Why?"
+ },
+ "/k8s/efficiency/container_runtime/": {
+  "hash": "0bf949b2f8ed3c90",
+  "source": "7992e47830b5fbaf",
+  "voice": "bm_george",
+  "seconds": 645,
+  "bytes": 5161692,
+  "title": "The CRI: How kubelet Actually Talks to Container Runtimes"
+ },
+ "/k8s/efficiency/networking/cert_manager/": {
+  "hash": "892de3effe342e46",
+  "source": "f15a75a9a3015649",
+  "voice": "bm_george",
+  "seconds": 876,
+  "bytes": 7011602,
+  "title": "cert-manager: Certificates as Cluster Resources"
+ },
+ "/k8s/efficiency/networking/external_dns/": {
+  "hash": "8618704f7750083a",
+  "source": "0cc315c561cba5f0",
+  "voice": "bm_george",
+  "seconds": 878,
+  "bytes": 7022936,
+  "title": "Pointing Your Domain at the Cluster with external-dns"
+ },
+ "/k8s/efficiency/networking/gateway_api/": {
+  "hash": "5cd63c9df49a07ea",
+  "source": "af102201ed3f202f",
+  "voice": "bm_george",
+  "seconds": 997,
+  "bytes": 7979476,
+  "title": "Gateway API with Traefik: The Standard Front Door"
+ },
+ "/k8s/efficiency/scheduler/": {
+  "hash": "953303442b0793e3",
+  "source": "a9b386ee514956ad",
+  "voice": "bm_george",
+  "seconds": 684,
+  "bytes": 5471955,
+  "title": "The Kubernetes Scheduler: How a Pod Picks a Node"
+ },
+ "/k8s/essentials/architecture/": {
+  "hash": "702b2fd7f64f1d86",
+  "source": "ea98bcc6589f696d",
+  "voice": "bm_george",
+  "seconds": 570,
+  "bytes": 4564740,
+  "title": "How a Kubernetes Cluster Is Built"
+ },
+ "/k8s/essentials/config_and_secrets/": {
+  "hash": "fe669fe45330c6eb",
+  "source": "e64a350cb24687b9",
+  "voice": "bm_george",
+  "seconds": 1113,
+  "bytes": 8904928,
+  "title": "ConfigMaps and Secrets: Configuration as a First-Class Object"
+ },
+ "/k8s/essentials/deployments/": {
+  "hash": "e8cc933c7c480553",
+  "source": "29b7cb867a492338",
+  "voice": "bm_george",
+  "seconds": 757,
+  "bytes": 6060040,
+  "title": "Deployments: Scaling and Self-Healing"
+ },
+ "/k8s/essentials/ingress/": {
+  "hash": "8672b753bf9a3ce1",
+  "source": "d52f387336f7a56a",
+  "voice": "bm_george",
+  "seconds": 860,
+  "bytes": 6881817,
+  "title": "Kubernetes Ingress: Reading the Front Door You Inherit"
+ },
+ "/k8s/essentials/jobs_cronjobs/": {
+  "hash": "292494fb78b204fe",
+  "source": "ae55c38e575cd51f",
+  "voice": "bm_george",
+  "seconds": 700,
+  "bytes": 5602703,
+  "title": "Jobs and CronJobs: Batch and Scheduled Tasks"
+ },
+ "/k8s/essentials/labels_selectors/": {
+  "hash": "d5e25bbfbc582e27",
+  "source": "ce14380956be6620",
+  "voice": "bm_george",
+  "seconds": 537,
+  "bytes": 4294621,
+  "title": "Labels and Selectors: How Kubernetes Wires Itself Together"
+ },
+ "/k8s/essentials/loadbalancer_services/": {
+  "hash": "c1f810763a4d4a9f",
+  "source": "413b3a27b04e4a64",
+  "voice": "bm_george",
+  "seconds": 1251,
+  "bytes": 10008146,
+  "title": "LoadBalancer Services: From Cloud to Bare Metal"
+ },
+ "/k8s/essentials/namespaces/": {
+  "hash": "6c03f680a6d554ec",
+  "source": "049ac352d3b3f358",
+  "voice": "bm_george",
+  "seconds": 1039,
+  "bytes": 8312408,
+  "title": "Namespaces: The Boundary Everything Else Is Scoped To"
+ },
  "/k8s/essentials/pod_failure_states/": {
-  "hash": "40e62488d2522da6",
+  "hash": "40b661aedefeeef8",
   "source": "e1eb445fd3c8561c",
   "voice": "bm_george",
   "seconds": 675,
-  "bytes": 5399938,
-  "title": "\"Diagnosing Pod Failure States\""
+  "bytes": 5398976,
+  "title": "Diagnosing Pod Failure States"
+ },
+ "/k8s/essentials/pods/": {
+  "hash": "40bf47cf2bd40e3d",
+  "source": "813bbffc981cfeaa",
+  "voice": "bm_george",
+  "seconds": 1355,
+  "bytes": 10839500,
+  "title": "Pods: What Actually Runs Your Application"
+ },
+ "/k8s/essentials/probes/": {
+  "hash": "6b4a49a59155b9db",
+  "source": "556a97e5ea0e2640",
+  "voice": "bm_george",
+  "seconds": 611,
+  "bytes": 4891515,
+  "title": "Health Checks and Probes"
+ },
+ "/k8s/essentials/replicasets/": {
+  "hash": "6fbd8fd6e23369f5",
+  "source": "798131a2afb0f102",
+  "voice": "bm_george",
+  "seconds": 567,
+  "bytes": 4535357,
+  "title": "ReplicaSets Under the Hood"
  }
 }
