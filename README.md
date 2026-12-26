@@ -17,7 +17,7 @@ python3 tools/launch.py   # what still stands between here and going live
 | `src/content/<section>/` | The articles. The path is the URL, and the URLs came from the old sites: don't rename one without a line in `public/_redirects` |
 | `drafts/<section>/` | 120 articles the old sites never published. Never built. `DRAFTS.md` is the review queue |
 | `tools/sections.py` | Which article belongs to which topic, in what order; also the PACE ladders. Writes `src/data/sections.json` |
-| `tools/collections.mjs` | Pathways and Day One sequences, from the bradpenney.io hub. Writes `src/data/routes.json` |
+| `src/data/routes.json` | Pathways and Day One sequences. The source: edit it here |
 | `tools/convert.py` | The one-time move from MkDocs. Rerunning it overwrites `src/content`: not after cutover |
 | `tools/redirects.py` | Every old address still lands (`--check` on a build, `--live` after a section's cutover) |
 | `worker/` | Reading log and signed-in audio (`/api/*`). Its README has the Cloudflare set-up |

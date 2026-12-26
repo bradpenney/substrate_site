@@ -9,6 +9,8 @@
 5. Custom domain `substrate.bradpenney.io` on the Worker.
 6. Upload the narration: `cd audio && poetry run python render.py --upload-only`.
 7. Search Console: add `substrate.bradpenney.io`, submit `/sitemap.xml`. Save the old sites' figures first.
+8. Push the simplified bradpenney.io (it links here, and redirects its old pathway, deep dive and Day One pages here). Not before
+   step 5 works: until then those links go nowhere.
 
 The old sites keep running, and every page here names its old one as the original, so nothing competes.
 
@@ -25,9 +27,8 @@ Leave a couple of weeks after the first wave to see that search follows.
 3. DNS: replace each host's CNAME to bradpenney.github.io with a proxied `AAAA 100::`. The rule only sees proxied hosts.
 4. `python3 tools/redirects.py --live gitops c`: every old address, for real.
 5. Add the hosts to `MOVED` in `src/data/site.mjs`, build, push.
-6. `python3 tools/hub.py gitops c --write`, then push bradpenney.io.
-7. Search Console, old property: Change of Address.
-8. Archive the old repo.
+6. Search Console, old property: Change of Address.
+7. Archive the old repo.
 
-**Undo:** put the CNAME back (DNS only) and take the host out of the rule and `MOVED`. Do step 8 last for that reason.
+**Undo:** put the CNAME back (DNS only) and take the host out of the rule and `MOVED`. Do step 7 last for that reason.
 Permanent redirects stay cached in browsers that already followed one.
