@@ -9,4 +9,4 @@ section you're in. Published pages never state who a level is aimed at, or why t
 - **Never break an address.** Old URLs and heading anchors keep working (`tools/redirects.py --check`).
 - PACE ladders are Brad's own or approved by him, and never describe his homelab's real recovery steps.
 - There are three levels. A paid fourth one, Mastery, was dropped: don't mention or tease it.
-- Rendering narration is slow and this machine also runs the homelab cluster: `--jobs 3` at most.
+- Rendering narration is slow and this machine also runs the homelab cluster: use `audio/render_all.sh`, which does one article at a time under a memory cap. Never run two, or anything heavy beside it (Brad, 2026-12-26: the server ran out of memory).

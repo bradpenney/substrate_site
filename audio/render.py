@@ -2,7 +2,7 @@
 """Narrate articles: spoken scripts in audio/scripts/ (written by audio/script.mjs) -> MP3s in the private R2 bucket substrate-audio.
 
     cd audio && poetry run python render.py k8s/essentials/pods      # render, encode, upload one script
-    cd audio && poetry run python render.py --all --no-upload --jobs 3   # every script whose text changed
+    audio/render_all.sh [N]                                      # every script whose text changed (or the next N), one at a time
     cd audio && poetry run python render.py --no-upload KEY ...  # render only (background jobs have no network)
     cd audio && poetry run python render.py --upload-only KEY ...  # then upload what was rendered
     python3 audio/render.py --check                              # stdlib only: fail if any MP3 is stale
@@ -162,6 +162,8 @@ def narrator():
     from kokoro_onnx import Kokoro  # noqa: PLC0415
     opts = rt.SessionOptions()
     opts.intra_op_num_threads = CORES
+    opts.enable_cpu_mem_arena = False  # its pool grows with every new sentence length and never shrinks:
+    opts.enable_mem_pattern = False    # one worker reached 13 GB and took server1 down (2026-12-26)
     session = rt.InferenceSession(str(MODEL / "kokoro-v1.0.onnx"), opts, providers=["CPUExecutionProvider"])
     return Kokoro.from_session(session, str(MODEL / "voices-v1.0.bin"))
 
