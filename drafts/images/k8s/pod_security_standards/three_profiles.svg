@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 480" width="900" height="480" role="img" font-family="IBM Plex Sans, Helvetica, Arial, sans-serif">
+<title>Three nested Pod Security profiles</title>
+<defs><radialGradient id="eball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#ffffff"/><stop offset="0.45" stop-color="#cbd5e0"/><stop offset="1" stop-color="#4a5568"/></radialGradient><radialGradient id="vball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#fff7e0"/><stop offset="0.45" stop-color="#f59e0b"/><stop offset="1" stop-color="#92400e"/></radialGradient><radialGradient id="core" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#e2e8f0"/><stop offset="0.45" stop-color="#718096"/><stop offset="1" stop-color="#1a202c"/></radialGradient><radialGradient id="silverball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#ffffff"/><stop offset="0.45" stop-color="#c0c6cf"/><stop offset="1" stop-color="#5a6270"/></radialGradient><radialGradient id="copperball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#ffd2b0"/><stop offset="0.45" stop-color="#c8733c"/><stop offset="1" stop-color="#5e2b10"/></radialGradient><radialGradient id="goldball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#fff3b0"/><stop offset="0.45" stop-color="#e6b422"/><stop offset="1" stop-color="#7a5a00"/></radialGradient><radialGradient id="alball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#f0f6ff"/><stop offset="0.45" stop-color="#a8b8cc"/><stop offset="1" stop-color="#4a5868"/></radialGradient><radialGradient id="glow" r="50%"><stop offset="0" stop-color="#f59e0b" stop-opacity="0.55"/><stop offset="1" stop-color="#f59e0b" stop-opacity="0"/></radialGradient><linearGradient id="panel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2d3748" stop-opacity="0.45"/><stop offset="1" stop-color="#1a202c" stop-opacity="0.15"/></linearGradient><linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity="0.45"/><stop offset="0.45" stop-color="#ffffff" stop-opacity="0.05"/><stop offset="0.55" stop-color="#000000" stop-opacity="0"/><stop offset="1" stop-color="#000000" stop-opacity="0.35"/></linearGradient><filter id="softglow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#f59e0b"/></marker></defs>
+<rect x="15" y="15" width="870" height="450" rx="14" fill="url(#panel)" stroke="#4a5568" stroke-opacity="0.6"/>
+<rect x="35" y="35" width="830" height="410" rx="12" fill="#fc8181" fill-opacity="0.08" stroke="#fc8181" stroke-width="2"/>
+<text x="60.0" y="68.0" font-size="18" fill="#fc8181" text-anchor="start" font-weight="bold">privileged</text>
+<text x="170.0" y="68.0" font-size="14" fill="#e6e6e6" text-anchor="start" font-weight="normal">allows anything: node agents, storage drivers</text>
+<rect x="65" y="88" width="770" height="332" rx="12" fill="#f59e0b" fill-opacity="0.1" stroke="#f59e0b" stroke-width="2"/>
+<text x="90.0" y="121.0" font-size="18" fill="#fbbf24" text-anchor="start" font-weight="bold">baseline</text>
+<text x="185.0" y="121.0" font-size="14" fill="#e6e6e6" text-anchor="start" font-weight="normal">blocks the known ways out to the node</text>
+<path d="M97,146 L107,156 M107,146 L97,156" stroke="#fc8181" stroke-width="5" stroke-linecap="round"/>
+<text x="116.0" y="156.0" font-size="14" fill="#e6e6e6" text-anchor="start" font-weight="normal">no privileged containers</text>
+<path d="M339,146 L349,156 M349,146 L339,156" stroke="#fc8181" stroke-width="5" stroke-linecap="round"/>
+<text x="358.0" y="156.0" font-size="14" fill="#e6e6e6" text-anchor="start" font-weight="normal">no host network or processes</text>
+<path d="M581,146 L591,156 M591,146 L581,156" stroke="#fc8181" stroke-width="5" stroke-linecap="round"/>
+<text x="600.0" y="156.0" font-size="14" fill="#e6e6e6" text-anchor="start" font-weight="normal">no hostPath volumes</text>
+<rect x="95" y="178" width="710" height="216" rx="12" fill="#48bb78" fill-opacity="0.14" stroke="#48bb78" stroke-width="3"/>
+<text x="120.0" y="212.0" font-size="18" fill="#48bb78" text-anchor="start" font-weight="bold">restricted</text>
+<text x="222.0" y="212.0" font-size="14" fill="#e6e6e6" text-anchor="start" font-weight="normal">also makes the Pod give up what it doesn't need</text>
+<ellipse cx="188.0" cy="317.0" rx="79.0" ry="5.0" fill="#000" fill-opacity="0.4"/>
+<polygon points="115.0,250.0 247.0,250.0 261.0,241.0 129.0,241.0" fill="#658d76"/>
+<rect x="115.0" y="250.0" width="132.0" height="62.0" fill="#245d3c"/>
+<rect x="115.0" y="250.0" width="132.0" height="62.0" fill="url(#gloss)" opacity="0.6"/>
+<polygon points="247.0,312.0 247.0,250.0 261.0,241.0 261.0,303.0" fill="#133321"/>
+<text x="181.0" y="277.0" font-size="15" fill="#e6e6e6" text-anchor="middle" font-weight="bold">Non-root</text>
+<text x="181.0" y="297.0" font-size="15" fill="#e6e6e6" text-anchor="middle" font-weight="bold">user</text>
+<ellipse cx="360.0" cy="317.0" rx="79.0" ry="5.0" fill="#000" fill-opacity="0.4"/>
+<polygon points="287.0,250.0 419.0,250.0 433.0,241.0 301.0,241.0" fill="#658d76"/>
+<rect x="287.0" y="250.0" width="132.0" height="62.0" fill="#245d3c"/>
+<rect x="287.0" y="250.0" width="132.0" height="62.0" fill="url(#gloss)" opacity="0.6"/>
+<polygon points="419.0,312.0 419.0,250.0 433.0,241.0 433.0,303.0" fill="#133321"/>
+<text x="353.0" y="277.0" font-size="15" fill="#e6e6e6" text-anchor="middle" font-weight="bold">No</text>
+<text x="353.0" y="297.0" font-size="15" fill="#e6e6e6" text-anchor="middle" font-weight="bold">capabilities</text>
+<ellipse cx="532.0" cy="317.0" rx="79.0" ry="5.0" fill="#000" fill-opacity="0.4"/>
+<polygon points="459.0,250.0 591.0,250.0 605.0,241.0 473.0,241.0" fill="#658d76"/>
+<rect x="459.0" y="250.0" width="132.0" height="62.0" fill="#245d3c"/>
+<rect x="459.0" y="250.0" width="132.0" height="62.0" fill="url(#gloss)" opacity="0.6"/>
+<polygon points="591.0,312.0 591.0,250.0 605.0,241.0 605.0,303.0" fill="#133321"/>
+<text x="525.0" y="277.0" font-size="15" fill="#e6e6e6" text-anchor="middle" font-weight="bold">No privilege</text>
+<text x="525.0" y="297.0" font-size="15" fill="#e6e6e6" text-anchor="middle" font-weight="bold">escalation</text>
+<ellipse cx="704.0" cy="317.0" rx="79.0" ry="5.0" fill="#000" fill-opacity="0.4"/>
+<polygon points="631.0,250.0 763.0,250.0 777.0,241.0 645.0,241.0" fill="#658d76"/>
+<rect x="631.0" y="250.0" width="132.0" height="62.0" fill="#245d3c"/>
+<rect x="631.0" y="250.0" width="132.0" height="62.0" fill="url(#gloss)" opacity="0.6"/>
+<polygon points="763.0,312.0 763.0,250.0 777.0,241.0 777.0,303.0" fill="#133321"/>
+<text x="697.0" y="277.0" font-size="15" fill="#e6e6e6" text-anchor="middle" font-weight="bold">Seccomp</text>
+<text x="697.0" y="297.0" font-size="15" fill="#e6e6e6" text-anchor="middle" font-weight="bold">profile</text>
+<text x="450.0" y="362.0" font-size="17" fill="#48bb78" text-anchor="middle" font-weight="bold">Aim here for every application</text>
+</svg>

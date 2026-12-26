@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 400" width="900" height="400" role="img" font-family="IBM Plex Sans, Helvetica, Arial, sans-serif">
+<title>A RoleBinding joins a subject to a Role inside one namespace</title>
+<defs><radialGradient id="eball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#ffffff"/><stop offset="0.45" stop-color="#cbd5e0"/><stop offset="1" stop-color="#4a5568"/></radialGradient><radialGradient id="vball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#fff7e0"/><stop offset="0.45" stop-color="#f59e0b"/><stop offset="1" stop-color="#92400e"/></radialGradient><radialGradient id="core" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#e2e8f0"/><stop offset="0.45" stop-color="#718096"/><stop offset="1" stop-color="#1a202c"/></radialGradient><radialGradient id="silverball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#ffffff"/><stop offset="0.45" stop-color="#c0c6cf"/><stop offset="1" stop-color="#5a6270"/></radialGradient><radialGradient id="copperball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#ffd2b0"/><stop offset="0.45" stop-color="#c8733c"/><stop offset="1" stop-color="#5e2b10"/></radialGradient><radialGradient id="goldball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#fff3b0"/><stop offset="0.45" stop-color="#e6b422"/><stop offset="1" stop-color="#7a5a00"/></radialGradient><radialGradient id="alball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#f0f6ff"/><stop offset="0.45" stop-color="#a8b8cc"/><stop offset="1" stop-color="#4a5868"/></radialGradient><radialGradient id="glow" r="50%"><stop offset="0" stop-color="#f59e0b" stop-opacity="0.55"/><stop offset="1" stop-color="#f59e0b" stop-opacity="0"/></radialGradient><linearGradient id="panel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2d3748" stop-opacity="0.45"/><stop offset="1" stop-color="#1a202c" stop-opacity="0.15"/></linearGradient><linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity="0.45"/><stop offset="0.45" stop-color="#ffffff" stop-opacity="0.05"/><stop offset="0.55" stop-color="#000000" stop-opacity="0"/><stop offset="1" stop-color="#000000" stop-opacity="0.35"/></linearGradient><filter id="softglow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#f59e0b"/></marker></defs>
+<rect x="15" y="15" width="870" height="370" rx="14" fill="url(#panel)" stroke="#4a5568" stroke-opacity="0.6"/>
+<rect x="35" y="40" width="830" height="275" rx="12" fill="#4299e1" fill-opacity="0.07" stroke="#4299e1" stroke-width="2"/>
+<text x="450.0" y="70.0" font-size="17" fill="#4299e1" text-anchor="middle" font-weight="bold">Where: the namespace payments</text>
+<text x="160.0" y="112.0" font-size="18" fill="#fbbf24" text-anchor="middle" font-weight="bold">Who</text>
+<text x="160.0" y="134.0" font-size="14" fill="#a0aec0" text-anchor="middle" font-weight="normal">a subject</text>
+<text x="730.0" y="112.0" font-size="18" fill="#fbbf24" text-anchor="middle" font-weight="bold">What</text>
+<text x="730.0" y="134.0" font-size="14" fill="#a0aec0" text-anchor="middle" font-weight="normal">a Role</text>
+<ellipse cx="162.7" cy="193.0" rx="98.7" ry="5.0" fill="#000" fill-opacity="0.4"/>
+<polygon points="70.0,156.0 240.0,156.0 255.4,146.1 85.4,146.1" fill="#aa8850"/>
+<rect x="70.0" y="156.0" width="170.0" height="32.0" fill="#865606"/>
+<rect x="70.0" y="156.0" width="170.0" height="32.0" fill="url(#gloss)" opacity="0.6"/>
+<polygon points="240.0,188.0 240.0,156.0 255.4,146.1 255.4,178.1" fill="#492f03"/>
+<text x="155.0" y="177.0" font-size="14" fill="#e6e6e6" text-anchor="middle" font-weight="bold">user</text>
+<ellipse cx="162.7" cy="241.0" rx="98.7" ry="5.0" fill="#000" fill-opacity="0.4"/>
+<polygon points="70.0,204.0 240.0,204.0 255.4,194.1 85.4,194.1" fill="#aa8850"/>
+<rect x="70.0" y="204.0" width="170.0" height="32.0" fill="#865606"/>
+<rect x="70.0" y="204.0" width="170.0" height="32.0" fill="url(#gloss)" opacity="0.6"/>
+<polygon points="240.0,236.0 240.0,204.0 255.4,194.1 255.4,226.1" fill="#492f03"/>
+<text x="155.0" y="225.0" font-size="14" fill="#e6e6e6" text-anchor="middle" font-weight="bold">group</text>
+<ellipse cx="162.7" cy="289.0" rx="98.7" ry="5.0" fill="#000" fill-opacity="0.4"/>
+<polygon points="70.0,252.0 240.0,252.0 255.4,242.1 85.4,242.1" fill="#aa8850"/>
+<rect x="70.0" y="252.0" width="170.0" height="32.0" fill="#865606"/>
+<rect x="70.0" y="252.0" width="170.0" height="32.0" fill="url(#gloss)" opacity="0.6"/>
+<polygon points="240.0,284.0 240.0,252.0 255.4,242.1 255.4,274.1" fill="#492f03"/>
+<text x="155.0" y="273.0" font-size="14" fill="#e6e6e6" text-anchor="middle" font-weight="bold">service account</text>
+<ellipse cx="456.9" cy="267.0" rx="107.9" ry="6.1" fill="#000" fill-opacity="0.4"/>
+<polygon points="355.0,184.0 535.0,184.0 558.8,168.7 378.8,168.7" fill="#67937a"/>
+<rect x="355.0" y="184.0" width="180.0" height="78.0" fill="#276642"/>
+<rect x="355.0" y="184.0" width="180.0" height="78.0" fill="url(#gloss)" opacity="0.6"/>
+<polygon points="535.0,262.0 535.0,184.0 558.8,168.7 558.8,246.7" fill="#153824"/>
+<text x="445.0" y="220.0" font-size="17" fill="#e6e6e6" text-anchor="middle" font-weight="bold">RoleBinding</text>
+<text x="445.0" y="243.0" font-size="14" fill="#cbd5e0" text-anchor="middle" font-weight="normal">joins the two</text>
+<line x1="270" y1="222" x2="347" y2="222" stroke="#f59e0b" stroke-width="3" marker-end="url(#arrow)"/>
+<line x1="614" y1="222" x2="566" y2="222" stroke="#f59e0b" stroke-width="3" marker-end="url(#arrow)"/>
+<ellipse cx="730.4" cy="287.0" rx="114.4" ry="5.0" fill="#000" fill-opacity="0.4"/>
+<polygon points="622.0,156.0 822.0,156.0 838.8,145.2 638.8,145.2" fill="#897ba6"/>
+<rect x="622.0" y="156.0" width="200.0" height="126.0" fill="#574380"/>
+<rect x="622.0" y="156.0" width="200.0" height="126.0" fill="url(#gloss)" opacity="0.6"/>
+<polygon points="822.0,282.0 822.0,156.0 838.8,145.2 838.8,271.2" fill="#2f2446"/>
+<text x="722.0" y="183.0" font-size="13" fill="#cbd5e0" text-anchor="middle" font-weight="normal">verbs</text>
+<text font-family="JetBrains Mono, Consolas, monospace" x="722.0" y="204.0" font-size="14" fill="#e6e6e6" text-anchor="middle" font-weight="normal">get list watch</text>
+<text x="722.0" y="238.0" font-size="13" fill="#cbd5e0" text-anchor="middle" font-weight="normal">on resources</text>
+<text font-family="JetBrains Mono, Consolas, monospace" x="722.0" y="260.0" font-size="14" fill="#e6e6e6" text-anchor="middle" font-weight="normal">pods</text>
+<text x="450.0" y="352.0" font-size="16" fill="#e6e6e6" text-anchor="middle" font-weight="bold">No binding, no access. Everything not granted is refused.</text>
+</svg>

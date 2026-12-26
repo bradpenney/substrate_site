@@ -1,137 +1,88 @@
 ---
-title: "Meeting Kubernetes Pod Security Standards"
+title: "Pod Security Standards: Why Your Pod Was Rejected"
 heading: "Meeting Pod Security Standards"
-description: "Why a Pod is rejected for violating the restricted Pod Security Standard, what each profile requires, and how to comply — plus enforcing it on a namespace."
+description: "What privileged, baseline and restricted require, how to read a PodSecurity rejection and fix it, and how to turn enforcement on without an outage."
 date: ""
 level: Essentials
 ---
 
-:::tip[Part of [Essentials: Security](security_overview.md)]
-This article ties the section together. The settings from [Securing Your Containers](/k8s/essentials/security_context/) aren't just good practice — increasingly, your cluster *requires* them. Here's the standard that does the requiring.
-:::
+A Pod that ran for months on one cluster can be refused by the next, before it starts:
 
-You apply a Pod and the cluster bounces it:
-
-```text
-Error from server (Forbidden): error when creating "pod.yaml":
-pods "app" is forbidden: violates PodSecurity "restricted:latest":
-allowPrivilegeEscalation != false, unrestricted capabilities,
-runAsNonRoot != true, seccompProfile not set
+```text title="Refused, with reasons"
+Error from server (Forbidden): error when creating "pod.yaml": pods "app" is
+forbidden: violates PodSecurity "restricted:v1.37":
+allowPrivilegeEscalation != false (container "app" must set securityContext.allowPrivilegeEscalation=false),
+unrestricted capabilities (container "app" must set securityContext.capabilities.drop=["ALL"]),
+runAsNonRoot != true (pod or container "app" must set securityContext.runAsNonRoot=true),
+seccompProfile (pod or container "app" must set securityContext.seccompProfile.type to "RuntimeDefault" or "Localhost")
 ```
 
-This isn't RBAC and it isn't a typo — it's **Pod Security Admission** enforcing a **Pod Security Standard**. The cluster has decided which security settings are mandatory, and your Pod didn't meet the bar. The fix is entirely in your hands, and it's the same `securityContext` you already met earlier in this section.
+It says `Forbidden`, but this isn't about who you are. You were allowed to create a Pod; this Pod wasn't acceptable. The check is **Pod Security Admission**, it's built into Kubernetes, and it compares each new Pod with one of three published profiles, the **Pod Security Standards**.
 
-## What You'll Learn
+That makes it a contract with two sides. The namespace states what it will accept, and the Pod shows that it complies. This article takes the Pod's side first, because that's where the error lands, and then the namespace's: how to turn the check on without breaking what's already running.
 
-- The three Pod Security Standards — `privileged`, `baseline`, and `restricted`
-- How enforcement works, and how to check what your namespace requires (read-only)
-- How to read a rejection and map each violation to a fix
-- A `restricted`-compliant Pod spec you can build from
+:::info[What You'll Learn]
+By the end of this article, you'll understand:
 
-## The Three Profiles
-
-Pod Security Standards come in three escalating levels. Your platform team picks which one a namespace enforces.
-
-:::grid
-
-- **privileged**
-
-  **What it allows:** Everything — no restrictions. Reserved for trusted, infrastructure-level workloads.
-
-  **You'll see this:** Rarely, and not for app workloads.
-
-- **baseline**
-
-  **What it allows:** Blocks known privilege escalations (host namespaces, privileged containers) but stays lenient. A minimal safety net.
-
-  **You'll see this:** On clusters easing into enforcement.
-
-- **restricted**
-
-  **What it requires:** Heavily hardened — non-root, no privilege escalation, all capabilities dropped, a seccomp profile. The modern default for app namespaces.
-
-  **You'll see this:** Most production clusters. Target this and you're covered everywhere.
-
+- **Three profiles**, and which one to aim for
+- **How to turn a rejection into a fix**, clause by clause
+- **Why a Deployment can succeed** while its Pods are refused
+- **How to turn enforcement on** for a namespace that's already in use
 :::
 
-## How Enforcement Works
+## Three Profiles, Each Inside the Last
 
-Pod Security Admission is configured with **namespace labels**. There are three *modes*, and they can point at different profiles:
+The profiles are cumulative: each one allows less than the one before.
 
-- `enforce` — violating Pods are **rejected** outright.
-- `audit` — violations are allowed but recorded in the audit log.
-- `warn` — violations are allowed but you get a **warning** on `kubectl apply`.
+<figure>
+<img src="/images/k8s/pod_security_standards/three_profiles.svg" alt="Three nested boxes. The outermost, privileged, allows anything and is for node agents and storage drivers. Inside it, baseline blocks the known ways out: privileged containers, the host's network and process namespaces, and hostPath volumes. Innermost, restricted also requires running as a non-root user, dropping all capabilities, no privilege escalation and a seccomp profile. An arrow points at restricted: aim here for applications." loading="lazy">
+<figcaption>A Pod that meets restricted meets all three, so it runs anywhere.</figcaption>
+</figure>
 
-```bash title="Check what your namespace requires (read-only)"
-kubectl get namespace payments -o jsonpath='{.metadata.labels}'
-# {"pod-security.kubernetes.io/enforce":"restricted", ...}
-```
+- **Privileged** has no restrictions. It's for software that manages the node itself, such as network plugins and storage drivers, in namespaces of their own.
+- **Baseline** blocks the well-known ways out of a container: `privileged: true`, the node's network and process namespaces, and `hostPath` volumes, which mount the node's own files. Most ordinary images pass without changes.
+- **Restricted** also requires the Pod to give up what it doesn't need, explicitly. Most images need a few lines of YAML to pass.
 
-:::note[Warnings are a gift]
-If you see a `Warning: would violate PodSecurity "restricted"` message but your Pod still ran, the namespace is in `warn`/`audit` mode — not yet `enforce`. Treat that warning as a deadline: fix it now, before enforcement flips on and your deploy starts failing.
-:::
+Aim for restricted for anything you wrote. The four things it asks for are four of the five settings in [Securing Your Containers](/k8s/essentials/security_context/).
 
-### The Operator Side: Turning Enforcement On
+## From Rejection to Fix
 
-Pod Security Admission is built into the API server — there's nothing to install. As the namespace owner, you opt a namespace into a profile by **labelling the namespace** (declaratively, like any other manifest):
+Each clause of the message has two parts: the rule that failed, and in brackets the container and field that would satisfy it. The fixes are mechanical:
 
-```yaml title="namespace-psa.yaml"
-apiVersion: v1
-kind: Namespace
-metadata:
-  name: payments
-  labels:
-    pod-security.kubernetes.io/enforce: restricted   # (1)!
-    pod-security.kubernetes.io/enforce-version: latest
-    pod-security.kubernetes.io/warn: restricted       # (2)!
-```
+| The message says | Add this | Where |
+| :--- | :--- | :--- |
+| `allowPrivilegeEscalation != false` | `allowPrivilegeEscalation: false` | Every container |
+| `unrestricted capabilities` | `capabilities: {drop: ["ALL"]}` | Every container |
+| `runAsNonRoot != true` | `runAsNonRoot: true` | The Pod, once |
+| `seccompProfile` | `seccompProfile: {type: RuntimeDefault}` | The Pod, once |
+| `restricted volume types` | Replace `hostPath` and similar with `emptyDir`, a ConfigMap, a Secret or a PersistentVolumeClaim | `spec.volumes` |
 
-1. `enforce: restricted` — non-compliant Pods are rejected on admission.
-2. Also setting `warn` (and/or `audit`) surfaces violations from higher-level controllers too (a Deployment whose Pod template violates the profile gets a warning at apply time, not a silent failure later).
+"Every container" includes init containers and any sidecar that something else injected. When a Pod you've hardened is still refused, read the container names in the brackets: it's usually one you didn't write.
 
-:::tip[Roll out enforcement in stages — don't flip straight to enforce]
-Dropping `enforce: restricted` onto a namespace full of running workloads will start rejecting their next rollout with no warning. The safe sequence: apply `warn: restricted` (and `audit`) first, watch what trips, fix or grant exceptions, **then** add `enforce`. This staged rollout is the difference between a smooth tightening and an incident — and it's exactly why the warnings above exist.
-:::
+With all of it in place:
 
-## Mapping the Rejection to Fixes
-
-Each clause in the error maps to one `securityContext` field. Here's the rejection from the top of this article, decoded:
-
-| Violation in the error | The fix |
-| :--- | :--- |
-| `runAsNonRoot != true` | `runAsNonRoot: true` |
-| `allowPrivilegeEscalation != false` | `allowPrivilegeEscalation: false` |
-| `unrestricted capabilities` | `capabilities.drop: [ALL]` |
-| `seccompProfile not set` | `seccompProfile.type: RuntimeDefault` |
-
-The first three you already know from [Securing Your Containers](/k8s/essentials/security_context/). The one new requirement for `restricted` is the **seccomp profile**, which filters the system calls the container may make.
-
-## A restricted-Compliant Pod
-
-Apply every requirement and the rejection disappears:
-
-```yaml title="restricted-compliant.yaml"
+```yaml title="pod.yaml"
 apiVersion: v1
 kind: Pod
 metadata:
   name: app
 spec:
   securityContext:
-    runAsNonRoot: true            # (1)!
-    runAsUser: 1000
+    runAsNonRoot: true
+    runAsUser: 1000  # (1)!
     seccompProfile:
-      type: RuntimeDefault        # (2)!
+      type: RuntimeDefault
   containers:
     - name: app
-      image: nginxinc/nginx-unprivileged:1.27
+      image: nginxinc/nginx-unprivileged:1.29
       ports:
         - containerPort: 8080
       securityContext:
-        allowPrivilegeEscalation: false  # (3)!
+        allowPrivilegeEscalation: false
         capabilities:
           drop:
-            - ALL                 # (4)!
-        readOnlyRootFilesystem: true  # (5)!
+            - ALL  # (2)!
+        readOnlyRootFilesystem: true  # (3)!
       volumeMounts:
         - name: tmp
           mountPath: /tmp
@@ -140,112 +91,173 @@ spec:
       emptyDir: {}
 ```
 
-1. Non-root — required by `restricted`
-2. The new one: apply the runtime's default seccomp filter
-3. No privilege escalation — required
-4. Drop every capability — required
-5. Not strictly required by `restricted`, but excellent practice (and free here)
+1. Not required, as long as the image's own user isn't root. Zero is refused.
+2. Restricted lets you add back exactly one: `NET_BIND_SERVICE`, for binding low ports.
+3. Not checked by any profile, which surprises people. Set it anyway.
 
-:::success[Pre-flight check (read-only)]
-Don't guess whether you'll pass. Do a server-side dry run — it validates against admission *without* creating anything:
+:::success[Find out before you merge]
+A server-side dry run goes through the same check and creates nothing. It needs the same permission as creating the Pod for real:
 
-```bash title="Validate without deploying"
-kubectl apply -f restricted-compliant.yaml --dry-run=server
+```bash title="Would it be accepted?"
+kubectl apply -f pod.yaml --dry-run=server
 # pod/app created (server dry run)
 ```
 
-No warning, no error — you're compliant before you commit.
+Run it on the Pod itself. For a Deployment, a clean result can mislead you, which is the next section.
 :::
 
-## Watch Out For
+## The Deployment That Succeeds and Does Nothing
 
-:::warning[Common snags]
-**An init container slipped through.** Every container in the Pod must comply — `initContainers` and ephemeral containers included, not just your main one. A bare init container is a frequent cause of a "but I hardened it!" rejection.
+This is the version of the problem that costs people an afternoon. You apply a Deployment, Kubernetes accepts it, and no Pods appear.
 
-**The image insists on root.** `restricted` needs `runAsNonRoot: true`, but some images only run as root. Switch to an unprivileged image variant or set an explicit non-root `runAsUser` — see [Securing Your Containers](/k8s/essentials/security_context/) for the pattern.
+<figure>
+<img src="/images/k8s/pod_security_standards/where_it_fails.svg" alt="A Deployment is accepted, with a warning at most. It creates a ReplicaSet, which is accepted. The ReplicaSet tries to create a Pod, and Pod Security Admission refuses it. The error is recorded as a FailedCreate event on the ReplicaSet, so kubectl apply reports success and the Deployment shows zero of two ready." loading="lazy">
+<figcaption>Only the Pod is checked, and you didn't create the Pod. The ReplicaSet did, so it got the error.</figcaption>
+</figure>
 
-**You hardcoded a profile version.** Labels can pin a version (`restricted:v1.29`) or float (`restricted:latest`). You don't control the label, but knowing it explains why the *same* spec might start failing after a cluster upgrade tightens the profile.
-:::
+Enforcement applies to Pods and to nothing else. The refusal goes to whatever tried to create the Pod, so that's where to look:
+
+```bash title="Find the refusal (read-only)"
+kubectl get deployment web
+# NAME   READY   UP-TO-DATE   AVAILABLE
+# web    0/2     0            0
+
+kubectl describe replicaset -l app=web
+# Warning  FailedCreate  ...  violates PodSecurity "restricted:v1.37": ...
+```
+
+The remedy is on the namespace's side of the contract: a second mode that does speak up early.
+
+## The Namespace's Side
+
+A namespace states its terms in labels. Three modes can each be set to a profile, separately:
+
+- **`enforce`** refuses a Pod that violates the profile.
+- **`warn`** accepts it, and prints a warning to whoever applied it. This one also checks Deployments, Jobs and the like.
+- **`audit`** accepts it, and notes the violation in the cluster's audit log.
+
+Setting `warn` along with `enforce` closes the gap above: the Deployment is still accepted, but the person applying it is told what's coming.
+
+```yaml title="namespace.yaml"
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: payments
+  labels:
+    pod-security.kubernetes.io/enforce: restricted
+    pod-security.kubernetes.io/enforce-version: v1.37  # (1)!
+    pod-security.kubernetes.io/warn: restricted
+    pod-security.kubernetes.io/warn-version: latest  # (2)!
+```
+
+1. The profiles gain rules over time. Pinning the version means a cluster upgrade can't start refusing Pods that were fine the day before.
+2. Warnings follow the newest rules, so you hear about a change before you have to act on it.
+
+### Turning It On Without an Outage
+
+Adding `enforce` to a busy namespace doesn't touch the Pods already running. It refuses their replacements. Everything looks fine until a node is drained or a Deployment rolls out, possibly days later and in the middle of something else. Go in steps:
+
+1. **Ask what would fail.** A dry run of the label checks every running Pod against the profile and changes nothing:
+
+    ```bash title="Which running Pods would be refused?"
+    kubectl label --dry-run=server --overwrite namespace payments \
+      pod-security.kubernetes.io/enforce=restricted
+    # Warning: existing pods in namespace "payments" violate the new
+    # PodSecurity enforce level "restricted:latest"
+    ```
+
+2. **Set `warn` and `audit` to restricted,** in Git. If the namespace has no `enforce` yet, set that to baseline now; most workloads already pass.
+3. **Fix what warns,** one workload at a time.
+4. **Raise `enforce` to restricted** when the warnings stop.
+
+If one workload can't comply, move it to a namespace of its own with a looser profile. The label covers the whole namespace, so leaving it where it is lowers the bar for its neighbours too.
+
+## Why This Matters for Platform Work
+
+[RBAC](/k8s/essentials/understanding_access/) decides who may create Pods. This decides what those Pods may be. You need both: anyone who can create an unrestricted Pod can mount the node's filesystem and stop caring what RBAC says.
+
+Pod Security Admission is deliberately simple. It has three profiles and no custom rules. When you need "images only from our registry" or "every workload has an owner label", that's a job for a ValidatingAdmissionPolicy, which is also built in, or a policy engine. Start with this one: a namespace without these labels accepts everything, unless the cluster's administrator has set a default.
 
 ## Practice Exercises
 
-::::question[Exercise 1: Fix the rejection]{collapsed}
-Your Pod is rejected with:
-
-```text
-violates PodSecurity "restricted:latest": allowPrivilegeEscalation != false,
-seccompProfile not set
-```
-
-Your spec already has `runAsNonRoot: true` and drops all capabilities. What two lines do you add, and where?
+::::question[Exercise 1: Two lines]{collapsed}
+A Pod is refused with `allowPrivilegeEscalation != false (container "app" ...)` and `seccompProfile (pod or container "app" ...)`. What do you add, and where?
 
 :::tip[Solution]{collapsed}
-Two fields are missing:
+One goes on the container, because the field only exists there. The other can go on the Pod:
 
 ```yaml
 spec:
   securityContext:
     seccompProfile:
-      type: RuntimeDefault  # (1)!
+      type: RuntimeDefault
   containers:
     - name: app
       securityContext:
-        allowPrivilegeEscalation: false  # (2)!
+        allowPrivilegeEscalation: false
 ```
 
-1. Add at Pod level.
-2. Add at container level.
-
-Re-validate with `kubectl apply --dry-run=server` before deploying. Both clauses should clear.
+"Pod or container" in the message tells you which is which.
 :::
 
 ::::
 
-::::question[Exercise 2: Will it enforce or just warn?]{collapsed}
-A namespace has the label `pod-security.kubernetes.io/warn: restricted` but **no** `enforce` label. You apply a non-compliant Pod. What happens?
+::::question[Exercise 2: Nothing happened]{collapsed}
+You apply a Deployment to a namespace labelled only with `enforce: restricted`. The command reports success with no warning. Ten minutes later there are no Pods. What happened, how do you confirm it, and what would you change about the namespace?
 
 :::tip[Solution]{collapsed}
-The Pod **is created**, but you get a `Warning:` describing the `restricted` violations.
+The Deployment and its ReplicaSet were accepted, since enforcement checks only Pods. Every attempt to create a Pod was refused.
 
-With only a `warn` label and no `enforce` label, nothing is *blocked* — the cluster is in advisory mode. But that warning is a clear signal the team intends to enforce `restricted` eventually. Fix the Pod now so the future flip to `enforce` doesn't break your deploys.
+`kubectl describe replicaset -l app=<name>` shows `FailedCreate` with the violations. Fix the Pod template. Then add `warn: restricted` to the namespace, so that the next person is told when they apply it.
+:::
 
-**What you learned:** `warn`/`audit`/`enforce` are independent — a namespace can warn about a profile long before it enforces it.
+::::
+
+::::question[Exercise 3: The upgrade]{collapsed}
+A namespace has `enforce: restricted` and `enforce-version: latest`. After a cluster upgrade, one Deployment can't replace its Pods, though its YAML hasn't changed in a year. What's going on, and what should have been different?
+
+:::tip[Solution]{collapsed}
+`latest` means the rules that ship with the cluster's current version, and the new version has a rule the Pods don't meet. The running Pods were left alone; their replacements are refused.
+
+Fix the Pod if you can. If you need time, set `enforce-version` to the previous version. To avoid it next time, pin `enforce-version` and leave `warn-version` at `latest`, so that new rules arrive as warnings first.
 :::
 
 ::::
 
 ## Quick Recap
 
-| Profile | For | Your job |
+| Profile | Allows | Use it for |
 | :--- | :--- | :--- |
-| `privileged` | Infra workloads | Rarely relevant |
-| `baseline` | Light enforcement | Avoid host access, privileged containers |
-| `restricted` | Most app namespaces | Non-root, no priv-esc, drop ALL caps, seccomp `RuntimeDefault` |
+| **privileged** | Anything | Node agents, network and storage plugins |
+| **baseline** | No known ways out to the node | A first step for existing workloads |
+| **restricted** | Only Pods that give up root, capabilities, escalation and unfiltered system calls | Every application |
 
-| Task | Command (read-only) |
-| :--- | :--- |
-| Check namespace policy | `kubectl get ns <ns> -o jsonpath='{.metadata.labels}'` |
-| Validate before deploy | `kubectl apply -f pod.yaml --dry-run=server` |
+| Mode | Checks | Effect |
+| :--- | :--- | :--- |
+| **enforce** | Pods only | Refuses |
+| **warn** | Pods and what creates them | Tells whoever applied it |
+| **audit** | Pods and what creates them | Writes to the audit log |
 
 ## What's Next?
 
-That completes **Essentials: Security** — you can now run hardened containers, handle credentials safely, understand your access, and pass Pod Security enforcement.
+That completes the set. The container holds little power, its credentials are contained, its identity can do only its job, and the namespace refuses anything that falls short.
 
-Security keeps deepening as you grow into platform work: the Efficiency tier covers securing traffic with Network Policies, and the Mastery tier covers designing RBAC, enforcing Pod Security across a cluster, and hardening at scale.
+**Next:** [Diagnosing Pod Failure States](/k8s/essentials/pod_failure_states/): the other reasons a Pod doesn't run, and how to tell them apart.
 
 ## Further Reading
 
 ### Official Documentation
 
-- [Pod Security Standards](https://kubernetes.io/docs/concepts/security/pod-security-standards/) - The full definition of all three profiles
-- [Enforce Pod Security Standards with Namespace Labels](https://kubernetes.io/docs/tasks/configure-pod-container/enforce-standards-namespace-labels/) - How the enforce/audit/warn labels work
-- [Seccomp in Kubernetes](https://kubernetes.io/docs/tutorials/security/seccomp/) - What `RuntimeDefault` actually filters
+- [Pod Security Standards](https://kubernetes.io/docs/concepts/security/pod-security-standards/) - Every rule in each profile
+- [Pod Security Admission](https://kubernetes.io/docs/concepts/security/pod-security-admission/) - Modes, versions and exemptions
+- [Enforce Pod Security Standards with Namespace Labels](https://kubernetes.io/docs/tasks/configure-pod-container/enforce-standards-namespace-labels/) - The labels and the dry run
 
 ### Deep Dives
 
-- [Pod Security Admission](https://kubernetes.io/docs/concepts/security/pod-security-admission/) - The controller doing the enforcing
+- [Validating Admission Policy](https://kubernetes.io/docs/reference/access-authn-authz/validating-admission-policy/) - Writing rules of your own
 
 ### Related Articles
 
-- [Securing Your Containers](/k8s/essentials/security_context/) - The securityContext fields these standards require
-- [Essentials: Security Overview](security_overview.md) - The full Security section
+- [Securing Your Containers](/k8s/essentials/security_context/) - The settings that restricted asks for, one at a time
+- [ReplicaSets](/k8s/essentials/replicasets/) - Why there's something between a Deployment and its Pods
+- [Namespaces](/k8s/essentials/namespaces/) - What else is decided at this boundary

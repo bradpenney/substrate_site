@@ -2,7 +2,9 @@
 
 120 articles the old sites never published, in `drafts/`. Nothing here goes live until Brad has reviewed it
 (README.md, "Publishing a draft"). The grouping is Claude's suggestion, from length, structure and what's
-already published. It is not a check of the facts: none of these has had one.
+already published. It is not a check of the facts: only the four Kubernetes security drafts have had one
+(2026-12-26: rewritten, checked against the Kubernetes docs and source, six figures from
+`illustrations/k8s_security.py`). They still need Brad's review.
 
 Almost all of them need a figure, a description and an editorial pass. Several Kubernetes ones still refer to
 a Mastery level that no longer exists; take that out as each is reviewed.

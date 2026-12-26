@@ -1,119 +1,138 @@
 ---
-title: "Handling Kubernetes Secrets Safely: Leak Prevention"
+title: "Handling Kubernetes Secrets Safely: Leaks and Response"
 heading: "Handling Secrets Safely"
-description: "Secret hygiene in Kubernetes — the three places credentials leak (images, Git, plaintext env), how to keep them out, and how to respond when one leaks."
+description: "Where Kubernetes credentials escape (images, Git, logs), how to limit what one leak exposes, and what to do in the first hour after it happens."
 date: ""
 level: Essentials
 ---
 
-:::tip[Part of [Essentials: Security](security_overview.md)]
-This article is about *hygiene* — keeping credentials from leaking. For what a Secret **is** and how to create and consume one (base64, files vs env vars, types, External Secrets Operator), see [ConfigMaps and Secrets](/k8s/essentials/config_and_secrets/) in Core Primitives. Here we assume you know the mechanics and focus on the operational discipline around them.
+Credentials rarely leak out of Kubernetes itself. They leak from the places a value passes through on its way in or out: the image it was built into, the repository it was committed to, the log line that printed it. A Secret object protects the value while it sits in the cluster and has no say over any of those.
+
+[ConfigMaps and Secrets](/k8s/essentials/config_and_secrets/) covers the object: how to create one, how a Pod reads it, and who in the cluster can. This article covers the rest of the credential's life, in three stages. First, the places it escapes and how to close them. Then how to limit what one escape is worth. Then what to do when it happens anyway.
+
+:::info[What You'll Learn]
+By the end of this article, you'll understand:
+
+- **Three places credentials escape**, and the habit that closes each
+- **Blast radius**: why one Secret per consumer turns a bad day into a small one
+- **Tripwires** that catch a mistake before anyone else does
+- **Rotation**: what to do first when a credential leaks, and why deleting the commit isn't it
 :::
 
-A `Secret` object is a *container* for a credential, not protection for it. As [Core Primitives covers](/k8s/essentials/config_and_secrets/), the value is base64-encoded — not encrypted — so a Secret is exactly as safe as the places its value ends up. Get the mechanics right and still leak the credential into an image layer, a Git commit, or a log line, and the Secret object did nothing for you.
+## Three Places Credentials Escape
 
-This article is about the *places credentials escape* and the habits that keep them in. It's a discipline you apply both as the person shipping a workload and as the person responsible for a namespace's blast radius.
-
-## What You'll Learn
-
-- The three places credentials leak — images, Git, plaintext env/logs — and how to close each
-- Why "scope to the consumer" limits the damage of any single leak
-- The detection backstops: gitignore, secret scanning, `describe` over `get -o yaml`
-- Incident response: what to actually do the moment a credential leaks
-
-## The Three Places Credentials Leak
-
-Almost every real credential exposure traces back to one of these three. None of them are exotic — they're the defaults you have to actively avoid.
+Each of these starts as a convenience.
 
 :::grid
 
-- **Baked into the image**
+- **Built into the image**
 
-  **How it happens:** an `ENV DB_PASSWORD=...` in the Dockerfile, a key `COPY`'d in, a credential written during the build. It lives in an image layer **forever** — even if a later layer "removes" it, `docker history` and a layer dump recover it.
+  An `ENV DB_PASSWORD=...` in the Dockerfile, a key copied in with the source, a token used to download a private package during the build.
 
-  **Close it:** nothing sensitive in the `Dockerfile` or build context. Inject at runtime from a Secret. Anyone who can pull the image can read its layers — treat the image as public.
+  Every instruction adds a layer, and layers are permanent. Deleting the file in a later step hides it from the running container, and leaves it in the image for anyone who can pull it.
 
 - **Committed to Git**
 
-  **How it happens:** a Secret manifest checked in "so deploys are reproducible." base64 isn't encryption and Git never forgets — one push leaks it to everyone with repo (or fork, or CI cache) access, permanently, including history.
+  A Secret manifest checked in so that deployments are reproducible. The value is base64, which anyone can decode.
 
-  **Close it:** never commit a Secret manifest with real values. Create Secrets out-of-band (`kubectl create secret`, or an external secret manager via [ESO](https://external-secrets.io/)). In GitOps, Git holds a *reference*, not the value.
+  Every clone, fork and build cache now has it. Removing the file in a new commit leaves it in the history.
 
-- **Plaintext env and logs**
+- **Printed to a log**
 
-  **How it happens:** a secret pasted into a plain env var or ConfigMap; a debug line like `print(os.environ)` or an entrypoint that runs `env`; a crash handler that dumps the environment. Env vars are inherited by every child process and routinely captured by observability tooling.
+  A debug line that dumps the environment, a crash handler that reports every variable, a script run with `set -x`.
 
-  **Close it:** prefer mounting secrets as files (see [Core Primitives](/k8s/essentials/config_and_secrets/)); never log the whole environment; never put a secret in a ConfigMap.
-
-:::
-
-:::danger[Git is the unforgiving one]
-An image can be re-pushed and a Pod restarted, but a credential in Git history is compromised the instant it lands — and `git rm` doesn't remove it from history. The only real remediation is **rotate the credential**, then optionally scrub history. Assume any secret that has *ever* been committed is burned.
-:::
-
-## Scope to the Consumer: Limit the Blast Radius
-
-A leaked credential's damage is bounded by what that credential can reach. One Secret shared across ten workloads means one leak compromises all ten. Scope tightly:
-
-- **One Secret per consumer**, not a namespace-wide "app-secrets" grab-bag.
-- **Least-privilege credentials inside the Secret** — the database user in a Secret should have only the grants that workload needs, so a leak is contained even at the database.
-- **Restrict who can read the Secret** with RBAC (see [Understanding Your Access](/k8s/essentials/understanding_access/)). On a shared cluster, `get secrets` is a sensitive verb — anyone who has it can `base64 -d` every secret in the namespace.
-
-This is the operator's half of secret handling: you're not just consuming a credential safely, you're deciding how far the damage spreads if it leaks.
-
-## Detection Backstops
-
-You will eventually make a mistake; the goal is to catch it before an attacker does.
-
-:::grid
-
-- **Gitignore as a tripwire**
-
-  Add `*secret*.yaml` (and any local creds files) to `.gitignore`. It won't stop a determined `git add -f`, but it stops the accidental `git add .` that causes most leaks.
-
-- **Secret scanning in CI**
-
-  Run a scanner (gitleaks, trufflehog, or your platform's built-in detection) in pre-commit and CI. It catches committed keys, tokens, and base64'd Secret manifests before they merge. As an operator, make this a default for tenant repos.
-
-- **`describe`, not `get -o yaml`**
-
-  ```bash title="See keys without printing values (✅ read-only)"
-  kubectl describe secret db-credentials
-  # Data
-  # ====
-  # password:  16 bytes
-  ```
-
-  `describe` shows sizes, not contents — make it the habit. `kubectl get secret -o yaml` dumps the base64 values straight to your terminal (and shell history, and that screenshare).
+  Logs are copied to places with their own readers and their own retention, usually with far looser access than the Secret had.
 
 :::
 
-## When a Secret Leaks: Rotate First
+### Close the Image
 
-The instant a credential is exposed — committed, logged, pasted, screenshared — treat it as compromised and work the incident in this order:
+Nothing sensitive belongs in a Dockerfile, a build argument or the build context. The app gets its credentials when it starts, from a Secret.
 
-1. **Rotate the credential at the source.** New password/token/key in the database, cloud provider, or API. This is what actually closes the exposure — deleting the Git commit does not.
-2. **Update the Secret** with the new value (or let your secret manager re-sync it).
-3. **Roll the consumers** so they pick it up — `kubectl rollout restart deployment/<name>` for env-var consumers; file-mounted consumers refresh on their own (see [Core Primitives](/k8s/essentials/config_and_secrets/) on propagation).
-4. **Then** clean up the leak vector — scrub history, fix the logging, remove the bad env var.
-5. **Check for use.** If the credential was live and exposed, review access logs for unauthorized use in the window it was out.
+A build sometimes needs a credential of its own, to fetch a private dependency. A build secret makes it available to one step and keeps it out of every layer:
 
-The reflex to fix first is "delete the commit." That feels like remediation and isn't — the value was already cloned. **Rotation is remediation; cleanup is hygiene.**
+```dockerfile title="Dockerfile"
+RUN --mount=type=secret,id=npmrc,target=/root/.npmrc \
+    npm ci  # (1)!
+```
 
-## Watch Out For
+1. The file exists only while this step runs. Pass it with `docker build --secret id=npmrc,src=$HOME/.npmrc .`; `podman build` takes the same option.
 
-:::warning[Common mistakes]
-**Encryption at rest is not automatic.** Whether Secrets are encrypted in etcd is a *cluster* configuration. If your namespace handles regulated data, confirm it's enabled — don't assume. (As an operator, this is yours to verify; see [Encrypting Data at Rest](https://kubernetes.io/docs/tasks/administer-cluster/encrypt-data/).)
+Build arguments (`ARG`) look like a way to do this and aren't: `docker history` shows their values.
 
-**The `default` ServiceAccount token.** Every Pod gets a mounted token by default. If the workload never calls the Kubernetes API, that token is a credential you're exposing for nothing — set `automountServiceAccountToken: false`. See [Understanding Your Access](/k8s/essentials/understanding_access/).
+### Close the Repository
 
-**"It's only the dev secret."** Dev credentials with production-like reach (shared SSO, a real third-party API key) leak just as badly. Scope dev secrets too.
-:::
+Git should hold a *reference* to a credential and never its value. In practice that means one of two patterns, and the first is the better default:
+
+- **A secret manager is the source.** The value lives in Vault or a cloud secret manager. The repository holds an `ExternalSecret` object naming it, and the External Secrets Operator creates the Kubernetes Secret from it. Rotation happens in one place.
+- **The value is encrypted before it's committed.** SOPS encrypts the values in a manifest, and Flux decrypts them inside the cluster. Everything stays in Git, at the cost of a decryption key to guard and a commit for every rotation.
+
+Both are described in [ConfigMaps and Secrets](/k8s/essentials/config_and_secrets/).
+
+### Close the Logs
+
+Mount credentials as files rather than environment variables. A process hands its environment to every program it starts, and error reporters collect it by default. A file has to be opened on purpose.
+
+Then keep them out of what the app writes. Never log the whole environment or a whole configuration object, and check what your framework prints when it crashes in debug mode.
+
+## Limit What One Leak Is Worth
+
+Closing those three lowers the odds. The next step assumes that one will leak anyway, and asks how much goes with it.
+
+<figure>
+<img src="/images/k8s/handling_secrets/blast_radius.svg" alt="Two ways to arrange the same three credentials. On the left, one Secret called app-secrets holds the database password, the API key and the signing key, and is mounted by three workloads, web, worker and reports. If web is compromised, all three credentials leak and all three workloads need new ones. On the right, each workload mounts its own Secret holding only the credential it uses. If web is compromised, one credential leaks and one workload is affected." loading="lazy">
+<figcaption>The same credentials and the same break-in. The difference was decided when the Secrets were created.</figcaption>
+</figure>
+
+Three choices set the size of that circle:
+
+- **One Secret per consumer.** A shared `app-secrets` is convenient until any workload that mounts it leaks all of it, and nobody can say which other workloads are affected.
+- **Narrow credentials.** The database user in the Secret should have only the rights that workload uses. A leaked read-only login to one schema is a much smaller problem than a leaked owner's.
+- **Few readers.** Anyone who can `get`, `list` or `watch` Secrets can read every value in the namespace. So can anyone who can create a Pod there, by mounting the Secret. [Understanding Your Access](/k8s/essentials/understanding_access/) covers how to grant less.
+
+Lifetime works the same way. A credential that expires in an hour is worth little to someone who finds it in last week's log. Where the system on the other end can issue short-lived credentials, prefer them.
+
+## Tripwires
+
+People make mistakes under pressure, and these three catch the common ones early.
+
+- **Scan commits.** A scanner such as `gitleaks` recognizes the shape of keys and tokens. Run it as a pre-commit hook, where it stops the commit, and again in continuous integration, where nobody can skip it. Many Git hosts can also refuse a push that contains a recognized credential.
+- **Ignore the obvious files.** Put `.env`, `*.pem`, `*.key` and your local credentials files in both `.gitignore` and `.dockerignore`. The second is the one people forget, and it's what keeps `COPY . .` from putting them in the image.
+- **Look without printing.** `kubectl describe` shows a Secret's keys and sizes. `kubectl get -o yaml` prints the values, to your terminal and to whoever is watching your screen.
+
+```bash title="Keys and sizes only (read-only)"
+kubectl describe secret db-credentials
+# Data
+# ====
+# password:  16 bytes
+```
+
+## When One Leaks: Rotate First
+
+The instinct on finding a password in a commit is to delete the commit. That feels like the fix and changes nothing: the value has been cloned, cached, and possibly collected by one of the bots that watch public repositories for exactly this. **A credential that has been exposed stays exposed until it stops working.**
+
+1. **Replace it at the source.** Issue a new credential in the database, cloud account or service. If the system allows two at once, create the new one, move the workloads, then revoke the old one. If you have any sign of misuse, revoke first and accept the outage.
+2. **Update the Secret** through whatever owns it: the secret manager, or the encrypted file in Git. A hand edit to the Secret will be overwritten.
+3. **Get the workloads onto it.** Environment variables are read once, at start, so those Pods must be replaced. Mounted files update by themselves within a minute or two, if the app reads them again.
+4. **Revoke the old credential,** and confirm that it no longer works.
+5. **Find out whether it was used.** Check the service's access logs for the whole time it was exposed, not just since you noticed.
+6. **Then clean up.** Remove it from the history or the logs, and close the path it took.
+
+Step 3 is quicker if you've done it before. Rotating a credential on an ordinary Tuesday tells you which workloads were quietly depending on it, while nothing is at stake.
+
+## Why This Matters for Platform Work
+
+The person who sets up a namespace decides most of this before any developer writes a line: whether there's a secret manager, whether scanning is on by default, who can read Secrets. Good defaults make the safe way the easy way.
+
+Two cluster-wide settings are worth checking for yourself, because both fail silently:
+
+- **Encryption at rest.** Unless it's been configured, Secrets are stored readable in `etcd` and in every backup of it. Managed services differ. Look it up for your cluster.
+- **Unused tokens.** Every Pod gets a credential for the Kubernetes API unless it opts out, including the many that never call it. `automountServiceAccountToken: false` removes one more thing to leak.
 
 ## Practice Exercises
 
-::::question[Exercise 1: Is this safe to commit?]{collapsed}
-A teammate wants to commit this so deployments are "reproducible":
+::::question[Exercise 1: Safe to commit?]{collapsed}
+A teammate wants to commit this, so that deployments are reproducible. What do you tell them?
 
 ```yaml
 apiVersion: v1
@@ -124,60 +143,76 @@ data:
   password: c3VwZXJzZWNyZXQ=
 ```
 
-Safe or not? What's the fix?
-
 :::tip[Solution]{collapsed}
-**Not safe.** `c3VwZXJzZWNyZXQ=` is base64, not ciphertext:
+It isn't safe. The value is encoded, and one command reads it:
 
 ```bash
 echo 'c3VwZXJzZWNyZXQ=' | base64 -d
 # supersecret
 ```
 
-Committing it puts a plaintext credential in Git history permanently. Create the Secret out-of-band (`kubectl create secret generic`) or source it from a secret manager via the External Secrets Operator; commit only a non-sensitive reference. And if it was *already* pushed — rotate the password; the commit is burned.
+The goal is a good one, though. They can have it by committing a reference (an `ExternalSecret` that names the value in a secret manager) or by encrypting the value with SOPS first. If the commit has already been pushed, the password has to be replaced, however quickly it was removed.
 :::
 
 ::::
 
-::::question[Exercise 2: Contain the blast radius]{collapsed}
-One Secret `app-secrets` holds the database password, a third-party API key, and a signing key, and it's mounted into five different Deployments. Why is this risky, and what would you change as the namespace owner?
+::::question[Exercise 2: Shrink the circle]{collapsed}
+A Secret called `app-secrets` holds a database password, a payment provider's API key and a token-signing key. Five Deployments mount it. What would you change, and in what order?
 
 :::tip[Solution]{collapsed}
-Any one of the five workloads leaking the mount — or anyone with `get secrets` in the namespace — exposes **all three** credentials, and all five workloads are now suspect. The blast radius is the whole namespace.
+1. Find out which Deployment uses which value. It's usually fewer than you'd expect.
+2. Create one Secret per credential, and mount each only where it's used.
+3. Give each its own narrow login: the reporting job gets a read-only database user, for example.
+4. Remove `app-secrets`, and replace all three values as you go. Everything that ever mounted it could read them.
 
-Split it: one Secret per credential, each mounted only into the workloads that need it, each backing credential scoped to least privilege. Restrict `get secrets` via RBAC. Now a single leak compromises one credential and a known set of consumers — and rotation is surgical instead of a five-service outage.
+Start with the signing key. Whoever holds it can create valid tokens for any user, so it has the largest blast radius of the three.
+:::
+
+::::
+
+::::question[Exercise 3: The build token]{collapsed}
+A Dockerfile has `ARG NPM_TOKEN`, writes it to `.npmrc`, runs `npm ci`, then deletes `.npmrc`. The image has been in a registry for a month. Is the token exposed?
+
+:::tip[Solution]{collapsed}
+Yes, in two ways. `docker history --no-trunc` shows the build argument's value. And if the file was written in one `RUN` step and deleted in another, it's still in the earlier layer.
+
+Replace the token first. Then change the build to use `RUN --mount=type=secret`, and rebuild. Old tags still hold the old layers, which is harmless once the token has been revoked.
 :::
 
 ::::
 
 ## Quick Recap
 
-| Leak vector | Close it with |
+| Stage | What to do |
 | :--- | :--- |
-| Baked into image | Inject at runtime; nothing sensitive in the Dockerfile |
-| Committed to Git | Create out-of-band / secret manager; gitignore + scanning |
-| Plaintext env / logs | Mount as files; never log the environment |
-| Over-broad scope | One Secret per consumer; least-privilege credentials; RBAC on `get secrets` |
-| A leak already happened | **Rotate first**, update + roll consumers, then clean up |
+| **Images** | Nothing sensitive in the Dockerfile, arguments or context; use build secrets |
+| **Git** | A reference to a secret manager, or a SOPS-encrypted value; never plaintext or base64 |
+| **Logs** | Mount files rather than environment variables; never print the environment |
+| **Blast radius** | One Secret per consumer, narrow credentials, few readers, short lifetimes |
+| **After a leak** | Replace, update, roll out, revoke, check for use; clean up last |
 
 ## What's Next?
 
-You can keep credentials out of the places they leak and respond when one gets out. Next: the access-control system that decides who can read those Secrets in the first place — **[Understanding Your Access](/k8s/essentials/understanding_access/)** — covered from both the consumer's and the operator's side.
+Much of this came down to who can read a Secret. That's one case of a bigger question: how the cluster decides what anyone may do.
+
+**Next:** [Understanding Your Access](/k8s/essentials/understanding_access/): reading a `Forbidden` error, and granting a workload exactly what it needs.
 
 ## Further Reading
 
 ### Official Documentation
 
-- [Good practices for Kubernetes Secrets](https://kubernetes.io/docs/concepts/security/secrets-good-practices/) - Official hygiene guidance
-- [Encrypting Confidential Data at Rest](https://kubernetes.io/docs/tasks/administer-cluster/encrypt-data/) - What encryption at rest actually requires
+- [Good Practices for Kubernetes Secrets](https://kubernetes.io/docs/concepts/security/secrets-good-practices/) - The project's own guidance
+- [Encrypting Confidential Data at Rest](https://kubernetes.io/docs/tasks/administer-cluster/encrypt-data/) - How to check it, and turn it on
+- [Build Secrets](https://docs.docker.com/build/building/secrets/) - Credentials a build can use and an image won't keep
 
 ### Deep Dives
 
-- [External Secrets Operator](https://external-secrets.io/) - Sourcing Secrets from a real secret manager instead of Git
-- [gitleaks](https://github.com/gitleaks/gitleaks) - Secret scanning for pre-commit and CI
+- [External Secrets Operator](https://external-secrets.io/) - Secrets created from a secret manager
+- [gitleaks](https://github.com/gitleaks/gitleaks) - Scanning for commits and pipelines
+- [Removing Sensitive Data from a Repository](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/removing-sensitive-data-from-a-repository) - The clean-up step, with its limits
 
 ### Related Articles
 
-- [ConfigMaps and Secrets](/k8s/essentials/config_and_secrets/) - What a Secret is and how to create/consume it
-- [Understanding Your Access](/k8s/essentials/understanding_access/) - Restricting who can read Secrets
-- [Securing Your Containers](/k8s/essentials/security_context/) - Hardening the container that consumes them
+- [ConfigMaps and Secrets](/k8s/essentials/config_and_secrets/) - The object itself, and how Pods read it
+- [Securing Your Containers](/k8s/essentials/security_context/) - Limiting whoever gets as far as the mount
+- [Writing Your First Dockerfile](/containers/day_one/app/first_dockerfile/) - Layers, and why they matter here

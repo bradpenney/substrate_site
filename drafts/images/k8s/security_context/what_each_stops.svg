@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 500" width="900" height="500" role="img" font-family="IBM Plex Sans, Helvetica, Arial, sans-serif">
+<title>Five moves an intruder makes, and the setting that stops each</title>
+<defs><radialGradient id="eball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#ffffff"/><stop offset="0.45" stop-color="#cbd5e0"/><stop offset="1" stop-color="#4a5568"/></radialGradient><radialGradient id="vball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#fff7e0"/><stop offset="0.45" stop-color="#f59e0b"/><stop offset="1" stop-color="#92400e"/></radialGradient><radialGradient id="core" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#e2e8f0"/><stop offset="0.45" stop-color="#718096"/><stop offset="1" stop-color="#1a202c"/></radialGradient><radialGradient id="silverball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#ffffff"/><stop offset="0.45" stop-color="#c0c6cf"/><stop offset="1" stop-color="#5a6270"/></radialGradient><radialGradient id="copperball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#ffd2b0"/><stop offset="0.45" stop-color="#c8733c"/><stop offset="1" stop-color="#5e2b10"/></radialGradient><radialGradient id="goldball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#fff3b0"/><stop offset="0.45" stop-color="#e6b422"/><stop offset="1" stop-color="#7a5a00"/></radialGradient><radialGradient id="alball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#f0f6ff"/><stop offset="0.45" stop-color="#a8b8cc"/><stop offset="1" stop-color="#4a5868"/></radialGradient><radialGradient id="glow" r="50%"><stop offset="0" stop-color="#f59e0b" stop-opacity="0.55"/><stop offset="1" stop-color="#f59e0b" stop-opacity="0"/></radialGradient><linearGradient id="panel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2d3748" stop-opacity="0.45"/><stop offset="1" stop-color="#1a202c" stop-opacity="0.15"/></linearGradient><linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity="0.45"/><stop offset="0.45" stop-color="#ffffff" stop-opacity="0.05"/><stop offset="0.55" stop-color="#000000" stop-opacity="0"/><stop offset="1" stop-color="#000000" stop-opacity="0.35"/></linearGradient><filter id="softglow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#f59e0b"/></marker></defs>
+<rect x="15" y="15" width="870" height="470" rx="14" fill="url(#panel)" stroke="#4a5568" stroke-opacity="0.6"/>
+<text x="215.0" y="56.0" font-size="17" fill="#fc8181" text-anchor="middle" font-weight="bold">What an intruder tries</text>
+<text x="650.0" y="56.0" font-size="17" fill="#48bb78" text-anchor="middle" font-weight="bold">What stops it</text>
+<radialGradient id="bfc8181" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#fff"/><stop offset="0.4" stop-color="#fc8181"/><stop offset="1" stop-color="#643333"/></radialGradient><circle cx="62" cy="118" r="15" fill="url(#bfc8181)"/>
+<text x="92.0" y="116.0" font-size="16" fill="#e6e6e6" text-anchor="start" font-weight="bold">Act as root</text>
+<text x="92.0" y="136.0" font-size="14" fill="#a0aec0" text-anchor="start" font-weight="normal">own any file, change any setting</text>
+<line x1="345" y1="120" x2="440" y2="120" stroke="#fc8181" stroke-width="3" stroke-dasharray="7 6" marker-end="none"/>
+<ellipse cx="658.0" cy="150.0" rx="188.0" ry="5.0" fill="#000" fill-opacity="0.4"/>
+<polygon points="476.0,97.0 826.0,97.0 840.0,88.0 490.0,88.0" fill="#628771"/>
+<rect x="476.0" y="97.0" width="350.0" height="48.0" fill="#205435"/>
+<rect x="476.0" y="97.0" width="350.0" height="48.0" fill="url(#gloss)" opacity="0.6"/>
+<polygon points="826.0,145.0 826.0,97.0 840.0,88.0 840.0,136.0" fill="#112e1d"/>
+<path d="M443,111 L461,129 M461,111 L443,129" stroke="#fc8181" stroke-width="5" stroke-linecap="round"/>
+<text font-family="JetBrains Mono, Consolas, monospace" x="651.0" y="126.0" font-size="15" fill="#e6e6e6" text-anchor="middle" font-weight="normal">runAsNonRoot: true</text>
+<radialGradient id="bfc8181" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#fff"/><stop offset="0.4" stop-color="#fc8181"/><stop offset="1" stop-color="#643333"/></radialGradient><circle cx="62" cy="196" r="15" fill="url(#bfc8181)"/>
+<text x="92.0" y="194.0" font-size="16" fill="#e6e6e6" text-anchor="start" font-weight="bold">Install a tool</text>
+<text x="92.0" y="214.0" font-size="14" fill="#a0aec0" text-anchor="start" font-weight="normal">or alter the app on disk</text>
+<line x1="345" y1="198" x2="440" y2="198" stroke="#fc8181" stroke-width="3" stroke-dasharray="7 6" marker-end="none"/>
+<ellipse cx="658.0" cy="228.0" rx="188.0" ry="5.0" fill="#000" fill-opacity="0.4"/>
+<polygon points="476.0,175.0 826.0,175.0 840.0,166.0 490.0,166.0" fill="#628771"/>
+<rect x="476.0" y="175.0" width="350.0" height="48.0" fill="#205435"/>
+<rect x="476.0" y="175.0" width="350.0" height="48.0" fill="url(#gloss)" opacity="0.6"/>
+<polygon points="826.0,223.0 826.0,175.0 840.0,166.0 840.0,214.0" fill="#112e1d"/>
+<path d="M443,189 L461,207 M461,189 L443,207" stroke="#fc8181" stroke-width="5" stroke-linecap="round"/>
+<text font-family="JetBrains Mono, Consolas, monospace" x="651.0" y="204.0" font-size="15" fill="#e6e6e6" text-anchor="middle" font-weight="normal">readOnlyRootFilesystem: true</text>
+<radialGradient id="bfc8181" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#fff"/><stop offset="0.4" stop-color="#fc8181"/><stop offset="1" stop-color="#643333"/></radialGradient><circle cx="62" cy="274" r="15" fill="url(#bfc8181)"/>
+<text x="92.0" y="272.0" font-size="16" fill="#e6e6e6" text-anchor="start" font-weight="bold">Gain privileges</text>
+<text x="92.0" y="292.0" font-size="14" fill="#a0aec0" text-anchor="start" font-weight="normal">by running a setuid program</text>
+<line x1="345" y1="276" x2="440" y2="276" stroke="#fc8181" stroke-width="3" stroke-dasharray="7 6" marker-end="none"/>
+<ellipse cx="658.0" cy="306.0" rx="188.0" ry="5.0" fill="#000" fill-opacity="0.4"/>
+<polygon points="476.0,253.0 826.0,253.0 840.0,244.0 490.0,244.0" fill="#628771"/>
+<rect x="476.0" y="253.0" width="350.0" height="48.0" fill="#205435"/>
+<rect x="476.0" y="253.0" width="350.0" height="48.0" fill="url(#gloss)" opacity="0.6"/>
+<polygon points="826.0,301.0 826.0,253.0 840.0,244.0 840.0,292.0" fill="#112e1d"/>
+<path d="M443,267 L461,285 M461,267 L443,285" stroke="#fc8181" stroke-width="5" stroke-linecap="round"/>
+<text font-family="JetBrains Mono, Consolas, monospace" x="651.0" y="282.0" font-size="15" fill="#e6e6e6" text-anchor="middle" font-weight="normal">allowPrivilegeEscalation: false</text>
+<radialGradient id="bfc8181" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#fff"/><stop offset="0.4" stop-color="#fc8181"/><stop offset="1" stop-color="#643333"/></radialGradient><circle cx="62" cy="352" r="15" fill="url(#bfc8181)"/>
+<text x="92.0" y="350.0" font-size="16" fill="#e6e6e6" text-anchor="start" font-weight="bold">Use one of root's powers</text>
+<text x="92.0" y="370.0" font-size="14" fill="#a0aec0" text-anchor="start" font-weight="normal">forge packets, change owners</text>
+<line x1="345" y1="354" x2="440" y2="354" stroke="#fc8181" stroke-width="3" stroke-dasharray="7 6" marker-end="none"/>
+<ellipse cx="658.0" cy="384.0" rx="188.0" ry="5.0" fill="#000" fill-opacity="0.4"/>
+<polygon points="476.0,331.0 826.0,331.0 840.0,322.0 490.0,322.0" fill="#628771"/>
+<rect x="476.0" y="331.0" width="350.0" height="48.0" fill="#205435"/>
+<rect x="476.0" y="331.0" width="350.0" height="48.0" fill="url(#gloss)" opacity="0.6"/>
+<polygon points="826.0,379.0 826.0,331.0 840.0,322.0 840.0,370.0" fill="#112e1d"/>
+<path d="M443,345 L461,363 M461,345 L443,363" stroke="#fc8181" stroke-width="5" stroke-linecap="round"/>
+<text font-family="JetBrains Mono, Consolas, monospace" x="651.0" y="360.0" font-size="15" fill="#e6e6e6" text-anchor="middle" font-weight="normal">capabilities: drop ALL</text>
+<radialGradient id="bfc8181" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#fff"/><stop offset="0.4" stop-color="#fc8181"/><stop offset="1" stop-color="#643333"/></radialGradient><circle cx="62" cy="430" r="15" fill="url(#bfc8181)"/>
+<text x="92.0" y="428.0" font-size="16" fill="#e6e6e6" text-anchor="start" font-weight="bold">Attack the kernel</text>
+<text x="92.0" y="448.0" font-size="14" fill="#a0aec0" text-anchor="start" font-weight="normal">through a rarely used system call</text>
+<line x1="345" y1="432" x2="440" y2="432" stroke="#fc8181" stroke-width="3" stroke-dasharray="7 6" marker-end="none"/>
+<ellipse cx="658.0" cy="462.0" rx="188.0" ry="5.0" fill="#000" fill-opacity="0.4"/>
+<polygon points="476.0,409.0 826.0,409.0 840.0,400.0 490.0,400.0" fill="#628771"/>
+<rect x="476.0" y="409.0" width="350.0" height="48.0" fill="#205435"/>
+<rect x="476.0" y="409.0" width="350.0" height="48.0" fill="url(#gloss)" opacity="0.6"/>
+<polygon points="826.0,457.0 826.0,409.0 840.0,400.0 840.0,448.0" fill="#112e1d"/>
+<path d="M443,423 L461,441 M461,423 L443,441" stroke="#fc8181" stroke-width="5" stroke-linecap="round"/>
+<text font-family="JetBrains Mono, Consolas, monospace" x="651.0" y="438.0" font-size="15" fill="#e6e6e6" text-anchor="middle" font-weight="normal">seccompProfile: RuntimeDefault</text>
+</svg>

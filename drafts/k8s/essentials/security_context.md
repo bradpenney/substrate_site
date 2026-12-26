@@ -1,102 +1,122 @@
 ---
-title: "Securing Your Containers with securityContext in Kubernetes"
+title: "Kubernetes securityContext: Hardening a Container"
 heading: "Securing Your Containers"
-description: "Harden your Pods with securityContext: run as non-root, use a read-only root filesystem, drop Linux capabilities, and block privilege escalation."
+description: "Five securityContext settings that decide what an attacker can do from inside your container, how to apply them without breaking the app, and how to check."
 date: ""
 level: Essentials
 ---
 
-:::tip[Part of [Essentials: Security](security_overview.md)]
-This is the first article in the Security section. `securityContext` is a field *inside* the [Pod spec](/k8s/essentials/pods/) you already know — this is that spec used deliberately.
+Most container images run as root unless told otherwise, and Kubernetes doesn't tell them otherwise. The app works, ships and gets forgotten. Then a flaw in the app, or in one of its libraries, lets someone run commands inside the container, and everything the container was allowed to do now belongs to them.
+
+`securityContext` decides how much that is. It's a block of fields in the Pod spec, about ten lines for a typical web app, and each field takes away one thing an attacker would reach for next. This article follows that order: what an intruder tries, which setting stops it, and what the setting breaks if your app was relying on it.
+
+:::info[What You'll Learn]
+By the end of this article, you'll understand:
+
+- **What each setting takes away** from someone who gets into your container
+- **Pod level or container level**: where each field goes, and which one wins
+- **A complete hardened Deployment** you can adapt
+- **What breaks**, and the fix for each case
+- **How to confirm** the settings took effect
 :::
 
-A container runs fine, ships, and gets forgotten — until a security review flags it or the cluster suddenly refuses to schedule it. The cause is almost always the same: by default a container runs as **root**, holding far more privilege than the workload will ever use. That default is the difference between "a compromised container" and "a compromised container with root, one kernel bug away from the node."
+<figure>
+<img src="/images/k8s/security_context/what_each_stops.svg" alt="Five moves an intruder makes inside a container, each blocked by one setting. Act as root: runAsNonRoot true. Install a tool on the filesystem: readOnlyRootFilesystem true. Gain privileges through a setuid program: allowPrivilegeEscalation false. Use one of root's powers, such as forging packets: capabilities drop ALL. Call a rarely used part of the kernel: seccompProfile RuntimeDefault." loading="lazy">
+<figcaption>Each setting removes one move. None of them stops the break-in itself; they decide what it's worth.</figcaption>
+</figure>
 
-Closing that gap lives in YAML you already write and takes about ten lines. The field is `securityContext`, and it's the highest security-per-line-of-YAML you'll find in Kubernetes — which is exactly why the `restricted` Pod Security Standard (later in this section) ends up *requiring* most of it.
+## Why the Default Is a Problem
 
-## What You'll Learn
+A container is a Linux process with a restricted view of the machine, and it shares the node's kernel with every other container there ([Namespaces and cgroups](/linux/efficiency/namespaces_cgroups/) covers how). Root inside the container is, by default, the same user ID as root on the node: UID 0. The container's walls stop it from acting like the node's root. If a kernel or runtime bug opens a hole in those walls, whoever comes through it as UID 0 arrives with far more than someone who comes through as UID 1000.
 
-- What `securityContext` is and where it sits in your Pod spec
-- The four settings that deliver most of the value: non-root user, read-only filesystem, dropped capabilities, and no privilege escalation
-- How to apply them without breaking your app
-- The common gotchas (and how to work around them)
+The app rarely needs any of this. A web server that listens on a high port and writes logs to standard output has no use for root, for a writable `/usr/bin`, or for the right to load a network driver. Removing what the app doesn't use costs it nothing.
 
-## Where securityContext Lives
+## Five Settings, Five Moves
 
-`securityContext` can be set in two places, and the difference matters:
+The settings are listed in the order they'd frustrate an intruder.
 
-```mermaid
-flowchart TD
-    Pod["Pod spec<br/>spec.securityContext<br/>(applies to ALL containers)"]
-    C1["Container<br/>spec.containers[].securityContext<br/>(overrides for THIS container)"]
-    Pod --> C1
+### Don't Run as Root
 
-    style Pod fill:#2d3748,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style C1 fill:#2f855a,stroke:#cbd5e0,stroke-width:2px,color:#fff
+Root is where most attacks want to start, so take it away first:
+
+```yaml title="Run as an ordinary user"
+securityContext:
+  runAsNonRoot: true  # (1)!
+  runAsUser: 1000  # (2)!
+  runAsGroup: 1000  # (3)!
 ```
 
-- **Pod-level** (`spec.securityContext`) sets defaults for every container in the Pod — good for things like the user ID.
-- **Container-level** (`spec.containers[].securityContext`) applies to one container and *overrides* the Pod-level setting — good for per-container details like the filesystem and capabilities.
+1. A check, not a change: the `kubelet` refuses to start the container if it would run as UID 0.
+2. The change: run as UID 1000, whatever the image says.
+3. Set the group too. Leave it out and the process can end up in group 0, root's group, which owns a surprising number of files.
 
-When in doubt, set user/group at the Pod level and the filesystem/capabilities at the container level. The full example at the end shows both.
+`runAsNonRoot` on its own is worth having even when the image already uses an ordinary user. If someone later swaps the base image for one that runs as root, the Pod fails to start instead of quietly getting more powerful.
 
-## The Four Settings That Matter
+### Make the Root Filesystem Read-Only
 
-:::grid
+The next move is to bring in a tool or alter the app itself. Both need somewhere to write:
 
-- **Run as a non-root user**
+```yaml title="No writes outside the paths you grant"
+securityContext:
+  readOnlyRootFilesystem: true
+```
 
-  **Why it matters:** If your container is compromised and it's running as root, the attacker has root *inside* the container — a far better launchpad for escaping to the node. Most apps don't need root at all.
+The app's code, its libraries and the system's programs can't be changed while the container runs. Paths the app does need to write to are granted one at a time, by mounting a volume there; the complete example below does it for `/tmp`.
 
-  ```yaml title="Non-root user"
-  securityContext:
-    runAsNonRoot: true  # (1)!
-    runAsUser: 1000     # (2)!
-  ```
+### Block Privilege Escalation
 
-  1. Kubernetes refuses to start the container if the image would run as root
-  2. Run as UID 1000 instead
+An ordinary user can still become root by running a program that has the set-user-ID bit, such as `sudo` or `su` ([File Permissions](/linux/essentials/file_permissions/) explains the bit). One field turns that off:
 
-- **Read-only root filesystem**
+```yaml title="No gaining privileges after the start"
+securityContext:
+  allowPrivilegeEscalation: false
+```
 
-  **Why it matters:** A read-only filesystem means an attacker can't drop a malicious binary or modify your app's files at runtime. Most apps only need to write to a temp directory — which you can grant explicitly.
+It sets the kernel's `no_new_privs` flag on the process, and every process it starts inherits the flag. Set-user-ID programs still run, but they no longer change who you are.
 
-  ```yaml title="Read-only filesystem"
-  securityContext:
-    readOnlyRootFilesystem: true  # (1)!
-  ```
+### Drop Every Capability
 
-  1. The container's root filesystem is mounted read-only
+Linux splits root's powers into about 40 [capabilities](/linux/efficiency/capabilities/): changing file owners, sending raw packets, binding low ports and so on. Container runtimes grant about a dozen by default. An app that isn't managing the system needs none:
 
-- **Drop Linux capabilities**
+```yaml title="Start from nothing"
+securityContext:
+  capabilities:
+    drop:
+      - ALL  # (1)!
+```
 
-  **Why it matters:** Containers get a set of Linux "capabilities" (fine-grained root powers) by default. Your web app almost certainly needs none of them. Drop them all; add back only what you can name.
+1. If the app does need one, add it back by name with `add:`. Then the exception is written down where a reviewer will see it.
 
-  ```yaml title="Drop all capabilities"
-  securityContext:
-    capabilities:
-      drop:
-        - ALL  # (1)!
-  ```
+### Filter System Calls
 
-  1. Removes every default capability — add specific ones back only if needed
+Every escape through the kernel begins with a system call, often an obscure one. A seccomp (secure computing mode) profile is an allow-list of the calls a process may make:
 
-- **Block privilege escalation**
+```yaml title="Use the runtime's filter"
+securityContext:
+  seccompProfile:
+    type: RuntimeDefault  # (1)!
+```
 
-  **Why it matters:** This stops a process from gaining *more* privileges than its parent (for example, via a `setuid` binary). There's rarely a legitimate reason for an app container to need this.
+1. The container runtime's own profile. It blocks dozens of calls that ordinary programs never make.
 
-  ```yaml title="No privilege escalation"
-  securityContext:
-    allowPrivilegeEscalation: false  # (1)!
-  ```
+Without this field, a Pod runs with no filter at all unless the node's administrator has turned one on for everybody. That surprises people used to Docker, which applies its profile automatically.
 
-  1. A process can never gain more privileges than it started with
+## Pod Level or Container Level
 
-:::
+`securityContext` exists in two places, and some fields work in only one of them.
+
+<figure>
+<img src="/images/k8s/security_context/two_levels.svg" alt="Where each securityContext field can go. In the Pod's securityContext only: fsGroup. In either, with the container's value winning: runAsNonRoot, runAsUser, runAsGroup and seccompProfile. In the container's securityContext only: readOnlyRootFilesystem, allowPrivilegeEscalation and capabilities." loading="lazy">
+<figcaption>Identity can be set once for the whole Pod. The rest has to be repeated for every container.</figcaption>
+</figure>
+
+Settings under `spec.securityContext` apply to every container in the Pod. Settings under `spec.containers[].securityContext` apply to that container, and win where both set the same field. The usual split is to put identity (`runAsNonRoot`, `runAsUser`, `seccompProfile`) on the Pod, and the rest on each container.
+
+The container-only fields are the ones that get missed. Adding a sidecar or an init container means repeating them there: nothing is inherited from the container next door.
 
 ## Putting It Together
 
-Here's a Deployment with all four settings applied. This is a sensible, copy-pasteable baseline for a typical stateless web app:
+Here's a stateless web app with all five applied:
 
 ```yaml title="deployment.yaml"
 apiVersion: apps/v1
@@ -113,16 +133,19 @@ spec:
       labels:
         app: web
     spec:
-      securityContext:        # (1)!
+      securityContext:  # (1)!
         runAsNonRoot: true
         runAsUser: 1000
-        fsGroup: 1000         # (2)!
+        runAsGroup: 1000
+        fsGroup: 1000  # (2)!
+        seccompProfile:
+          type: RuntimeDefault
       containers:
         - name: web
-          image: nginxinc/nginx-unprivileged:1.27  # (3)!
+          image: nginxinc/nginx-unprivileged:1.29  # (3)!
           ports:
             - containerPort: 8080  # (4)!
-          securityContext:    # (5)!
+          securityContext:  # (5)!
             readOnlyRootFilesystem: true
             allowPrivilegeEscalation: false
             capabilities:
@@ -130,73 +153,88 @@ spec:
                 - ALL
           volumeMounts:
             - name: tmp
-              mountPath: /tmp   # (6)!
+              mountPath: /tmp  # (6)!
       volumes:
         - name: tmp
-          emptyDir: {}          # (7)!
+          emptyDir: {}  # (7)!
 ```
 
-1. Pod-level: every container runs as UID 1000, non-root
-2. `fsGroup` makes mounted volumes owned by group 1000 so the non-root user can write to them
-3. An image *built* to run unprivileged — note it listens on 8080, not 80
-4. Non-root users can't bind ports below 1024, so the app uses 8080
-5. Container-level hardening: read-only FS, no escalation, no capabilities
-6. The app still needs *somewhere* to write — we mount a writable temp dir
-7. `emptyDir` is an ephemeral scratch volume, wiped when the Pod restarts
+1. The Pod level: identity and the system-call filter, for every container.
+2. Volumes that support it are made writable by group 1000, so the non-root user can use them.
+3. A build of NGINX made to run without root. It keeps its temporary files and PID file in `/tmp`.
+4. A high port. The Service in front can still offer port 80 and send it to `targetPort: 8080`.
+5. The container level: the three fields that only exist here.
+6. The one place this container may write.
+7. Scratch space that lasts as long as the Pod. It survives a container restart, and goes when the Pod is deleted.
 
-:::success[Verify it (read-only, safe)]
-After deploying, confirm the container is actually running as you intended:
+As with any other manifest, this belongs in the config repository, and reaches the cluster the way the rest of your workloads do.
 
-```bash title="Check the running user"
+:::success[Check that it took effect]
+Ask the running container who it is and what it holds. This needs permission to use `kubectl exec`, and changes nothing:
+
+```bash title="Inside the container"
 kubectl exec deploy/web -- id
-# uid=1000 gid=0 groups=1000
+# uid=1000 gid=1000 groups=1000
+
+kubectl exec deploy/web -- grep -E 'CapEff|NoNewPrivs|Seccomp:' /proc/1/status
+# CapEff:     0000000000000000
+# NoNewPrivs: 1
+# Seccomp:    2
 ```
 
-`kubectl exec` and `kubectl get` are read-only here — you're inspecting, not changing anything.
+`CapEff` is the set of capabilities in effect: all zeros means none. `Seccomp: 2` means a filter is active.
 :::
 
-## Watch Out For
+## When It Breaks the App
 
-Hardening breaks apps that assumed they had root. These are the three you'll hit most:
+Hardening breaks apps that were relying on what you removed. The failure usually names the setting, and four cases cover most of them.
 
-:::warning[Common breakages]
-**"The app crashes with a permission error on startup."**
-It's trying to write to its root filesystem. Find what it writes (often `/tmp`, a cache, or a PID file) and mount an `emptyDir` volume there, as in the example above.
+| Symptom | Cause | Fix |
+| :--- | :--- | :--- |
+| `Read-only file system` or a permission error at startup | The app writes somewhere on its root filesystem: a cache, a PID file, a temporary directory | Mount an `emptyDir` at exactly that path |
+| `container has runAsNonRoot and image will run as root` | The image runs as root | Use an image built to run without root, or add a `USER` line to your own Dockerfile |
+| `image has non-numeric user (app), cannot verify user is non-root` | The image names its user, and the `kubelet` can't tell what number that is | Set `runAsUser` to the number, or use a number in `USER` |
+| `Permission denied` binding port 80 | Ports below 1024 can need a capability you dropped, depending on the container runtime's settings | Listen on a high port, and let the Service offer 80 |
 
-**"`runAsNonRoot: true` won't start — `container has runAsNonRoot and image will run as root`."**
-The *image* defaults to root. Either pick an image built to run unprivileged (like `nginx-unprivileged`), or set an explicit `runAsUser`, or rebuild the image with a `USER` instruction.
+The second and third stop the container before it starts, so its status is `CreateContainerConfigError`. `kubectl describe pod` shows the message under Events.
 
-**"My app needs to listen on port 80."**
-Non-root processes can't bind ports below 1024. Listen on a high port (8080) inside the container; your Service can still expose port 80 externally and route to `targetPort: 8080`.
+:::warning[Don't fix it by going back to root]
+Setting `runAsUser: 0`, or `privileged: true`, makes every row of that table go away. `privileged` also hands the container every capability, no system-call filter, and the node's devices, which is close to being root on the node. If a vendor's image insists on it, treat that as a finding about the image.
 :::
+
+## Why This Matters for Platform Work
+
+On a shared cluster, one team's compromised container sits on the same kernel as everyone else's. These settings are what keeps an incident in one Pod from becoming an incident on the node.
+
+They're also moving from advice to requirement. Kubernetes has a built-in check that rejects Pods without them, namespace by namespace, and four of the five are mandatory at its strictest level. [Meeting Pod Security Standards](/k8s/essentials/pod_security_standards/) covers it.
+
+There's a further step for workloads that need it. Setting `hostUsers: false` in the Pod spec gives the Pod its own range of user IDs, so that even root inside it is an unprivileged user on the node. It's a stable feature from Kubernetes 1.36, and depends on the node's kernel and runtime.
 
 ## Practice Exercises
 
-::::question[Exercise 1: Spot the risky Pod]{collapsed}
-A teammate's Pod spec has *no* `securityContext` at all. Without changing anything, what user is the container most likely running as, and how would you confirm it?
+::::question[Exercise 1: What did the intruder get?]{collapsed}
+Someone finds a way to run commands in a container whose spec has `runAsNonRoot: true`, `runAsUser: 1000`, and nothing else from this article. Which of the five moves are still open to them?
 
 :::tip[Solution]{collapsed}
-Without a `securityContext`, the container runs as whatever user the **image** specifies — and most base images default to **root (UID 0)**.
+Four of the five:
 
-Confirm it with a read-only command:
+- They can write wherever UID 1000 can write, including any directory the image left open, and run what they put there.
+- They can try set-user-ID programs in the image, because escalation is still allowed.
+- If one works, they become root with the runtime's default capabilities.
+- They can make any system call, unless the node applies a filter by default.
 
-```bash title="Check the user (read-only)"
-kubectl exec deploy/their-app -- id
-# uid=0(root) gid=0(root) groups=0(root)
-```
-
-Seeing `uid=0(root)` is the signal that this Pod should be hardened.
+Running as an ordinary user is the most valuable single setting, and it depends on the others to hold.
 :::
 
 ::::
 
-::::question[Exercise 2: Make a writable temp dir]{collapsed}
-You've set `readOnlyRootFilesystem: true` and now your app crashes because it writes session files to `/var/cache/app`. How do you fix it *without* removing the read-only filesystem?
+::::question[Exercise 2: Fix the crash without undoing the setting]{collapsed}
+After you set `readOnlyRootFilesystem: true`, an app fails with `open /var/cache/app/sessions.db: read-only file system`. Fix it, and keep the root filesystem read-only.
 
 :::tip[Solution]{collapsed}
-Mount a writable `emptyDir` volume at exactly that path. The root filesystem stays read-only; only the mounted path is writable.
+Mount a writable volume at that path only:
 
-```yaml title="Writable cache, read-only root"
+```yaml title="One writable path"
 spec:
   containers:
     - name: app
@@ -210,38 +248,55 @@ spec:
       emptyDir: {}
 ```
 
-**What you learned:** A read-only root filesystem doesn't mean *no* writes — it means you grant writable paths explicitly, one mount at a time.
+If the sessions must survive the Pod being replaced, an `emptyDir` is the wrong home for them. They belong in a database or on persistent storage.
+:::
+
+::::
+
+::::question[Exercise 3: Which container was missed?]{collapsed}
+A Pod sets all five settings on its `web` container. A reviewer says the Pod still isn't hardened. What should you look for?
+
+:::tip[Solution]{collapsed}
+Other containers. `readOnlyRootFilesystem`, `allowPrivilegeEscalation` and `capabilities` exist only at container level, so an init container or a sidecar without them runs with the defaults, in the same Pod, sharing its network and volumes. List them all:
+
+```bash title="Every container's settings"
+kubectl get pod web-7d4b9 -o jsonpath='{range .spec.initContainers[*]}{.name}: {.securityContext}{"\n"}{end}{range .spec.containers[*]}{.name}: {.securityContext}{"\n"}{end}'
+```
 :::
 
 ::::
 
 ## Quick Recap
 
-| Setting | What it does | Default (unsafe) |
+| Setting | What it takes away | Where it goes |
 | :--- | :--- | :--- |
-| `runAsNonRoot: true` | Refuses to run the container as root | Runs as image's user (often root) |
-| `runAsUser: 1000` | Sets the user ID explicitly | Image default |
-| `readOnlyRootFilesystem: true` | Blocks writes to the root filesystem | Writable |
-| `capabilities.drop: [ALL]` | Removes default Linux capabilities | A default set is granted |
-| `allowPrivilegeEscalation: false` | Prevents gaining more privileges | Allowed |
+| `runAsNonRoot`, `runAsUser`, `runAsGroup` | Being root | Pod or container |
+| `readOnlyRootFilesystem: true` | Writing tools or changing the app | Container only |
+| `allowPrivilegeEscalation: false` | Becoming root through a set-user-ID program | Container only |
+| `capabilities.drop: [ALL]` | Root's individual powers | Container only |
+| `seccompProfile: RuntimeDefault` | Rarely used system calls | Pod or container |
 
 ## What's Next?
 
-You've hardened *how* your container runs. Next in this section: **[Handling Secrets Safely](/k8s/essentials/handling_secrets/)** — making sure the credentials your app needs don't end up baked into the image or leaked in plaintext.
+The container now holds as little power as it can. It usually still holds something valuable, though: the credentials the app needs to do its job.
+
+**Next:** [Handling Secrets Safely](/k8s/essentials/handling_secrets/): where credentials escape from, and what to do when one does.
 
 ## Further Reading
 
 ### Official Documentation
 
-- [Configure a Security Context for a Pod or Container](https://kubernetes.io/docs/tasks/configure-pod-container/security-context/) - The canonical reference for every field
-- [Pod Security Standards](https://kubernetes.io/docs/concepts/security/pod-security-standards/) - The `baseline` and `restricted` profiles these settings satisfy
+- [Configure a Security Context for a Pod or Container](https://kubernetes.io/docs/tasks/configure-pod-container/security-context/) - Every field, with examples
+- [Restrict a Container's Syscalls with seccomp](https://kubernetes.io/docs/tutorials/security/seccomp/) - What the profiles do, and how to write one
+- [User Namespaces](https://kubernetes.io/docs/concepts/workloads/pods/user-namespaces/) - What `hostUsers: false` changes
 
 ### Deep Dives
 
-- [Linux Capabilities (capabilities(7))](https://man7.org/linux/man-pages/man7/capabilities.7.html) - What each capability actually grants
-- [NSA/CISA Kubernetes Hardening Guidance](https://www.cisa.gov/news-events/alerts/2022/03/15/updated-kubernetes-hardening-guidance) - The non-root, least-privilege rationale in context
+- [capabilities(7)](https://man7.org/linux/man-pages/man7/capabilities.7.html) - What each capability grants
+- [no_new_privs](https://docs.kernel.org/userspace-api/no_new_privs.html) - The kernel flag behind `allowPrivilegeEscalation`
 
 ### Related Articles
 
-- [Pods Deep Dive](/k8s/essentials/pods/) - The Pod spec that `securityContext` lives inside
-- [Essentials: Security Overview](security_overview.md) - The rest of the Security section
+- [Pods: What Actually Runs Your Application](/k8s/essentials/pods/) - The spec these fields live in
+- [Capabilities](/linux/efficiency/capabilities/) - Root's powers, one at a time
+- [Namespaces and cgroups](/linux/efficiency/namespaces_cgroups/) - What a container is to the kernel

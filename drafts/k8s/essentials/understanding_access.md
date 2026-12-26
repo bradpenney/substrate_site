@@ -1,289 +1,256 @@
 ---
-title: "Understanding Kubernetes Access: RBAC from Both Sides"
+title: "Kubernetes RBAC: Reading and Granting Access"
 heading: "Understanding Your Access"
-description: "Read a Forbidden error, check yourself with kubectl auth can-i, and author the Role, RoleBinding, and ServiceAccount that grant least-privilege access."
+description: "How Kubernetes decides what you may do: read a Forbidden error, check with kubectl auth can-i, and give a workload the few permissions it needs."
 date: ""
 level: Essentials
 ---
 
-:::tip[Part of [Essentials: Security](security_overview.md)]
-This is RBAC from **both sides** — understanding the access you've been given *and* authoring the access you grant others. Designing RBAC at cluster scale (aggregated ClusterRoles, least-privilege across many teams) is platform-engineering depth in the Mastery tier; the building blocks are here.
+On a shared cluster, sooner or later a command comes back like this:
+
+```text title="Refused"
+Error from server (Forbidden): pods is forbidden: User "dana" cannot list
+resource "pods" in API group "" in the namespace "payments"
+```
+
+Nothing is broken. The cluster checked whether Dana may do this, found no rule that says so, and refused. Kubernetes makes that check on every request, whether it comes from a person, a pipeline or a Pod, using **role-based access control (RBAC)**.
+
+Every RBAC rule answers one question: *who* may do *what*, *where*. The error above is that question with the answer "no", and granting access is writing the same sentence with the answer "yes". This article reads the sentence first, then writes one.
+
+:::info[What You'll Learn]
+By the end of this article, you'll understand:
+
+- **How to read a `Forbidden` error**, and ask for exactly what's missing
+- **`kubectl auth can-i`**: checking before you're refused
+- **Service accounts**: the identity your Pods use, and why it isn't yours
+- **How to write** a Role and a RoleBinding that grant only what's needed
+- **Permissions that are bigger than they look**
 :::
 
-Sooner or later, Kubernetes tells you **no**:
+## Who, What and Where
 
-```text
-Error from server (Forbidden): pods is forbidden: User "you" cannot
-list resource "pods" in API group "" in the namespace "payments"
+Three pieces make up a rule, and each is its own part of the picture:
+
+<figure>
+<img src="/images/k8s/understanding_access/who_what_where.svg" alt="How a RoleBinding joins two things. On the left, who: a subject, which is a user, a group or a service account. On the right, what: a Role listing verbs on resources, here get, list and watch on pods. In the middle the RoleBinding joins them. All of it sits inside one namespace, payments, which is where. Underneath: no binding means no access." loading="lazy">
+<figcaption>Neither side does anything alone. A Role nobody is bound to grants nothing.</figcaption>
+</figure>
+
+- A **Role** says *what*: a list of verbs (`get`, `list`, `create`, `delete`) on resources (`pods`, `services`, `secrets`).
+- A **subject** says *who*: a user, a group, or a service account.
+- A **RoleBinding** joins the two, inside one namespace, which is *where*.
+
+Two properties explain most of how RBAC behaves. It's an **allow-list**: anything not granted is refused. And it only adds: no rule can say "except". If two bindings apply to you, you get everything in both, and the only way to take something away is to stop granting it.
+
+Some things don't live in a namespace, such as nodes and namespaces themselves. For those, and for access that should cover every namespace, there are cluster-wide versions: **ClusterRole** and **ClusterRoleBinding**. A RoleBinding can also point at a ClusterRole. That grants its rules in the one namespace, and lets a team write a set of permissions once and reuse it.
+
+## Reading the Refusal
+
+The message contains the whole sentence. Taken apart, Dana's says:
+
+| Part | In the message | Meaning |
+| :--- | :--- | :--- |
+| **Who** | `User "dana"` | The identity the cluster saw, which may not be the one you expected |
+| **What** | `list` ... `"pods"` | The verb and the resource |
+| **API group** | `""` | The core group: Pods, Services, Secrets, ConfigMaps. Deployments are in `apps` |
+| **Where** | `"payments"` | The namespace |
+
+Check the first and last before asking for anything. A wrong context or a missing `-n` produces the same error as missing permission, and only you can fix those. This shows who the cluster thinks you are:
+
+```bash title="Which identity am I using? (read-only)"
+kubectl auth whoami
+# ATTRIBUTE   VALUE
+# Username    dana
+# Groups      [payments-dev system:authenticated]
 ```
 
-It's not a bug and nothing broke. Kubernetes uses **RBAC** (Role-Based Access Control) to decide who can do what, and someone scoped that access deliberately. There are two skills here, and on a shared cluster you need both: **reading** the access you have so you can work and ask precisely when blocked, and **writing** the Role and binding that grant a workload or teammate exactly what they need — no more.
+If the identity and namespace are right, you have a precise request: "Please grant `payments-dev` the `list` verb on `pods` in `payments`." It can be approved as written. "I need more access" can't.
 
-## What You'll Learn
+## Checking Before You're Refused
 
-- How to read a `Forbidden` error and check yourself with `kubectl auth can-i`
-- What a ServiceAccount is and why your Pods have permissions of their own
-- **The operator side:** authoring a Role, RoleBinding, and ServiceAccount for least-privilege access
-- What to ask for (or grant) when more access is genuinely needed
+`kubectl auth can-i` asks the same question without attempting the action:
 
-## The RBAC Mental Model (User's View)
+```bash title="Ask first (read-only)"
+kubectl auth can-i create deployments -n payments
+# yes
 
-You don't need to design RBAC to understand your place in it. Four pieces:
+kubectl auth can-i get secrets -n payments
+# no
 
-```mermaid
-flowchart LR
-    Subject["You / your ServiceAccount<br/>(the subject)"]
-    Binding["RoleBinding<br/>(connects subject to role)"]
-    Role["Role<br/>(verbs on resources)"]
-    Result["Allowed actions<br/>in a namespace"]
-
-    Subject --> Binding
-    Role --> Binding
-    Binding --> Result
-
-    style Subject fill:#2f855a,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style Binding fill:#4a5568,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style Role fill:#2d3748,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style Result fill:#1a202c,stroke:#cbd5e0,stroke-width:2px,color:#fff
+kubectl auth can-i --list -n payments  # (1)!
 ```
 
-- A **Role** is a list of allowed **verbs** (`get`, `list`, `create`, `delete`…) on **resources** (`pods`, `services`…) within one namespace.
-- A **RoleBinding** grants a Role to a **subject** — you, a group, or a ServiceAccount.
-- If no binding grants the verb you're attempting, the answer is `Forbidden`. RBAC is deny-by-default: you can do only what was explicitly allowed.
+1. Everything you may do in that namespace. The list starts with a few entries that every signed-in user has.
 
-:::note[Namespace-scoped vs cluster-wide]
-A `Role` + `RoleBinding` applies in **one namespace** — the usual case for developers. A `ClusterRole` + `ClusterRoleBinding` applies cluster-wide. If you can `list pods` in `dev` but not in `payments`, you're seeing namespace-scoped access at work.
-:::
+It exits with an error status when the answer is no, so a pipeline can check its own permissions and stop before it's half finished.
 
-## Reading a Forbidden Error
+## Your Pods Have Their Own Identity
 
-Every `Forbidden` message names exactly what failed. Pull it apart:
+You reach the cluster as a user. A Pod reaches it as a **service account**, and what you may do has no bearing on what your Pod may do.
 
-```text title="Anatomy of a Forbidden error"
-User "you" cannot list resource "pods" in API group "" in the namespace "payments"
-      └─ subject     └ verb └─ resource              └─ namespace
-```
+Every namespace has a service account called `default`, and a Pod that doesn't name one gets it. Kubernetes then places a token for that identity in the container, under `/var/run/secrets/kubernetes.io/serviceaccount/`. The token is short-lived and renewed automatically. Whoever gets into the container can use it.
 
-That tells you precisely what to request: "Please grant me `list pods` in the `payments` namespace." Specific requests get approved faster than "I need more access."
+`default` can do almost nothing until someone grants it something. That's the trap: binding a Role to `default` fixes one app and quietly gives the same access to every other Pod in the namespace that didn't name a service account. So:
 
-## Check Before You Hit the Wall
+- **The app never calls the Kubernetes API** (most don't): set `automountServiceAccountToken: false` in the Pod spec, and there's no token to steal.
+- **The app does call it:** give it a service account of its own.
 
-`kubectl auth can-i` answers the question *without* attempting the action — it's completely read-only and safe to run anywhere.
+## Granting Access
 
-:::grid
+Now to write the sentence. A dashboard needs to show the Pods in `payments` and their logs. *Who* is the dashboard, *what* is reading Pods and logs, *where* is `payments`:
 
-- **Ask about one action**
-
-  **Why it matters:** Confirm you can do something before you build a workflow around it.
-
-  ```bash title="Can I do X? (read-only)"
-  kubectl auth can-i create deployments
-  # yes
-
-  kubectl auth can-i delete nodes
-  # no
-  ```
-
-- **List everything you can do**
-
-  **Why it matters:** Get the full picture of your access in a namespace at a glance.
-
-  ```bash title="Everything I can do here"
-  kubectl auth can-i --list -n payments
-  # Resources    Verbs
-  # pods         [get list watch]
-  # pods/log     [get]
-  ```
-
-- **Check a specific namespace**
-
-  **Why it matters:** Your access often differs per namespace — verify the one you care about.
-
-  ```bash title="Scoped to a namespace"
-  kubectl auth can-i get secrets -n payments
-  # no
-  ```
-
-:::
-
-## Your Pods Have Access Too: ServiceAccounts
-
-You authenticate as a *user*. But the Pods you deploy authenticate as a **ServiceAccount** — an in-cluster identity with its own RBAC. Every Pod gets one (the namespace's `default` ServiceAccount if you don't specify), and its token is mounted into the container automatically.
-
-```yaml title="Run a Pod as a specific ServiceAccount"
-spec:
-  serviceAccountName: app-sa  # (1)!
-  containers:
-    - name: app
-      image: myapp:1.4
-```
-
-1. The Pod (and anything it does against the Kubernetes API) acts with `app-sa`'s permissions
-
-:::warning[The default ServiceAccount and least privilege]
-If your app doesn't talk to the Kubernetes API at all, it doesn't need API access. Mounting a token it never uses is needless exposure. You can opt out:
-
-```yaml title="Don't mount a token you won't use"
-spec:
-  automountServiceAccountToken: false
-```
-
-If your app *does* call the API, it needs a dedicated ServiceAccount with only the verbs it needs — not the broad `default`. The next section is how that gets authored.
-:::
-
-## From the Other Side: Granting Access
-
-When you own a namespace, you're the one writing the RBAC, not just living under it. The least-privilege pattern is three objects, all declarative and committed to Git like any other manifest:
-
-```mermaid
-flowchart LR
-    SA["ServiceAccount<br/>app-sa (the identity)"]
-    RB["RoleBinding<br/>(connects identity to role)"]
-    R["Role<br/>(verbs on resources)"]
-    SA --> RB
-    R --> RB
-
-    style SA fill:#2f855a,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style RB fill:#4a5568,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style R fill:#2d3748,stroke:#cbd5e0,stroke-width:2px,color:#fff
-```
-
-Say a workload needs to *read* Pods in its namespace (and nothing else):
-
-```yaml title="rbac.yaml"
+```yaml title="dashboard-access.yaml"
 apiVersion: v1
 kind: ServiceAccount
 metadata:
-  name: pod-reader-sa        # (1)!
+  name: dashboard  # (1)!
   namespace: payments
 ---
 apiVersion: rbac.authorization.k8s.io/v1
 kind: Role
 metadata:
   name: pod-reader
-  namespace: payments        # (2)!
+  namespace: payments  # (2)!
 rules:
-  - apiGroups: [""]          # (3)!
-    resources: ["pods", "pods/log"]
-    verbs: ["get", "list", "watch"]   # (4)!
+  - apiGroups: [""]  # (3)!
+    resources: ["pods", "pods/log"]  # (4)!
+    verbs: ["get", "list", "watch"]  # (5)!
 ---
 apiVersion: rbac.authorization.k8s.io/v1
 kind: RoleBinding
 metadata:
-  name: pod-reader-binding
+  name: dashboard-reads-pods
   namespace: payments
 subjects:
-  - kind: ServiceAccount     # (5)!
-    name: pod-reader-sa
+  - kind: ServiceAccount
+    name: dashboard
     namespace: payments
-roleRef:
-  kind: Role                 # (6)!
-  name: pod-reader
+roleRef:  # (6)!
   apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: pod-reader
 ```
 
-1. The identity the Pod will run as (`serviceAccountName: pod-reader-sa` in the Pod spec).
-2. A `Role` is namespace-scoped — these grants apply only in `payments`.
-3. `""` is the core API group (Pods, Services, ConfigMaps live here).
-4. Read verbs only — no `create`, `update`, or `delete`. This is the whole point: name exactly what's needed.
-5. The binding's *subject* can be a ServiceAccount (as here), a user, or a group.
-6. `roleRef` wires the binding to the Role above. A `RoleBinding` can also reference a `ClusterRole` to reuse a common permission set within one namespace.
+1. An identity for this app alone. The Pod uses it by setting `serviceAccountName: dashboard`.
+2. A Role applies only in its own namespace.
+3. The core group, written as an empty string. For Deployments it would be `apps`.
+4. Logs are a separate resource, `pods/log`. Being allowed to read Pods doesn't include them.
+5. The three verbs that make up reading. Nothing here can change anything.
+6. This can't be edited later. To point a binding at another Role, you delete it and create a new one.
 
-```bash title="Apply and verify the grant (⚠️ creates RBAC objects)"
-kubectl apply -f rbac.yaml
+This goes in the config repository with the app's other manifests. That gives every permission in the cluster an author, a reviewer and a date.
 
-kubectl auth can-i list pods \
-  --as=system:serviceaccount:payments:pod-reader-sa -n payments  # (1)!
+Once it's applied, check it from the other side, including something that should be refused:
+
+```bash title="Ask on the service account's behalf (read-only)"
+kubectl auth can-i list pods -n payments \
+  --as=system:serviceaccount:payments:dashboard  # (1)!
 # yes
-kubectl auth can-i delete pods \
-  --as=system:serviceaccount:payments:pod-reader-sa -n payments
+
+kubectl auth can-i delete pods -n payments \
+  --as=system:serviceaccount:payments:dashboard
 # no
 ```
 
-1. Confirm the ServiceAccount got exactly what you intended — no more.
+1. `--as` needs permission to impersonate, which administrators have and most people don't. If you're refused here, ask whoever runs the cluster to check.
 
-:::note[Where Essentials stops]
-A single Role + RoleBinding + ServiceAccount is Essentials. The moment you're reaching for `ClusterRole` aggregation, granting cross-namespace access, or designing a permission model for many teams, you're in Mastery territory. Two guardrails that apply even here: **never bind `cluster-admin`** to a workload or a routine user, and **avoid wildcards** (`verbs: ["*"]`, `resources: ["*"]`) — they quietly grant far more than anyone audits for.
+For people rather than apps, look at the built-in ClusterRoles before writing your own. `view` reads most things in a namespace and leaves out Secrets, `edit` changes them, and `admin` also manages access. Bind them to groups rather than to individuals, so that joining or leaving a team is a change in one place.
+
+## Permissions That Are Bigger Than They Look
+
+A few grants give away much more than their names suggest. These deserve a second reviewer:
+
+| Grant | What it really allows |
+| :--- | :--- |
+| `create` on Pods, Deployments or Jobs | Running a Pod as **any** service account in the namespace, and mounting any Secret in it |
+| `list` or `watch` on Secrets | Reading every value: a list returns the contents, not just the names |
+| `create` on `pods/exec` | A shell in any Pod there, with whatever that Pod can reach |
+| `bind`, `escalate` or `impersonate` | Giving yourself permissions you were never granted |
+| `*` in verbs or resources | Everything that exists today, and everything installed later |
+| `cluster-admin` | All of it, everywhere |
+
+The first row is why a namespace is the real boundary. Two apps that must not read each other's credentials belong in different namespaces, however carefully the Roles inside one are written.
+
+:::danger[Never give a workload `cluster-admin`]
+It's a common line in install instructions, because it makes every permission error disappear. It also means that a flaw in that one app hands over the whole cluster. If a tool asks for it, look for the list of what it really uses; if there isn't one, start from nothing and add what the errors name.
 :::
 
-## What to Do When You're Blocked (or Asked to Unblock Someone)
+## Why This Matters for Platform Work
 
-1. **Read the error** — note the verb, resource, and namespace.
-2. **Confirm with `kubectl auth can-i`** — make sure it's RBAC, not a typo or wrong context.
-3. **Ask specifically** — "Grant `<verb> <resource>` in `<namespace>`," not "I need admin."
-4. **Prefer the smallest grant** — narrow access is easier to approve and safer for everyone.
+Access tends to grow. Each grant is made to unblock somebody, and nobody is ever blocked by having too much, so nobody asks for it to be removed. Keeping the rules in Git gives you something to review: a list of who can do what, with the reason in the commit that added it.
 
-And from the other chair, when *you're* the one granting it: add only the verb/resource that was asked for to the relevant Role (or write a new narrowly-scoped one), `kubectl apply`, and verify with `kubectl auth can-i --as=...` that you granted that and nothing extra. Resist the "just give them edit" shortcut — every over-grant is something a future audit has to unwind.
+When you're the one being asked, grant the verb and the resource in the request, and nothing next to them. "Just give them `edit`" saves five minutes, and becomes the reason a stolen laptop can change production.
 
 ## Practice Exercises
 
-::::question[Exercise 1: Decode the denial]{collapsed}
-You run a deploy and get:
+::::question[Exercise 1: Write the request]{collapsed}
+A pipeline fails with this. What exactly do you ask for?
 
 ```text
-Error from server (Forbidden): secrets is forbidden: User "dev-ci"
-cannot create resource "secrets" in API group "" in the namespace "staging"
+Error from server (Forbidden): deployments.apps "web" is forbidden: User
+"system:serviceaccount:ci:deployer" cannot patch resource "deployments"
+in API group "apps" in the namespace "staging"
 ```
 
-What exactly would you ask your platform team for?
-
 :::tip[Solution]{collapsed}
-Read the components: subject `dev-ci`, verb `create`, resource `secrets`, namespace `staging`.
+"Please allow the service account `deployer` in namespace `ci` to `patch` `deployments` (API group `apps`) in the namespace `staging`."
 
-The precise request is: **"Please grant `dev-ci` the `create` verb on `secrets` in the `staging` namespace."**
+The service account and the target are in different namespaces. That works: the Role and RoleBinding go in `staging`, where the access applies, and the binding's subject names `ci` as the service account's namespace.
 
-That's far more actionable (and more likely to be approved quickly) than "dev-ci needs more permissions." Specific, least-privilege requests are the norm.
+There's a better question behind it. A pipeline that can change Deployments is a credential worth stealing. In a GitOps setup the pipeline publishes an artifact, the cluster pulls it, and `deployer` needs no access at all.
 :::
 
 ::::
 
-::::question[Exercise 2: Will this Pod be able to list Pods?]{collapsed}
-Your app calls the Kubernetes API to list Pods in its namespace. You deploy it without setting `serviceAccountName`. Will it work?
+::::question[Exercise 2: It works for me]{collapsed}
+An app lists Pods in its own namespace. You can run `kubectl get pods` there. The app gets `Forbidden`. Why, and what's the fix?
 
 :::tip[Solution]{collapsed}
-**Only if the namespace's `default` ServiceAccount has been granted `list pods`** — and by default it usually has *no* extra permissions.
+The app isn't you. Its Pod has no `serviceAccountName`, so it runs as `default`, which hasn't been granted anything. The error names the identity: `system:serviceaccount:payments:default`.
 
-Check what the Pod's identity can do:
+Create a service account for the app, bind it to a Role with `list` on `pods`, and set `serviceAccountName` in the Pod spec. Don't bind the Role to `default`: every other Pod in the namespace would get it too.
+:::
 
-```bash
-kubectl auth can-i list pods \
-  --as=system:serviceaccount:myns:default -n myns
-# no
-```
+::::
 
-The fix is to request a dedicated ServiceAccount bound to a Role that allows `list pods`, then set `serviceAccountName` on the Pod.
+::::question[Exercise 3: Who can read this Secret?]{collapsed}
+In `payments`, only the group `payments-leads` has `get` on Secrets. The group `payments-dev` has `create` on Deployments and nothing on Secrets. Can a developer read the database password?
 
-**What you learned:** Pods don't inherit *your* permissions — they act as a ServiceAccount with its own (usually minimal) access.
+:::tip[Solution]{collapsed}
+Yes. They can create a Deployment whose Pod mounts the Secret and prints it, or runs as a service account that may read it. If they can also read logs, they have the password.
+
+A Role can't fix this from inside the namespace. Your options are to keep that credential in a namespace where developers can't create workloads, or to accept that whoever deploys an app can read its credentials, and make those credentials narrow.
 :::
 
 ::::
 
 ## Quick Recap
 
-| Question | Command (read-only) |
+| Question | Answer |
 | :--- | :--- |
-| Can I do this action? | `kubectl auth can-i <verb> <resource>` |
-| Everything I can do here? | `kubectl auth can-i --list -n <ns>` |
-| Can a ServiceAccount do it? | `kubectl auth can-i <verb> <resource> --as=system:serviceaccount:<ns>:<sa>` |
-| Why was I denied? | Read the `Forbidden` error: subject · verb · resource · namespace |
+| **What's a rule?** | Who may do what, where: a subject and a Role, joined by a RoleBinding, in a namespace |
+| **What's the default?** | Refused. RBAC only ever adds |
+| **Why was I refused?** | The error names all of it. Check identity and namespace first |
+| **Can I do this?** | `kubectl auth can-i <verb> <resource> -n <namespace>` |
+| **Who is my Pod?** | Its service account: `default`, unless you name another |
+| **What should I grant?** | The verb and resource in the request, to an identity used for nothing else |
 
 ## What's Next?
 
-You understand how the container runs, how its secrets are handled, and what your account can do. The last piece ties it together: **[Meeting Pod Security Standards](/k8s/essentials/pod_security_standards/)** — the cluster-wide rules that may *require* the hardening you learned in this section.
+RBAC decides whether you may create a Pod. It has no opinion on what's in it: a Pod that runs as root with every privilege gets through as easily as a hardened one.
+
+**Next:** [Meeting Pod Security Standards](/k8s/essentials/pod_security_standards/): the check that looks inside.
 
 ## Further Reading
 
 ### Official Documentation
 
-- [Using RBAC Authorization](https://kubernetes.io/docs/reference/access-authn-authz/rbac/) - The full RBAC reference
-- [Checking API Access (`kubectl auth can-i`)](https://kubernetes.io/docs/reference/access-authn-authz/authorization/#checking-api-access) - The read-only access-check tool
-- [Configure Service Accounts for Pods](https://kubernetes.io/docs/tasks/configure-pod-container/configure-service-account/) - ServiceAccounts and token mounting
-
-### Deep Dives
-
-- [Kubernetes RBAC Good Practices](https://kubernetes.io/docs/concepts/security/rbac-good-practices/) - Why least privilege matters, from the cluster's side
+- [Using RBAC Authorization](https://kubernetes.io/docs/reference/access-authn-authz/rbac/) - The full reference, with the built-in roles
+- [RBAC Good Practices](https://kubernetes.io/docs/concepts/security/rbac-good-practices/) - More on the permissions that escalate
+- [Configure Service Accounts for Pods](https://kubernetes.io/docs/tasks/configure-pod-container/configure-service-account/) - Tokens, and opting out of them
 
 ### Related Articles
 
-- [Securing Your Containers](/k8s/essentials/security_context/) - Hardening the container itself
-- [Handling Secrets Safely](/k8s/essentials/handling_secrets/) - Protecting the credentials your access grants you
+- [Handling Secrets Safely](/k8s/essentials/handling_secrets/) - What's at stake when too many people can read them
+- [Namespaces](/k8s/essentials/namespaces/) - The boundary that Roles work within
+- [Authentication vs Authorization](/cs/efficiency/web/authentication_vs_authorization/) - The two questions, and why RBAC only answers the second
