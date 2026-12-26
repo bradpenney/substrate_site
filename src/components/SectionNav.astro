@@ -1,0 +1,19 @@
+---
+import StackMark from './StackMark.astro';
+import { SECTIONS, articles, url } from '../data/structure';
+interface Props { section: string; current: string }
+const { section, current } = Astro.props;
+const s = SECTIONS[section];
+---
+<nav class="section-nav" aria-label={`${s.name} contents`}>
+  <p class="nav-section"><StackMark current={section} size={22} /><a href={`/${section}/`}>{s.name}</a></p>
+  {s.topics.map((t) => {
+    const list = articles(section, t);
+    return (
+      <details open={list.some((a) => a.id === current) || undefined}>
+        <summary>{t.name}</summary>
+        <ol>{list.map((a) => <li><a href={url(a)} aria-current={a.id === current ? 'page' : undefined}>{a.data.heading}</a></li>)}</ol>
+      </details>
+    );
+  })}
+</nav>

@@ -1,0 +1,33 @@
+---
+// A section as a core sample: its topics are bands, in reading order from the surface down.
+import Base from '../../layouts/Base.astro';
+import StackMark from '../../components/StackMark.astro';
+import { START } from '../../data/routes';
+import { SECTIONS, articles, levels, url } from '../../data/structure';
+export const getStaticPaths = () => Object.keys(SECTIONS).map((section) => ({ params: { section } }));
+const { section } = Astro.params;
+const s = SECTIONS[section];
+---
+<Base title={s.name} description={s.blurb} section={section}>
+  <div class="section-page">
+    <header class="page-head">
+      <h1><StackMark current={section} size={44} />{s.name}</h1>
+      <p class="lede">{s.blurb}</p>
+      {START.some((d) => d.key === section) && <p class="begin">New to {s.name}? <a href={`/start/#${section}`}>Start at Day One</a>.</p>}
+    </header>
+    <ol class="core">
+      {s.topics.map((t, i) => {
+        const list = articles(section, t);
+        return (
+          <li style={`--depth: ${s.topics.length > 1 ? i / (s.topics.length - 1) : 0}`}>
+            <a href={`/${section}/${t.slug}/`}>
+              <span class="core-n">{i + 1}</span>
+              <span class="core-main"><strong>{t.name}</strong><span>{t.about}</span></span>
+              <span class="core-meta"><span>{list.length} {list.length === 1 ? 'article' : 'articles'}</span><span>{levels(list)}</span><span class="tally" data-pages={list.map(url).join(' ')} data-unread=""></span></span>
+            </a>
+          </li>
+        );
+      })}
+    </ol>
+  </div>
+</Base>

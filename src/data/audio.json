@@ -1,0 +1,130 @@
+{
+ "/c/hello_world/": {
+  "hash": "7d118f78a5af1981",
+  "source": "fc0386c0fc71bec3",
+  "voice": "bm_george",
+  "seconds": 260,
+  "bytes": 2077742,
+  "title": "Hello World"
+ },
+ "/containers/day_one/app/build_and_run/": {
+  "hash": "da7a698d8a08b075",
+  "source": "b262df2cc276bbd3",
+  "voice": "bm_george",
+  "seconds": 591,
+  "bytes": 4725442,
+  "title": "Building and Running Your Image"
+ },
+ "/containers/day_one/app/debugging/": {
+  "hash": "2ea77aece4e122b1",
+  "source": "f9191d92692f3cc8",
+  "voice": "bm_george",
+  "seconds": 586,
+  "bytes": 4684746,
+  "title": "Debugging a Container That Won't Behave"
+ },
+ "/containers/day_one/app/first_dockerfile/": {
+  "hash": "a8c18e73a1412f08",
+  "source": "2521ff991f0b3884",
+  "voice": "bm_george",
+  "seconds": 613,
+  "bytes": 4903424,
+  "title": "Writing Your First Dockerfile"
+ },
+ "/containers/day_one/app/sharing_with_your_team/": {
+  "hash": "fc4f06cb88d3df7b",
+  "source": "e40c2c488a39b353",
+  "voice": "bm_george",
+  "seconds": 441,
+  "bytes": 3529084,
+  "title": "Sharing It With Your Team"
+ },
+ "/containers/day_one/getting_docker_running/": {
+  "hash": "077e3dffbe52744a",
+  "source": "15b536f2d6a5f288",
+  "voice": "bm_george",
+  "seconds": 326,
+  "bytes": 2607305,
+  "title": "Getting Docker Running on Your Machine"
+ },
+ "/containers/day_one/monolith/finding_the_seams/": {
+  "hash": "dd85ea2e799bbd67",
+  "source": "19487dcb9fd7a6ea",
+  "voice": "bm_george",
+  "seconds": 454,
+  "bytes": 3636433,
+  "title": "Finding the Seams: How to Scope a Microservice"
+ },
+ "/containers/day_one/monolith/first_slice/": {
+  "hash": "0a8e55ade1ab0c68",
+  "source": "81de32db0e493b75",
+  "voice": "bm_george",
+  "seconds": 425,
+  "bytes": 3402561,
+  "title": "Containerizing the First Slice"
+ },
+ "/containers/day_one/monolith/living_with_partial_migration/": {
+  "hash": "15336ae43dd5368d",
+  "source": "e29436020f624bef",
+  "voice": "bm_george",
+  "seconds": 370,
+  "bytes": 2963458,
+  "title": "Living With a Partial Migration"
+ },
+ "/containers/day_one/monolith/why_it_has_to_move/": {
+  "hash": "4cf5c123c777a2b8",
+  "source": "27a7d84ef88e2361",
+  "voice": "bm_george",
+  "seconds": 308,
+  "bytes": 2462335,
+  "title": "Why the Monolith Has to Move"
+ },
+ "/containers/day_one/what_is_a_container/": {
+  "hash": "4404acad2b6b718e",
+  "source": "22b6e24604036806",
+  "voice": "bm_george",
+  "seconds": 355,
+  "bytes": 2838463,
+  "title": "What Is a Container, Really?"
+ },
+ "/cs/efficiency/compilers_vs_interpreters/": {
+  "hash": "3f18536d14ebbca0",
+  "source": "49d7ef70a665ae4a",
+  "voice": "bm_george",
+  "seconds": 1158,
+  "bytes": 9263774,
+  "title": "Compilers vs. Interpreters: How Your Code Becomes Execution"
+ },
+ "/cs/efficiency/computational_thinking/": {
+  "hash": "128711726dbc99f2",
+  "source": "bccc0351a9280d6b",
+  "voice": "bm_george",
+  "seconds": 1207,
+  "bytes": 9653881,
+  "title": "Computational Thinking"
+ },
+ "/cs/efficiency/finite_state_machines/": {
+  "hash": "034c3e71af314765",
+  "source": "a11a44e89b13ba9f",
+  "voice": "bm_george",
+  "seconds": 1376,
+  "bytes": 11011327,
+  "title": "Finite State Machines (FSMs)"
+ },
+ "/cs/efficiency/how_parsers_work/": {
+  "hash": "009719383ca5c09e",
+  "source": "13d29c09b61d40f1",
+  "voice": "bm_george",
+  "seconds": 1606,
+  "bytes": 12850675,
+  "title": "How Parsers Work"
+ },
+ "/k8s/essentials/pod_failure_states/": {
+  "hash": "40e62488d2522da6",
+  "source": "e1eb445fd3c8561c",
+  "voice": "bm_george",
+  "seconds": 675,
+  "bytes": 5399938,
+  "title": "\"Diagnosing Pod Failure States\""
+ }
+}

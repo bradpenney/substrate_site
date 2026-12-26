@@ -1,0 +1,43 @@
+---
+// A PACE ladder: four ways to do one thing, each used when the one above it has failed. Pressing a rung
+// fails it, and the next one down takes over. Below the last rung is your training.
+import type { Ladder } from '../data/structure';
+interface Props { ladder: Ladder; hero?: boolean }
+import { PREVIEW } from '../data/mode';
+const { ladder, hero } = Astro.props;
+if (ladder.draft && !PREVIEW) throw new Error(`draft PACE ladder in a real build: ${ladder.goal}`);
+const NAMES = ['Primary', 'Alternate', 'Contingency', 'Emergency'];
+const inline = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;')
+  .replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2">$1</a>');
+---
+<section class:list={['pace', hero && 'pace-hero']} aria-label={`PACE ladder: ${ladder.goal}`}>
+  <p class="pace-goal">{ladder.goal}{ladder.draft && <span class="draft">Draft</span>}</p>
+  <ol>
+    {ladder.rungs.map((r, i) => (
+      <li style={`--i: ${i}`} class={i === 0 ? 'in-use' : undefined}>
+        <div class="rung-head"><strong>{NAMES[i]}</strong><button type="button" aria-pressed="false" aria-label={`Fail ${NAMES[i]}`}>Fail it</button></div>
+        <p set:html={inline(r)} />
+      </li>
+    ))}
+  </ol>
+  <p class="pace-line" aria-live="polite">Underneath: what you practised before today.</p>
+</section>
+<script>
+  document.querySelectorAll<HTMLElement>('.pace').forEach((box) => {
+    const rungs = [...box.querySelectorAll('li')];
+    const line = box.querySelector('.pace-line')!;
+    const rest = line.textContent!;
+    rungs.forEach((li) => {
+      const b = li.querySelector('button')!;
+      b.addEventListener('click', () => {
+        const failed = li.classList.toggle('failed');
+        b.textContent = failed ? 'Restore' : 'Fail it';
+        b.setAttribute('aria-pressed', String(failed));
+        const next = rungs.find((r) => !r.classList.contains('failed'));
+        rungs.forEach((r) => r.classList.toggle('in-use', r === next));
+        box.classList.toggle('at-bottom', !next);
+        line.textContent = !next ? 'Nothing left but your training. This is the level you fall to.' : rungs.indexOf(next) ? `Now using ${next.querySelector('strong')!.textContent}.` : rest;
+      });
+    });
+  });
+</script>

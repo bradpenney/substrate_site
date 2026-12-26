@@ -1,0 +1,29 @@
+// Cloudflare Workers static assets: the built site, served as files.
+// Cloudflare's Git integration runs `npm run build` and deploys dist/.
+//
+// worker/index.js runs first for /api/* only (the reading log and the narration, worker/README.md),
+// behind a Cloudflare Access application on substrate.bradpenney.io/api. None of these values is a secret.
+// While any value below still says TODO, the build leaves sign-in, the log and the player out (src/data/mode.ts).
+{
+  "name": "substrate",
+  "compatibility_date": "2026-12-22",
+  "main": "worker/index.js",
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "not_found_handling": "404-page",
+    "html_handling": "force-trailing-slash",
+    "run_worker_first": ["/api/*"]
+  },
+  "d1_databases": [
+    { "binding": "DB", "database_name": "substrate-log", "database_id": "TODO" }
+  ],
+  // narration MP3s, uploaded by audio/render.py; private, served only through /api/audio/
+  "r2_buckets": [
+    { "binding": "AUDIO", "bucket_name": "substrate-audio" }
+  ],
+  "vars": {
+    "ACCESS_TEAM": "bradpenney.cloudflareaccess.com",
+    "ACCESS_AUD": "TODO"
+  }
+}

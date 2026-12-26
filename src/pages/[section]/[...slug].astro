@@ -1,0 +1,64 @@
+---
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Listen from '../../components/Listen.astro';
+import { SIGNIN } from '../../data/mode';
+import Enhance from '../../components/Enhance.astro';
+import SectionNav from '../../components/SectionNav.astro';
+import { slugify } from '../../plugins/rehype-slugs.mjs';
+import { pathwaysOf } from '../../data/routes';
+import { PLACES, SECTIONS, url } from '../../data/structure';
+
+export function getStaticPaths() {
+  return PLACES.map((place) => {
+    const [section, ...rest] = place.article.id.split('/'); // the address keeps the old site's name and path
+    return { params: { section, slug: rest.join('/') }, props: { place } };
+  });
+}
+const { place } = Astro.props;
+const { section, topic, article } = place;
+const { Content, headings } = await render(article);
+const contents = headings.filter((h) => h.depth === 2);
+const s = SECTIONS[section];
+const ways = pathwaysOf(article);
+---
+<Base title={article.data.title} description={article.data.description} section={section}>
+  <div class="article-grid">
+    <aside class="article-nav"><SectionNav section={section} current={article.id} /></aside>
+    <article data-pagefind-body>
+      <header class="article-head">
+        <p class="trail">
+          <a href={`/${section}/`}>{s.name}</a><span aria-hidden="true">/</span><a href={`/${section}/${topic.slug}/`}>{topic.name}</a>
+          <span class="pos">{place.position} of {place.total}</span>
+          <span class="level">{article.data.level}</span>
+        </p>
+        <h1 id={slugify(article.data.heading)}>{article.data.heading}</h1>
+      </header>
+      {SIGNIN && <Listen section={section} article={article} />}
+      <details class="contents-fold" data-pagefind-ignore>
+        <summary>On this page</summary>
+        <ol>{contents.map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}</ol>
+      </details>
+      <div class="prose"><Content /></div>
+      {SIGNIN && <div class="logbook-mark" data-pagefind-ignore>
+        <a class="logbook-mark-signin" href={`/api/login?next=${url(article)}`}>Sign in to mark as read</a>
+        <button type="button" hidden aria-pressed="false">Mark as read</button>
+        <p class="logbook-when">Keeps a list of what you've read, the same on every device.</p>
+      </div>}
+      <nav class="pager" aria-label="Reading order" data-pagefind-ignore>
+        {place.prev && <a class="pager-prev" href={url(place.prev)}><span>Previous</span>{place.prev.data.heading}</a>}
+        {place.next && <a class="pager-next" href={url(place.next)}><span>Next in {topic.name}</span>{place.next.data.heading}</a>}
+        {place.nextTopic && <a class="pager-next" href={`/${section}/${place.nextTopic.slug}/`}><span>Next topic</span>{place.nextTopic.name}</a>}
+      </nav>
+      {ways.map(({ p, i, prev, next }) => (
+        <p class="on-way" data-pagefind-ignore>Stop {i + 1} of {p.steps.length} on the pathway <a href={`/pathways/${p.slug}/`}>{p.title}</a>.
+          {prev && <> Before: <a href={url(prev)}>{prev.data.heading}</a>.</>}{next && <> After: <a href={url(next)}>{next.data.heading}</a>.</>}</p>
+      ))}
+    </article>
+    <aside class="contents" aria-label="On this page" data-pagefind-ignore>
+      <p>On this page</p>
+      <ol>{contents.map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}</ol>
+    </aside>
+  </div>
+  <Enhance />
+</Base>

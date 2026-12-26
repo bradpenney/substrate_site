@@ -1,0 +1,482 @@
+{
+  "sections": {
+    "gitops": {
+      "name": "GitOps",
+      "repo": "exploring_gitops",
+      "colour": "#5cc8c0",
+      "blurb": "Git holds the state you want, and the cluster keeps changing itself to match.",
+      "topics": [
+        {
+          "slug": "flux",
+          "name": "Working with Flux",
+          "about": "What changes for you when a cluster is run from Git: where a change goes, how it arrives, and how to see what Flux is doing with it.",
+          "pages": [
+            "day_one/what_is_gitops",
+            "day_one/your_flux_workflow",
+            "day_one/reading_flux_status",
+            "day_one/flux_resources"
+          ]
+        },
+        {
+          "slug": "platform",
+          "name": "Delivering a Platform",
+          "about": "The platform's own services, such as DNS, certificates and the front door, delivered the same way as the apps.",
+          "pages": [
+            "essentials/deploying_the_edge_stack"
+          ]
+        }
+      ],
+      "old": {
+        "day_one/overview": "flux",
+        "essentials/overview": "platform"
+      }
+    },
+    "k8s": {
+      "name": "Kubernetes",
+      "repo": "exploring_kubernetes",
+      "colour": "#6cb2f0",
+      "blurb": "Every object is a record of what someone wants, and a controller works to make it true.",
+      "topics": [
+        {
+          "slug": "first_deployment",
+          "name": "Your First Deployment",
+          "about": "What the cluster is for, how to reach it, and what each kubectl command did once your app is running.",
+          "pages": [
+            "day_one/what_is_kubernetes",
+            "day_one/kubectl/access",
+            "day_one/kubectl/first_deploy",
+            "day_one/kubectl/commands",
+            "day_one/kubectl/understanding"
+          ]
+        },
+        {
+          "slug": "helm",
+          "name": "Deploying with Helm",
+          "about": "The same first deployment by the other common route: a chart somebody else wrote, and the objects it makes for you.",
+          "pages": [
+            "day_one/helm/access",
+            "day_one/helm/first_deploy",
+            "day_one/helm/commands",
+            "day_one/helm/understanding"
+          ]
+        },
+        {
+          "slug": "core_objects",
+          "name": "Core Objects",
+          "about": "The control plane, then the five objects everything else is built from. Each article uses the ones before it.",
+          "pages": [
+            "essentials/architecture",
+            "essentials/pods",
+            "essentials/services",
+            "essentials/config_and_secrets",
+            "essentials/namespaces",
+            "essentials/labels_selectors"
+          ]
+        },
+        {
+          "slug": "workloads",
+          "name": "Workloads",
+          "about": "What you create day to day, and the two settings every production container needs: resource requests and health probes.",
+          "pages": [
+            "essentials/deployments",
+            "essentials/replicasets",
+            "essentials/jobs_cronjobs",
+            "essentials/resource_requests_limits",
+            "essentials/probes"
+          ]
+        },
+        {
+          "slug": "networking",
+          "name": "Getting Traffic In",
+          "about": "The chain between a running Pod and a real domain name: an address, a router, a certificate and a DNS record.",
+          "pages": [
+            "essentials/loadbalancer_services",
+            "efficiency/networking/gateway_api",
+            "essentials/ingress",
+            "efficiency/networking/cert_manager",
+            "efficiency/networking/external_dns"
+          ],
+          "pace": {
+            "draft": true,
+            "goal": "Reach an app when its public address stops answering",
+            "rungs": [
+              "Its hostname, through the [Gateway](/k8s/efficiency/networking/gateway_api/).",
+              "A [LoadBalancer Service](/k8s/essentials/loadbalancer_services/) straight to the app, which leaves out the hostname routing.",
+              "`kubectl port-forward` to one Pod, which leaves out the Service and everything in front of it.",
+              "`kubectl exec` into the Pod and ask the app from inside. If that fails, the network was never the problem."
+            ]
+          }
+        },
+        {
+          "slug": "internals",
+          "name": "Under the Hood",
+          "about": "What picks a Node for your Pod, and what starts its containers once it lands there.",
+          "pages": [
+            "efficiency/scheduler",
+            "efficiency/container_runtime"
+          ]
+        },
+        {
+          "slug": "troubleshooting",
+          "name": "Troubleshooting",
+          "about": "Reading a Pod's failure state and working back to its cause.",
+          "pages": [
+            "essentials/pod_failure_states"
+          ]
+        }
+      ],
+      "old": {
+        "day_one/overview": "first_deployment",
+        "essentials/overview": "core_objects",
+        "efficiency/overview": "internals"
+      }
+    },
+    "containers": {
+      "name": "Containers",
+      "repo": "exploring_containers",
+      "colour": "#6fcf8e",
+      "blurb": "An isolated Linux process, packaged with everything it needs to run.",
+      "topics": [
+        {
+          "slug": "basics",
+          "name": "What a Container Is",
+          "about": "An isolated process, not a small virtual machine, and how to get one running on your own computer.",
+          "pages": [
+            "day_one/what_is_a_container",
+            "day_one/getting_docker_running"
+          ]
+        },
+        {
+          "slug": "one_app",
+          "name": "Containerize One App",
+          "about": "From a Dockerfile to an image your team can pull, and what to do when it won't start.",
+          "pages": [
+            "day_one/app/first_dockerfile",
+            "day_one/app/build_and_run",
+            "day_one/app/debugging",
+            "day_one/app/sharing_with_your_team"
+          ]
+        },
+        {
+          "slug": "monolith",
+          "name": "Break Up a Monolith",
+          "about": "Moving a large application off its virtual machines one seam at a time.",
+          "pages": [
+            "day_one/monolith/why_it_has_to_move",
+            "day_one/monolith/finding_the_seams",
+            "day_one/monolith/first_slice",
+            "day_one/monolith/living_with_partial_migration"
+          ]
+        }
+      ],
+      "old": {
+        "day_one/overview": "basics"
+      }
+    },
+    "linux": {
+      "name": "Linux",
+      "repo": "exploring_linux",
+      "colour": "#f0b44c",
+      "blurb": "The operating system underneath every layer above it, from the shell to the kernel features containers use.",
+      "topics": [
+        {
+          "slug": "first_day",
+          "name": "First Day on a Server",
+          "about": "You've been given a login. How to get in, look around without breaking anything, and find out what went wrong.",
+          "pages": [
+            "day_one/getting_access",
+            "day_one/orientation",
+            "day_one/permissions",
+            "day_one/safe_exploration",
+            "day_one/reading_logs",
+            "day_one/finding_docs",
+            "day_one/safety_guide"
+          ]
+        },
+        {
+          "slug": "command_line",
+          "name": "The Command Line",
+          "about": "How a command is put together, where files live, and how to find both files and answers.",
+          "pages": [
+            "essentials/command_line_fundamentals",
+            "essentials/filesystem_hierarchy",
+            "essentials/finding_files",
+            "essentials/finding_help"
+          ]
+        },
+        {
+          "slug": "text",
+          "name": "Text and Pipelines",
+          "about": "Small tools joined together: redirecting output, and searching it with grep.",
+          "pages": [
+            "essentials/pipes_and_redirection",
+            "essentials/grep"
+          ]
+        },
+        {
+          "slug": "users",
+          "name": "Users and Permissions",
+          "about": "Who a process runs as, and what that lets it read, write and run.",
+          "pages": [
+            "essentials/users_and_groups",
+            "essentials/file_permissions"
+          ]
+        },
+        {
+          "slug": "bash",
+          "name": "Bash Scripting",
+          "about": "From a saved command to a script you'd trust unattended.",
+          "pages": [
+            "essentials/bash_first_script",
+            "essentials/bash_variables",
+            "essentials/bash_arguments",
+            "essentials/bash_conditionals",
+            "essentials/bash_loops",
+            "essentials/bash_functions"
+          ]
+        },
+        {
+          "slug": "processes",
+          "name": "Processes and Isolation",
+          "about": "What the kernel does with a running program: schedules it, limits it, isolates it and sometimes kills it.",
+          "pages": [
+            "essentials/processes",
+            "efficiency/memory_swap_oom",
+            "efficiency/namespaces_cgroups",
+            "efficiency/capabilities"
+          ]
+        }
+      ],
+      "old": {
+        "day_one/overview": "first_day",
+        "essentials/overview": "command_line",
+        "essentials/command_line_overview": "command_line",
+        "essentials/users_access_overview": "users",
+        "essentials/text_pipelines_overview": "text",
+        "essentials/system_overview": "processes",
+        "essentials/bash_scripting": "bash",
+        "efficiency/overview": "processes"
+      }
+    },
+    "cs": {
+      "name": "Computer Science",
+      "repo": "exploring_computer_science",
+      "colour": "#b79af2",
+      "blurb": "Why it works: the machine, the algorithms, and the theory under everyday code.",
+      "topics": [
+        {
+          "slug": "foundations",
+          "name": "Foundations",
+          "about": "What the subject is, how to break a problem down, and how to say what a solution costs.",
+          "pages": [
+            "essentials/what_is_computer_science",
+            "efficiency/computational_thinking",
+            "essentials/big_o_notation",
+            "essentials/type_systems_basics"
+          ]
+        },
+        {
+          "slug": "recursion",
+          "name": "Recursion and Data Structures",
+          "about": "Problems shaped like themselves, and the structures they come in.",
+          "pages": [
+            "essentials/recursion",
+            "essentials/trees_basics",
+            "efficiency/lists_recursive_structure"
+          ]
+        },
+        {
+          "slug": "languages",
+          "name": "Languages and Parsing",
+          "about": "How text becomes something a machine can act on, from a pattern match to a compiler.",
+          "pages": [
+            "essentials/regular_expressions",
+            "efficiency/finite_state_machines",
+            "efficiency/regular_expressions",
+            "efficiency/how_parsers_work",
+            "efficiency/compilers_vs_interpreters"
+          ]
+        },
+        {
+          "slug": "machine",
+          "name": "The Machine",
+          "about": "What the processor, memory and operating system do while your code runs.",
+          "pages": [
+            "essentials/cpu_and_machine_code",
+            "essentials/stack_heap_virtual_memory",
+            "efficiency/systems/operating_system_basics",
+            "efficiency/systems/processes_and_threads",
+            "efficiency/systems/os_scheduler",
+            "efficiency/systems/x86_arm_risc"
+          ]
+        },
+        {
+          "slug": "web",
+          "name": "Web, APIs and Security",
+          "about": "What passes between a client and a server, and how each knows who the other is.",
+          "pages": [
+            "essentials/what_is_an_api",
+            "efficiency/web/client_server_request_response",
+            "efficiency/web/anatomy_of_request_response",
+            "efficiency/web/http_statelessness",
+            "efficiency/web/authentication_vs_authorization",
+            "efficiency/security/public_key_cryptography"
+          ]
+        },
+        {
+          "slug": "c",
+          "name": "Programming in C",
+          "about": "The language underneath operating systems, compilers and runtimes, starting with the smallest complete program.",
+          "pages": [
+            "/c/hello_world"
+          ]
+        }
+      ],
+      "old": {
+        "essentials/overview": "foundations",
+        "efficiency/overview": "languages"
+      }
+    },
+    "networking": {
+      "name": "Networking",
+      "repo": "exploring_networking",
+      "colour": "#f58f7c",
+      "blurb": "How a request from outside reaches the right process, and what can stop it on the way.",
+      "topics": [
+        {
+          "slug": "reaching",
+          "name": "Reaching a Server",
+          "about": "A name becomes an address, an address stands for many servers, and a tunnel gets you to the ones that aren't public.",
+          "pages": [
+            "essentials/dns/how_dns_works",
+            "essentials/load_balancers/load_balancer_basics",
+            "essentials/tunneling/ssh_tunnels"
+          ]
+        },
+        {
+          "slug": "tls",
+          "name": "TLS and Certificates",
+          "about": "How a connection is secured, where that happens, and how certificates renew without anyone remembering.",
+          "pages": [
+            "essentials/tls/tls_basics",
+            "essentials/tls/https_for_apis",
+            "efficiency/tls/certificate_management"
+          ]
+        },
+        {
+          "slug": "http",
+          "name": "HTTP and Gateways",
+          "about": "The path from a URL to the code that answers it, through the proxies and browser rules in between.",
+          "pages": [
+            "essentials/http/from_url_to_endpoint",
+            "efficiency/api_gateways/reverse_proxies_and_gateways",
+            "efficiency/http/cors_explained"
+          ]
+        }
+      ],
+      "old": {
+        "essentials/overview": "reaching",
+        "efficiency/overview": "http"
+      }
+    },
+    "python": {
+      "name": "Python",
+      "repo": "exploring_python",
+      "colour": "#9fd36a",
+      "blurb": "Python for people who already have a job for it to do, one real task at a time.",
+      "topics": [
+        {
+          "slug": "starting",
+          "name": "Getting Started",
+          "about": "A clean setup, and when Python is worth reaching for instead of Bash.",
+          "pages": [
+            "day_one/setup",
+            "day_one/why_python"
+          ]
+        },
+        {
+          "slug": "scripts",
+          "name": "Useful First Scripts",
+          "about": "Checks, logs, configs and many servers at once: jobs you already do by hand.",
+          "pages": [
+            "day_one/health_check",
+            "day_one/parsing_logs",
+            "day_one/comparing_configs",
+            "day_one/run_everywhere",
+            "day_one/wrapping_bash",
+            "day_one/safety_guide"
+          ]
+        },
+        {
+          "slug": "config",
+          "name": "Configuration and Services",
+          "about": "Secrets, YAML, and checking a whole stack instead of one address.",
+          "pages": [
+            "essentials/env_and_secrets",
+            "essentials/yaml",
+            "efficiency/stack_health"
+          ]
+        }
+      ],
+      "old": {
+        "day_one/overview": "scripts",
+        "essentials/overview": "config",
+        "efficiency/overview": "config"
+      }
+    },
+    "tools": {
+      "name": "Dev Tools",
+      "repo": "exploring_software_development_tools",
+      "colour": "#d8c27a",
+      "blurb": "The terminal toolkit that makes every other layer quicker to work on.",
+      "topics": [
+        {
+          "slug": "git",
+          "name": "Git and GitHub",
+          "about": "Recording your own work, then sharing it without stepping on anyone else's.",
+          "pages": [
+            "essentials/git/git_basics",
+            "essentials/git/git_collaboration",
+            "efficiency/git_workflows",
+            "efficiency/github_cli"
+          ]
+        },
+        {
+          "slug": "terminal",
+          "name": "Living in the Terminal",
+          "about": "Editing, searching and staying connected on a machine with no desktop.",
+          "pages": [
+            "essentials/vim_survival_mode",
+            "essentials/terminal_diagnostics",
+            "efficiency/ssh_mastery",
+            "efficiency/tmux",
+            "efficiency/fzf_advanced",
+            "efficiency/multiple_ai_clis_tmux"
+          ]
+        },
+        {
+          "slug": "data",
+          "name": "Reading Data",
+          "about": "Getting the one value you need out of JSON, YAML, logs and live HTTP traffic.",
+          "pages": [
+            "essentials/jq_parsing_json",
+            "essentials/yq_wrangling_yaml",
+            "essentials/regex_for_sres",
+            "essentials/web/inspecting_http_traffic"
+          ]
+        }
+      ],
+      "old": {
+        "essentials/overview": "terminal",
+        "efficiency/overview": "terminal"
+      }
+    }
+  },
+  "guests": {
+    "c": {
+      "repo": "exploring_c",
+      "home": "cs",
+      "topic": "c"
+    }
+  }
+}

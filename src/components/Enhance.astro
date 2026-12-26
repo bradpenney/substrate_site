@@ -1,0 +1,93 @@
+---
+// Tabs that remember the reader's choice, and code notes that open beside their line.
+---
+<script>
+  const KEY = 'substrate-tabs';
+  const saved = (): string[] => { try { return JSON.parse(localStorage.getItem(KEY) ?? '[]'); } catch { return []; } };
+  const sets: { names: string[]; pick: (i: number) => void }[] = [];
+  document.querySelectorAll<HTMLElement>('.tabs').forEach((box, b) => {
+    const panels = [...box.children].filter((c) => c.classList.contains('tab')) as HTMLElement[];
+    const names = panels.map((p) => p.querySelector(':scope > .tab-name')!.textContent!.trim());
+    const list = document.createElement('div');
+    list.className = 'tab-list';
+    list.setAttribute('role', 'tablist');
+    const buttons = panels.map((p, i) => {
+      const t = document.createElement('button');
+      t.type = 'button';
+      t.id = `tab-${b}-${i}`;
+      t.setAttribute('role', 'tab');
+      t.append(...[...p.querySelector(':scope > .tab-name')!.childNodes].map((n) => n.cloneNode(true)));
+      p.id = `panel-${b}-${i}`;
+      p.setAttribute('role', 'tabpanel');
+      p.setAttribute('aria-labelledby', t.id);
+      t.setAttribute('aria-controls', p.id);
+      list.append(t);
+      return t;
+    });
+    const pick = (i: number) => {
+      buttons.forEach((t, j) => { t.setAttribute('aria-selected', String(i === j)); t.tabIndex = i === j ? 0 : -1; });
+      panels.forEach((p, j) => { p.hidden = i !== j; });
+    };
+    sets.push({ names, pick });
+    // choosing Python here chooses it in every set that offers Python, without moving the page under the reader
+    const choose = (i: number) => {
+      const before = list.getBoundingClientRect().top;
+      const name = names[i];
+      for (const s of sets) if (s.names.includes(name)) s.pick(s.names.indexOf(name));
+      pick(i);
+      scrollBy(0, list.getBoundingClientRect().top - before);
+      try { localStorage.setItem(KEY, JSON.stringify([name, ...saved().filter((n) => n !== name)].slice(0, 12))); } catch {}
+    };
+    buttons.forEach((t, i) => t.addEventListener('click', () => choose(i)));
+    list.addEventListener('keydown', (e) => {
+      const at = buttons.indexOf(document.activeElement as HTMLButtonElement);
+      const step: Record<string, number> = { ArrowRight: at + 1, ArrowLeft: at - 1, Home: 0, End: buttons.length - 1 };
+      if (at < 0 || !(e.key in step)) return;
+      e.preventDefault();
+      const i = (step[e.key] + buttons.length) % buttons.length;
+      choose(i);
+      buttons[i].focus();
+    });
+    box.prepend(list);
+    box.classList.add('is-live');
+    pick(saved().map((n) => names.indexOf(n)).find((i) => i >= 0) ?? 0);
+  });
+
+  // a link to something inside a closed tab or a folded answer opens what hides it
+  const reveal = () => {
+    const el = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    if (!el) return;
+    for (let p: HTMLElement | null = el; p; p = p.parentElement) {
+      if (p instanceof HTMLDetailsElement) p.open = true;
+      if (p.getAttribute('role') === 'tabpanel' && p.hidden) document.getElementById(p.getAttribute('aria-labelledby')!)!.click();
+    }
+    el.scrollIntoView();
+  };
+  addEventListener('hashchange', reveal);
+  reveal();
+
+  const pop = document.createElement('div');
+  pop.className = 'note-pop';
+  pop.hidden = true;
+  document.body.append(pop);
+  let open: HTMLElement | null = null;
+  const close = () => { pop.hidden = true; open?.removeAttribute('aria-expanded'); open = null; };
+  document.addEventListener('click', (e) => {
+    const badge = (e.target as Element).closest<HTMLAnchorElement>('a.annot');
+    if (!badge) { if (!pop.contains(e.target as Node)) close(); return; }
+    e.preventDefault();
+    if (open === badge) return close();
+    close();
+    const item = document.getElementById(badge.hash.slice(1));
+    if (!item) return;
+    pop.replaceChildren(...[...item.childNodes].map((n) => n.cloneNode(true)));
+    pop.hidden = false;
+    open = badge;
+    badge.setAttribute('aria-expanded', 'true');
+    const r = badge.getBoundingClientRect();
+    const left = Math.max(12, Math.min(r.left - 12, innerWidth - pop.offsetWidth - 12));
+    pop.style.left = `${left + scrollX}px`;
+    pop.style.top = `${r.bottom + scrollY + 8}px`;
+  });
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' && open) { const b = open; close(); b.focus(); } });
+</script>

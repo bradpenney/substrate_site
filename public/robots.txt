@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://substrate.bradpenney.io/sitemap.xml

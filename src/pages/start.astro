@@ -1,0 +1,31 @@
+---
+// Where to begin: what the three levels mean, then each section's Day One sequence.
+import Base from '../layouts/Base.astro';
+import { START, inline } from '../data/routes';
+import { SECTIONS, url } from '../data/structure';
+const others = Object.entries(SECTIONS).filter(([k]) => !START.some((s) => s.key === k));
+---
+<Base title="Where to start" description="New to Linux, containers, Kubernetes, GitOps or Python? Each has a Day One sequence that assumes nothing. Then Essentials, then Efficiency.">
+  <div class="topic-page">
+    <header class="page-head">
+      <h1>Where to start</h1>
+      <p class="lede">Every article has a level. Start at the one that describes you, and skip what you already know.</p>
+    </header>
+    <dl class="levels">
+      <div><dt>Day One</dt><dd>You've just been handed this, and need something working today. Nothing is assumed.</dd></div>
+      <div><dt>Essentials</dt><dd>You use it, and want to know what each part is and why it's built that way.</dd></div>
+      <div><dt>Efficiency</dt><dd>You depend on it, and want to go faster and fix it when it breaks.</dd></div>
+    </dl>
+    {START.map((s) => (
+      <section class="phase" id={s.key} style={`--section: ${s.section.colour}`}>
+        <h2><a href={`/${s.key}/`}>{s.section.name}</a></h2>
+        <p set:html={inline(s.about)} />
+        <ol class="route short">{s.path.map((a) => <li><a href={url(a)}>{a.data.heading}</a></li>)}</ol>
+        {s.forks.length > 0 && <div class="forks">
+          {s.forks.map((f) => <div><h3>{f.title}</h3><ol class="route short" style={`--from: ${s.path.length}`}>{f.path.map((a) => <li><a href={url(a)}>{a.data.heading}</a></li>)}</ol></div>)}
+        </div>}
+      </section>
+    ))}
+    <p class="after">{new Intl.ListFormat('en').format(others.map(([, s]) => s.name))} have no Day One: they begin at Essentials, at the top of <Fragment set:html={new Intl.ListFormat('en', { type: 'disjunction' }).format(others.map(([k, s]) => `<a href="/${k}/">${s.name}</a>`))} />.</p>
+  </div>
+</Base>

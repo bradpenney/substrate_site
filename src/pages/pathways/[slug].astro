@@ -1,0 +1,32 @@
+---
+import Base from '../../layouts/Base.astro';
+import { PATHWAYS, inline, type Pathway } from '../../data/routes';
+import { SECTIONS, url } from '../../data/structure';
+export const getStaticPaths = () => PATHWAYS.map((p) => ({ params: { slug: p.slug }, props: { p } }));
+const { p } = Astro.props as { p: Pathway };
+---
+<Base title={p.title} description={p.description.replace(/`/g, '').slice(0, 155).replace(/\s+\S*$/, '')}>
+  <div class="topic-page">
+    <header class="page-head">
+      <p class="trail"><a href="/pathways/">Pathways</a><span class="pos">{p.steps.length} articles</span></p>
+      <h1>{p.title}</h1>
+      <p class="lede" set:html={inline(p.description)} />
+    </header>
+    {p.outcomes && <><h2 class="pace-title">By the end you can</h2><ul class="outcomes">{p.outcomes.map((o) => <li set:html={inline(o)} />)}</ul></>}
+    {p.phases.map((ph, n) => (
+      <section class="phase" style={`--from: ${p.phases.slice(0, n).reduce((m, x) => m + x.steps.length, 0)}`}>
+        <h2>{ph.title}</h2>
+        <p>{ph.blurb}</p>
+        <ol class="route">
+          {ph.steps.map((s) => (
+            <li style={`--section: ${SECTIONS[s.section].colour}`}>
+              <a href={url(s.article)}>{s.article.data.heading}</a>
+              <p set:html={inline(s.tldr)} />
+              <span class="level">{SECTIONS[s.section].name}</span>
+            </li>
+          ))}
+        </ol>
+      </section>
+    ))}
+  </div>
+</Base>

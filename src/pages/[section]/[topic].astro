@@ -1,0 +1,36 @@
+---
+import Base from '../../layouts/Base.astro';
+import { PREVIEW } from '../../data/mode';
+import Pace from '../../components/Pace.astro';
+import { SECTIONS, articles, url } from '../../data/structure';
+export const getStaticPaths = () => Object.entries(SECTIONS).flatMap(([section, s]) =>
+  s.topics.map((t, i) => ({ params: { section, topic: t.slug }, props: { t, i } })));
+const { section } = Astro.params;
+const { t, i } = Astro.props;
+const s = SECTIONS[section];
+const list = articles(section, t);
+const prev = s.topics[i - 1], next = s.topics[i + 1];
+---
+<Base title={`${t.name}: ${s.name}`} description={t.about} section={section}>
+  <div class="topic-page">
+    <header class="page-head">
+      <p class="trail"><a href={`/${section}/`}>{s.name}</a><span class="pos">Topic {i + 1} of {s.topics.length}</span></p>
+      <h1>{t.name}</h1>
+      <p class="lede">{t.about}</p>
+    </header>
+    <ol class="route">
+      {list.map((a) => (
+        <li>
+          <a href={url(a)}>{a.data.heading}</a>
+          <p>{a.data.description}</p>
+          <span class="level">{a.data.level}</span>
+        </li>
+      ))}
+    </ol>
+    {t.pace && (PREVIEW || !t.pace.draft) && <><h2 class="pace-title">When it fails</h2><Pace ladder={t.pace} /></>}
+    <nav class="pager" aria-label="Topics">
+      {prev && <a class="pager-prev" href={`/${section}/${prev.slug}/`}><span>Previous topic</span>{prev.name}</a>}
+      {next && <a class="pager-next" href={`/${section}/${next.slug}/`}><span>Next topic</span>{next.name}</a>}
+    </nav>
+  </div>
+</Base>

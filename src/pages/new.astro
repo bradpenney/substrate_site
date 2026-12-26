@@ -1,0 +1,14 @@
+---
+// Every article, newest first: the one page ordered by date.
+import Base from '../layouts/Base.astro';
+import { PLACES, SECTIONS, url } from '../data/structure';
+const list = [...PLACES].sort((a, b) => b.article.data.date.localeCompare(a.article.data.date));
+const months = Map.groupBy(list, (p) => new Date(p.article.data.date.slice(0, 10) + 'T12:00Z').toLocaleDateString('en-CA', { month: 'long', year: 'numeric', timeZone: 'UTC' }));
+---
+<Base title="What's new" description="Every article on Substrate, newest first, with a feed for the whole site and one for each section.">
+  <div class="topic-page">
+    <header class="page-head"><h1>What's new</h1>
+      <p class="lede">Every article by the date it was first published. Follow <a href="/feed.xml">all of it by RSS</a>, or one section: <Fragment set:html={Object.entries(SECTIONS).map(([k, s]) => `<a href="/${k}/feed.xml">${s.name}</a>`).join(', ')} />.</p></header>
+    {[...months].map(([m, ps]) => <section class="phase"><h2>{m}</h2><ul class="plain">{ps.map((p) => <li><a href={url(p.article)}>{p.article.data.heading}</a> <span class="meta">{SECTIONS[p.section].name}</span></li>)}</ul></section>)}
+  </div>
+</Base>

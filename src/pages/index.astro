@@ -1,0 +1,107 @@
+---
+// The home page: the systems people see, drawn lightly, standing on a solid surface. Under it are the subjects,
+// five layers and the three things that cut through them. Then what to do when a part of it fails.
+import Base from '../layouts/Base.astro';
+import Pace from '../components/Pace.astro';
+import { LAYERS, SECTIONS, count, PLACES } from '../data/structure';
+import { PREVIEW, SIGNIN } from '../data/mode';
+import { PATHWAYS } from '../data/routes';
+import { NAME } from '../data/site.mjs';
+const S = SECTIONS;
+// Draft for Brad: the example ladder
+const ladder = {
+  goal: 'Change a cluster when things are going wrong',
+  draft: true,
+  rungs: [
+    'Commit it to Git, and let the cluster apply it.',
+    'Apply it by hand with your own login, then commit it.',
+    'Use the sealed admin credential, with every use on record.',
+    'Rebuild the cluster from its repository.',
+  ],
+};
+const n = (k: string) => `${count(S[k])} articles`;
+const pods = [[1, 1, 1, 0], [1, 1, 0, 0], [1, 1, 1, 1]];
+const bits = '0110100101110010110100101011001011';
+---
+<Base title={`${NAME}: what the flashy systems run on`} description="How Brad Penney builds secure, resilient platforms from replaceable parts: Linux, containers, Kubernetes, GitOps, and the computer science underneath.">
+  <div class="home">
+    <header class="home-head">
+      <h1>Every flashy system runs on something. I build what it runs on.</h1>
+      <p>Platforms that developers can build on: secure, resilient, and made of parts you can replace. Here is how they work, from first principles.</p>
+    </header>
+
+    <ul class="skyline" aria-label="What runs on top">
+      {['Websites', 'AI models', 'Mobile apps', 'Data pipelines', 'APIs'].map((t) => <li>{t}</li>)}
+    </ul>
+    <div class="cutaway">
+      <a class="shaft shaft-net" href="/networking/" style={`--c: ${S.networking.colour}`}>
+        <span class="shaft-name">{S.networking.name}</span>
+        <span class="shaft-note">{S.networking.blurb}</span>
+        <span class="shaft-count">{n('networking')}</span>
+        <span class="pipe" aria-hidden="true"><i></i></span>
+      </a>
+
+      {LAYERS.map((k, i) => (
+        <a class={`layer layer-${k}`} href={`/${k}/`} style={`--c: ${S[k].colour}; --i: ${i}`}>
+          <span class="layer-text"><strong>{S[k].name}</strong><span>{S[k].blurb}</span><small>{n(k)}</small></span>
+          <svg viewBox="0 0 300 96" aria-hidden="true">
+            {k === 'gitops' && <g fill="none" stroke-width="3">
+              <path d="M10 62H290M70 62C95 62 95 30 120 30H190C215 30 215 62 240 62" />
+              {[20, 70, 120, 155, 190, 240, 280].map((x, j) => <circle class="solid" cx={x} cy={j > 1 && j < 5 ? 30 : 62} r="7" />)}
+            </g>}
+            {k === 'k8s' && pods.map((row, r) => <g transform={`translate(${6 + r * 99} 14)`}>
+              <rect class="line" width="88" height="68" rx="5" />
+              {row.map((on, j) => <rect class={on ? 'solid' : 'ghost'} x={10 + (j % 2) * 36} y={9 + Math.floor(j / 2) * 27} width="31" height="22" rx="7" />)}
+            </g>)}
+            {k === 'containers' && [0, 1, 2].map((b) => <g transform={`translate(${6 + b * 99} 12)`}>
+              <rect class="solid" y="0" width="88" height="20" rx="2" />
+              {[24, 40, 56].map((y) => <rect class="tint" y={y} width="88" height="13" rx="2" />)}
+            </g>)}
+            {k === 'linux' && <g>
+              <path class="line" d="M150 20V34M60 34H240M60 34V48M150 34V48M240 34V48M60 62V76M60 76H30V84M60 76H90V84M240 62V84" />
+              <rect class="solid" x="128" y="6" width="44" height="16" rx="3" />
+              {[60, 150, 240].map((x) => <rect class="tint" x={x - 22} y="46" width="44" height="16" rx="3" />)}
+              {[30, 90, 240].map((x) => <rect class="tint" x={x - 16} y="78" width="32" height="13" rx="3" />)}
+            </g>}
+            {k === 'cs' && <g>
+              {[...bits].map((b, j) => <rect class={b === '1' ? 'solid' : 'ghost'} x={8 + (j % 17) * 17} y={26 + Math.floor(j / 17) * 24} width="12" height="18" rx="1" />)}
+            </g>}
+          </svg>
+        </a>
+      ))}
+
+      <a class="shaft shaft-python" href="/python/" style={`--c: ${S.python.colour}`}>
+        <span class="shaft-name">{S.python.name}</span>
+        <span class="shaft-note">Automates every layer it touches.</span>
+        <span class="shaft-count">{n('python')}</span>
+      </a>
+      <a class="shaft shaft-tools" href="/tools/" style={`--c: ${S.tools.colour}`}>
+        <span class="shaft-name">{S.tools.name}</span>
+        <span class="shaft-note">What you reach for at any depth.</span>
+        <span class="shaft-count">{n('tools')}</span>
+      </a>
+    </div>
+
+    {(PREVIEW || !ladder.draft) && <section class="home-fail">
+      <h2>You fall to the level of your training</h2>
+      <p>So decide what happens before anything breaks. A PACE ladder names four ways to do one job, each used when the one before it has failed. Fail a few and see what's left.</p>
+      <Pace ladder={ladder} hero />
+    </section>}
+
+    <section class="home-more">
+      <div>
+        <h2>New to this?</h2>
+        <p><a href="/start/">Start at Day One</a>. It assumes nothing and gets something working. Then Essentials explains the parts, and Efficiency makes you quick with them.</p>
+      </div>
+      <div>
+        <h2>One goal, several layers</h2>
+        <p>A <a href="/pathways/">pathway</a> crosses sections in the order you need them:</p>
+        <ul>{PATHWAYS.map((p) => <li><a href={`/pathways/${p.slug}/`}>{p.title}</a></li>)}</ul>
+      </div>
+      <div>
+        <h2>Looking for something?</h2>
+        <p><a href="/search/">Search all {PLACES.length} articles</a>, or see <a href="/new/">what's new</a>.</p>
+      </div>
+    </section>
+  </div>
+</Base>

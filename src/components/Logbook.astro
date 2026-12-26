@@ -1,0 +1,108 @@
+---
+// The logbook's browser half: an optional sign-in that keeps a record of the articles
+// you've marked read, the same on every device (worker/index.js is the other half).
+// Signed out, each article ends with an invitation to sign in and mark it read; nothing else changes.
+// Signed in: a "Mark as read" button in its place, a tick beside each read page in the section contents
+// and on a topic's route, and a read count on the section and home pages.
+// The API is only asked once "Sign in" has been used in this browser (sub-log), so
+// other readers' pages make no request.
+---
+<p class="logbook-foot" data-pagefind-ignore>
+  <span class="logbook-out"><a class="logbook-signin" href="/api/login?next=/">Sign in</a> to keep a reading log across devices. Every page reads the same without it; the <a href="/privacy/">privacy notice</a> says what signing in stores.</span>
+  <span class="logbook-in" hidden>Reading log: signed in as <span class="logbook-who"></span>. <a href="/reading-log/">Your reading log</a>, <a href="/api/progress?download=1" download>Download my log</a>, <button type="button" class="logbook-erase">Delete my log</button>, or <a href="/cdn-cgi/access/logout" class="logbook-signout">Sign out</a>. <a href="/privacy/">Privacy</a>.</span>
+</p>
+<script is:inline>
+  (() => {
+    const foot = document.querySelector('.logbook-foot');
+    const signin = foot.querySelector('.logbook-signin');
+    const markSignin = document.querySelector('.logbook-mark-signin');
+    for (const a of [signin, markSignin].filter(Boolean)) {
+      a.href = `/api/login?next=${encodeURIComponent(location.pathname)}`;
+      a.addEventListener('click', () => { try { localStorage.setItem('sub-log', '1'); } catch (e) {} });
+    }
+    foot.querySelector('.logbook-signout').addEventListener('click', () => { try { localStorage.removeItem('sub-log'); } catch (e) {} });
+    let wanted = false;
+    try { wanted = localStorage.getItem('sub-log') === '1'; } catch (e) {}
+    if (!wanted) return;
+
+    const dateText = (iso) => new Date(iso).toLocaleDateString('en-CA', { year: 'numeric', month: 'long', day: 'numeric' });
+    let read = {};
+
+    const tick = (el) => {
+      if (el.querySelector('.read-tick')) return;
+      el.insertAdjacentHTML('beforeend', '<span class="read-tick" aria-hidden="true">✓</span><span class="visually-hidden">, read</span>');
+    };
+    const untick = (el) => { for (const s of el.querySelectorAll('.read-tick, .read-tick + .visually-hidden')) s.remove(); };
+    const paint = () => {
+      for (const a of document.querySelectorAll('.section-nav a[href]')) (a.getAttribute('href') in read ? tick : untick)(a);
+      for (const el of document.querySelectorAll('[data-pages]')) {   // "12 of 28 read" on section and topic cards
+        const pages = el.dataset.pages.split(' ');
+        const n = pages.filter((p) => p in read).length;
+        el.textContent = n ? `${n} of ${pages.length} read` : el.dataset.unread;
+      }
+      for (const li of document.querySelectorAll('.route li')) {
+        const a = li.querySelector('a[href^="/"]');
+        const on = !!a && a.getAttribute('href') in read;
+        li.classList.toggle('is-read', on);
+        if (on && !a.querySelector('.visually-hidden')) a.insertAdjacentHTML('beforeend', '<span class="visually-hidden">, read</span>');
+        if (!on) a?.querySelector('.visually-hidden')?.remove();
+      }
+      const mark = document.querySelector('.logbook-mark');
+      if (mark) {
+        const at = read[location.pathname];
+        const button = mark.querySelector('button');
+        button.setAttribute('aria-pressed', at ? 'true' : 'false');
+        button.textContent = at ? 'Read ✓' : 'Mark as read';
+        mark.querySelector('.logbook-when').textContent = at ? `Logged ${dateText(at)}. Press again to take it off the log.` : 'Adds this article to your reading log.';
+        mark.querySelector('.logbook-mark-signin').hidden = true;
+        button.hidden = false;
+      }
+      document.dispatchEvent(new CustomEvent('sub-log', { detail: { read: Object.keys(read) } }));
+    };
+
+    fetch('/api/progress', { redirect: 'manual', credentials: 'same-origin', headers: { accept: 'application/json' } })
+      .then((r) => (r.ok && r.headers.get('content-type')?.includes('json') ? r.json() : Promise.reject(r)))
+      .then((body) => {
+        read = body.read || {};
+        foot.querySelector('.logbook-out').hidden = true;
+        foot.querySelector('.logbook-in').hidden = false;
+        foot.querySelector('.logbook-who').textContent = body.email;
+        window.subLog = Object.keys(read);
+        paint();
+        // components/Listen.astro marks an article read when its narration ends
+        document.addEventListener('sub-mark', (e) => {
+          if (!(e.detail.path in read)) read[e.detail.path] = new Date().toISOString();
+          window.subLog = Object.keys(read);
+          paint();
+        });
+        foot.querySelector('.logbook-erase').addEventListener('click', async (ev) => {
+          const n = Object.keys(read).length;
+          if (!confirm(`Delete your whole reading log (${n} ${n === 1 ? 'article' : 'articles'})? This can't be undone.`)) return;
+          ev.target.disabled = true;
+          const r = await fetch('/api/progress?all=1', { method: 'DELETE', credentials: 'same-origin', redirect: 'manual' }).catch(() => null);
+          if (r?.ok) location.reload();
+          else { ev.target.disabled = false; ev.target.textContent = 'Delete my log (failed: sign in again and retry)'; }
+        });
+        const button = document.querySelector('.logbook-mark button');
+        button?.addEventListener('click', async () => {
+          const on = !(location.pathname in read);
+          button.disabled = true;
+          try {
+            const r = await fetch(`/api/progress?path=${encodeURIComponent(location.pathname)}`, { method: on ? 'PUT' : 'DELETE', credentials: 'same-origin', redirect: 'manual' });
+            if (!r.ok) throw r;
+            if (on) read[location.pathname] = new Date().toISOString(); else delete read[location.pathname];
+            window.subLog = Object.keys(read);
+            paint();
+          } catch (e) {
+            document.querySelector('.logbook-mark .logbook-when').textContent = "Couldn't reach the log. Sign in again from the foot of the page, then try once more.";
+          } finally { button.disabled = false; }
+        });
+      })
+      .catch(() => {
+        // signed out, or the session ran out: Access answers with a redirect to its sign-in page
+        signin.textContent = 'Sign in again';
+        if (markSignin) markSignin.textContent = 'Sign in again to mark as read';
+        document.dispatchEvent(new CustomEvent('sub-log-out'));  // components/Listen.astro
+      });
+  })();
+</script>

@@ -1,0 +1,544 @@
+{
+  "pathways": {
+    "how-apis-work": {
+      "title": "How APIs Actually Work",
+      "tagline": "Past `curl` and Postman to what is really happening on the wire.",
+      "description": "You use APIs every day but the under-the-hood picture stays fuzzy: what an endpoint really is, where the front-end/back-end line sits, and how it all gets secured. This pathway walks from the core concept, to how an endpoint is exposed and protected, to seeing it live in your terminal.",
+      "intro": "You can already call an API — what's missing is the model underneath, not another framework to learn. Ten lessons across three sites, in order; each stands alone, but together they close the loop.",
+      "outcomes": [
+        "Explain what an API really is — a contract, not code — and where the front-end/back-end line actually falls.",
+        "Trace a request end to end: DNS, ports, TLS termination, the gateway, and the handler that answers.",
+        "Reason about API security the way production does: tokens, the authentication/authorization split, and mTLS as the default.",
+        "Inspect real traffic with `curl -v` and the browser network tab — and read what you find."
+      ],
+      "phases": [
+        {
+          "title": "Start with the contract",
+          "blurb": "What an API really is, and the two roles every request is built from.",
+          "steps": [
+            {
+              "page": "cs/essentials/what_is_an_api",
+              "why": "An API is a contract, not a tool. Start here and the rest follows.",
+              "tldr": "An API is a contract between two roles, client and server — not a specific tool, protocol, or format. Once you see it as a promise about addresses and shapes rather than code, questions like 'what should I expose' and 'how do I secure it' start answering themselves."
+            },
+            {
+              "page": "cs/efficiency/web/client_server_request_response",
+              "why": "Trace one request end to end and the front/back-end fog lifts.",
+              "tldr": "Client and server are roles, not fixed identities — your backend becomes a client the moment it calls another service. Tracing one request end to end, naming who initiates and who responds at each hop, is what actually clears up the front-end/back-end confusion."
+            }
+          ]
+        },
+        {
+          "title": "Follow a request",
+          "blurb": "How a request reaches your code, what it carries, and how to watch it travel.",
+          "steps": [
+            {
+              "page": "networking/essentials/http/from_url_to_endpoint",
+              "why": "What \"expose an endpoint\" really means: DNS, ports, and binding.",
+              "tldr": "'Expose an endpoint' hides four real stages: DNS resolving a name to an address, a port acting as the door, a bind decision (localhost vs. the world), and a path routing to the code that answers. Each stage fails differently, so knowing which one broke turns a vague symptom into a specific fix."
+            },
+            {
+              "page": "cs/efficiency/web/http_statelessness",
+              "why": "Why every request re-introduces itself — and where state lives.",
+              "tldr": "HTTP servers are deliberately stateless, which is what lets any server handle any request and the web scale horizontally. The cost is that identity has to be re-proven on every single call — the entire reason sessions, cookies, and tokens exist."
+            },
+            {
+              "page": "cs/efficiency/web/anatomy_of_request_response",
+              "why": "Methods, status codes, headers, body — the contract in detail.",
+              "tldr": "Every HTTP message reduces to four parts with fixed jobs: a method (the verb), a path (the noun), headers (metadata), and a body (payload) — answered by a status code, more headers, and a payload. Learn the four slots and \"design an endpoint\" stops being a mystery."
+            },
+            {
+              "page": "tools/essentials/web/inspecting_http_traffic",
+              "why": "Watch the anatomy you just learned on real, live traffic.",
+              "tldr": "curl -v and the browser Network tab expose the exact anatomy from the last step on real, live traffic — handshakes, headers, redirects, and preflights you have been trusting on faith. Reading the whole conversation, not just the response body, turns \"the API is being weird\" into a specific fact."
+            }
+          ]
+        },
+        {
+          "title": "Expose it safely",
+          "blurb": "Identity, encryption, and the front door that guards an endpoint in production.",
+          "steps": [
+            {
+              "page": "cs/efficiency/web/authentication_vs_authorization",
+              "why": "Who you are vs what you may do — and where each check happens.",
+              "tldr": "Authentication answers \"who are you\"; authorization answers \"what may you do\" — two separate checks that belong in different places, since identity can be offloaded to a gateway but permission checks belong in the service that owns the resource. Conflating them is the root cause behind most broken-access-control vulnerabilities."
+            },
+            {
+              "page": "networking/essentials/tls/https_for_apis",
+              "why": "TLS termination: where encryption actually stops in production.",
+              "tldr": "\"Put it behind HTTPS\" is the start of securing an API in transit, not the end — the real question is where the lock comes off and what protects every hop after it. The current standard answer is mTLS on every leg, not \"trust the internal network.\""
+            },
+            {
+              "page": "networking/efficiency/api_gateways/reverse_proxies_and_gateways",
+              "why": "The front door that owns the public address and guards your services.",
+              "tldr": "In production your backends are not directly exposed — a single reverse proxy or API gateway owns the public address, terminates TLS, routes by path, and authenticates callers before traffic ever reaches your code. \"Is this endpoint exposed?\" becomes a question about the gateway config, not your service."
+            },
+            {
+              "page": "networking/efficiency/http/cors_explained",
+              "why": "The browser rule that makes APIs \"work in `curl` but not the app.\"",
+              "tldr": "CORS is not the browser being difficult — it is the browser protecting your users by refusing, by default, to let an arbitrary site spend their credentials against your API without permission. The fix for a CORS error is always a specific server-side header, never a client-side workaround."
+            }
+          ]
+        }
+      ]
+    },
+    "cluster-to-internet": {
+      "title": "Put Your Kubernetes App on the Internet",
+      "tagline": "It runs in the cluster. Now give the world a URL that reaches it.",
+      "description": "Your app is deployed and healthy, but only you can reach it, through a `kubectl port-forward` tunnel from your own machine. This pathway covers everything between your Service and a stranger's browser: how DNS turns your domain name into an address, how TLS encryption earns the browser's padlock, and the Gateway API, Kubernetes' standard way to route outside traffic to a Service, that ties it all together.",
+      "intro": "Deploying an app and exposing an app are different skills, and the second one crosses domains most Kubernetes tutorials skip entirely. The payoff for walking the route in order: when you wire it up for real, you'll know exactly what every piece between your Service and the internet is doing — not just which YAML to copy.",
+      "outcomes": [
+        "Trace the full journey from a domain name to your Pod: DNS resolution, load balancing, TLS termination, and routing.",
+        "Explain what a certificate actually asserts — and why public-key cryptography makes strangers trustable.",
+        "Expose an app the current-standard way: a Gateway and `HTTPRoute` with Traefik, and know what `type: LoadBalancer` really provisions.",
+        "Automate certificates with cert-manager and wire your real domain to the cluster end to end."
+      ],
+      "phases": [
+        {
+          "title": "Between the browser and your cluster",
+          "blurb": "What has to happen on the open internet before any packet reaches you.",
+          "steps": [
+            {
+              "page": "networking/essentials/http/from_url_to_endpoint",
+              "why": "The journey a request makes — name, port, binding — before your app ever hears it.",
+              "tldr": "A URL hides four real stages before it ever reaches your code: DNS resolving the name, a port acting as the door, a bind decision deciding who can reach it, and a path routing to a handler. This route follows one request through all four."
+            },
+            {
+              "page": "networking/essentials/dns/how_dns_works",
+              "why": "Resolution, records, and TTLs — how a name you own becomes an address that answers.",
+              "tldr": "DNS is a tree of delegations with caches at every layer — records don't 'propagate,' caches simply expire on their TTL. Four questions explain every DNS mystery you'll meet: who answers, with what, for how long, and who controls it."
+            },
+            {
+              "page": "networking/essentials/load_balancers/load_balancer_basics",
+              "why": "The machine in front of your machines — the first thing a public IP usually hits.",
+              "tldr": "A load balancer makes two decisions, repeated forever: who's healthy (via probes) and who's next (via an algorithm), while an L4/L7 split decides what it can even see about the traffic. That frame travels — a cloud console's load balancer and Kubernetes' are the same two decisions."
+            }
+          ]
+        },
+        {
+          "title": "Earn the padlock",
+          "blurb": "The crypto theory and the TLS handshake that make strangers trust you.",
+          "steps": [
+            {
+              "page": "cs/efficiency/security/public_key_cryptography",
+              "why": "Why key exchange is the hard problem, and what a certificate actually asserts.",
+              "tldr": "Two machines that have never met can agree on a secret while an attacker reads every packet — the answer is one-way functions, public key exchange, and digital signatures, and it's less math-heavy than its reputation. This is the theory a certificate is actually built on."
+            },
+            {
+              "page": "networking/essentials/tls/tls_basics",
+              "why": "The handshake that turns that theory into a padlock in the browser.",
+              "tldr": "The TLS handshake turns the previous step's cryptography into a padlock: a certificate asserts identity, a key exchange creates a shared secret in public, and a chain of trust decides whether any of it is believable. Nearly every TLS failure you'll meet is one specific verification step saying no."
+            }
+          ]
+        },
+        {
+          "title": "Open the front door",
+          "blurb": "From cluster-internal Services to the Gateway API standard for public traffic.",
+          "steps": [
+            {
+              "page": "k8s/essentials/services",
+              "why": "Inside the cluster first: the stable address your Pods hide behind.",
+              "tldr": "Pod IPs are unreliable by design — they die and get replaced constantly — so a Service gives a stable name and address to a group of them instead. This is the cluster-internal version of the load balancing already covered outside it."
+            },
+            {
+              "page": "k8s/essentials/loadbalancer_services",
+              "why": "`type: LoadBalancer` looks like magic — see what actually gets provisioned.",
+              "tldr": "type: LoadBalancer is a request, not a built-in feature — Kubernetes ships nothing that fulfills it. On managed cloud, a controller provisions a real load balancer automatically; on bare metal, MetalLB (or you) has to become the fulfiller."
+            },
+            {
+              "page": "k8s/efficiency/networking/gateway_api",
+              "why": "The current-standard front door: one Gateway, an `HTTPRoute` per app.",
+              "tldr": "Gateway API splits the front door into two objects, two owners: a Gateway the platform team manages, and an HTTPRoute each app team claims for itself. This replaces one Ingress-per-app with a single Gateway serving every app, and is the current standard."
+            },
+            {
+              "page": "k8s/essentials/ingress",
+              "why": "The legacy front door you will inherit — read it, route with it, migrate from it.",
+              "tldr": "Ingress is the front door you'll inherit in existing clusters, not the one to build new — ingress-nginx's maintenance is winding down, and the migration path runs straight through Gateway API. Reading it fluently still matters, because it's everywhere."
+            }
+          ]
+        },
+        {
+          "title": "Make it real",
+          "blurb": "Automated certificates, your actual domain name, and the whole stack shipped by GitOps.",
+          "steps": [
+            {
+              "page": "networking/efficiency/tls/certificate_management",
+              "why": "How a machine proves it owns your domain — the protocol that ended certificate expiry.",
+              "tldr": "ACME is the protocol that solved certificate expiry: a machine proves domain ownership automatically (HTTP-01 or DNS-01) and Let's Encrypt issues a certificate with no human in the loop. Every ACME client you'll ever meet, from a cron job to a cluster controller, is this same protocol in different packaging."
+            },
+            {
+              "page": "k8s/efficiency/networking/cert_manager",
+              "why": "One annotation on the Gateway, and its certificates issue and renew themselves.",
+              "tldr": "cert-manager brings the ACME protocol from the last step inside the cluster as a native resource — one annotation on a Gateway, and its certificates issue and renew themselves. Issuers, Certificates, and a debug chain are the entire operational surface."
+            },
+            {
+              "page": "k8s/efficiency/networking/external_dns",
+              "why": "Close the loop: the name you own points at the Gateway you built — automatically.",
+              "tldr": "external-dns closes the last manual step: it watches your Gateway and keeps your real DNS provider's records pointed at it automatically, using a TXT ownership record so it never fights other tools for the same name."
+            },
+            {
+              "page": "gitops/essentials/deploying_the_edge_stack",
+              "why": "Ship the whole edge stack the production way: one versioned artifact, zero manual commands.",
+              "tldr": "The entire edge stack from this pathway — Traefik, cert-manager, external-dns — ships as one versioned OCI artifact that Flux reconciles, with zero manual kubectl commands. The rule underneath everything here: if it is not in the artifact, it does not exist."
+            }
+          ]
+        }
+      ]
+    },
+    "cpu-to-cluster": {
+      "title": "How Modern Software Really Runs on a CPU",
+      "tagline": "From machine code to Kubernetes — the same problem, solved again at every altitude.",
+      "description": "You write code, deploy it with `kubectl apply`, and a container starts somewhere. This pathway is what actually happens in between — from the CPU executing machine instructions, through the OS process model and Linux isolation primitives, to how Kubernetes decides where your workload runs and how much CPU it's allowed to use.",
+      "intro": "Every layer in this stack solves the same problem again: who gets the CPU, and for how long? An operating system answers it for processes on one machine; Kubernetes answers it for containers across a fleet. By the end, the YAML field you fill in without thinking has a mechanism behind it, not just documentation.",
+      "outcomes": [
+        "Trace a running program from CPU instructions to a Kubernetes Pod, in one continuous chain.",
+        "Explain what a process, a thread, and a container actually are — by mechanism, not analogy.",
+        "Read `resources.requests` and `resources.limits` as what they really are: cgroup CPU shares and memory limits.",
+        "Diagnose CPU throttling and OOMKilled Pods from first principles, not guesswork."
+      ],
+      "phases": [
+        {
+          "title": "The Machine Underneath",
+          "blurb": "What your code actually becomes before a CPU will run it — and how the OS shares one CPU among everything.",
+          "steps": [
+            {
+              "page": "cs/essentials/cpu_and_machine_code",
+              "why": "Before anything else here makes sense: the CPU doesn't run Python. It runs this.",
+              "tldr": "A CPU executes exactly one language: machine code, opcodes read one at a time in a fetch-decode-execute loop. Every abstraction in every language you write eventually reduces to this tiny vocabulary — demonstrated here with a real compiled function and its disassembly across six languages."
+            },
+            {
+              "page": "cs/efficiency/compilers_vs_interpreters",
+              "why": "How the code you actually wrote turns into the instructions from step one.",
+              "tldr": "\"Python is interpreted, Go is compiled\" is why Go starts instantly and Python spins up a virtual machine first. Covers what a compiler and an interpreter actually do to your source before a single instruction from step one ever runs."
+            },
+            {
+              "page": "cs/essentials/stack_heap_virtual_memory",
+              "why": "Every process believes it owns all the RAM. Here's the lie, and who's telling it.",
+              "tldr": "Every process believes it owns all the RAM on the machine, starting at zero — a fiction the OS maintains via the MMU and page tables, translating each process's private addresses to real physical RAM. That translation is the actual mechanism behind process isolation, and the reason a stack overflow has a hard, fixed ceiling."
+            },
+            {
+              "page": "cs/efficiency/systems/operating_system_basics",
+              "why": "Kernel mode, user mode, and the syscall that separates them.",
+              "tldr": "CPU privilege rings, not politeness, are what stop your code from touching hardware directly — user-space code reaches the kernel only through the single, audited door of a system call. A real strace walkthrough shows what that boundary costs, and why buffering writes instead of calling one at a time is measurable advice, not folklore."
+            },
+            {
+              "page": "cs/efficiency/systems/processes_and_threads",
+              "why": "The unit the OS actually schedules — and what it costs to switch between them.",
+              "tldr": "A process is fully isolated and expensive to create; a thread shares its process's memory and is cheap — that one difference is the entire trade between them. Context switching is what makes many of them look simultaneous on too few cores, and it isn't free either."
+            },
+            {
+              "page": "cs/efficiency/systems/os_scheduler",
+              "why": "Thousands of processes, one CPU. The algorithm that decides who runs next.",
+              "tldr": "Linux's CFS scheduler always runs whichever runnable thread has received the least CPU time so far — a real, checkable value called vruntime, not a vague priority suggestion. This is the exact shape of problem Kubernetes solves again a few steps later, across a fleet of machines instead of one core."
+            }
+          ]
+        },
+        {
+          "title": "One Kernel, Many Machines",
+          "blurb": "The Linux primitives that turn process isolation into what a container calls home.",
+          "steps": [
+            {
+              "page": "linux/essentials/processes",
+              "why": "The theory made concrete: `ps`, `kill`, and the process tree on a real machine.",
+              "tldr": "`ps`, `kill`, signals, and process states made concrete on a real machine — the operating-system theory from the last several steps, now something you can run yourself and read the output of."
+            },
+            {
+              "page": "linux/efficiency/namespaces_cgroups",
+              "why": "How one kernel convinces a process it's alone on the machine.",
+              "tldr": "Namespaces control what a process can see; cgroups control how much it can use — the same two kernel mechanisms, stacked together, are what make a container a container, long before Docker or Kubernetes existed."
+            },
+            {
+              "page": "linux/efficiency/memory_swap_oom",
+              "why": "What happens when the memory a process was promised runs out.",
+              "tldr": "When RAM and swap are both exhausted, the kernel's OOM killer picks a victim by `oom_score` and terminates it on purpose — not a crash, a deliberate decision, and the exact mechanism behind a Kubernetes Pod going `OOMKilled` a few steps later."
+            }
+          ]
+        },
+        {
+          "title": "The Process Wearing a Costume",
+          "blurb": "Where the theory and the tooling meet: a container is nothing new, just those primitives applied.",
+          "steps": [
+            {
+              "page": "containers/day_one/what_is_a_container",
+              "why": "Namespaces and cgroups, wearing a name and a registry tag.",
+              "tldr": "A container isn't a lightweight VM — it's a normal process on the same kernel as everything else, wearing the namespace and cgroup isolation from the last two steps as a disguise the kernel agrees to maintain."
+            }
+          ]
+        },
+        {
+          "title": "Who Decides Which CPU",
+          "blurb": "The same scheduling problem, now solved across a fleet of machines instead of one.",
+          "steps": [
+            {
+              "page": "k8s/essentials/architecture",
+              "why": "Who's actually deciding anything, across a fleet of these machines.",
+              "tldr": "A working mental model of a cluster: the control plane that decides, the nodes that run your Pods, and the reconcile loop tying them together — just enough machinery to make the rest of this pathway's Kubernetes steps precise."
+            },
+            {
+              "page": "k8s/efficiency/container_runtime",
+              "why": "The exact handoff from kubelet to the container runtime underneath.",
+              "tldr": "`kubelet` never talks to containerd or CRI-O directly — it goes through the Container Runtime Interface, a deliberate abstraction that is why \"Docker support removed\" never actually broke anything. The full chain from `kubectl apply` to a running Linux process, named end to end."
+            },
+            {
+              "page": "k8s/efficiency/scheduler",
+              "why": "The same problem as step 6, at cluster scale: which machine runs this next?",
+              "tldr": "Every unscheduled Pod goes through filtering (which Nodes even qualify) then scoring (which qualifying Node is best) — the same shape of problem as the OS scheduler a few steps back, solved across a fleet instead of one CPU. Taints, tolerations, and node affinity are how you shape that decision on purpose."
+            },
+            {
+              "page": "k8s/essentials/resource_requests_limits",
+              "why": "Close the loop: this YAML field is a cgroup CPU quota.",
+              "tldr": "The payoff for the whole pathway: `resources.limits.cpu` and `resources.limits.memory` are a cgroup CPU quota and memory ceiling in a YAML costume, the exact Linux mechanisms from earlier steps. Includes the specific reason a Pod gets CPU-throttled while its usage graph looks perfectly calm."
+            },
+            {
+              "page": "k8s/essentials/pod_failure_states",
+              "why": "When placement or limits go wrong, this is what it looks like from the outside.",
+              "tldr": "`CrashLoopBackOff`, `Pending`, `ImagePullBackOff`, and `OOMKilled` each point to a different failure — different subsystems, different fixes — and `kubectl describe pod`'s Events section almost always names the exact cause directly, once you know where to look."
+            }
+          ]
+        },
+        {
+          "title": "How It Got There At All",
+          "blurb": "The declarative trigger that put your container on a CPU in the first place.",
+          "steps": [
+            {
+              "page": "gitops/day_one/your_flux_workflow",
+              "why": "How any of this got scheduled onto a CPU in the first place.",
+              "tldr": "How a Pod's spec — including every resource limit from the last few steps — actually reaches the cluster: a CI pipeline builds a versioned OCI artifact, Flux reconciles it, and 'did it deploy' has a real, checkable answer instead of a guess."
+            }
+          ]
+        }
+      ]
+    },
+    "nothing-but-a-terminal": {
+      "title": "Debugging With Nothing But a Terminal",
+      "tagline": "No GUI, no dashboard — just the commands that turn a vague alert into a root cause, a fix, and a shipped change.",
+      "description": "An alert fires and you're on a server with nothing but a terminal — no dashboard, no GUI, just a prompt. This pathway follows one incident from the first `ssh` connection to a merged fix: the pattern-matching and data tools that cut through logs and config, the terminal habits that keep you fast under pressure, and the git workflow that ships the change. It closes with the one genuinely new habit for this era — running more than one AI CLI in the same session and asking a second agent what it thinks of the first one's answer.",
+      "intro": "Most \"top tools\" lists rank software you already have opinions about. This one earns each tool's place only at the exact moment it's needed — no survey, no ranking. None of it gets memorized in one pass, either: Essentials gets you the moves you need under pressure, Efficiency is what those moves become after a hundred reps.",
+      "outcomes": [
+        "Diagnose a remote incident without ever opening a GUI: SSH in, split the work across `tmux` panes, and jump through history and files with `fzf` instead of scrolling forever.",
+        "Read what the system is actually saying — filter the noise with `grep` and regex, and know why that syntax works the way it does.",
+        "Pull the raw response with `curl`, then query and reshape it in place — `jq` for JSON, `yq` for YAML, using the one data model both formats share.",
+        "Turn the fix into a shipped change without leaving the terminal — a real git workflow, a PR opened and merged with `gh`, and a second opinion pulled from another AI CLI in the next pane over."
+      ],
+      "phases": [
+        {
+          "title": "The Page Comes In",
+          "blurb": "Orient yourself on a remote box with nothing but a shell.",
+          "steps": [
+            {
+              "page": "tools/efficiency/ssh_mastery",
+              "why": "The first move in any remote incident — and the config trick that stops you retyping it.",
+              "tldr": "SSH mastery isn't about the connection itself, it's `~/.ssh/config` doing the memorizing for you — named hosts, jump-host tunneling via `ProxyJump`, and local port forwarding that makes a remote database answer on `localhost`. One config file replaces a dozen half-remembered command lines."
+            },
+            {
+              "page": "tools/essentials/terminal_diagnostics",
+              "why": "The system is slow and users are timing out — what do you check first, in what order?",
+              "tldr": "A fixed first-60-seconds checklist — load/CPU, `free -h`, `df -h`, `iostat`, `ss -tulpn`, `dmesg` — turns \"something's wrong\" into a specific bottleneck before you've been on the box a full minute. The one gotcha worth knowing cold: low \"free\" memory with high \"available\" is Linux caching doing its job, not a leak."
+            },
+            {
+              "page": "linux/essentials/pipes_and_redirection",
+              "why": "Every serious one-liner you're about to use is just small tools wired together this way.",
+              "tldr": "A ten-minute investigation compressed into `cat access.log | grep 500 | awk '{print $1}' | sort | uniq -c | sort -nr | head -10` isn't one complex tool — it's five simple ones connected by pipes, each doing one job. Understanding stdin/stdout/stderr as three separate channels is what makes that chain composable instead of a fragile trick."
+            }
+          ]
+        },
+        {
+          "title": "Find the Signal in the Noise",
+          "blurb": "Pattern-match your way through logs — and why regex syntax looks the way it does.",
+          "steps": [
+            {
+              "page": "linux/essentials/grep",
+              "why": "Every production incident eventually comes down to the same question — what does the log say?",
+              "tldr": "`grep` reads input line by line and prints what matches — the power is entirely in pattern thinking, not flag memorization, and the regex you write here (`grep -E`) is the same regex Python, JavaScript, and Go use. It's composable by design: pipe into it to filter, pipe out of it to chain further, which is why it sits inside almost every real investigation pipeline rather than running alone."
+            },
+            {
+              "page": "tools/essentials/regex_for_sres",
+              "why": "The \"survival syntax\" that solves 80% of log-searching problems with six characters.",
+              "tldr": "A working SRE doesn't need the whole regex spec — `.`, `*`, `^`, `$`, `[ ]`, and `\\` cover finding an IP in a log file or cleaning a `host:port` string down to just the host with `sed`. It's the same six characters doing the work whether you're driving `grep`, `sed`, `awk`, or a script."
+            },
+            {
+              "page": "cs/efficiency/regular_expressions",
+              "why": "Why a regex once took down Cloudflare's entire network for 27 minutes — and why that wasn't a bug.",
+              "tldr": "Regex engines compile your pattern into a state machine, and which kind — a DFA (guaranteed linear time) or an NFA with backtracking (fast normally, exponential on the wrong input) — determines whether a pattern is just slow or a live outage waiting to happen; that's exactly what caused Cloudflare's 2019 WAF incident. It also proves a hard limit: no regex can correctly match balanced parentheses or arbitrary nesting, the actual reason \"you can't parse HTML with regex\" is true and not snobbery."
+            }
+          ]
+        },
+        {
+          "title": "The Data Is Structured, Not Just Text",
+          "blurb": "Pull the data first, then walk its structure — curl for the request, jq and yq for the JSON/YAML tree underneath.",
+          "steps": [
+            {
+              "page": "tools/essentials/web/inspecting_http_traffic",
+              "why": "The response body just told you it failed. `curl -v` tells you why.",
+              "tldr": "`curl -v` labels every line of the conversation — `*` for curl's own notes, `>` for what it sent, `<` for what came back — exposing the DNS lookup, TLS handshake, and headers that a plain response body hides entirely. `-i` and `-w '%{http_code}'` give lighter cuts of the same visibility when you don't need the whole transcript, perfect for scripts and health checks."
+            },
+            {
+              "page": "cs/efficiency/how_parsers_work",
+              "why": "That JSON you just curled — here's what actually turns it into something `jq` can query.",
+              "tldr": "Parsing is a two-phase pipeline — lexing turns raw text into tokens, then parsing builds a tree from them — the exact process running every time `json.loads()` or `yaml.safe_load()` succeeds, or a `SyntaxError` names the precise character where it gave up. The same grammar-driven structure explains why JSON, YAML, and Kubernetes manifests all reject malformed input the same way: you've violated the grammar, not just \"the format.\""
+            },
+            {
+              "page": "tools/essentials/jq_parsing_json",
+              "why": "500 lines of JSON, one error message buried somewhere inside. This is the tool built for exactly that.",
+              "tldr": "`jq` is `sed`/`awk`/`grep` purpose-built for JSON — it walks the same tree structure the last step just explained, letting you filter and reshape an API response or log line without regexing against raw text. It ships as a single binary (`apt`, `brew`, `choco`, `scoop` all carry it), so there's no reason not to have it on every box you SSH into."
+            },
+            {
+              "page": "python/essentials/yaml",
+              "why": "K8s manifests, Helm values, Ansible playbooks — all the same tree `jq` just showed you, in a different skin.",
+              "tldr": "`yaml.safe_load()` turns a YAML file into the same Python dicts and lists that `json.load()` produces — one data model underneath two syntaxes. The one rule that isn't optional: always `safe_load`, never `yaml.load()`, since the unsafe version can deserialize arbitrary Python objects and execute code."
+            },
+            {
+              "page": "tools/essentials/yq_wrangling_yaml",
+              "why": "`sed` and `awk` don't understand indentation. `yq` does — because it's `jq` for YAML.",
+              "tldr": "`yq`'s syntax deliberately mirrors `jq` — `yq '.metadata.name' pod.yaml` reads a field, `yq -i '.spec.replicas = 3'` updates one in place — because it treats YAML as the structured tree from the last two steps, not text to pattern-match. That's what makes auditing a live Deployment for missing resource limits, or merging a base config with an environment overlay, a one-liner instead of a `sed` script waiting to break on the next re-indent."
+            }
+          ]
+        },
+        {
+          "title": "Move Without Lifting Your Hands Off the Keyboard",
+          "blurb": "The muscle-memory layer that makes the rest fast — including cross-examining more than one AI CLI.",
+          "steps": [
+            {
+              "page": "tools/essentials/vim_survival_mode",
+              "why": "You typed `vi config.yaml` and the arrow keys feel wrong. Four commands get you out alive.",
+              "tldr": "Vim's one real trick is that it's modal — Normal mode for moving and deleting, Insert mode for typing, Command mode for saving and quitting — and confusing the two is the entire reason it feels broken to a first-timer. Survival mode is deliberately small: `i` to type, `Esc` to stop, `:wq` to save and quit, `:q!` to bail without saving — enough to fix one config and get out."
+            },
+            {
+              "page": "tools/efficiency/tmux",
+              "why": "Your SSH connection just dropped mid-migration. Without a multiplexer, that process's state just went unknown.",
+              "tldr": "`tmux` runs a server that keeps sessions alive independent of your terminal connection — `tmux new -s work`, detach with the `Ctrl+b d` prefix, and `tmux attach` picks the exact session back up, panes and all, even after your laptop's Wi-Fi drops. Sessions, windows, and panes nest (one incident session, one window per concern, one pane per running command) — the same structure a later step's multi-agent trick runs on top of."
+            },
+            {
+              "page": "tools/efficiency/fzf_advanced",
+              "why": "`Ctrl+r` history search is the beginner move. `fzf` is a universal filter you can wire into anything.",
+              "tldr": "The whole tool is one primitive — pipe any list in, filter it interactively, get a selection out — which is why it turns into a file opener, a process killer, or a git-branch switcher with nothing more than a one-line alias piping into `fzf`. It removes the need to memorize exact names (pod names, branch names, PIDs) since you're filtering a live list instead of typing one from memory."
+            },
+            {
+              "page": "tools/efficiency/multiple_ai_clis_tmux",
+              "why": "One model's answer is an opinion, not a verdict. `tmux` is what lets you get a second one without breaking your flow.",
+              "tldr": "Split a `tmux` session across two or three AI CLI panes running different models, work the incident in one, then paste its proposed fix or diagnosis into another and ask \"what do you think of this?\" — treating the panes as independent reviewers instead of one oracle. The technique is entirely `tmux` plumbing you already have from the last step: no new tool, just panes, copy-mode, and the discipline of asking twice before you ship a fix."
+            }
+          ]
+        },
+        {
+          "title": "Fix It, Track It, Ship It",
+          "blurb": "From diagnosis to a merged, reviewed fix.",
+          "steps": [
+            {
+              "page": "tools/essentials/git/git_basics",
+              "why": "`backup.sh`, `backup_v2.sh`, `backup_FINAL_USE_THIS_ONE.sh` — the mess Git exists to end.",
+              "tldr": "Git tracks every change as a Directed Acyclic Graph of commits, each pointing to its parent — a verifiable history that never loses data, unlike a folder full of hand-numbered file copies. That structure is also what makes safe experimentation possible: branch, try the change, roll back cleanly if it breaks something, without touching the version everyone else depends on."
+            },
+            {
+              "page": "tools/essentials/git/git_collaboration",
+              "why": "Someone hands you a repo link. Clone? Where does the code even go?",
+              "tldr": "A remote repository is the shared source of truth your local clone syncs against — `git clone` gets you a copy, `git push` sends your commits up, `git pull` brings the team's back down. This is also where code review and CI/CD actually plug in: a push is the trigger that starts both."
+            },
+            {
+              "page": "tools/efficiency/git_workflows",
+              "why": "Two people touch the same 500-line YAML file on different branches. The workflow decides whether that's a routine merge or an afternoon.",
+              "tldr": "The feature-branch workflow — branch, commit, rebase onto `main` before you push, open a PR, merge only after review — turns concurrent infrastructure changes into a routine review instead of a conflict fire drill. YAML conflicts need one extra step past a normal merge: re-validate with `yq eval '.' config.yaml` after resolving, since a broken indent won't necessarily show up as a Git conflict marker."
+            },
+            {
+              "page": "tools/efficiency/github_cli",
+              "why": "Opening a PR shouldn't mean leaving the terminal you've been living in for the last hour.",
+              "tldr": "`gh pr create`, `gh run watch`, and `gh pr merge --auto --squash` move the entire open-review-merge loop into the shell — including watching CI finish in real time instead of refreshing a browser tab. `gh api` goes further, returning raw JSON you can pipe straight into the `jq` from a few steps back for anything the built-in commands don't cover."
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "start": {
+    "containers": {
+      "about": "You've been told to containerize something. These take you from nothing to a running container your team can use, whether you have one app or a monolith to split.",
+      "path": [
+        "containers/day_one/what_is_a_container",
+        "containers/day_one/getting_docker_running"
+      ],
+      "forks": [
+        {
+          "title": "Containerizing a Single App",
+          "path": [
+            "containers/day_one/app/first_dockerfile",
+            "containers/day_one/app/build_and_run",
+            "containers/day_one/app/debugging",
+            "containers/day_one/app/sharing_with_your_team"
+          ]
+        },
+        {
+          "title": "Breaking Up a Monolith",
+          "path": [
+            "containers/day_one/monolith/why_it_has_to_move",
+            "containers/day_one/monolith/finding_the_seams",
+            "containers/day_one/monolith/first_slice",
+            "containers/day_one/monolith/living_with_partial_migration"
+          ]
+        }
+      ]
+    },
+    "k8s": {
+      "about": "You've just been given access to a cluster. These take you to a deployed app you understand, with kubectl or with Helm.",
+      "path": [
+        "k8s/day_one/what_is_kubernetes"
+      ],
+      "forks": [
+        {
+          "title": "From Scratch (kubectl)",
+          "path": [
+            "k8s/day_one/kubectl/access",
+            "k8s/day_one/kubectl/first_deploy",
+            "k8s/day_one/kubectl/commands",
+            "k8s/day_one/kubectl/understanding"
+          ]
+        },
+        {
+          "title": "Using Helm",
+          "path": [
+            "k8s/day_one/helm/access",
+            "k8s/day_one/helm/first_deploy",
+            "k8s/day_one/helm/commands",
+            "k8s/day_one/helm/understanding"
+          ]
+        }
+      ]
+    },
+    "gitops": {
+      "about": "You've inherited a cluster that Flux manages. These show you how to check a deploy, read what Flux is telling you, and make sense of its resources.",
+      "path": [
+        "gitops/day_one/what_is_gitops",
+        "gitops/day_one/your_flux_workflow",
+        "gitops/day_one/reading_flux_status",
+        "gitops/day_one/flux_resources"
+      ],
+      "forks": []
+    },
+    "linux": {
+      "about": "You have a login and a server you're wary of breaking. These cover getting in, finding your way around, permissions, looking without touching, and reading logs.",
+      "path": [
+        "linux/day_one/getting_access",
+        "linux/day_one/orientation",
+        "linux/day_one/permissions",
+        "linux/day_one/safe_exploration",
+        "linux/day_one/reading_logs",
+        "linux/day_one/finding_docs",
+        "linux/day_one/safety_guide"
+      ],
+      "forks": []
+    },
+    "python": {
+      "about": "You already know Bash and have a problem it's getting awkward for. These are just enough Python to solve it.",
+      "path": [
+        "python/day_one/setup",
+        "python/day_one/why_python",
+        "python/day_one/health_check",
+        "python/day_one/parsing_logs",
+        "python/day_one/comparing_configs",
+        "python/day_one/run_everywhere",
+        "python/day_one/wrapping_bash",
+        "python/day_one/safety_guide"
+      ],
+      "forks": []
+    }
+  }
+}

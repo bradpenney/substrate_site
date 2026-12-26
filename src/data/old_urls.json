@@ -1,0 +1,240 @@
+{
+ "gitops": {
+  "pages": [
+   "/",
+   "/day_one/flux_resources/",
+   "/day_one/overview/",
+   "/day_one/reading_flux_status/",
+   "/day_one/what_is_gitops/",
+   "/day_one/your_flux_workflow/",
+   "/essentials/deploying_the_edge_stack/",
+   "/essentials/overview/"
+  ],
+  "stubs": {}
+ },
+ "k8s": {
+  "pages": [
+   "/",
+   "/day_one/helm/access/",
+   "/day_one/helm/commands/",
+   "/day_one/helm/first_deploy/",
+   "/day_one/helm/understanding/",
+   "/day_one/kubectl/access/",
+   "/day_one/kubectl/commands/",
+   "/day_one/kubectl/first_deploy/",
+   "/day_one/kubectl/understanding/",
+   "/day_one/overview/",
+   "/day_one/what_is_kubernetes/",
+   "/efficiency/container_runtime/",
+   "/efficiency/networking/cert_manager/",
+   "/efficiency/networking/external_dns/",
+   "/efficiency/networking/gateway_api/",
+   "/efficiency/overview/",
+   "/efficiency/scheduler/",
+   "/essentials/architecture/",
+   "/essentials/config_and_secrets/",
+   "/essentials/deployments/",
+   "/essentials/ingress/",
+   "/essentials/jobs_cronjobs/",
+   "/essentials/labels_selectors/",
+   "/essentials/loadbalancer_services/",
+   "/essentials/namespaces/",
+   "/essentials/overview/",
+   "/essentials/pod_failure_states/",
+   "/essentials/pods/",
+   "/essentials/probes/",
+   "/essentials/replicasets/",
+   "/essentials/resource_requests_limits/",
+   "/essentials/services/"
+  ],
+  "stubs": {
+   "/level_1/config_and_secrets/": "/essentials/config_and_secrets/",
+   "/level_1/labels_selectors/": "/essentials/labels_selectors/",
+   "/level_1/namespaces/": "/essentials/namespaces/",
+   "/level_1/overview/": "/essentials/overview/",
+   "/level_1/pods/": "/essentials/pods/",
+   "/level_1/services/": "/essentials/services/",
+   "/level_2/deployments/": "/essentials/deployments/",
+   "/level_2/jobs_cronjobs/": "/essentials/jobs_cronjobs/",
+   "/level_2/replicasets/": "/essentials/replicasets/",
+   "/level_3/ingress/": "/essentials/ingress/",
+   "/level_6/probes/": "/essentials/probes/"
+  }
+ },
+ "containers": {
+  "pages": [
+   "/",
+   "/day_one/app/build_and_run/",
+   "/day_one/app/debugging/",
+   "/day_one/app/first_dockerfile/",
+   "/day_one/app/sharing_with_your_team/",
+   "/day_one/getting_docker_running/",
+   "/day_one/monolith/finding_the_seams/",
+   "/day_one/monolith/first_slice/",
+   "/day_one/monolith/living_with_partial_migration/",
+   "/day_one/monolith/why_it_has_to_move/",
+   "/day_one/overview/",
+   "/day_one/what_is_a_container/"
+  ],
+  "stubs": {}
+ },
+ "linux": {
+  "pages": [
+   "/",
+   "/day_one/finding_docs/",
+   "/day_one/getting_access/",
+   "/day_one/orientation/",
+   "/day_one/overview/",
+   "/day_one/permissions/",
+   "/day_one/reading_logs/",
+   "/day_one/safe_exploration/",
+   "/day_one/safety_guide/",
+   "/efficiency/capabilities/",
+   "/efficiency/memory_swap_oom/",
+   "/efficiency/namespaces_cgroups/",
+   "/efficiency/overview/",
+   "/essentials/bash_arguments/",
+   "/essentials/bash_conditionals/",
+   "/essentials/bash_first_script/",
+   "/essentials/bash_functions/",
+   "/essentials/bash_loops/",
+   "/essentials/bash_scripting/",
+   "/essentials/bash_variables/",
+   "/essentials/command_line_fundamentals/",
+   "/essentials/command_line_overview/",
+   "/essentials/file_permissions/",
+   "/essentials/filesystem_hierarchy/",
+   "/essentials/finding_files/",
+   "/essentials/finding_help/",
+   "/essentials/grep/",
+   "/essentials/overview/",
+   "/essentials/pipes_and_redirection/",
+   "/essentials/processes/",
+   "/essentials/system_overview/",
+   "/essentials/text_pipelines_overview/",
+   "/essentials/users_access_overview/",
+   "/essentials/users_and_groups/"
+  ],
+  "stubs": {
+   "/automation/caseStatements/": "/essentials/bash_conditionals/",
+   "/automation/ifElseStatements/": "/essentials/bash_conditionals/",
+   "/automation/testingNumberOfParameters/": "/essentials/bash_arguments/",
+   "/essential_concepts/file_permissions/": "/essentials/file_permissions/",
+   "/essential_concepts/filesystem_hierarchy/": "/essentials/filesystem_hierarchy/",
+   "/getting_around/finding_files/": "/essentials/finding_files/",
+   "/getting_around/finding_help/": "/essentials/finding_help/",
+   "/scripting/hello_world/": "/essentials/bash_first_script/",
+   "/text_processing/grep/": "/essentials/grep/",
+   "/text_processing/pipes_and_redirection/": "/essentials/pipes_and_redirection/"
+  }
+ },
+ "cs": {
+  "pages": [
+   "/",
+   "/efficiency/compilers_vs_interpreters/",
+   "/efficiency/computational_thinking/",
+   "/efficiency/finite_state_machines/",
+   "/efficiency/how_parsers_work/",
+   "/efficiency/lists_recursive_structure/",
+   "/efficiency/overview/",
+   "/efficiency/regular_expressions/",
+   "/efficiency/security/public_key_cryptography/",
+   "/efficiency/systems/operating_system_basics/",
+   "/efficiency/systems/os_scheduler/",
+   "/efficiency/systems/processes_and_threads/",
+   "/efficiency/systems/x86_arm_risc/",
+   "/efficiency/web/anatomy_of_request_response/",
+   "/efficiency/web/authentication_vs_authorization/",
+   "/efficiency/web/client_server_request_response/",
+   "/efficiency/web/http_statelessness/",
+   "/essentials/big_o_notation/",
+   "/essentials/cpu_and_machine_code/",
+   "/essentials/overview/",
+   "/essentials/recursion/",
+   "/essentials/regular_expressions/",
+   "/essentials/stack_heap_virtual_memory/",
+   "/essentials/trees_basics/",
+   "/essentials/type_systems_basics/",
+   "/essentials/what_is_an_api/",
+   "/essentials/what_is_computer_science/"
+  ],
+  "stubs": {
+   "/algorithms_complexity/recursion/": "/essentials/recursion/",
+   "/programming_languages/compilers_vs_interpreters/": "/efficiency/compilers_vs_interpreters/",
+   "/systems_architecture/operating_system_basics/": "/efficiency/systems/operating_system_basics/",
+   "/systems_architecture/processes_and_threads/": "/efficiency/systems/processes_and_threads/"
+  }
+ },
+ "networking": {
+  "pages": [
+   "/",
+   "/efficiency/api_gateways/reverse_proxies_and_gateways/",
+   "/efficiency/http/cors_explained/",
+   "/efficiency/overview/",
+   "/efficiency/tls/certificate_management/",
+   "/essentials/dns/how_dns_works/",
+   "/essentials/http/from_url_to_endpoint/",
+   "/essentials/load_balancers/load_balancer_basics/",
+   "/essentials/overview/",
+   "/essentials/tls/https_for_apis/",
+   "/essentials/tls/tls_basics/",
+   "/essentials/tunneling/ssh_tunnels/"
+  ],
+  "stubs": {
+   "/tls/essentials/https_for_apis/": "/essentials/tls/https_for_apis/"
+  }
+ },
+ "python": {
+  "pages": [
+   "/",
+   "/day_one/comparing_configs/",
+   "/day_one/health_check/",
+   "/day_one/overview/",
+   "/day_one/parsing_logs/",
+   "/day_one/run_everywhere/",
+   "/day_one/safety_guide/",
+   "/day_one/setup/",
+   "/day_one/why_python/",
+   "/day_one/wrapping_bash/",
+   "/efficiency/overview/",
+   "/efficiency/stack_health/",
+   "/essentials/env_and_secrets/",
+   "/essentials/overview/",
+   "/essentials/yaml/"
+  ],
+  "stubs": {}
+ },
+ "tools": {
+  "pages": [
+   "/",
+   "/efficiency/fzf_advanced/",
+   "/efficiency/git_workflows/",
+   "/efficiency/github_cli/",
+   "/efficiency/multiple_ai_clis_tmux/",
+   "/efficiency/overview/",
+   "/efficiency/ssh_mastery/",
+   "/efficiency/tmux/",
+   "/essentials/git/git_basics/",
+   "/essentials/git/git_collaboration/",
+   "/essentials/jq_parsing_json/",
+   "/essentials/overview/",
+   "/essentials/regex_for_sres/",
+   "/essentials/terminal_diagnostics/",
+   "/essentials/vim_survival_mode/",
+   "/essentials/web/inspecting_http_traffic/",
+   "/essentials/yq_wrangling_yaml/"
+  ],
+  "stubs": {
+   "/essentials/inspecting_http_traffic/": "/essentials/web/inspecting_http_traffic/",
+   "/git/core_functionality/git_config_files/": "/essentials/git/git_basics/",
+   "/git/core_functionality/intro_to_git/": "/essentials/git/git_basics/"
+  }
+ },
+ "c": {
+  "pages": [
+   "/",
+   "/hello_world/"
+  ],
+  "stubs": {}
+ }
+}

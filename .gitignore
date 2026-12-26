@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.astro/
+__pycache__/
+dist-preview/
+
+# narration renders (the bucket holds the published copies)
+audio/out/

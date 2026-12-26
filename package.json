@@ -1,0 +1,29 @@
+{
+  "name": "substrate-site",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "ASTRO_TELEMETRY_DISABLED=1 astro dev --port 4472",
+    "build": "python3 tools/sections.py --check && ASTRO_TELEMETRY_DISABLED=1 astro build --force && pagefind --site dist && python3 tools/feeds.py && python3 tools/audit.py && python3 tools/redirects.py --check",
+    "preview": "PREVIEW=1 ASTRO_TELEMETRY_DISABLED=1 astro build --force --outDir dist-preview && pagefind --site dist-preview && node tools/preview.mjs",
+    "check": "node --test worker/ && node audio/script.mjs --check && python3 audio/render.py --check"
+  },
+  "dependencies": {
+    "@astrojs/markdown-remark": "^7.4.0",
+    "@expressive-code/plugin-line-numbers": "^0.44.4",
+    "@fontsource-variable/archivo": "^5.2.0",
+    "@fontsource/ibm-plex-mono": "^5.3.2",
+    "@fontsource/ibm-plex-sans": "^5.3.1",
+    "astro": "^7.5.3",
+    "astro-expressive-code": "^0.44.4",
+    "katex": "^0.19.1",
+    "pagefind": "^1.6.0",
+    "rehype-katex": "^7.0.1",
+    "remark-directive": "^4.0.0",
+    "remark-math": "^6.0.0",
+    "unist-util-visit": "^5.2.0"
+  },
+  "overrides": {
+    "katex": "$katex"
+  }
+}

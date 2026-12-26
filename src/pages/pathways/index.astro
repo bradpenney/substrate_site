@@ -1,0 +1,21 @@
+---
+import Base from '../../layouts/Base.astro';
+import { PATHWAYS, inline } from '../../data/routes';
+---
+<Base title="Pathways" description="Ordered routes that cross sections toward one goal: put an app on the internet, understand how APIs work, follow code from CPU to cluster, or debug from a terminal.">
+  <div class="topic-page">
+    <header class="page-head">
+      <h1>Pathways</h1>
+      <p class="lede">A section teaches one subject. A pathway follows one goal through several, in the order you need them.</p>
+    </header>
+    <ul class="ways">
+      {PATHWAYS.map((p) => (
+        <li>
+          <h2><a href={`/pathways/${p.slug}/`}>{p.title}</a></h2>
+          <p set:html={inline(p.tagline)} />
+          <p class="meta">{p.steps.length} articles from {new Intl.ListFormat('en').format(p.sections)}. <span data-pages={p.steps.map((s) => `/${s.article.id}/`).join(' ')} data-unread=""></span></p>
+        </li>
+      ))}
+    </ul>
+  </div>
+</Base>

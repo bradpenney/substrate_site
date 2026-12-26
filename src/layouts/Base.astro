@@ -1,0 +1,76 @@
+---
+import '@fontsource-variable/archivo/standard.css';
+import '@fontsource/ibm-plex-sans/400.css';
+import '@fontsource/ibm-plex-sans/400-italic.css';
+import '@fontsource/ibm-plex-sans/600.css';
+import '@fontsource/ibm-plex-mono/400.css';
+import 'katex/dist/katex.min.css';
+import '../styles/global.css';
+import { SECTIONS } from '../data/structure';
+import Logbook from '../components/Logbook.astro';
+import { SIGNIN } from '../data/mode';
+import { MOVED, NAME } from '../data/site.mjs';
+import OLD from '../data/old_urls.json';
+interface Props { title: string; description: string; section?: string }
+const { title, description, section } = Astro.props;
+const here = new URL(Astro.url.pathname, Astro.site).href;
+// a page still live on its old site, until that site is cut over: that one is the original
+const [, host, rest] = /^\/([^/]+)(\/.*)$/.exec(Astro.url.pathname) ?? [];
+const old = host in OLD && !MOVED.includes(host) && OLD[host].pages.includes(rest);
+const canonical = old ? `https://${host}.bradpenney.io${rest}` : here;
+const full = Astro.url.pathname === '/' ? title : `${title} | ${NAME}`;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{full}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <meta property="og:type" content={section ? 'article' : 'website'} />
+    <meta property="og:site_name" content={NAME} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={here} />
+    <meta property="og:image" content={new URL(`/og/${section ?? 'home'}.png`, Astro.site).href} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Outlined buildings standing on a solid amber line, with coloured layers underneath" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="alternate" type="application/rss+xml" title={NAME} href="/feed.xml" />
+    <meta name="theme-color" content="#161e29" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  </head>
+  <body style={section ? `--section: ${SECTIONS[section].colour}` : undefined}>
+    <a class="skip" href="#main">Skip to the page</a>
+    <header class="site-header">
+      <a class="wordmark" href="/"><svg width="30" height="24" viewBox="0 0 30 24" aria-hidden="true"><path d="M2.5 14V7H9V14M12 14V1.5H18.5V14M21.5 14V9.5H28V14" fill="none" stroke="#a9b6c6" stroke-width="2" /><path d="M0 19.5H30" stroke="#ffc35c" stroke-width="9" /></svg><span>{NAME}</span></a>
+      <details class="site-menu">
+        <summary>Menu</summary>
+        <nav aria-label="Site">
+          {Object.entries(SECTIONS).map(([key, s]) => (
+            <a href={`/${key}/`} aria-current={section === key ? 'true' : undefined} style={`--mark: ${s.colour}`}>{s.name}</a>
+          ))}
+          <a href="/start/">Where to start</a>
+          <a href="/pathways/">Pathways</a>
+        </nav>
+      </details>
+      <a class="search-link" href="/search/">Search</a>
+    </header>
+    <main id="main"><slot /></main>
+    <footer class="site-footer">
+      <p>Written by <a href="https://bradpenney.io/">Brad Penney</a>, who also builds <a href="https://invariant-platform.io/">Invariant Platform</a> and makes things at <a href="https://fluxandfilament.io/">Flux &amp; Filament</a>.</p>
+      <p><a href="/start/">Where to start</a>, <a href="/pathways/">Pathways</a>, <a href="/new/">What's new</a>{!SIGNIN && <>, <a href="/privacy/">Privacy</a></>}</p>
+      {SIGNIN && <Logbook />}
+    </footer>
+    <script is:inline>
+      // The section list is a menu on a phone and a plain row on anything wider
+      (() => {
+        const m = document.querySelector('.site-menu'), wide = matchMedia('(min-width: 90rem)');
+        const set = () => { m.open = wide.matches; };
+        set(); wide.addEventListener('change', set);
+      })();
+    </script>
+  </body>
+</html>
