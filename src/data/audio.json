@@ -359,6 +359,22 @@
   "bytes": 10087229,
   "title": "Essential kubectl Commands"
  },
+ "/k8s/day_one/kubectl/first_deploy/": {
+  "hash": "ae31678093d140f5",
+  "source": "203d8b15d3895b47",
+  "voice": "bm_george",
+  "seconds": 858,
+  "bytes": 6868152,
+  "title": "Your First Deployment"
+ },
+ "/k8s/day_one/kubectl/understanding/": {
+  "hash": "38ec0af021367cf5",
+  "source": "d284a96a9c0e838d",
+  "voice": "bm_george",
+  "seconds": 1117,
+  "bytes": 8934846,
+  "title": "Understanding What Happened"
+ },
  "/k8s/essentials/pod_failure_states/": {
   "hash": "40e62488d2522da6",
   "source": "e1eb445fd3c8561c",
