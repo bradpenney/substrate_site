@@ -526,5 +526,77 @@
   "seconds": 567,
   "bytes": 4535357,
   "title": "ReplicaSets Under the Hood"
+ },
+ "/k8s/essentials/resource_requests_limits/": {
+  "hash": "5013cd5c84555726",
+  "source": "42a9eb033a188f48",
+  "voice": "bm_george",
+  "seconds": 801,
+  "bytes": 6411039,
+  "title": "Resource Requests and Limits: What You're Actually Promising"
+ },
+ "/k8s/essentials/services/": {
+  "hash": "ca2d61bc673f3f0a",
+  "source": "ea596a6a47c6dc38",
+  "voice": "bm_george",
+  "seconds": 881,
+  "bytes": 7046733,
+  "title": "Services: How Your Apps Talk to Each Other"
+ },
+ "/linux/day_one/finding_docs/": {
+  "hash": "af48f9ce64cab1c6",
+  "source": "7d19c46de21a6766",
+  "voice": "bm_george",
+  "seconds": 982,
+  "bytes": 7860792,
+  "title": "Finding Documentation"
+ },
+ "/linux/day_one/getting_access/": {
+  "hash": "d2737bce4b909282",
+  "source": "9501bc39c25aca81",
+  "voice": "bm_george",
+  "seconds": 888,
+  "bytes": 7103162,
+  "title": "Getting Access to Linux"
+ },
+ "/linux/day_one/orientation/": {
+  "hash": "9ff9c60ac5a75d05",
+  "source": "82bc02f030b6f71e",
+  "voice": "bm_george",
+  "seconds": 609,
+  "bytes": 4875968,
+  "title": "First 60 Seconds: Orientation"
+ },
+ "/linux/day_one/permissions/": {
+  "hash": "9c1db0ea2ea32504",
+  "source": "896a24375fefac82",
+  "voice": "bm_george",
+  "seconds": 1076,
+  "bytes": 8605185,
+  "title": "Understanding Your Permissions"
+ },
+ "/linux/day_one/reading_logs/": {
+  "hash": "376c7bec269f0f97",
+  "source": "2c01b5e53cc27abb",
+  "voice": "bm_george",
+  "seconds": 1320,
+  "bytes": 10564730,
+  "title": "Reading Logs Like a Pro"
+ },
+ "/linux/day_one/safe_exploration/": {
+  "hash": "73320f9b9faf8314",
+  "source": "a2dad9d14d5b7904",
+  "voice": "bm_george",
+  "seconds": 740,
+  "bytes": 5920051,
+  "title": "Safe Exploration"
+ },
+ "/linux/efficiency/capabilities/": {
+  "hash": "7cbb15d7344fd1b3",
+  "source": "2269e130b05c54dc",
+  "voice": "bm_george",
+  "seconds": 811,
+  "bytes": 6491445,
+  "title": "Linux Capabilities"
  }
 }
