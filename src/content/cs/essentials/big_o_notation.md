@@ -49,7 +49,7 @@ That framing cuts through a lot of confusion. A function that takes 10ms with 1,
 
 <canvas id="big-o-chart" role="img" aria-label="Line chart showing growth curves for six complexity classes. O(1) is flat, O(log n) grows slowly, O(n) grows linearly, O(n log n) slightly faster, while O(n²) and O(2ⁿ) curve sharply upward. Values above 300 are capped for readability."></canvas>
 
-<p style="text-align: center; font-size: 0.85em; color: #718096; margin-top: -0.5em;">O(n²) and O(2ⁿ) values above 300 are capped — they continue climbing far off the chart.</p>
+<p style="text-align: center; font-size: 0.85em; color: #a9b6c6; margin-top: -0.5em;">O(n²) and O(2ⁿ) values above 300 are capped — they continue climbing far off the chart.</p>
 
 ### The Simplification Rules
 

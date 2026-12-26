@@ -294,6 +294,7 @@ def convert(section: str, page: str) -> tuple[str, set[str]]:
     body = figures(body, section, page, images)
     lines, _ = blocks(body.splitlines())
     body = re.sub(r"\n{3,}", "\n\n", "\n".join(prose(lines, section, page))).strip() + "\n"
+    body = body.replace("#718096", "#a9b6c6")  # a caption grey meant for the old background
     level = LEVELS.get(draft_slug(page).split("/")[0], "Essentials")
     q = lambda s: json.dumps(s, ensure_ascii=False)
     head = [f"title: {q(meta['title'])}", f"heading: {q(ICON.sub('', heading).strip())}", f"description: {q(meta['description'])}",

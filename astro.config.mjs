@@ -27,6 +27,7 @@ export default defineConfig({
         codeFontSize: '0.875rem',
         codeLineHeight: '1.6',
         uiFontFamily: "'IBM Plex Sans', system-ui, sans-serif",
+        lineNumbers: { foreground: '#8b98a8' },
         frames: {
           editorTabBarBackground: '#1a2330', editorActiveTabBackground: '#10161f', editorActiveTabIndicatorTopColor: '#f0b44c',
           editorTabBarBorderBottomColor: '#2f3b4b', terminalTitlebarBackground: '#1a2330', terminalBackground: '#10161f',

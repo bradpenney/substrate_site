@@ -119,6 +119,246 @@
   "bytes": 12850675,
   "title": "How Parsers Work"
  },
+ "/cs/efficiency/lists_recursive_structure/": {
+  "hash": "d4a72feeefda13bf",
+  "source": "434621cfcac1f142",
+  "voice": "bm_george",
+  "seconds": 940,
+  "bytes": 7519237,
+  "title": "Lists as Recursive Data Structures"
+ },
+ "/cs/efficiency/regular_expressions/": {
+  "hash": "e13770e6a4ed9e4f",
+  "source": "0cee83c7bb4005c5",
+  "voice": "bm_george",
+  "seconds": 1001,
+  "bytes": 8008840,
+  "title": "Regular Expressions: The Formal Model"
+ },
+ "/cs/efficiency/security/public_key_cryptography/": {
+  "hash": "1f601abf481cda3e",
+  "source": "33935fc161282bfe",
+  "voice": "bm_george",
+  "seconds": 998,
+  "bytes": 7986007,
+  "title": "Public-Key Cryptography: How Strangers Share Secrets"
+ },
+ "/cs/efficiency/systems/operating_system_basics/": {
+  "hash": "4fa930867bf00e6b",
+  "source": "69750ee1059e8823",
+  "voice": "bm_george",
+  "seconds": 625,
+  "bytes": 5000226,
+  "title": "Operating System Basics: The Kernel, Privilege, and the Syscall"
+ },
+ "/cs/efficiency/systems/os_scheduler/": {
+  "hash": "a09b6cf5578b0801",
+  "source": "fbe10688e88295b5",
+  "voice": "bm_george",
+  "seconds": 582,
+  "bytes": 4656904,
+  "title": "How the OS Scheduler Actually Decides"
+ },
+ "/cs/efficiency/systems/processes_and_threads/": {
+  "hash": "aa9e0c757e35c052",
+  "source": "43142cc9d245ac3e",
+  "voice": "bm_george",
+  "seconds": 730,
+  "bytes": 5839448,
+  "title": "Processes and Threads: What the OS Actually Schedules"
+ },
+ "/cs/efficiency/systems/x86_arm_risc/": {
+  "hash": "1d6444f1b5d12681",
+  "source": "734ac4a52a38bc11",
+  "voice": "bm_george",
+  "seconds": 971,
+  "bytes": 7766758,
+  "title": "x86, ARM, and RISC-V: Why Your CPU's Instruction Set Isn't a Detail"
+ },
+ "/cs/efficiency/web/anatomy_of_request_response/": {
+  "hash": "ebd3f8b570f7ca90",
+  "source": "2ef4d67b73a81616",
+  "voice": "bm_george",
+  "seconds": 774,
+  "bytes": 6193290,
+  "title": "Anatomy of an HTTP Request and Response"
+ },
+ "/cs/efficiency/web/authentication_vs_authorization/": {
+  "hash": "09bf7e644b020bf7",
+  "source": "230c6333969c1147",
+  "voice": "bm_george",
+  "seconds": 782,
+  "bytes": 6260691,
+  "title": "Authentication vs Authorization in APIs, Clearly"
+ },
+ "/cs/efficiency/web/client_server_request_response/": {
+  "hash": "7c21f1edd1e2b175",
+  "source": "433a444f7ce949ae",
+  "voice": "bm_george",
+  "seconds": 694,
+  "bytes": 5552788,
+  "title": "Client and Server: The Request/Response Lifecycle"
+ },
+ "/cs/efficiency/web/http_statelessness/": {
+  "hash": "018abbe19d0b6166",
+  "source": "8666f1a47ea88597",
+  "voice": "bm_george",
+  "seconds": 717,
+  "bytes": 5733268,
+  "title": "Why HTTP APIs Forget You: Statelessness Explained"
+ },
+ "/cs/essentials/big_o_notation/": {
+  "hash": "99e3992acc480d30",
+  "source": "08c9dd8a5aadc6c9",
+  "voice": "bm_george",
+  "seconds": 1281,
+  "bytes": 10245256,
+  "title": "Big-O Notation: Why Your Code Is Slow"
+ },
+ "/cs/essentials/cpu_and_machine_code/": {
+  "hash": "945bfef21dd0a84e",
+  "source": "4841ab266a306aed",
+  "voice": "bm_george",
+  "seconds": 859,
+  "bytes": 6872588,
+  "title": "What Actually Happens When Your Code Runs"
+ },
+ "/cs/essentials/recursion/": {
+  "hash": "b244c7b8d45f9069",
+  "source": "b89d5ebd16c1626f",
+  "voice": "bm_george",
+  "seconds": 815,
+  "bytes": 6520463,
+  "title": "Recursion: Solving Problems by Dividing Them"
+ },
+ "/cs/essentials/regular_expressions/": {
+  "hash": "09bd1a4bfc7941c0",
+  "source": "7b9013f93f2be10d",
+  "voice": "bm_george",
+  "seconds": 933,
+  "bytes": 7466806,
+  "title": "Regular Expressions"
+ },
+ "/cs/essentials/stack_heap_virtual_memory/": {
+  "hash": "614f2cec74b73390",
+  "source": "a6ee33b3aa2e8c52",
+  "voice": "bm_george",
+  "seconds": 712,
+  "bytes": 5693322,
+  "title": "The Stack, the Heap, and Virtual Memory"
+ },
+ "/cs/essentials/trees_basics/": {
+  "hash": "c27252aa11b3e597",
+  "source": "4581e38446e060c7",
+  "voice": "bm_george",
+  "seconds": 861,
+  "bytes": 6889904,
+  "title": "Trees: The Data Structure Behind Your File System, JSON, and Database Indexes"
+ },
+ "/cs/essentials/type_systems_basics/": {
+  "hash": "45cee2fcc25549f2",
+  "source": "83b309bb040a7ae5",
+  "voice": "bm_george",
+  "seconds": 839,
+  "bytes": 6713427,
+  "title": "Type Systems: The Contract Behind Every Variable"
+ },
+ "/cs/essentials/what_is_an_api/": {
+  "hash": "24659a4637bf7f09",
+  "source": "61a25c9246ed4794",
+  "voice": "bm_george",
+  "seconds": 655,
+  "bytes": 5241176,
+  "title": "What an API Actually Is: The Contract Behind the Curl"
+ },
+ "/cs/essentials/what_is_computer_science/": {
+  "hash": "59992c0cc3bc8dc3",
+  "source": "784d7efb673d57e4",
+  "voice": "bm_george",
+  "seconds": 923,
+  "bytes": 7380796,
+  "title": "What is Computer Science?"
+ },
+ "/gitops/day_one/flux_resources/": {
+  "hash": "72cdb3530d3d2e33",
+  "source": "f907d47fbfc31276",
+  "voice": "bm_george",
+  "seconds": 604,
+  "bytes": 4830481,
+  "title": "Flux Resources: What You'll See in the Cluster"
+ },
+ "/gitops/day_one/reading_flux_status/": {
+  "hash": "510a59112558acf5",
+  "source": "49bb72b83ac2b71a",
+  "voice": "bm_george",
+  "seconds": 565,
+  "bytes": 4518070,
+  "title": "Reading Flux Status"
+ },
+ "/gitops/day_one/what_is_gitops/": {
+  "hash": "d380098bc0087b49",
+  "source": "f68cbc376004a189",
+  "voice": "bm_george",
+  "seconds": 788,
+  "bytes": 6305010,
+  "title": "What Is GitOps?"
+ },
+ "/gitops/day_one/your_flux_workflow/": {
+  "hash": "e076f3ba8301e48b",
+  "source": "86dea5d1bd998ae7",
+  "voice": "bm_george",
+  "seconds": 691,
+  "bytes": 5531829,
+  "title": "Your Flux Workflow"
+ },
+ "/gitops/essentials/deploying_the_edge_stack/": {
+  "hash": "d718a5c9f37c24e8",
+  "source": "240c95f2bd6cb93d",
+  "voice": "bm_george",
+  "seconds": 841,
+  "bytes": 6729562,
+  "title": "Deploying Platform Services with Flux and OCI Artifacts"
+ },
+ "/k8s/day_one/helm/access/": {
+  "hash": "6c70cf442f91cfa8",
+  "source": "355b33c648b6187d",
+  "voice": "bm_george",
+  "seconds": 811,
+  "bytes": 6486262,
+  "title": "Getting Helm Access"
+ },
+ "/k8s/day_one/helm/commands/": {
+  "hash": "71cb65cb71e58748",
+  "source": "e19155a6b1169b4f",
+  "voice": "bm_george",
+  "seconds": 648,
+  "bytes": 5188730,
+  "title": "Essential Helm Commands"
+ },
+ "/k8s/day_one/helm/first_deploy/": {
+  "hash": "73629a937585a575",
+  "source": "7978106a1d539472",
+  "voice": "bm_george",
+  "seconds": 815,
+  "bytes": 6519869,
+  "title": "Your First Helm Deployment"
+ },
+ "/k8s/day_one/helm/understanding/": {
+  "hash": "6d82d190fb03128a",
+  "source": "071ae5c25aa4eaff",
+  "voice": "bm_george",
+  "seconds": 772,
+  "bytes": 6177922,
+  "title": "Understanding What Helm Created"
+ },
+ "/k8s/day_one/kubectl/commands/": {
+  "hash": "9d9365b4aad67dd7",
+  "source": "e51dbf890b530370",
+  "voice": "bm_george",
+  "seconds": 1261,
+  "bytes": 10087229,
+  "title": "Essential kubectl Commands"
+ },
  "/k8s/essentials/pod_failure_states/": {
   "hash": "40e62488d2522da6",
   "source": "e1eb445fd3c8561c",
