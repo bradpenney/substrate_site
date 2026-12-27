@@ -194,7 +194,7 @@ kubectl get endpointslices -l kubernetes.io/service-name=backend-svc  # (3)!
 
 1. List the Services in the current namespace.
 2. One Service in detail: type, selector, ports and the addresses behind it.
-3. The EndpointSlices for one Service: the Pod addresses currently receiving its traffic. Every slice carries the label `kubernetes.io/service-name`, which is how to find a Service's slices.
+3. The EndpointSlices for one Service: the address of every Pod its selector matches, ready or not. Every slice carries the label `kubernetes.io/service-name`, which is how to find a Service's slices.
 
 When a Service exists but traffic reaches nothing, there are two usual causes. If its selector matches no Pods, the slice is empty and `ENDPOINTS` shows `<unset>`. If it matches Pods that aren't ready, their addresses *are* listed, but marked not ready, and `kubectl describe endpointslice` shows `Ready: false` against each one. Exercise 3 below works through both.
 
