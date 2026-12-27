@@ -100,7 +100,7 @@ Different problems hide in different layers, so match the flag to the question:
   curl -v -L https://example.com/api
   ```
 
-  `-L` follows redirects; `-v` shows each hop, including an `http`→`https` upgrade. `curl` drops `Authorization` when a redirect leads to a different host; `--location-trusted` overrides that, and sends the credential to whatever host the redirect names.
+  `-L` follows redirects; `-v` shows each hop, including an `http`→`https` upgrade. `curl` drops `Authorization` when a redirect changes the host, the port or the scheme, so even an `http`→`https` upgrade on the same host loses it; `--location-trusted` overrides that, and sends the credential to whatever host the redirect names.
 
 - __Send a real POST__
 
@@ -123,7 +123,7 @@ Different problems hide in different layers, so match the flag to the question:
     https://api.example.com/orders
   ```
 
-  Each value is cumulative seconds since the start: name resolution, TCP connect, TLS done, first response byte (TTFB), and total. The gap between `tls` and `ttfb` is the server's own processing time.
+  Each value is cumulative seconds since the start: name resolution, TCP connect, TLS done, first response byte (TTFB), and total. The gap between `tls` and `ttfb` is the server's own processing time plus one network round trip.
 
 :::
 
@@ -163,7 +163,7 @@ The body just says "unauthorized." Run `curl -v` and read two things: the `>` li
 :::
 :::tab[Headers vanish after a redirect]
 
-Auth works against the final URL but fails against the public one. `curl -v -L` reveals a `301`/`302` in between, and `curl` (like browsers) may drop the `Authorization` header when redirected to a different host. Fix the client to call the canonical URL directly, or confirm the redirect target is the same host.
+Auth works against the final URL but fails against the public one. `curl -v -L` reveals a `301`/`302` in between, and `curl` drops the `Authorization` header when the redirect changes the host, port or scheme (browsers do too when the origin changes). Fix the client to call the final URL directly.
 :::
 :::tab[Browser-only failure]
 

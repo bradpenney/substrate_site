@@ -72,7 +72,7 @@ Access-Control-Allow-Methods: Sent by, server; Purpose, Which methods are permit
 
 Access-Control-Allow-Headers: Sent by, server; Purpose, Which request headers are permitted (preflight).
 
-Access-Control-Allow-Credentials: Sent by, server; Purpose, Whether cookies or credentials may be sent.
+Access-Control-Allow-Credentials: Sent by, server; Purpose, Whether the page may read a response to a request that carried cookies.
 
 Access-Control-Max-Age: Sent by, server; Purpose, How long the browser may cache the preflight approval.
 
@@ -80,7 +80,7 @@ One more header belongs beside them even though CORS doesn't define it: Vary Ori
 
 A warning: The wildcard trap with credentials.
 
-Access-Control-Allow-Origin star allows any origin. It's convenient, but it cannot be combined with Access-Control-Allow-Credentials true. The browser forbids sending cookies to a wildcard origin, because that would let any site use a user's credentials: the exact attack SOP prevents. For credentialed requests you must echo back the specific requesting origin, not star. This pairing catches almost everyone the first time.
+Access-Control-Allow-Origin star allows any origin. It's convenient, but it cannot be combined with Access-Control-Allow-Credentials true. The browser won't hand the page a credentialed response that was allowed by a wildcard, because that would let any site read data with a user's credentials: the exact attack SOP prevents. For credentialed requests you must echo back the specific requesting origin, not star. This pairing catches almost everyone the first time.
 
 ## What CORS Doesn't Stop: Cross-Site Request Forgery.
 
@@ -116,7 +116,7 @@ Logs show an OPTIONS slash orders returning 404 or 405, and the real request nev
 
 Cookies not being sent cross-origin.
 
-Auth works same-origin but the session cookie isn't sent cross-origin. Two things must align: the client must opt in (the expression on the page) and the server must send Access-Control-Allow-Credentials true with a specific (non-wildcard) Access-Control-Allow-Origin. Miss either and the browser drops the credentials.
+Auth works same-origin but the session cookie isn't sent cross-origin. Two things must align: the client must opt in (the expression on the page) and the server must send Access-Control-Allow-Credentials true with a specific (non-wildcard) Access-Control-Allow-Origin. Without the first, the cookie is never sent. Without the second, it's sent, and the browser withholds the response from the page.
 
 ## Key Takeaways.
 

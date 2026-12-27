@@ -104,14 +104,14 @@ Six headers do all of CORS's work; one comes from the browser, five from the ser
 | `Access-Control-Allow-Origin` | server | Which origin(s) may read the response |
 | `Access-Control-Allow-Methods` | server | Which methods are permitted (preflight) |
 | `Access-Control-Allow-Headers` | server | Which request headers are permitted (preflight) |
-| `Access-Control-Allow-Credentials` | server | Whether cookies/credentials may be sent |
+| `Access-Control-Allow-Credentials` | server | Whether the page may read a response to a request that carried cookies |
 | `Access-Control-Max-Age` | server | How long the browser may cache the preflight approval |
 
 One more header belongs beside them even though CORS doesn't define it: `Vary: Origin`, whenever the allowed origin depends on the request.
 
 :::warning[The wildcard trap with credentials]
 
-`Access-Control-Allow-Origin: *` allows any origin. It's convenient, but it **cannot** be combined with `Access-Control-Allow-Credentials: true`. The browser forbids sending cookies to a wildcard origin, because that would let *any* site use a user's credentials: the exact attack SOP prevents. For credentialed requests you must echo back the *specific* requesting origin, not `*`. This pairing catches almost everyone the first time.
+`Access-Control-Allow-Origin: *` allows any origin. It's convenient, but it **cannot** be combined with `Access-Control-Allow-Credentials: true`. The browser won't hand the page a credentialed response that was allowed by a wildcard, because that would let *any* site read data with a user's credentials: the exact attack SOP prevents. For credentialed requests you must echo back the *specific* requesting origin, not `*`. This pairing catches almost everyone the first time.
 :::
 
 ### What CORS Doesn't Stop: Cross-Site Request Forgery
@@ -149,7 +149,7 @@ Logs show an `OPTIONS /orders` returning `404` or `405`, and the real request ne
 :::
 :::tab[Cookies not being sent cross-origin]
 
-Auth works same-origin but the session cookie isn't sent cross-origin. Two things must align: the client must opt in (`fetch(..., { credentials: 'include' })`) **and** the server must send `Access-Control-Allow-Credentials: true` with a *specific* (non-wildcard) `Access-Control-Allow-Origin`. Miss either and the browser drops the credentials.
+Auth works same-origin but the session cookie isn't sent cross-origin. Two things must align: the client must opt in (`fetch(..., { credentials: 'include' })`) **and** the server must send `Access-Control-Allow-Credentials: true` with a *specific* (non-wildcard) `Access-Control-Allow-Origin`. Without the first, the cookie is never sent. Without the second, it's sent, and the browser withholds the response from the page.
 :::
 ::::
 
@@ -183,7 +183,7 @@ Under deadline pressure, an engineer makes all CORS errors disappear by configur
 
 :::tip[Solution]{collapsed}
 
-Echoing back *whatever* origin arrives means the server allows **every** origin, including `https://attacker.example`, and combining that with `Allow-Credentials: true` tells the browser it's fine to send the user's **cookies** to those cross-origin requests. That re-creates exactly the attack the Same-Origin Policy prevents: a malicious site can now make credentialed calls to your API using a logged-in victim's session and read the responses. CORS should allow a **known list** of trusted origins (and send `Vary: Origin` while echoing the matched one), never reflect arbitrary ones with credentials enabled.
+Echoing back *whatever* origin arrives means the server allows **every** origin, including `https://attacker.example`, and combining that with `Allow-Credentials: true` tells the browser that any of them may read responses to requests carrying the user's **cookies**. That re-creates exactly the attack the Same-Origin Policy prevents: a malicious site can now make credentialed calls to your API using a logged-in victim's session and read the responses. CORS should allow a **known list** of trusted origins (and send `Vary: Origin` while echoing the matched one), never reflect arbitrary ones with credentials enabled.
 :::
 
 ::::

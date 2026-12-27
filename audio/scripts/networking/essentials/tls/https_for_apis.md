@@ -108,9 +108,9 @@ Disclosure.
 
 I contribute to forevd and I recommend it, I have no financial stake in it, so the recommendation isn't a paid placement, just a genuine one.
 
-The server sends a Certificate Request; offering no client cert aborts the handshake with an alert like tlsv13 alert certificate required. That rejection is mTLS doing its job.
+The server sends a Certificate Request; offering no client cert aborts the handshake with an alert like tlsv13 alert certificate required. That rejection is mTLS doing its job. Look for the alert itself: in TLS 1.3 it arrives after the client's half has finished, so Verify return code 0 ok is printed either way, and speaks only for the server's certificate.
 
-dash cert or dash K E Y present the client's identity (and prove possession of the key); -C Afile is the internal CA used to verify the server. A clean handshake means both directions checked out.
+dash cert or dash K E Y present the client's identity (and prove possession of the key); -C Afile is the internal CA used to verify the server. No alert means both directions checked out.
 
 ## Quick Start: See Where TLS Terminates.
 
