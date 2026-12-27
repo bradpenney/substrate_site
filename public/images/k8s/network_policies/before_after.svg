@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 500" width="900" height="500" role="img" font-family="IBM Plex Sans, Helvetica, Arial, sans-serif">
+<title>What each Pod can reach, before and after a default-deny</title>
+<defs><radialGradient id="eball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#ffffff"/><stop offset="0.45" stop-color="#cbd5e0"/><stop offset="1" stop-color="#4a5568"/></radialGradient><radialGradient id="vball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#fff7e0"/><stop offset="0.45" stop-color="#f59e0b"/><stop offset="1" stop-color="#92400e"/></radialGradient><radialGradient id="core" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#e2e8f0"/><stop offset="0.45" stop-color="#718096"/><stop offset="1" stop-color="#1a202c"/></radialGradient><radialGradient id="silverball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#ffffff"/><stop offset="0.45" stop-color="#c0c6cf"/><stop offset="1" stop-color="#5a6270"/></radialGradient><radialGradient id="copperball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#ffd2b0"/><stop offset="0.45" stop-color="#c8733c"/><stop offset="1" stop-color="#5e2b10"/></radialGradient><radialGradient id="goldball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#fff3b0"/><stop offset="0.45" stop-color="#e6b422"/><stop offset="1" stop-color="#7a5a00"/></radialGradient><radialGradient id="alball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#f0f6ff"/><stop offset="0.45" stop-color="#a8b8cc"/><stop offset="1" stop-color="#4a5868"/></radialGradient><radialGradient id="glow" r="50%"><stop offset="0" stop-color="#f59e0b" stop-opacity="0.55"/><stop offset="1" stop-color="#f59e0b" stop-opacity="0"/></radialGradient><linearGradient id="panel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2d3748" stop-opacity="0.45"/><stop offset="1" stop-color="#1a202c" stop-opacity="0.15"/></linearGradient><linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity="0.45"/><stop offset="0.45" stop-color="#ffffff" stop-opacity="0.05"/><stop offset="0.55" stop-color="#000000" stop-opacity="0"/><stop offset="1" stop-color="#000000" stop-opacity="0.35"/></linearGradient><filter id="softglow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#f59e0b"/></marker></defs>
+<rect x="15" y="15" width="870" height="470" rx="14" fill="url(#panel)" stroke="#4a5568" stroke-opacity="0.6"/>
+<text x="235.0" y="54.0" font-size="18" fill="#e6e6e6" text-anchor="middle" font-weight="bold">No policies</text>
+<rect x="42" y="162" width="386" height="178" rx="12" fill="#fc8181" fill-opacity="0.07" stroke="#fc8181" stroke-width="2"/>
+<text x="170.0" y="331.0" font-size="14" fill="#a0aec0" text-anchor="middle" font-weight="normal">payments</text>
+<ellipse cx="117.7" cy="123.0" rx="78.7" ry="5.0" fill="#000" fill-opacity="0.4"/>
+<polygon points="45.0,78.0 175.0,78.0 190.4,68.1 60.4,68.1" fill="#aa8850"/>
+<rect x="45.0" y="78.0" width="130.0" height="40.0" fill="#865606"/>
+<rect x="45.0" y="78.0" width="130.0" height="40.0" fill="url(#gloss)" opacity="0.6"/>
+<polygon points="175.0,118.0 175.0,78.0 190.4,68.1 190.4,108.1" fill="#492f03"/>
+<text x="110.0" y="94.0" font-size="14" fill="#e6e6e6" text-anchor="middle" font-weight="bold">ingress</text>
+<text x="110.0" y="114.0" font-size="13" fill="#cbd5e0" text-anchor="middle" font-weight="normal">controller</text>
+<ellipse cx="357.7" cy="123.0" rx="78.7" ry="5.0" fill="#000" fill-opacity="0.4"/>
+<polygon points="285.0,78.0 415.0,78.0 430.4,68.1 300.4,68.1" fill="#897ba6"/>
+<rect x="285.0" y="78.0" width="130.0" height="40.0" fill="#574380"/>
+<rect x="285.0" y="78.0" width="130.0" height="40.0" fill="url(#gloss)" opacity="0.6"/>
+<polygon points="415.0,118.0 415.0,78.0 430.4,68.1 430.4,108.1" fill="#2f2446"/>
+<text x="350.0" y="94.0" font-size="14" fill="#e6e6e6" text-anchor="middle" font-weight="bold">another</text>
+<text x="350.0" y="114.0" font-size="13" fill="#cbd5e0" text-anchor="middle" font-weight="normal">team's Pod</text>
+<ellipse cx="117.7" cy="267.0" rx="51.7" ry="5.0" fill="#000" fill-opacity="0.4"/>
+<polygon points="72.0,216.0 148.0,216.0 163.4,206.1 87.4,206.1" fill="#6587a2"/>
+<rect x="72.0" y="216.0" width="76.0" height="46.0" fill="#24547b"/>
+<rect x="72.0" y="216.0" width="76.0" height="46.0" fill="url(#gloss)" opacity="0.6"/>
+<polygon points="148.0,262.0 148.0,216.0 163.4,206.1 163.4,252.1" fill="#132e43"/>
+<text x="110.0" y="244.0" font-size="14" fill="#e6e6e6" text-anchor="middle" font-weight="bold">web</text>
+<ellipse cx="237.7" cy="267.0" rx="51.7" ry="5.0" fill="#000" fill-opacity="0.4"/>
+<polygon points="192.0,216.0 268.0,216.0 283.4,206.1 207.4,206.1" fill="#6587a2"/>
+<rect x="192.0" y="216.0" width="76.0" height="46.0" fill="#24547b"/>
+<rect x="192.0" y="216.0" width="76.0" height="46.0" fill="url(#gloss)" opacity="0.6"/>
+<polygon points="268.0,262.0 268.0,216.0 283.4,206.1 283.4,252.1" fill="#132e43"/>
+<text x="230.0" y="244.0" font-size="14" fill="#e6e6e6" text-anchor="middle" font-weight="bold">api</text>
+<ellipse cx="357.7" cy="267.0" rx="51.7" ry="5.0" fill="#000" fill-opacity="0.4"/>
+<polygon points="312.0,216.0 388.0,216.0 403.4,206.1 327.4,206.1" fill="#6587a2"/>
+<rect x="312.0" y="216.0" width="76.0" height="46.0" fill="#24547b"/>
+<rect x="312.0" y="216.0" width="76.0" height="46.0" fill="url(#gloss)" opacity="0.6"/>
+<polygon points="388.0,262.0 388.0,216.0 403.4,206.1 403.4,252.1" fill="#132e43"/>
+<text x="350.0" y="244.0" font-size="14" fill="#e6e6e6" text-anchor="middle" font-weight="bold">db</text>
+<line x1="110" y1="122" x2="110" y2="194" stroke="#f59e0b" stroke-width="3" marker-end="url(#arrow)"/>
+<text x="235.0" y="436.0" font-size="15" fill="#e6e6e6" text-anchor="middle" font-weight="bold">the internet</text>
+<rect x="70" y="410" width="330" height="42" rx="12" fill="#4299e1" fill-opacity="0.1" stroke="#4299e1" stroke-width="2"/>
+<line x1="158" y1="238" x2="184" y2="238" stroke="#f59e0b" stroke-width="3" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+<line x1="278" y1="238" x2="304" y2="238" stroke="#f59e0b" stroke-width="3" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+<text x="235.0" y="474.0" font-size="14" fill="#fc8181" text-anchor="middle" font-weight="bold">anything can reach anything</text>
+<line x1="350" y1="122" x2="350" y2="194" stroke="#f59e0b" stroke-width="3" marker-end="url(#arrow)"/>
+<line x1="320" y1="122" x2="242" y2="194" stroke="#f59e0b" stroke-width="3" marker-end="url(#arrow)"/>
+<line x1="292" y1="122" x2="142" y2="194" stroke="#f59e0b" stroke-width="3" marker-end="url(#arrow)"/>
+<path d="M114,270 C130,310 320,310 344,272" fill="none" stroke="#f59e0b" stroke-width="3" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+<line x1="110" y1="316" x2="110" y2="404" stroke="#f59e0b" stroke-width="3" marker-end="url(#arrow)"/>
+<line x1="230" y1="316" x2="230" y2="404" stroke="#f59e0b" stroke-width="3" marker-end="url(#arrow)"/>
+<line x1="350" y1="316" x2="350" y2="404" stroke="#f59e0b" stroke-width="3" marker-end="url(#arrow)"/>
+<text x="665.0" y="54.0" font-size="18" fill="#e6e6e6" text-anchor="middle" font-weight="bold">Default-deny, plus allows</text>
+<rect x="472" y="162" width="386" height="178" rx="12" fill="#48bb78" fill-opacity="0.07" stroke="#48bb78" stroke-width="2"/>
+<text x="600.0" y="331.0" font-size="14" fill="#a0aec0" text-anchor="middle" font-weight="normal">payments</text>
+<ellipse cx="547.7" cy="123.0" rx="78.7" ry="5.0" fill="#000" fill-opacity="0.4"/>
+<polygon points="475.0,78.0 605.0,78.0 620.4,68.1 490.4,68.1" fill="#aa8850"/>
+<rect x="475.0" y="78.0" width="130.0" height="40.0" fill="#865606"/>
+<rect x="475.0" y="78.0" width="130.0" height="40.0" fill="url(#gloss)" opacity="0.6"/>
+<polygon points="605.0,118.0 605.0,78.0 620.4,68.1 620.4,108.1" fill="#492f03"/>
+<text x="540.0" y="94.0" font-size="14" fill="#e6e6e6" text-anchor="middle" font-weight="bold">ingress</text>
+<text x="540.0" y="114.0" font-size="13" fill="#cbd5e0" text-anchor="middle" font-weight="normal">controller</text>
+<ellipse cx="787.7" cy="123.0" rx="78.7" ry="5.0" fill="#000" fill-opacity="0.4"/>
+<polygon points="715.0,78.0 845.0,78.0 860.4,68.1 730.4,68.1" fill="#897ba6"/>
+<rect x="715.0" y="78.0" width="130.0" height="40.0" fill="#574380"/>
+<rect x="715.0" y="78.0" width="130.0" height="40.0" fill="url(#gloss)" opacity="0.6"/>
+<polygon points="845.0,118.0 845.0,78.0 860.4,68.1 860.4,108.1" fill="#2f2446"/>
+<text x="780.0" y="94.0" font-size="14" fill="#e6e6e6" text-anchor="middle" font-weight="bold">another</text>
+<text x="780.0" y="114.0" font-size="13" fill="#cbd5e0" text-anchor="middle" font-weight="normal">team's Pod</text>
+<ellipse cx="547.7" cy="267.0" rx="51.7" ry="5.0" fill="#000" fill-opacity="0.4"/>
+<polygon points="502.0,216.0 578.0,216.0 593.4,206.1 517.4,206.1" fill="#67937a"/>
+<rect x="502.0" y="216.0" width="76.0" height="46.0" fill="#276642"/>
+<rect x="502.0" y="216.0" width="76.0" height="46.0" fill="url(#gloss)" opacity="0.6"/>
+<polygon points="578.0,262.0 578.0,216.0 593.4,206.1 593.4,252.1" fill="#153824"/>
+<text x="540.0" y="244.0" font-size="14" fill="#e6e6e6" text-anchor="middle" font-weight="bold">web</text>
+<ellipse cx="667.7" cy="267.0" rx="51.7" ry="5.0" fill="#000" fill-opacity="0.4"/>
+<polygon points="622.0,216.0 698.0,216.0 713.4,206.1 637.4,206.1" fill="#67937a"/>
+<rect x="622.0" y="216.0" width="76.0" height="46.0" fill="#276642"/>
+<rect x="622.0" y="216.0" width="76.0" height="46.0" fill="url(#gloss)" opacity="0.6"/>
+<polygon points="698.0,262.0 698.0,216.0 713.4,206.1 713.4,252.1" fill="#153824"/>
+<text x="660.0" y="244.0" font-size="14" fill="#e6e6e6" text-anchor="middle" font-weight="bold">api</text>
+<ellipse cx="787.7" cy="267.0" rx="51.7" ry="5.0" fill="#000" fill-opacity="0.4"/>
+<polygon points="742.0,216.0 818.0,216.0 833.4,206.1 757.4,206.1" fill="#67937a"/>
+<rect x="742.0" y="216.0" width="76.0" height="46.0" fill="#276642"/>
+<rect x="742.0" y="216.0" width="76.0" height="46.0" fill="url(#gloss)" opacity="0.6"/>
+<polygon points="818.0,262.0 818.0,216.0 833.4,206.1 833.4,252.1" fill="#153824"/>
+<text x="780.0" y="244.0" font-size="14" fill="#e6e6e6" text-anchor="middle" font-weight="bold">db</text>
+<line x1="540" y1="122" x2="540" y2="194" stroke="#f59e0b" stroke-width="3" marker-end="url(#arrow)"/>
+<text x="665.0" y="436.0" font-size="15" fill="#e6e6e6" text-anchor="middle" font-weight="bold">the internet</text>
+<rect x="500" y="410" width="330" height="42" rx="12" fill="#4299e1" fill-opacity="0.1" stroke="#4299e1" stroke-width="2"/>
+<line x1="588" y1="238" x2="614" y2="238" stroke="#f59e0b" stroke-width="3" marker-end="url(#arrow)"/>
+<line x1="708" y1="238" x2="734" y2="238" stroke="#f59e0b" stroke-width="3" marker-end="url(#arrow)"/>
+<line x1="780" y1="124" x2="780" y2="192" stroke="#fc8181" stroke-width="3" stroke-dasharray="6 5"/>
+<path d="M772,144 L788,160 M788,144 L772,160" stroke="#fc8181" stroke-width="5" stroke-linecap="round"/>
+<line x1="540" y1="274" x2="540" y2="404" stroke="#fc8181" stroke-width="3" stroke-dasharray="6 5"/>
+<path d="M532,366 L548,382 M548,366 L532,382" stroke="#fc8181" stroke-width="5" stroke-linecap="round"/>
+<line x1="660" y1="274" x2="660" y2="404" stroke="#fc8181" stroke-width="3" stroke-dasharray="6 5"/>
+<path d="M652,366 L668,382 M668,366 L652,382" stroke="#fc8181" stroke-width="5" stroke-linecap="round"/>
+<line x1="780" y1="274" x2="780" y2="404" stroke="#fc8181" stroke-width="3" stroke-dasharray="6 5"/>
+<path d="M772,366 L788,382 M788,366 L772,382" stroke="#fc8181" stroke-width="5" stroke-linecap="round"/>
+<text x="665.0" y="474.0" font-size="14" fill="#48bb78" text-anchor="middle" font-weight="bold">every other connection is refused</text>
+</svg>

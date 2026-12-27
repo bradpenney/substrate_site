@@ -268,7 +268,7 @@ Fix the Pod if you can. If you need time, set `enforce-version` to the previous 
 
 The container now holds little power, its credentials are contained, its identity can do only its job, and the namespace refuses anything that falls short. What these four don't limit is the network: by default, every Pod can still reach every other Pod in the cluster.
 
-**Next:** [Diagnosing Pod Failure States](/k8s/essentials/pod_failure_states/): the other reasons a Pod doesn't run, and how to tell them apart.
+**Next:** [Limiting Who Your Pods Can Reach](/k8s/essentials/network_policies/): refusing every connection, then allowing the ones the app makes.
 
 ## Further Reading
 
@@ -285,5 +285,6 @@ The container now holds little power, its credentials are contained, its identit
 ### Related Articles
 
 - [Securing Your Containers](/k8s/essentials/security_context/) - The settings that restricted asks for, one at a time
+- [Diagnosing Pod Failure States](/k8s/essentials/pod_failure_states/) - The other reasons a Pod doesn't run
 - [ReplicaSets](/k8s/essentials/replicasets/) - Why there's something between a Deployment and its Pods
 - [Namespaces](/k8s/essentials/namespaces/) - What else is decided at this boundary

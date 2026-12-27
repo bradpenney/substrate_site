@@ -110,12 +110,13 @@
         {
           "slug": "security",
           "name": "Security Essentials",
-          "about": "What a container may do, how credentials escape, who may do what in the cluster, and the profile that checks each Pod.",
+          "about": "What a container may do, how credentials escape, who may do what in the cluster, the profile that checks each Pod, and what each Pod may reach.",
           "pages": [
             "essentials/security_context",
             "essentials/handling_secrets",
             "essentials/understanding_access",
-            "essentials/pod_security_standards"
+            "essentials/pod_security_standards",
+            "essentials/network_policies"
           ]
         },
         {

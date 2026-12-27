@@ -178,11 +178,16 @@ def where_it_fails():
     return svg(w, h, "\n".join(p), "A Deployment is accepted while its Pods are refused")
 
 
-for path, draw in {"security_context/what_each_stops": what_each_stops, "security_context/two_levels": two_levels,
-                   "handling_secrets/blast_radius": blast_radius, "understanding_access/who_what_where": who_what_where,
-                   "pod_security_standards/three_profiles": three_profiles,
-                   "pod_security_standards/where_it_fails": where_it_fails}.items():
-    f = OUT / f"{path}.svg"
-    f.parent.mkdir(parents=True, exist_ok=True)
-    f.write_text(draw(), encoding="utf-8")
-    print(f.relative_to(HERE.parent) if f.is_relative_to(HERE.parent) else f)
+def save(figures, out=None):
+    for path, draw in figures.items():
+        f = (out or OUT) / f"{path}.svg"
+        f.parent.mkdir(parents=True, exist_ok=True)
+        f.write_text(draw(), encoding="utf-8")
+        print(f.relative_to(HERE.parent) if f.is_relative_to(HERE.parent) else f)
+
+
+if __name__ == "__main__":
+    save({"security_context/what_each_stops": what_each_stops, "security_context/two_levels": two_levels,
+          "handling_secrets/blast_radius": blast_radius, "understanding_access/who_what_where": who_what_where,
+          "pod_security_standards/three_profiles": three_profiles,
+          "pod_security_standards/where_it_fails": where_it_fails})

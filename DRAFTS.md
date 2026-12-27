@@ -23,7 +23,7 @@ a Mastery level that no longer exists; take that out as each is reviewed.
 Substantial (1,000 to 3,000 words), mostly YAML, oldest style. Best value first:
 
 1. Storage, one topic: `volumes`, `persistent_volumes`, `persistent_volume_claims`, `storage_classes`, `statefulsets`
-2. Access and policy: `rbac`, `network_policies`, `security`
+2. Access and policy: `rbac`, `security`
 3. Placement: `affinity`, `taints_tolerations`, `daemonsets`
 4. Seeing what's happening: `monitoring`, `logging`, `troubleshooting_networking`, `dns_service_discovery`
 5. `helm`, `operators`, `databases_on_k8s`, `services_deep_dive`
@@ -47,6 +47,7 @@ About 400 to 950 words each: outlines with prose, not finished articles.
 | Draft | Published |
 |---|---|
 | `k8s/efficiency/probes` | `k8s/essentials/probes` |
+| `k8s/efficiency/network_policies` | `k8s/essentials/network_policies` |
 | `k8s/efficiency/resources` | `k8s/essentials/resource_requests_limits` |
 | `k8s/efficiency/cluster_architecture` | `k8s/essentials/architecture` |
 | `cs/essentials/big_o_time_complexity` | `cs/essentials/big_o_notation` |
