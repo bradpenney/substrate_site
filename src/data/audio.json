@@ -718,5 +718,29 @@
   "seconds": 1009,
   "bytes": 8074279,
   "title": "grep"
+ },
+ "/linux/essentials/pipes_and_redirection/": {
+  "hash": "20875d38ce419101",
+  "source": "0d193059a3bf3022",
+  "voice": "bm_george",
+  "seconds": 1205,
+  "bytes": 9637944,
+  "title": "Pipes and Redirection"
+ },
+ "/linux/essentials/processes/": {
+  "hash": "897e64aed9619082",
+  "source": "b5cd847b664158c0",
+  "voice": "bm_george",
+  "seconds": 1435,
+  "bytes": 11480556,
+  "title": "Processes"
+ },
+ "/linux/essentials/users_and_groups/": {
+  "hash": "af46c91b219fcedf",
+  "source": "bf19fc17ab5541c4",
+  "voice": "bm_george",
+  "seconds": 1328,
+  "bytes": 10626355,
+  "title": "Users and Groups"
  }
 }
