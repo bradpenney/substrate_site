@@ -1,0 +1,29 @@
+---
+// Who writes this. Everything here is already public on bradpenney.io or invariant-platform.io: keep it that way.
+import Base from '../layouts/Base.astro';
+import { PLACES } from '../data/structure';
+const facts = { '@context': 'https://schema.org', '@type': 'ProfilePage', mainEntity: {
+  '@type': 'Person', '@id': new URL('/about/#brad', Astro.site).href, name: 'Brad Penney', jobTitle: 'Kubernetes platform lead', url: 'https://bradpenney.io/',
+  sameAs: ['https://github.com/bradpenney', 'https://linkedin.com/in/bradpenney'],
+} };
+---
+<Base title="About Brad Penney" description="Substrate is written by Brad Penney, a Kubernetes platform lead: how secure, resilient platforms work, from first principles.">
+  <div class="topic-page prose">
+    <h1>About</h1>
+    <p class="lede">I'm Brad Penney, a Kubernetes platform lead. Substrate is where I write down how secure, resilient platforms work, from first principles.</p>
+    <p>I went from application admin to platform lead the way most people do: because production was on fire, not because someone wrote a curriculum. These {PLACES.length} articles are for engineers who need something working, and want to know why it works.</p>
+
+    <h2>Where the ideas get tested</h2>
+    <p>I build and run <a href="https://invariant-platform.io/">Invariant Platform</a>, a Kubernetes platform that proves its own security posture. Every night it checks itself from outside the cluster and publishes the result, findings included.</p>
+    <p>In December 2026 I gave a talk on Kubernetes security controls at DEFCON Halifax. The <a href="https://invariant-platform.io/talks/k8s-security-controls/">slides</a> and the <a href="https://www.youtube.com/live/2Bh-obaXh34">recording</a> are both online, and <a href="/k8s/security/">Security Essentials</a> covers much of the same ground in writing.</p>
+
+    <h2>What you'll find here</h2>
+    <p><a href="/start/">Day One</a> assumes nothing and gets something working. Essentials explains the parts. Efficiency makes you quick with them. A <a href="/pathways/">pathway</a> crosses all of them to reach one goal.</p>
+    <p>It's free, there's no advertising, and the <a href="https://github.com/bradpenney/substrate_site">whole site is on GitHub</a>, articles and figures included.</p>
+
+    <h2>Tell me what's wrong</h2>
+    <p>Every article ends with a link for reporting a mistake. For anything else, I'm on <a href="https://linkedin.com/in/bradpenney">LinkedIn</a> and <a href="https://github.com/bradpenney">GitHub</a>.</p>
+    <p>Away from work, I write about electronics, amateur radio, CNC and 3D printing at <a href="https://fluxandfilament.io/">Flux &amp; Filament</a>. Everything I make is linked from <a href="https://bradpenney.io/">bradpenney.io</a>.</p>
+  </div>
+  <script is:inline type="application/ld+json" set:html={JSON.stringify(facts)} />
+</Base>

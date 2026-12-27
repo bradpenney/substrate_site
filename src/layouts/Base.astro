@@ -11,13 +11,24 @@ import Logbook from '../components/Logbook.astro';
 import { SIGNIN } from '../data/mode';
 import { MOVED, NAME } from '../data/site.mjs';
 import OLD from '../data/old_urls.json';
-interface Props { title: string; description: string; section?: string }
-const { title, description, section } = Astro.props;
+/** `article`: only on an article's page, for its own share picture and the details search engines read. */
+interface Props { title: string; description: string; section?: string; article?: { id: string; heading: string; date?: string; topic: string; topicSlug: string } }
+const { title, description, section, article } = Astro.props;
 const here = new URL(Astro.url.pathname, Astro.site).href;
 // a page still live on its old site, until that site is cut over: that one is the original
 const [, host, rest] = /^\/([^/]+)(\/.*)$/.exec(Astro.url.pathname) ?? [];
 const old = host in OLD && !MOVED.includes(host) && OLD[host].pages.includes(rest);
 const canonical = old ? `https://${host}.bradpenney.io${rest}` : here;
+const at = (path: string) => new URL(path, Astro.site).href;
+const picture = at(article ? `/og/${article.id}.jpg` : `/og/${section ?? 'home'}.png`);
+const alt = article ? `The title of the article, "${article.heading}", beside its first figure` : 'Outlined buildings standing on a solid amber line, with coloured layers underneath';
+const author = { '@type': 'Person', '@id': at('/about/#brad'), name: 'Brad Penney', url: at('/about/') };
+const crumb = (position: number, name: string, path: string) => ({ '@type': 'ListItem', position, name, item: at(path) });
+const facts = article && section ? { '@context': 'https://schema.org', '@graph': [
+  { '@type': 'TechArticle', headline: article.heading, description, image: picture, url: here, mainEntityOfPage: canonical, author, inLanguage: 'en',
+    ...(article.date && { datePublished: article.date.slice(0, 10) }), isPartOf: { '@type': 'WebSite', name: NAME, url: at('/') } },
+  { '@type': 'BreadcrumbList', itemListElement: [crumb(1, SECTIONS[section].name, `/${section}/`), crumb(2, article.topic, `/${section}/${article.topicSlug}/`), crumb(3, article.heading, Astro.url.pathname)] },
+] } : null;
 const full = Astro.url.pathname === '/' ? title : `${title} | ${NAME}`;
 ---
 <!doctype html>
@@ -33,14 +44,16 @@ const full = Astro.url.pathname === '/' ? title : `${title} | ${NAME}`;
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={here} />
-    <meta property="og:image" content={new URL(`/og/${section ?? 'home'}.png`, Astro.site).href} />
+    <meta property="og:image" content={picture} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Outlined buildings standing on a solid amber line, with coloured layers underneath" />
+    <meta property="og:image:alt" content={alt} />
+    {article?.date && <meta property="article:published_time" content={article.date.slice(0, 10)} />}
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="alternate" type="application/rss+xml" title={NAME} href="/feed.xml" />
     <meta name="theme-color" content="#161e29" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    {facts && <script is:inline type="application/ld+json" set:html={JSON.stringify(facts).replaceAll('<', '\\u003c')} />}
   </head>
   <body style={section ? `--section: ${SECTIONS[section].colour}` : undefined}>
     <a class="skip" href="#main">Skip to the page</a>
@@ -60,8 +73,8 @@ const full = Astro.url.pathname === '/' ? title : `${title} | ${NAME}`;
     </header>
     <main id="main"><slot /></main>
     <footer class="site-footer">
-      <p>Written by <a href="https://bradpenney.io/">Brad Penney</a>, who also builds <a href="https://invariant-platform.io/">Invariant Platform</a> and makes things at <a href="https://fluxandfilament.io/">Flux &amp; Filament</a>.</p>
-      <p><a href="/start/">Where to start</a>, <a href="/pathways/">Pathways</a>, <a href="/new/">What's new</a>{!SIGNIN && <>, <a href="/privacy/">Privacy</a></>}</p>
+      <p>Written by <a href="/about/">Brad Penney</a>, who also builds <a href="https://invariant-platform.io/">Invariant Platform</a> and makes things at <a href="https://fluxandfilament.io/">Flux &amp; Filament</a>.</p>
+      <p><a href="/start/">Where to start</a>, <a href="/pathways/">Pathways</a>, <a href="/new/">What's new</a>, <a href="/about/">About</a>{!SIGNIN && <>, <a href="/privacy/">Privacy</a></>}</p>
       {SIGNIN && <Logbook />}
     </footer>
     <script is:inline>

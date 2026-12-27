@@ -21,8 +21,10 @@ const { Content, headings } = await render(article);
 const contents = headings.filter((h) => h.depth === 2);
 const s = SECTIONS[section];
 const ways = pathwaysOf(article);
+const report = `https://github.com/bradpenney/substrate_site/issues/new?${new URLSearchParams({ title: `Mistake in ${article.id}`, body: `Page: ${new URL(url(article), Astro.site)}\n\nWhat's wrong:\n` })}`;
 ---
-<Base title={article.data.title} description={article.data.description} section={section}>
+<Base title={article.data.title} description={article.data.description} section={section}
+  article={{ id: article.id, heading: article.data.heading, date: article.data.date, topic: topic.name, topicSlug: topic.slug }}>
   <div class="article-grid">
     <aside class="article-nav"><SectionNav section={section} current={article.id} /></aside>
     <article data-pagefind-body>
@@ -33,6 +35,7 @@ const ways = pathwaysOf(article);
           <span class="level">{article.data.level}</span>
         </p>
         <h1 id={slugify(article.data.heading)}>{article.data.heading}</h1>
+        <p class="byline" data-pagefind-ignore>By <a href="/about/" rel="author">Brad Penney</a></p>
       </header>
       {SIGNIN && <Listen section={section} article={article} />}
       <details class="contents-fold" data-pagefind-ignore>
@@ -45,6 +48,7 @@ const ways = pathwaysOf(article);
         <button type="button" hidden aria-pressed="false">Mark as read</button>
         <p class="logbook-when">Keeps a list of what you've read, the same on every device.</p>
       </div>}
+      <p class="mistake" data-pagefind-ignore>Spotted a mistake? <a href={report}>Tell me on GitHub</a>.</p>
       <nav class="pager" aria-label="Reading order" data-pagefind-ignore>
         {place.prev && <a class="pager-prev" href={url(place.prev)}><span>Previous</span>{place.prev.data.heading}</a>}
         {place.next && <a class="pager-next" href={url(place.next)}><span>Next in {topic.name}</span>{place.next.data.heading}</a>}

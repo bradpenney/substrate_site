@@ -1,5 +1,5 @@
 ---
-// Tabs that remember the reader's choice, and code notes that open beside their line.
+// Tabs that remember the reader's choice, code notes that open beside their line, and figures that open at full size.
 ---
 <script>
   const KEY = 'substrate-tabs';
@@ -90,4 +90,44 @@
     pop.style.top = `${r.bottom + scrollY + 8}px`;
   });
   addEventListener('keydown', (e) => { if (e.key === 'Escape' && open) { const b = open; close(); b.focus(); } });
+
+  // a figure drawn smaller than its own size (any wide one, on a phone) opens at full size, to be moved around
+  const zoom = document.createElement('dialog');
+  zoom.className = 'zoom';
+  zoom.setAttribute('aria-label', 'Figure at full size');
+  const pane = document.createElement('div'), shut = document.createElement('button'), big = new Image();
+  shut.type = 'button';
+  shut.textContent = 'Close';
+  pane.tabIndex = 0;
+  pane.append(big);
+  zoom.append(shut, pane);
+  document.body.append(zoom);
+  shut.addEventListener('click', () => zoom.close());
+  zoom.addEventListener('click', (e) => { if (e.target === zoom || e.target === pane) zoom.close(); });
+  const figures = [...document.querySelectorAll<HTMLImageElement>('.prose img')].filter((i) => !i.closest('a'));
+  const enlarge = figures.map((img) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'enlarge';
+    b.textContent = 'Enlarge';
+    b.setAttribute('aria-label', `Enlarge the figure: ${img.alt.slice(0, 90)}`);
+    b.hidden = true;
+    const show = () => {
+      if (b.hidden) return;
+      big.src = img.currentSrc || img.src;
+      big.alt = img.alt;
+      big.style.width = `${Math.max(img.naturalWidth, innerWidth)}px`;
+      zoom.showModal();
+      pane.scrollTo(0, 0);
+    };
+    b.addEventListener('click', show);
+    img.addEventListener('click', show);
+    img.after(b);
+    const measure = () => { b.hidden = !img.naturalWidth || img.clientWidth > img.naturalWidth * 0.72; img.classList.toggle('can-enlarge', !b.hidden); };
+    img.addEventListener('load', measure);
+    return measure;
+  });
+  const measureAll = () => enlarge.forEach((f) => f());
+  addEventListener('resize', measureAll);
+  measureAll();
 </script>

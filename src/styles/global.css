@@ -155,6 +155,15 @@ summary { cursor: pointer; }
 .prose img { max-width: 100%; height: auto; }
 .prose figure { margin: 2rem 0; }
 .prose figure img { display: block; margin: 0 auto; }
+.prose img.can-enlarge { cursor: zoom-in; }
+.enlarge { display: block; margin: 0.5rem 0 0 auto; padding: 0.35rem 0.8rem; font: 600 0.88rem var(--body); color: var(--text); background: var(--raised); border: 1px solid var(--line); border-radius: 4px; cursor: pointer; }
+.enlarge[hidden] { display: none; }
+.zoom { width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: var(--ground); color: var(--text); }
+.zoom > div { width: 100%; height: 100%; overflow: auto; display: grid; align-items: center; overscroll-behavior: contain; }
+.zoom img { display: block; max-width: none; height: auto; }
+.zoom > button { position: fixed; top: 0.75rem; right: 0.75rem; z-index: 1; padding: 0.6rem 1rem; font: 600 1rem var(--body); color: var(--ground); background: var(--link); border: 0; border-radius: 4px; cursor: pointer; }
+.byline { margin: 0.7rem 0 1.2rem; color: var(--soft); font-size: 0.97rem; }
+.mistake { margin: 1.5rem 0 0; color: var(--soft); font-size: 0.97rem; }
 .prose figcaption { margin-top: 0.6rem; color: var(--soft); font-size: 0.95rem; text-align: center; }
 .prose table { border-collapse: collapse; display: block; overflow-x: auto; width: max-content; max-width: 100%; font-size: 0.97rem; line-height: 1.5; }
 .prose th { text-align: left; font-weight: 600; color: #f3f6f9; border-bottom: 2px solid var(--section); }
