@@ -94,33 +94,33 @@ Three filters cover most day-to-day `jq` use:
 
 - **The Identity Filter (`.`)**
 
-  **Why it matters:** The simplest filter. It takes the input and outputs it exactly as is, but pretty-printed by default.
+  The simplest filter. It takes the input and outputs it exactly as is, but pretty-printed by default.
 
   ```bash title="Pretty Print"
   echo '{"foo": "bar"}' | jq '.'
   ```
 
-  **Key insight:** Use this as your "first pass" to understand the structure of unknown JSON.
+  Use this as your "first pass" to understand the structure of unknown JSON.
 
 - **Object Identifier (`.foo`)**
 
-  **Why it matters:** Extracts the value associated with a key.
+  Extracts the value associated with a key.
 
   ```bash title="Extract Field"
   echo '{"status": "ok"}' | jq '.status'
   ```
 
-  **Key insight:** You can chain these for nested data: `.metadata.name`.
+  You can chain these for nested data: `.metadata.name`.
 
 - **Array Iterator (`.[]`)**
 
-  **Why it matters:** "Unpacks" an array, outputting each element individually.
+  "Unpacks" an array, outputting each element individually.
 
   ```bash title="Iterate Array"
   echo '[1, 2, 3]' | jq '.[]'
   ```
 
-  **Key insight:** Essential for processing lists of pods, nodes, or log entries.
+  Essential for processing lists of pods, nodes, or log entries.
 
 :::
 
@@ -248,8 +248,8 @@ echo '[10, 25, 5, 40]' | jq '.[] | select(. > 20)'
 
 ## What's Next
 
-- **[YQ: Wrangling YAML Configs](/tools/essentials/yq_wrangling_yaml/)** — the same filter syntax, applied to Kubernetes manifests and other YAML.
-- **[Working with YAML (Python)](/python/essentials/yaml/)** — the same JSON/YAML data model, from Python.
+- **[YQ: Wrangling YAML Configs](/tools/essentials/yq_wrangling_yaml/)**: the same filter syntax, applied to Kubernetes manifests and other YAML.
+- **[Working with YAML (Python)](/python/essentials/yaml/)**: the same JSON/YAML data model, from Python.
 
 ## Further Reading
 

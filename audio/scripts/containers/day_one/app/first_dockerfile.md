@@ -6,9 +6,9 @@ Substrate. Containers, Containerize One App. Writing Your First Dockerfile.
 
 [pause 1]
 
-Working code that runs fine on one machine is the easy part. The moment someone needs it to run anywhere else, it works on my machine stops being an acceptable answer.
+Your code runs on your machine. Now it has to run on a colleague's laptop, a build server, and a production host, each with its own versions of everything.
 
-A Dockerfile is the fix: a plain-text list of instructions that tells Docker exactly how to build an image containing your app and everything it needs to run. Not a script that Docker executes top to bottom like a shell script, a series of layered steps, each one building on the last.
+A Dockerfile solves that. It's a plain-text list of instructions that tells Docker exactly how to build an image containing your app and everything it needs to run. Each instruction adds a layer on top of the one before it.
 
 A tip: Docker or Podman? Everything Here Works with Both.
 
@@ -60,6 +60,8 @@ Each instruction in a Dockerfile produces a layer, and the builder caches each o
 
 The alternative copies everything first and installs dependencies after:
 
+The code is on the page.
+
 Change one line of application code and rebuild, and the COPY dot dot layer has changed, which invalidates every layer after it, including the dependency install. Every code change reinstalls every dependency, though none of them changed.
 
 The same edit against both orderings shows where the cache breaks:
@@ -72,6 +74,8 @@ With the dependency list copied first, the install layer is rebuilt only when th
 
 docker build sends the whole project directory to the builder as the build context: the dot git folder, virtual environments and anything else there, unless told otherwise. A dot dockerignore file, which Podman also reads, lists what to leave out:
 
+The page shows it.
+
 The last line matters beyond speed: dot env files often hold secrets. Leaving them out of the build context means COPY dot dot can't copy a credential into an image layer, where anyone who pulls the image could read it.
 
 ## Watch Out For.
@@ -83,6 +87,8 @@ Starting from a general-purpose OS image (ubuntu, debian) instead of a language 
 Baking in secrets. API keys, passwords and tokens don't belong in a copied file or an ENV line: they stay in the image's layers, readable by anyone who can pull it. Building and Running Your Image covers supplying them when the container runs. Expecting EXPOSE to publish a port. It's documentation for people and tools; the port is published when the container runs, not when the image is built.
 
 ## Quick Recap.
+
+Here are seven instructions and, for each one, what it does.
 
 FROM: Sets the base image everything else builds on.
 

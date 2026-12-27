@@ -8,7 +8,7 @@ level: Day One
 
 Mid-deploy, traffic has cut over to the new pods and the old ones are terminating. The next step of the pipeline should wait until the application programming interface (API) is healthy again, and no longer. The options are to sit there hitting refresh, write a `curl` loop in `bash`, or write a poller that reports what it saw.
 
-This is where Python earns its place. `curl` can poll; what it can't easily do is tell the pipeline log *why* each check failed. This page builds that poller, runs it, teaches it to read a JSON body, and wires it into a deploy script.
+`curl` can poll, but it can't easily tell the pipeline log *why* each check failed. Python can. This article builds the poller, runs it, teaches it to read a JSON body, and wires it into a deploy script.
 
 ## The Bash Version and Its Problem
 
@@ -135,7 +135,7 @@ if resp.status_code == 200:
 
 This snippet replaces the `if resp.status_code == 200:` block inside the `wait_for_health()` loop, so a degraded or unparseable answer is just one more failed attempt.
 
-This is where Python clearly beats a `curl` loop: parsing JSON inline without calling `jq` or juggling subshells.
+Python can parse the JSON itself, where a `curl` loop would need `jq` and a subshell.
 
 ## Making It Reusable Across a Deploy Script
 
@@ -221,24 +221,24 @@ Exit code 2 is the convention for "called wrong", so a pipeline can tell a usage
 
 ## What's Next
 
-- **[What Just Broke?](/python/day_one/parsing_logs/)** — When the API came back but something still isn't right and you need to read the logs
+- **[What Just Broke?](/python/day_one/parsing_logs/)**: When the API came back but something still isn't right and you need to read the logs
 
 ## Further Reading
 
 ### Official Documentation
 
-- [`requests` library](https://requests.readthedocs.io/) — The HTTP library used here
-- [`time` module](https://docs.python.org/3/library/time.html) — `time.sleep()`, `time.monotonic()`
-- [`sys.exit()`](https://docs.python.org/3/library/sys.html#sys.exit) — Exit codes and pipeline integration
+- [`requests` library](https://requests.readthedocs.io/): The HTTP library used here
+- [`time` module](https://docs.python.org/3/library/time.html): `time.sleep()`, `time.monotonic()`
+- [`sys.exit()`](https://docs.python.org/3/library/sys.html#sys.exit): Exit codes and pipeline integration
 
-### Exploring Computer Science
+### Computer Science
 
-- [What an API Actually Is](/cs/essentials/what_is_an_api/) — The contract behind every `requests.get()` here: it's a *library* API call that makes a *web* API call, and why that trips people up
+- [What an API Actually Is](/cs/essentials/what_is_an_api/): The contract behind every `requests.get()` here: it's a *library* API call that makes a *web* API call, and why that trips people up
 
-### Exploring Kubernetes
+### Kubernetes
 
-- [kubectl Commands](/k8s/day_one/kubectl/commands/) — When health checking is part of a larger deploy: `kubectl rollout status` and related commands
+- [kubectl Commands](/k8s/day_one/kubectl/commands/): When health checking is part of a larger deploy: `kubectl rollout status` and related commands
 
-### Exploring Linux
+### Linux
 
-- [Bash Conditionals](/linux/essentials/bash_conditionals/) — The `if [[ ]]` test patterns that cover simple health checks before Python is needed
+- [Bash Conditionals](/linux/essentials/bash_conditionals/): The `if [[ ]]` test patterns that cover simple health checks before Python is needed

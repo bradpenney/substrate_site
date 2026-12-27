@@ -210,13 +210,13 @@ The second `docker run -p 127.0.0.1:8000:8000 ...` fails with an error ending `p
 
 ### Official Documentation
 
-- [`docker build` Reference](https://docs.docker.com/reference/cli/docker/build/) — full flag reference
-- [`docker run` Reference](https://docs.docker.com/reference/cli/docker/container/run/) — full flag reference
-- [`podman secret create`](https://docs.podman.io/en/latest/markdown/podman-secret-create.1.html) — storing secrets for `--secret`
-- [Docker: Packet filtering and firewalls](https://docs.docker.com/engine/network/packet-filtering-firewalls/) — how published ports interact with the host firewall
-- [Docker: Volumes](https://docs.docker.com/engine/storage/volumes/) — named volumes in full
+- [`docker build` Reference](https://docs.docker.com/reference/cli/docker/build/): full flag reference
+- [`docker run` Reference](https://docs.docker.com/reference/cli/docker/container/run/): full flag reference
+- [`podman secret create`](https://docs.podman.io/en/latest/markdown/podman-secret-create.1.html): storing secrets for `--secret`
+- [Docker: Packet filtering and firewalls](https://docs.docker.com/engine/network/packet-filtering-firewalls/): how published ports interact with the host firewall
+- [Docker: Volumes](https://docs.docker.com/engine/storage/volumes/): named volumes in full
 
 ### Related Articles
 
-- [Writing Your First Dockerfile](/containers/day_one/app/first_dockerfile/) — the image this article builds and runs
-- [Day One Overview](/containers/basics/) — see both Day One pathways
+- [Writing Your First Dockerfile](/containers/day_one/app/first_dockerfile/): the image this article builds and runs
+- [Day One Overview](/containers/basics/): see both Day One pathways

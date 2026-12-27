@@ -21,7 +21,7 @@ By the end of this article, you'll understand:
 
 - **Why `type: LoadBalancer` is a request**, and who fulfills it where
 - **The full traffic path**: how the external load balancer, NodePorts and ClusterIP stack on each other
-- **MetalLB in depth**: how bare-metal clusters answer for an external IP, in Layer 2 or BGP mode
+- **MetalLB in depth**: how bare-metal clusters answer for an external IP, in Layer 2 or Border Gateway Protocol (BGP) mode
 - **`externalTrafficPolicy`**: the trade between an extra hop and the real client IP
 - **Why production clusters don't run one LoadBalancer per app**: cost, IP addresses, and the front-door pattern
 :::
@@ -126,7 +126,7 @@ spec:
 ```
 
 1. Addresses MetalLB may assign: real IPs on your local network, **outside your DHCP server's range** so nothing else is ever given them. The range is an agreement between you and whoever runs the network.
-2. Announce this pool's addresses in Layer 2 mode. Replacing this object with a `BGPAdvertisement` (plus a `BGPPeer`) announces them over the Border Gateway Protocol (BGP) instead.
+2. Announce this pool's addresses in Layer 2 mode. Replacing this object with a `BGPAdvertisement` (plus a `BGPPeer`) announces them over BGP instead.
 
 With that applied, the same `web-lb.yaml` gets `192.168.10.240` in `EXTERNAL-IP` within seconds: the same Service manifest, a different fulfiller. If a cluster has more than one fulfiller (MetalLB for the local network, a second one for something else), a Service picks one with `spec.loadBalancerClass`, which can't be changed after the Service is created. The interesting engineering is in *how* the announcement works, and MetalLB has two modes:
 
@@ -196,7 +196,7 @@ What the cloud builds is a **Layer 4** load balancer: it moves TCP connections t
 
 And each LoadBalancer Service provisions its **own** cloud load balancer with its **own** public IP and its own monthly cost. Twenty microservices as twenty LoadBalancer Services means twenty cloud load balancers: twenty charges and twenty addresses to manage and secure.
 
-Production clusters converge on the same shape: **one** LoadBalancer Service, pointed at an in-cluster L7 router that handles TLS, hostname and path routing, and policy for every app behind it. Building that front door is exactly what [Gateway API](/k8s/efficiency/networking/gateway_api/) is for. `type: LoadBalancer` isn't the wrong tool; it's the entrance, and it's how your router itself gets exposed. (A dedicated LB per Service still earns its keep for raw non-HTTP TCP, such as a message broker's protocol, where L7 routing can't help.)
+Production clusters converge on the same shape: **one** LoadBalancer Service, pointed at an in-cluster L7 router that handles TLS, hostname and path routing, and policy for every app behind it. You build that shared entrance with [Gateway API](/k8s/efficiency/networking/gateway_api/). You still need one `type: LoadBalancer` Service, because that's how the router itself is exposed. (A dedicated LB per Service still earns its keep for raw non-HTTP TCP, such as a message broker's protocol, where L7 routing can't help.)
 
 ## Common Pitfalls
 

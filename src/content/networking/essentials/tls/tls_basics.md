@@ -6,13 +6,13 @@ date: "2026-07-09 12:00"
 level: Essentials
 ---
 
-The site works in the Chrome browser. The same URL (uniform resource locator) in your deploy script throws `SSL: CERTIFICATE_VERIFY_FAILED`, and a teammate's `curl` agrees with the script. Same server, same certificate, same everything — except one client trusts it and the others don't. Nothing about that sentence makes sense until you know what actually happens in the first hundred milliseconds of an HTTPS (HTTP Secure) connection.
+The site works in the Chrome browser. The same URL (uniform resource locator) in your deploy script throws `SSL: CERTIFICATE_VERIFY_FAILED`, and a teammate's `curl` agrees with the script. The server and the certificate are the same each time, but one client trusts them and the others don't. The reason is in the first hundred milliseconds of an HTTPS (HTTP Secure) connection.
 
-That's this article: the TLS handshake, what a certificate really asserts, and the chain of trust that decides, independently on every client, whether to believe it. Once you can see those three pieces, every TLS error message turns from scary to specific: each one is a single, nameable verification step failing.
+This article covers the Transport Layer Security (TLS) handshake, what a certificate says, and the chain of trust each client uses to decide whether to believe it. Each TLS error message names one step of that check that failed, so once you know the steps you can tell what to fix.
 
 ## The Handshake: Agreeing to Speak in Secret
 
-TLS (Transport Layer Security, the protocol behind the `s` in `https`) has one job at connection time: let two machines that have never met agree on encryption keys, over a network where anyone might be listening. Everything below happens before the first byte of your actual request:
+TLS, the protocol behind the `s` in `https`, has one job at connection time: let two machines that have never met agree on encryption keys, over a network where anyone might be listening. Everything below happens before the first byte of your actual request:
 
 <figure>
 <img src="/images/networking/tls_basics/handshake.svg" alt="The TLS handshake between a client and a server. The client sends ClientHello with the TLS versions and ciphers it supports. The server replies with ServerHello, what they will use, and its certificate. The client verifies the certificate: trusted issuer, hostname match, valid dates. A key exchange establishes a shared secret, and both sides derive the same symmetric session keys. Each side sends an encrypted Finished, and everything after that uses fast symmetric encryption. TLS 1.3 sends the key shares inside the two Hello messages, so it completes in one round trip." loading="lazy">
@@ -38,10 +38,10 @@ A certificate is a structured document binding a **name** to a **public key**, s
 
 | Field | What it says | Where it bites |
 | :--- | :--- | :--- |
-| **Subject / SAN** | The hostnames this cert is valid for | Hostname verification checks the **SAN** (Subject Alternative Name) list; modern browsers ignore the legacy Common Name (CN) field, and the libraries that still fall back to it do so only when a certificate has no SAN hostnames |
+| **Subject / SAN** | The hostnames this cert is valid for | Hostname verification checks the **Subject Alternative Name (SAN)** list; modern browsers ignore the legacy Common Name (CN) field, and the libraries that still fall back to it do so only when a certificate has no SAN hostnames |
 | **Issuer** | The Certificate Authority (CA) that signed it | This is the link into the chain of trust below |
 | **Validity** | Not-before and not-after dates | Expiry is the most common TLS outage; clients also reject certs from the "future". Public certificates have been capped at 200 days since March 2026, falling to 47 days by 2029 |
-| **Public key** | The key the handshake will use | The server must hold the matching *private* key — the cert alone is public information |
+| **Public key** | The key the handshake will use | The server must hold the matching *private* key; the cert alone is public information |
 
 Two SAN details worth knowing before you buy or issue anything:
 
@@ -61,10 +61,10 @@ Anyone can generate a certificate claiming to be `api.example.com`: the format p
 - Roots don't sign server certificates directly; they're kept offline and sign **intermediates**, which do the day-to-day signing. So your certificate's trust path is leaf → intermediate → root.
 - During the handshake, the client verifies each signature up the chain until it reaches a root **in its own trust store**. Reach one: trusted. Run out of links: rejected.
 
-The operational catch: **the server is responsible for sending the intermediates.** The client only holds roots, so a server that sends just its leaf certificate leaves a gap in the chain. This is exactly the "works in the Chrome browser, fails in `curl`" mystery from the opening — browsers cache intermediates from other sites and can even fetch missing ones, while `curl`, Python, and most libraries verify strictly with what they're given. Same certificate, different verifiers, different verdicts. The fix is always configuration: serve the **full chain** (the `fullchain.pem` that Let's Encrypt tooling generates, never just `cert.pem`).
+The operational catch: **the server is responsible for sending the intermediates.** The client only holds roots, so a server that sends just its leaf certificate leaves a gap in the chain. This is the "works in the Chrome browser, fails in `curl`" problem from the opening. Browsers cache intermediates from other sites and can even fetch missing ones, while `curl`, Python, and most libraries verify strictly with what they're given. Same certificate, different verifiers, different verdicts. The fix is always configuration: serve the **full chain** (the `fullchain.pem` that Let's Encrypt tooling generates, never just `cert.pem`).
 
 :::warning[Different clients, different trust stores]
-Trust isn't a property of the certificate — it's a property of *each client's trust store*. A minimal container image with no `ca-certificates` package trusts **nothing** and fails every TLS connection; an old base image may be missing newer roots. When one environment rejects a cert that others accept, compare trust stores before blaming the server.
+Whether a certificate is trusted depends on *each client's trust store*. A minimal container image with no `ca-certificates` package trusts **nothing** and fails every TLS connection; an old base image may be missing newer roots. When one environment rejects a cert that others accept, compare trust stores before blaming the server.
 :::
 
 ### Self-Signed Certificates: Trust Without a Chain
@@ -134,7 +134,7 @@ The server is sending only its leaf certificate. Browsers paper over the missing
 :::
 :::tab[Hostname mismatch on a healthy cert]
 
-`SSL: no alternative certificate subject name matches` means the name the client used isn't in the SAN list — often a wildcard surprise (`*.example.com` doesn't cover the apex or a second level) or a client reaching the server by an alias or IP the cert never claimed. Fix the SAN list or the name the client uses; nothing is "broken."
+`SSL: no alternative certificate subject name matches` means the name the client used isn't in the SAN list, often a wildcard surprise (`*.example.com` doesn't cover the apex or a second level) or a client reaching the server by an alias or IP the cert never claimed. Fix the SAN list or the name the client uses; nothing is "broken."
 :::
 :::tab[Valid cert rejected on one machine only]
 
@@ -150,7 +150,7 @@ Your app must call an internal service that presents a certificate issued by you
 
 :::tip[Solution]{collapsed}
 
-The right fix is adding the **company CA's root certificate to the client's trust store** (or pointing the client at it, e.g. `REQUESTS_CA_BUNDLE` / `-CAfile`). That completes the chain: the service's cert verifies against your CA root exactly as a public cert verifies against a public root. `verify=False` doesn't scope to "our internal CA": it disables verification of **everyone**, so the client will happily complete a handshake with any machine that answers on that address. On an internal network, that's precisely the impostor scenario TLS exists to prevent — and the flag never gets removed once it ships.
+The right fix is adding the **company CA's root certificate to the client's trust store** (or pointing the client at it, e.g. `REQUESTS_CA_BUNDLE` / `-CAfile`). That completes the chain: the service's cert verifies against your CA root exactly as a public cert verifies against a public root. `verify=False` doesn't scope to "our internal CA": it disables verification of **everyone**, so the client will happily complete a handshake with any machine that answers on that address. On an internal network, that's the impostor TLS exists to stop, and once the flag ships, it rarely gets removed.
 :::
 
 ::::
@@ -172,7 +172,7 @@ You have a certificate whose only SAN entry is `*.example.com`. Which of these h
 
 :::tip[Solution]{collapsed}
 
-Only **(a)**. A wildcard matches **exactly one label** at its position: `api.example.com` fits `*.example.com`. The apex `example.com` (b) has *no* label where the wildcard sits, and `api.v2.example.com` (c) has *two* — both fail hostname verification with a perfectly valid, unexpired certificate. Covering all three takes multiple SAN entries (e.g., `example.com`, `*.example.com`, `*.v2.example.com`), which is why SAN lists, not single names, are the norm.
+Only **(a)**. A wildcard matches **exactly one label** at its position: `api.example.com` fits `*.example.com`. The apex `example.com` (b) has *no* label where the wildcard sits, and `api.v2.example.com` (c) has *two*. Both fail hostname verification with a perfectly valid, unexpired certificate. Covering all three takes multiple SAN entries (e.g., `example.com`, `*.example.com`, `*.v2.example.com`), which is why SAN lists, not single names, are the norm.
 :::
 
 ::::
@@ -189,7 +189,7 @@ Only **(a)**. A wildcard matches **exactly one label** at its position: `api.exa
 | **Wildcard SANs** | `*.example.com` covers one label: not the apex, not deeper subdomains |
 | **`-k` / `verify=False`** | Disables the impostor check entirely; a bug in anything bound for production |
 
-The handshake earns encryption; the chain of trust earns *belief*. Every TLS failure is one of a half-dozen verification steps saying no, and each one has a name, a command that reveals it, and a fix that isn't `-k`. That's the opening puzzle solved: the browser held an intermediate the script never received.
+The handshake earns encryption; the chain of trust earns *belief*. Every TLS failure is one of about half a dozen checks failing. Each has a name, a command that shows it, and a fix that isn't `-k`. In the opening example, the browser held an intermediate the script never received.
 
 ## What's Next
 
@@ -199,12 +199,12 @@ The handshake earns encryption; the chain of trust earns *belief*. Every TLS fai
 
 ### Related Networking Articles
 
-- **[HTTPS for APIs: Where the Connection Gets Secured](/networking/essentials/tls/https_for_apis/)** — where TLS terminates in production, and mTLS: the mutual version of this handshake.
-- **[How DNS Actually Works](/networking/essentials/dns/how_dns_works/)** — the TXT records certificate authorities use to verify you control a domain.
-- **[Automating TLS Certificates: ACME and Let's Encrypt](/networking/efficiency/tls/certificate_management/)** — automating issuance and renewal so expiry never pages anyone.
+- **[HTTPS for APIs: Where the Connection Gets Secured](/networking/essentials/tls/https_for_apis/)**: where TLS terminates in production, and mTLS: the mutual version of this handshake.
+- **[How DNS Actually Works](/networking/essentials/dns/how_dns_works/)**: the TXT records certificate authorities use to verify you control a domain.
+- **[Automating TLS Certificates: ACME and Let's Encrypt](/networking/efficiency/tls/certificate_management/)**: automating issuance and renewal so expiry never pages anyone.
 
 ### External Resources
 
-- [Let's Encrypt: How It Works](https://letsencrypt.org/how-it-works/) — domain-validated certificates and the ACME protocol, plainly explained.
-- [Qualys SSL Labs](https://www.ssllabs.com/ssltest/) — exhaustive analysis of any public endpoint's TLS, chain included.
-- [badssl.com](https://badssl.com/) — live examples of every broken-TLS variant in this article, safe to poke at.
+- [Let's Encrypt: How It Works](https://letsencrypt.org/how-it-works/): domain-validated certificates and the ACME protocol, plainly explained.
+- [Qualys SSL Labs](https://www.ssllabs.com/ssltest/): exhaustive analysis of any public endpoint's TLS, chain included.
+- [badssl.com](https://badssl.com/): live examples of every broken-TLS variant in this article, safe to poke at.

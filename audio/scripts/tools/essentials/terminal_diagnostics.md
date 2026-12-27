@@ -14,13 +14,21 @@ A handful of standard Linux commands answer that, each in a second or two. This 
 
 uptime, top, free, df, dmesg, and ss ship with mainstream Linux distributions. Two tools in the checklist don't:
 
+The page covers this for Debian or Ubuntu and RHEL or CentOS or Fedora.
+
+For Debian or Ubuntu, the commands are on the page.
+
+Now, for RHEL or CentOS or Fedora.
+
+Sudo dnf install htop sysstat.
+
 sysstat is what provides iostat. Without it, skip straight to ss and dmesg in the checklist below.
 
 ## Quick Start: The First 60 Seconds Checklist.
 
 Run these in order on arrival. A command without a pass or fail signal is little use mid-incident, so each row says what to look for:
 
-The page has a table here, comparing check, command, looks fine, and investigate further.
+The page has a table here. It gives the checks, in order, and what to look for.
 
 Steps 5 and 6 need sudo: without root, ss dash P shows the owning process only for your own sockets, and most distributions restrict dmesg to root (kernel dot dmesg restrict equals 1; journalctl dash K is the alternative for users in the systemd-journal or adm group).
 
@@ -34,21 +42,21 @@ Three of the six steps deserve a closer look, because each has a common misreadi
 
 Load Average.
 
-Why it matters: It's the fastest whole-system signal, with no interactive tool to launch.
+It's the fastest whole-system signal, with no interactive tool to launch.
 
-Key insight: The three numbers are 1-, 5- and 15-minute averages; compare the first to the core count from nproc. 8 point 42 on a 4-core box means work is queuing; on a 16-core box it's unremarkable. Linux counts tasks waiting on disk or NFS (uninterruptible sleep, state D) as well as runnable ones, so a high load with an idle CPU in top points at I O, not CPU (Brendan Gregg explains why). htop or top then shows which process is responsible.
+The three numbers are 1-, 5- and 15-minute averages; compare the first to the core count from nproc. 8 point 42 on a 4-core box means work is queuing; on a 16-core box it's unremarkable. Linux counts tasks waiting on disk or NFS (uninterruptible sleep, state D) as well as runnable ones, so a high load with an idle CPU in top points at I O, not CPU (Brendan Gregg explains why). htop or top then shows which process is responsible.
 
 free -h.
 
-Why it matters: It shows total, used, and available memory in human-readable units.
+It shows total, used, and available memory in human-readable units.
 
-Key insight: A free of only 100Mi is normal; available (11Gi) is the column that matters. Linux uses otherwise idle RAM as disk cache and reclaims it when a process needs memory.
+A free of only 100Mi is normal; available (11Gi) is the column that matters. Linux uses otherwise idle RAM as disk cache and reclaims it when a process needs memory.
 
 df -h and du -sh.
 
-Why it matters: df shows filesystem usage; du finds which directory is using the space.
+df shows filesystem usage; du finds which directory is using the space.
 
-Key insight: A full disk often causes silent failures in databases and logging agents. du sorted by size finds the culprit directory in one line (dash X stays on one filesystem; sudo reads directories your user can't). df dash I checks inodes too: millions of small files can exhaust them while space remains.
+A full disk often causes silent failures in databases and logging agents. du sorted by size finds the culprit directory in one line (dash X stays on one filesystem; sudo reads directories your user can't). df dash I checks inodes too: millions of small files can exhaust them while space remains.
 
 ## Why Diagnostics Matter for Platform Work.
 
@@ -58,19 +66,21 @@ Incident response starts with measurement: before changing anything, establish w
 
 Three situations come up often enough to have a known first move:
 
-High CPU Usage.
+There are three to cover here: High CPU Usage, Port Conflicts, and Ghost Files.
+
+First: High CPU Usage.
 
 Identify the process hogging the CPU:
 
 Run htop. Press P to sort by CPU usage. For a Java or Python app, suspect a tight loop or heavy garbage collection (GC). sudo perf top dash P pid samples which functions are using the CPU, with little overhead. sudo strace dash F P pid shows the system calls the process is making in real time, but strace stops the process at every call and can slow it many times over: use it briefly, and with care on a production service.
 
-Port Conflicts.
+Next: Port Conflicts.
 
 A new web server container won't start because address already in use:
 
 sudo ss dash tlpn sport equals port 80. This shows which process, with its process ID (PID), is already listening on port 80 (the filter avoids matching colon 8 0 8 0). ss replaces the older netstat.
 
-Ghost Files.
+Last: Ghost Files.
 
 df says the disk is full, but du can't find the files?
 
@@ -80,16 +90,16 @@ A process might be holding a deleted file open. sudo lsof L1 lists deleted files
 
 Most of these commands have a faster or friendlier modern replacement worth knowing:
 
-uptime: Purpose, One-line load average check.
+uptime: purpose, One-line load average check.
 
-top: Purpose, Interactive, live process monitor; Modern Alternative, htop, btop.
+top: purpose, Interactive, live process monitor; modern alternative, htop, btop.
 
-netstat: Purpose, Network connections; Modern Alternative, ss.
+netstat: purpose, Network connections; modern alternative, ss.
 
-ifconfig: Purpose, Interface config; Modern Alternative, ip addr.
+ifconfig: purpose, Interface config; modern alternative, ip addr.
 
-find: Purpose, Finding files; Modern Alternative, fd.
+find: purpose, Finding files; modern alternative, fd.
 
-du: Purpose, Disk usage per dir; Modern Alternative, dust.
+du: purpose, Disk usage per dir; modern alternative, dust.
 
-tail dash F: Purpose, Follow logs; Modern Alternative, journalctl dash F U unit for systemd services.
+tail dash F: purpose, Follow logs; modern alternative, journalctl dash F U unit for systemd services.

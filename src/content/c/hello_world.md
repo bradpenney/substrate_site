@@ -40,7 +40,7 @@ This installs Apple's Command Line Tools. On macOS, `gcc` runs Apple's `clang`, 
 :::
 :::tab[Windows]
 
-Install a Linux distribution under WSL (Windows Subsystem for Linux), then follow the Debian/Ubuntu instructions inside it.
+Install a Linux distribution under Windows Subsystem for Linux (WSL), then follow the Debian/Ubuntu instructions inside it.
 :::
 ::::
 
@@ -165,8 +165,8 @@ The text prints without a line break, so the shell prompt appears straight after
 
 ## What's Next
 
-- **[How Parsers Work (Computer Science)](/cs/efficiency/how_parsers_work/)** — the lexing and parsing the compiler does before it can reject a missing declaration.
-- **[Conditionals (Linux)](/linux/essentials/bash_conditionals/)** — branching in Bash on the exit status a C program returns.
+- **[How Parsers Work (Computer Science)](/cs/efficiency/how_parsers_work/)**: the lexing and parsing the compiler does before it can reject a missing declaration.
+- **[Conditionals (Linux)](/linux/essentials/bash_conditionals/)**: branching in Bash on the exit status a C program returns.
 
 ## Further Reading
 

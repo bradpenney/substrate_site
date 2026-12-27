@@ -357,12 +357,12 @@ Checking for marker files such as `/etc/debian_version` also works, but `os-rele
 ## Quick Recap
 
 - Guard clauses: check what can go wrong at the top and exit early, before anything changes
-- `if [[ condition ]]; then ... elif ... else ... fi` — `fi` closes every `if`
+- `if [[ condition ]]; then ... elif ... else ... fi`: `fi` closes every `if`
 - Use `[[ ]]` rather than `[ ]` in Bash scripts: no word splitting or globbing, and it supports patterns and regular expressions
 - File tests: `-f` (regular file), `-d` (directory), `-e` (exists), `-L` (symbolic link), `-r/-w/-x` (permissions), `-s` (non-empty)
 - String tests: `-z` (empty), `-n` (non-empty), `==`, `!=`, `=~` (regex, unquoted), `==` with an unquoted `*` (wildcard)
 - Numeric tests: `-eq`, `-ne`, `-lt`, `-gt`, `-le`, `-ge`, or `(( ))`; never `<` or `>` inside `[[ ]]`, which compare text
-- Any command works as a condition — its exit code is the test
+- Any command works as a condition: its exit code is the test
 - `&&` and `||` combine conditions; `!` inverts them
 
 ## What's Next?
@@ -373,19 +373,19 @@ Checking for marker files such as `/etc/debian_version` also works, but `os-rele
 
 ### Command References
 
-- `man bash` — the "Conditional Expressions" section lists every test operator
-- `help test` — every file, string and numeric test operator
-- `help case` — the `case` statement, for matching one value against several patterns
+- `man bash`: the "Conditional Expressions" section lists every test operator
+- `help test`: every file, string and numeric test operator
+- `help case`: the `case` statement, for matching one value against several patterns
 
 ### Deep Dives
 
-- [Bash FAQ: test, \[, and \[\[](https://mywiki.wooledge.org/BashFAQ/031) — the Wooledge wiki's comparison of the three test commands
+- [Bash FAQ: test, \[, and \[\[](https://mywiki.wooledge.org/BashFAQ/031): the Wooledge wiki's comparison of the three test commands
 
 ### Official Documentation
 
 - [GNU Bash Manual: Conditional Constructs](https://www.gnu.org/software/bash/manual/bash.html#Conditional-Constructs)
 - [GNU Bash Manual: Bash Conditional Expressions](https://www.gnu.org/software/bash/manual/bash.html#Bash-Conditional-Expressions)
 
-### Exploring Python
+### Python
 
-- [Is It Still Up?](/python/day_one/health_check/) — health checks in Python, for when the checks need retries and structured reporting
+- [Is It Still Up?](/python/day_one/health_check/): health checks in Python, for when the checks need retries and structured reporting

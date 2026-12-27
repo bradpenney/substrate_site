@@ -14,6 +14,8 @@ In bash, the loop is easy. The hard part is what happens when one server fails, 
 
 The bash version is three lines:
 
+The code is on the page.
+
 This runs the command on each server. What it doesn't do well:
 
 Collecting which servers passed and which failed. Handling SSH timeouts without hanging, or a password prompt that waits forever. Producing a summary you can act on. Exiting with a useful code for a pipeline.
@@ -37,6 +39,8 @@ Exit status 3 is systemctl saying the unit isn't active. An unreachable host wou
 ## Reading the Server List From a File.
 
 Hardcoding servers in the script is fine for one-off tasks. For anything you run regularly, keep the list in a file:
+
+The page shows it.
 
 Skip blank lines and lines starting with hash. This lets you comment out servers temporarily in the inventory file without editing the script.
 
@@ -69,6 +73,8 @@ Against five servers, one of which hangs, the parallel run takes as long as the 
 bash lets you run the same command on every server. Python lets you know what happened on each.
 
 ## Quick Recap.
+
+Here are six concepts and, for each one, what it does.
 
 the expression on the page: Run a command and capture stdout or stderr.
 

@@ -6,9 +6,9 @@ Substrate. Kubernetes, Workloads. ReplicaSets Under the Hood.
 
 [pause 1]
 
-Creating a Deployment automatically creates a ReplicaSet behind it. So what does a ReplicaSet actually do, and why does Kubernetes bother with the extra layer?
+When you create a Deployment, Kubernetes creates a ReplicaSet behind it. The ReplicaSet has one job: keep the number of matching Pods equal to a target count. It takes two inputs, the count and a selector for finding Pods. It doesn't remember versions or manage rollouts, which is why the Deployment exists.
 
-Short answer: a ReplicaSet is deliberately simple. It has two inputs, a target count and a selector for finding Pods, and one job: make the number of matching Pods equal the count. It has no memory of versions and no rollout logic. Everything below follows from that narrowness: what a controller this simple is good at, what it can't do (hence the Deployment), and what goes wrong when one of its two inputs is wrong.
+This article covers what a ReplicaSet does well, what it leaves to the Deployment, and what goes wrong when one of its two inputs is wrong.
 
 In the figure: Three frames. Steady: desired 3, current 3. A Pod crashes: desired 3, current 2, one slot is gone. Replaced: the Replica Set controller notices the gap and creates a new Pod, so current is 3 again. No one runs a command.
 
@@ -56,15 +56,13 @@ Count and selector are all a ReplicaSet ever sees; the Deployment decides what v
 
 Deployment (web). ReplicaSet (web-7c5ddbdf54): the Deployment's name plus a hash of the Pod template, which the Deployment also adds to the ReplicaSet's selector and its Pods as the pod-template-hash label, so two versions' ReplicaSets never claim each other's Pods. 3 Pods (web-7c5ddbdf54-xxxxx).
 
-Safe (Read-Only):
-
 ## Rolling Updates: Two ReplicaSets, Briefly.
 
-That single ReplicaSet is the steady state. Changing the image to nginx port 1 dot 22 in the Deployment's manifest and applying it is where the split between the two controllers earns its keep:
+That single ReplicaSet is the steady state. Changing the image to nginx port 1 dot 22 in the Deployment's manifest and applying it shows how the two controllers share the work:
+
+The code is on the page.
 
 The old ReplicaSet isn't deleted; it's scaled to zero and kept. That's the whole mechanism behind a rollback:
-
-Caution (Modifies Resources):
 
 Nothing is rebuilt: the old ReplicaSet still holds the previous version's exact template. (On a cluster Flux manages, Deployments covers why the undo also needs a Git revert.)
 
@@ -100,8 +98,6 @@ The Deployment owns its ReplicaSet's replica count, so a change made one layer d
 
 And the job switched off, deliberately:
 
-DANGER (Destructive):
-
 Blast radius: an orphaned Pod is a naked Pod: nothing replaces it if it's deleted or its node fails. Orphaning exists for one deliberate move, handing Pods to a new controller. A new ReplicaSet whose selector matches them adopts them (sets itself as their owner) instead of starting fresh ones.
 
 ## Troubleshooting ReplicaSets.
@@ -112,15 +108,11 @@ Every failure below traces back to one of the two inputs: the count isn't being 
 
 A count problem: the ReplicaSet knows it's short, but something stops it closing the gap.
 
-Safe (Read-Only):
-
 Two kinds of cause look different here. If the ReplicaSet couldn't create a Pod at all (a namespace quota refused it, or Pod Security rejected its settings), the error is in these events and no Pod exists. If it created the Pod but the Pod won't run (an image that can't be pulled, no node with room for its resources dot requests), the Pod exists, and kubectl describe pod has the details (Resource Requests and Limits, Diagnosing Pod Failure States).
 
 ## Wrong Number of Pods.
 
-Also a count problem, seen from the ReplicaSet's own status:
-
-Safe (Read-Only):
+Also a count problem, seen from the ReplicaSet's own status.
 
 ## Pods Not Managed by the ReplicaSet You Expect.
 
@@ -131,6 +123,8 @@ The fix is to align the label; the ReplicaSet is doing exactly what it was told.
 The opposite mistake is worse. A ReplicaSet adopts any Pod that matches its selector and has no owner, including a naked Pod someone created by hand with app web. Adopted Pods count toward replicas, so if the count is now too high, the ReplicaSet deletes Pods to correct it, and the one it deletes may be yours. Keep selectors specific to one workload, and don't create Pods by hand with labels a controller selects on.
 
 ## Quick Recap.
+
+Here are eight concepts and, for each one, the explanation.
 
 ReplicaSet: Maintains desired Pod count.
 

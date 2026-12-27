@@ -8,6 +8,8 @@ Substrate. Kubernetes, Security Essentials. Understanding Your Access.
 
 On a shared cluster, sooner or later a command comes back like this:
 
+The page shows it.
+
 Nothing is broken. The cluster checked whether Dana may do this, found no rule that says so, and refused. Kubernetes checks requests from people, pipelines and Pods alike, using role-based access control (RBAC). One group skips the check, and it's covered below.
 
 Every RBAC rule answers one question: who may do what, where. The error above is that question with the answer no, and granting access is writing the same sentence with the answer yes. This article reads the sentence first, then writes one.
@@ -34,15 +36,17 @@ Some things don't live in a namespace, such as nodes and namespaces themselves. 
 
 The message contains the whole sentence. Taken apart, Dana's says:
 
-Who: In the message, User dana; Meaning, The identity the cluster saw, which may not be the one you expected.
+Who: in the message, User dana; meaning, The identity the cluster saw, which may not be the one you expected.
 
-What: In the message, list, pods; Meaning, The verb and the resource.
+What: in the message, list, pods; meaning, The verb and the resource.
 
-API group: In the message, the expression on the page; Meaning, The core group: Pods, Services, Secrets, ConfigMaps. Deployments are in apps.
+API group: in the message, the expression on the page; meaning, The core group: Pods, Services, Secrets, ConfigMaps. Deployments are in apps.
 
-Where: In the message, payments; Meaning, The namespace.
+Where: in the message, payments; meaning, The namespace.
 
 Check the first and last before asking for anything. A wrong context or a missing dash N produces the same error as missing permission, and only you can fix those. This shows who the cluster thinks you are:
+
+The code is on the page.
 
 If the identity and namespace are right, you have a precise request: Please grant payments-dev the list verb on pods in payments. It can be approved as written. I need more access can't.
 
@@ -129,6 +133,8 @@ Access tends to grow. Each grant is made to unblock somebody, and nobody is ever
 When you're the one being asked, grant the verb and the resource in the request, and nothing next to them. Just give them edit saves five minutes, and becomes the reason a stolen laptop can change production.
 
 ## Quick Recap.
+
+Here are seven questions and, for each one, the answer.
 
 What's a rule?: Who may do what, where: a subject and a Role, joined by a RoleBinding, in a namespace.
 

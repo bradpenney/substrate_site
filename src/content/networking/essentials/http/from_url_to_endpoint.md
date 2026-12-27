@@ -6,17 +6,17 @@ date: "2026-06-21 12:00"
 level: Essentials
 ---
 
-"Expose an endpoint so the billing team can hit it" is a common request for an application programming interface (API), and the word *expose* is doing a lot of quiet work in that sentence: curling endpoints all day doesn't automatically answer it. Expose it where? To whom? What physically has to be true for `https://api.example.com/orders` to reach the code behind it, and what stops the whole internet from reaching it too?
+"Expose an endpoint so the billing team can hit it" is a common request for an application programming interface (API), and it leaves out the hard parts. Expose it where, and to whom? What has to be in place for `https://api.example.com/orders` to reach the code behind it, and what stops the whole internet from reaching it too?
 
-This is the article that turns "expose an endpoint" from a vague instruction into a concrete chain of things you can point at. We'll follow a single URL from the address bar to the line of code that answers it.
+This article follows a single URL from the address bar to the line of code that answers it, and names each thing that has to work along the way.
 
 ## The URL Is a Set of Instructions
 
-A URL isn't one thing: it's several routing instructions packed into one string. Pull `https://api.example.com:443/orders?status=open` apart:
+A URL packs several routing instructions into one string. Pull `https://api.example.com:443/orders?status=open` apart:
 
 | Part | Value | What it tells the client |
 | :--- | :--- | :--- |
-| **Scheme** | `https` | Use HTTP (Hypertext Transfer Protocol) over TLS (Transport Layer Security), so the connection is encrypted; implies port 443 by default |
+| **Scheme** | `https` | Use Hypertext Transfer Protocol (HTTP) over Transport Layer Security (TLS), so the connection is encrypted; implies port 443 by default |
 | **Host** | `api.example.com` | *Which machine* (the hostname, or fully qualified domain name, FQDN); resolve this name to an Internet Protocol (IP) address |
 | **Port** | `443` | *Which door* on that machine to knock on |
 | **Path** | `/orders` | *Which endpoint* on the server to invoke |
@@ -53,12 +53,12 @@ If `dig` returns nothing or the wrong IP, the endpoint will be unreachable no ma
 
 ## Stage 2: The Port Is the Door
 
-An IP address gets you to the *machine*. A single machine can run many services at once (a web API, a database, an SSH daemon), so it needs a way to direct incoming connections to the right one. That's the **port**: a numbered door on the IP.
+An IP address gets you to the *machine*. A single machine can run many services at once (a web API, a database, a Secure Shell (SSH) daemon), so it needs a way to direct incoming connections to the right one. That's the **port**: a numbered door on the IP.
 
-- `80` — HTTP (unencrypted), the default for `http://`
-- `443` — HTTPS (encrypted), the default for `https://`
-- `22` — SSH (Secure Shell)
-- `5432` — PostgreSQL, `3306` — MySQL, `6379` — Redis
+- `80`: HTTP (unencrypted), the default for `http://`
+- `443`: HTTPS (encrypted), the default for `https://`
+- `22`: SSH
+- `5432`: PostgreSQL, `3306`: MySQL, `6379`: Redis
 
 This is why `https://api.example.com` needs no `:443`: the scheme implies the port. Exposing an API means a process is **listening** on a port *and* the network path to that port is **open**. Two separate conditions, two separate failure modes:
 
@@ -69,7 +69,7 @@ nc -zv api.example.com 443   # (1)!
 curl -v https://api.example.com/   # (2)!
 ```
 
-1. `nc` (netcat) tests raw TCP (Transmission Control Protocol) connectivity to a port without sending any HTTP. If this fails but DNS resolved fine, traffic to the port is blocked or nothing is listening. The output shown is the OpenBSD `nc` on Debian and Ubuntu; Fedora and RHEL ship Nmap's `ncat` as `nc`, which prints `Ncat: Connected to 203.0.113.10:443.` instead.
+1. `nc` (netcat) tests raw Transmission Control Protocol (TCP) connectivity to a port without sending any HTTP. If this fails but DNS resolved fine, traffic to the port is blocked or nothing is listening. The output shown is the OpenBSD `nc` on Debian and Ubuntu; Fedora and RHEL ship Nmap's `ncat` as `nc`, which prints `Ncat: Connected to 203.0.113.10:443.` instead.
 2. `curl -v` shows the full connect → TLS → request sequence, so you can see exactly how far it gets.
 
 ![Running nc -zv against a real domain on port 443, confirming the port is open and reachable](/images/networking/terminal/nc_port_check.gif)
@@ -147,7 +147,7 @@ Packets are being **silently dropped**: usually a firewall or cloud security gro
 
 :::tip[Solution]{collapsed}
 
-DNS works (you got an IP), so the break is *after* name resolution. A **hang-then-timeout** (rather than an instant "connection refused") is the classic signature of packets being **dropped by a firewall or security group** — no rule allows the port. Next step: `nc -zv api.example.com 443` to confirm the port is unreachable, then inspect the firewall / cloud security group for a missing allow rule on 443. (If `nc` *succeeds*, the problem moves up to TLS or the app.)
+DNS works (you got an IP), so the break is *after* name resolution. A **hang-then-timeout** (rather than an instant "connection refused") is the classic signature of packets being **dropped by a firewall or security group** because no rule allows the port. Next step: `nc -zv api.example.com 443` to confirm the port is unreachable, then inspect the firewall / cloud security group for a missing allow rule on 443. (If `nc` *succeeds*, the problem moves up to TLS or the app.)
 :::
 
 ::::
@@ -185,7 +185,7 @@ The **scheme implies a default port**: `https` defaults to 443 and `http` to 80,
 | **Bind address** | `127.0.0.1` = local only; `0.0.0.0` = exposed to the network (`ss -tlnp`) |
 | **Exposed endpoint** | DNS resolves + port reachable + process listening + route handles the path |
 
-"Expose an endpoint" stops being intimidating once you can see the chain it really means: a name that resolves, a port that's reachable, a process that's listening on the right interface, and a route that handles the path. Each link has a command that proves it's working, so the next time someone says an API is unreachable, you won't guess. You'll bisect the chain and find the one link that broke.
+To expose an endpoint, you need four things: a name that resolves, a port that's reachable, a process that's listening on the right interface, and a route that handles the path. Each link has a command that proves it's working, so the next time someone says an API is unreachable, you won't guess. You'll bisect the chain and find the one link that broke.
 
 ## What's Next
 
@@ -207,16 +207,16 @@ Two directions from here:
 
 ### Related Networking Articles
 
-- **[How DNS Actually Works](/networking/essentials/dns/how_dns_works/)** — what's really inside stage 1: the resolution chain, records, and TTLs.
-- **[TLS Basics: Certificates, Handshakes, and the Chain of Trust](/networking/essentials/tls/tls_basics/)** — the TLS handshake that runs between connecting and sending the path.
-- **[HTTPS for APIs: Where the Connection Gets Secured](/networking/essentials/tls/https_for_apis/)** — where that encrypted connection ends, and mutual TLS behind it.
-- **[Reverse Proxies and API Gateways](/networking/efficiency/api_gateways/reverse_proxies_and_gateways/)** — why production endpoints are exposed *through* a front door, not directly.
+- **[How DNS Actually Works](/networking/essentials/dns/how_dns_works/)**: what's really inside stage 1: the resolution chain, records, and TTLs.
+- **[TLS Basics: Certificates, Handshakes, and the Chain of Trust](/networking/essentials/tls/tls_basics/)**: the TLS handshake that runs between connecting and sending the path.
+- **[HTTPS for APIs: Where the Connection Gets Secured](/networking/essentials/tls/https_for_apis/)**: where that encrypted connection ends, and mutual TLS behind it.
+- **[Reverse Proxies and API Gateways](/networking/efficiency/api_gateways/reverse_proxies_and_gateways/)**: why production endpoints are exposed *through* a front door, not directly.
 
 ### Computer Science Fundamentals
 
-- **[Client and Server: The Request/Response Lifecycle](/cs/efficiency/web/client_server_request_response/)** — the conceptual model of who initiates and who responds.
+- **[Client and Server: The Request/Response Lifecycle](/cs/efficiency/web/client_server_request_response/)**: the conceptual model of who initiates and who responds.
 
 ### External Resources
 
-- [MDN: What is a URL?](https://developer.mozilla.org/en-US/docs/Learn_web_development/Howto/Web_mechanics/What_is_a_URL) — every part of a URL, explained.
-- [Cloudflare: What is DNS?](https://www.cloudflare.com/learning/dns/what-is-dns/) — the name-resolution step in depth.
+- [MDN: What is a URL?](https://developer.mozilla.org/en-US/docs/Learn_web_development/Howto/Web_mechanics/What_is_a_URL): every part of a URL, explained.
+- [Cloudflare: What is DNS?](https://www.cloudflare.com/learning/dns/what-is-dns/): the name-resolution step in depth.

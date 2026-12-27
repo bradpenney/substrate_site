@@ -215,7 +215,7 @@ The fastest way to get this wrong is guessing. If a change to `max_workers` does
 ## Practice Exercises
 
 ::::question[Exercise 1: Threads or processes?]{collapsed}
-You're writing a script that downloads 100 log files from Amazon S3 (Simple Storage Service), then searches each one for a specific error pattern in Python. Which part benefits from `ThreadPoolExecutor`, which from `ProcessPoolExecutor`, and why?
+You're writing a script that downloads 100 log files from Amazon Simple Storage Service (S3), then searches each one for a specific error pattern in Python. Which part benefits from `ThreadPoolExecutor`, which from `ProcessPoolExecutor`, and why?
 
 :::tip[Solution]{collapsed}
 
@@ -248,7 +248,7 @@ It's a strong signal the function is CPU-bound pure Python that doesn't release 
 
 ## What's Next
 
-- **[Processes and Threads](/cs/efficiency/systems/processes_and_threads/)** in the Computer Science section — what the operating system does underneath both executors: scheduling, context switches, and the shared-memory trade-off that made pickling the deciding cost here.
+- **[Processes and Threads](/cs/efficiency/systems/processes_and_threads/)** in the Computer Science section: what the operating system does underneath both executors: scheduling, context switches, and the shared-memory trade-off that made pickling the deciding cost here.
 
 ## Further Reading
 
@@ -259,11 +259,11 @@ It's a strong signal the function is CPU-bound pure Python that doesn't release 
 - [Global interpreter lock](https://docs.python.org/3/glossary.html#term-global-interpreter-lock): the official glossary definition
 - [Python support for free threading](https://docs.python.org/3/howto/free-threading-python.html): installing and checking the GIL-free build
 
-### Exploring Computer Science
+### Computer Science
 
 - [Processes and Threads](/cs/efficiency/systems/processes_and_threads/): the GIL, context switching, and the shared-memory trade-off this article's threading behavior comes from
 
-### On This Site
+### Related Articles
 
 - [Is It Still Up?](/python/day_one/health_check/): the single-service poller this article extends to a whole stack
 - [Did the Config Change?](/python/day_one/comparing_configs/): the `find_differences()` diff logic used in the CPU-bound example

@@ -6,9 +6,9 @@ Substrate. Networking, Reaching a Server. Load Balancer Basics: One Address, Man
 
 [pause 1]
 
-One request in three fails. Refresh, fine. Refresh, fine. Refresh, error page. Your app runs on three servers behind a load balancer, one of them is quietly broken, and the load balancer is still cheerfully sending it every third request. Nothing in your logs explains it, because the failing server isn't writing logs at all.
+You refresh a page and it works. You refresh again and it works. The third time you get an error page. Your app runs on three servers behind a load balancer. One of the servers is broken, and the load balancer is still sending it every third request. Your logs don't explain it, because the broken server isn't writing any.
 
-This article is about the machine in front of your machines, and it's organized around the one idea that makes every load balancer legible: a load balancer is two decisions, repeated forever: who's healthy, and who's next. We'll establish what the machine is and which of two very different kinds you're looking at, then take each decision apart. Hold onto the broken-server incident above; by the end, you'll know exactly which decision failed and why.
+A load balancer makes two decisions over and over: which servers are healthy, and which one gets the next request. This article explains what a load balancer is and the two main kinds, then takes each decision in turn. It also explains which of the two went wrong in the example above.
 
 ## One Address, Many Servers.
 
@@ -22,7 +22,7 @@ In the figure: A load balancer owns one public IP that clients connect to. It sp
 
 A tip: Why not just put every server's IP in DNS?
 
-You can: it's called DNS round-robin, and resolvers will rotate through the answers. But remember how DNS caching works: once a client caches a dead server's IP, it keeps using it until the TTL expires. There's no health checking and no fast failover; a removed record lingers in caches for minutes or hours. A load balancer reacts to a dead backend in seconds, behind an address that never changes. DNS gets clients to the front door; the load balancer handles everything after it.
+You can: it's called DNS round-robin, and resolvers will rotate through the answers. But remember how DNS caching works: once a client caches a dead server's IP, it keeps using it until the time to live (TTL) expires. There's no health checking and no fast failover; a removed record lingers in caches for minutes or hours. A load balancer reacts to a dead backend in seconds, behind an address that never changes. DNS gets clients to the front door; the load balancer handles everything after it.
 
 In practice you rarely rack-mount this machine yourself. It's a managed cloud load balancer (Amazon Web Services' Elastic Load Balancing, Google Cloud Load Balancing), a software proxy you run (HAProxy, Traefik, NGINX), or something an orchestrator like Kubernetes provisions for you. But before you can reason about any of them (or make sense of a cloud pricing page), you have to know which of two very different machines is wearing the name.
 
@@ -34,19 +34,19 @@ What splits them is how deep into the traffic each one looks. Network traffic is
 
 An L4 load balancer reads only the envelope; an L7 load balancer opens it and reads the letter. That single design choice decides everything each can and cannot do:
 
-Sees: Layer 4 (transport), IPs, ports, TCP UDP connections; Layer 7 (application), Full HTTP requests: paths, headers, cookies, methods.
+Sees: for Layer 4 (transport), IPs, ports, TCP UDP connections; for Layer 7 (application), Full HTTP requests: paths, headers, cookies, methods.
 
-Balances: Layer 4 (transport), Connections: every packet of a connection goes to the same backend; Layer 7 (application), Individual requests: two requests on one connection can go to different backends.
+Balances: for Layer 4 (transport), Connections: every packet of a connection goes to the same backend; for Layer 7 (application), Individual requests: two requests on one connection can go to different backends.
 
-Can route on: Layer 4 (transport), Destination port, source IP; Layer 7 (application), Host header, URL path, cookies, anything in the request.
+Can route on: for Layer 4 (transport), Destination port, source IP; for Layer 7 (application), Host header, URL path, cookies, anything in the request.
 
-TLS: Layer 4 (transport), Usually passes encrypted traffic through untouched; Layer 7 (application), Usually terminates TLS so it can read the request.
+TLS: for Layer 4 (transport), Usually passes encrypted traffic through untouched; for Layer 7 (application), Usually terminates TLS so it can read the request.
 
-Speed: Layer 4 (transport), Faster; it's moving packets, not parsing HTTP; Layer 7 (application), Slower per request, vastly more capable.
+Speed: for Layer 4 (transport), Faster; it's moving packets, not parsing HTTP; for Layer 7 (application), Slower per request, vastly more capable.
 
-Client IP at the backend: Layer 4 (transport), Lost when the balancer proxies the connection, unless it passes the address through or adds a PROXY protocol header; Layer 7 (application), Added as an X-Forwarded-For (or standard Forwarded) header.
+Client IP at the backend: for Layer 4 (transport), Lost when the balancer proxies the connection, unless it passes the address through or adds a PROXY protocol header; for Layer 7 (application), Added as an X-Forwarded-For (or standard Forwarded) header.
 
-Examples: Layer 4 (transport), AWS Network Load Balancer (NLB), HAProxy in TCP mode, the kernel's IP Virtual Server (IPVS); Layer 7 (application), AWS Application Load Balancer (ALB), Traefik, NGINX, HAProxy in HTTP mode.
+Examples: for Layer 4 (transport), AWS Network Load Balancer (NLB), HAProxy in TCP mode, the kernel's IP Virtual Server (IPVS); for Layer 7 (application), AWS Application Load Balancer (ALB), Traefik, NGINX, HAProxy in HTTP mode.
 
 The rule of thumb: L4 moves connections; L7 understands requests. Balancing PostgreSQL or raw TCP? That's L4: there's no HTTP to inspect. Sending slash api to one pool and slash static to another, or routing by hostname? That requires reading the request, so it's L7.
 
@@ -80,21 +80,21 @@ Health checks handle backends that fail; deploys remove backends on purpose, and
 
 Decision one produced a healthy set. Now, for every incoming connection (L4) or request (L7), the balancer picks one member of that set using an algorithm:
 
-Round robin: How it picks, Each backend in turn, 1-2-3-1-2-3; Reach for it when, Requests are short and uniform: the default, and usually fine.
+Round robin: how it picks, Each backend in turn, 1-2-3-1-2-3; reach for it when, Requests are short and uniform: the default, and usually fine.
 
-Weighted round robin: How it picks, In turn, but bigger servers get more turns; Reach for it when, Backends have unequal capacity (mixed instance sizes, canary getting 5 percent).
+Weighted round robin: how it picks, In turn, but bigger servers get more turns; reach for it when, Backends have unequal capacity (mixed instance sizes, canary getting 5 percent).
 
-Least connections: How it picks, Whoever has the fewest open connections; Reach for it when, Request durations vary a lot: uploads, reports, long polls.
+Least connections: how it picks, Whoever has the fewest open connections; reach for it when, Request durations vary a lot: uploads, reports, long polls.
 
-IP hash: How it picks, Same client IP to same backend, deterministically; Reach for it when, You need affinity without cookies (see below).
+IP hash: how it picks, Same client IP to same backend, deterministically; reach for it when, You need affinity without cookies (see below).
 
 Round robin's weakness is that it counts requests, not work: if one backend gets stuck chewing on slow requests, round robin keeps feeding it at the same rate anyway. Least connections uses open-connection count as a live proxy for who's busiest, which is why it wins when request cost is uneven.
 
 ## Sticky Sessions: Convenient, and a Trap.
 
-One application habit quietly sabotages the who's-next decision: keeping session state in server memory. Log in on backend 2, and only backend 2 knows you, so now the balancer can't freely pick, and sticky sessions (session affinity) formalize the constraint: send each client back to their backend, via a cookie (L7) or IP hash (L4).
+Keeping session state in server memory interferes with the who's-next decision. Log in on backend 2, and only backend 2 knows you, so now the balancer can't freely pick, and sticky sessions (session affinity) formalize the constraint: send each client back to their backend, via a cookie (L7) or IP hash (L4).
 
-It works, but you pay twice. Load skews: a handful of heavy clients pinned to one backend can drive it to 90 percent while its neighbors idle, and the balancer can't rebalance them, because that's the whole point of stickiness. And failover hurts: when a backend dies, every session pinned to it evaporates. The durable fix is statelessness, not better stickiness: keep session state out of server memory (in a shared store), and any backend can serve any request. Stateless backends are also exactly what lets an orchestrator treat your app's replicas as interchangeable.
+It works, but you pay twice. Load skews: a handful of heavy clients pinned to one backend can drive it to 90 percent while its neighbors idle, and the balancer can't rebalance them, because stickiness forbids it. And failover hurts: when a backend dies, every session pinned to it evaporates. The durable fix is statelessness, not better stickiness: keep session state out of server memory (in a shared store), and any backend can serve any request. Stateless backends are also exactly what lets an orchestrator treat your app's replicas as interchangeable.
 
 ## Why This Matters for Platform Work.
 
@@ -108,19 +108,23 @@ L4 versus L7 is load-bearing vocabulary. Cloud pricing pages, Kubernetes docs, a
 
 Each symptom points at one of the two decisions:
 
-'Every third request fails'.
+There are three to cover here.
+
+First: 'Every third request fails'.
 
 A rotation is including a broken backend: round robin plus one dead server out of three produces exactly this rhythm. The health check is passing on a backend that can't serve (usually a port-open check on a wedged process). Probe each backend directly on the health-check path; the fix is a deeper probe, not a restart loop.
 
-'One backend at 90 percent, four idle'.
+Next: 'One backend at 90 percent, four idle'.
 
 Traffic is being pinned, not distributed. Sticky sessions (or IP hash behind a corporate network address translation (NAT) gateway, where thousands of users share one source IP) are concentrating clients onto one backend. Check for affinity cookies and hash-based algorithms before blaming the backend.
 
-'Everything is 503, all at once'.
+Last: 'Everything is 503, all at once'.
 
 503 from a proxy-style balancer means no healthy targets: every backend is out of rotation simultaneously. (On AWS, an Application Load Balancer returns 503 only when the target group has no registered targets; with every target unhealthy it fails open instead.) Either a deploy really did take them all down, or (subtler) a shared dependency hiccuped and an over-deep health check failed the whole fleet in one probe interval. If the backends look fine but the balancer disagrees, read the health-check config first. For decoding the rest of the 5xx family the front door returns, see Reverse Proxies and API Gateways.
 
 ## Key Takeaways.
+
+Here are nine concepts and, for each one, what it means.
 
 One address, many servers: The balancer owns the public IP; backends stay private and interchangeable.
 

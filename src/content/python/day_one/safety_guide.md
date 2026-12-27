@@ -10,9 +10,9 @@ level: Day One
 This is part of [Day One: Python for Platform Engineers](/python/scripts/).
 :::
 
-Automation is force multiplication. That's the point, and it's also the risk. A `bash` one-liner with a bug affects one run. A Python script with a bug that loops over your fleet affects every server it touches before anyone catches it.
+A `bash` one-liner with a bug affects one run. A Python script with a bug that loops over your fleet affects every server it touches before anyone catches it.
 
-These are the rules that keep automation bugs from becoming incidents: one principle, then six specific habits, each shown as the mistake and its fix.
+This article covers one principle and six habits that keep a bug like that small. Each habit is shown as the mistake and its fix.
 
 ## The Golden Rule
 
@@ -67,7 +67,7 @@ namespace = input("Enter namespace: ")
 subprocess.run(f"kubectl get pods -n {namespace}", shell=True)
 ```
 
-If `namespace` is `myapp; rm -rf ~`, the shell runs `kubectl` and then deletes your home directory. Shell injection in automation tools is real, and the input doesn't have to come from `input()`: an environment variable, a file, or an API response is just as uncontrolled.
+If `namespace` is `myapp; rm -rf ~`, the shell runs `kubectl` and then deletes your home directory. Shell injection in automation tools is real, and the input doesn't have to come from `input()`: an environment variable, a file, or an application programming interface (API) response is just as uncontrolled.
 
 ```python title="✅ Always use list form"
 namespace = input("Enter namespace: ")
@@ -105,7 +105,7 @@ A debugging line is the usual way a secret reaches a log:
 print(f"Connecting to database with password: {db_password}")
 ```
 
-Continuous integration and delivery (CI/CD) logs are stored, shared, and searchable. Log what you're connecting to, not the credential itself. This applies to passwords, application programming interface (API) keys, tokens, and anything that came from a secrets store. The same goes for command lines: an argument like `--password=...` is visible to every user on the machine through `ps` and `/proc/<pid>/cmdline` for as long as the process runs.
+Continuous integration and delivery (CI/CD) logs are stored, shared, and searchable. Log what you're connecting to, not the credential itself. This applies to passwords, API keys, tokens, and anything that came from a secrets store. The same goes for command lines: an argument like `--password=...` is visible to every user on the machine through `ps` and `/proc/<pid>/cmdline` for as long as the process runs.
 
 ## Always Build the `--dry-run` Flag First
 
@@ -268,27 +268,25 @@ The six rules in one table:
 
 ## What's Next
 
-Day One gave you working scripts. Essentials makes them maintainable.
-
-The gap between "it works on my machine" and "my team can run this in production" comes down to a few patterns: loading credentials cleanly without `.env` files scattered everywhere, and reading and modifying the YAML (YAML Ain't Markup Language) that describes your infrastructure.
+Day One gave you working scripts. Essentials covers what they need before your team can run them in production: loading credentials cleanly without `.env` files scattered everywhere, and reading and modifying the YAML (YAML Ain't Markup Language) that describes your infrastructure.
 
 Start here:
 
-- **[Environment Variables and Secrets](/python/essentials/env_and_secrets/)** — loading credentials at runtime from environment variables and secret stores, without hardcoding or `.env` sprawl
-- **[Working with YAML](/python/essentials/yaml/)** — reading, modifying, and generating Kubernetes manifests programmatically
+- **[Environment Variables and Secrets](/python/essentials/env_and_secrets/)**: loading credentials at runtime from environment variables and secret stores, without hardcoding or `.env` sprawl
+- **[Working with YAML](/python/essentials/yaml/)**: reading, modifying, and generating Kubernetes manifests programmatically
 
 ## Further Reading
 
 ### Security References
 
-- [OWASP Command Injection](https://owasp.org/www-community/attacks/Command_Injection) — Why `shell=True` with untrusted input is dangerous
-- [Python `subprocess` security considerations](https://docs.python.org/3/library/subprocess.html#security-considerations) — Official docs on the `shell=True` risk
+- [OWASP Command Injection](https://owasp.org/www-community/attacks/Command_Injection): Why `shell=True` with untrusted input is dangerous
+- [Python `subprocess` security considerations](https://docs.python.org/3/library/subprocess.html#security-considerations): Official docs on the `shell=True` risk
 
 ### Tools
 
-- [`python-dotenv`](https://pypi.org/project/python-dotenv/) — Load environment variables from a `.env` file during development; never commit the `.env` file itself
-- [`click`](https://click.palletsprojects.com/) — building command-line tools with `--dry-run` and other flags
+- [`python-dotenv`](https://pypi.org/project/python-dotenv/): Load environment variables from a `.env` file during development; never commit the `.env` file itself
+- [`click`](https://click.palletsprojects.com/): building command-line tools with `--dry-run` and other flags
 
-### Exploring Linux
+### Linux
 
-- [Linux Safety Guide](/linux/day_one/safety_guide/) — The same safety mindset applied to Linux commands: read before you write, understand before you run
+- [Linux Safety Guide](/linux/day_one/safety_guide/): The same safety mindset applied to Linux commands: read before you write, understand before you run

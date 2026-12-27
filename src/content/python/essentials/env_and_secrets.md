@@ -7,7 +7,7 @@ level: Essentials
 ---
 
 :::tip[Part of Essentials]
-This is part of [Essentials](/python/config/) — core Python patterns for working platform engineers.
+This is part of [Essentials](/python/config/), the core Python patterns for platform engineers.
 :::
 
 The [Day One safety guide](/python/day_one/safety_guide/) set the rule: never hardcode credentials. This article is the full pattern for following it: reading from environment variables, falling back gracefully, validating at startup, working with `.env` files, grouping everything into one config object, and keeping the values out of logs.
@@ -273,8 +273,8 @@ The key is 15 characters, so 11 are masked and the last 4 shown. The number of a
 
 | Pattern | When to Use |
 |:--------|:------------|
-| `os.environ["VAR"]` | Required variable — fail fast if missing |
-| `os.environ.get("VAR")` | Optional variable — handle `None` yourself |
+| `os.environ["VAR"]` | Required variable: fail fast if missing |
+| `os.environ.get("VAR")` | Optional variable: handle `None` yourself |
 | `os.environ.get("VAR", "default")` | Variable with a sensible fallback |
 | `load_dotenv()` | Local development with a `.env` file |
 | `@dataclass` + `from_env()` | Group credentials for scripts with multiple vars |
@@ -284,24 +284,24 @@ The key is 15 characters, so 11 are masked and the last 4 shown. The number of a
 
 ## What's Next
 
-- **[Working with YAML](/python/essentials/yaml/)** — Reading, modifying, and generating Kubernetes manifests and other YAML configs
+- **[Working with YAML](/python/essentials/yaml/)**: Reading, modifying, and generating Kubernetes manifests and other YAML configs
 
 ## Further Reading
 
 ### Official Documentation
 
-- [`os.environ`](https://docs.python.org/3/library/os.html#os.environ) — The environment variable mapping
-- [`dataclasses`](https://docs.python.org/3/library/dataclasses.html) — `@dataclass` decorator reference
+- [`os.environ`](https://docs.python.org/3/library/os.html#os.environ): The environment variable mapping
+- [`dataclasses`](https://docs.python.org/3/library/dataclasses.html): `@dataclass` decorator reference
 
 ### Libraries
 
-- [`python-dotenv`](https://pypi.org/project/python-dotenv/) — the most widely used `.env` file library
-- [`pydantic-settings`](https://docs.pydantic.dev/latest/concepts/pydantic_settings/) — For larger projects that need type validation and settings management
+- [`python-dotenv`](https://pypi.org/project/python-dotenv/): the most widely used `.env` file library
+- [`pydantic-settings`](https://docs.pydantic.dev/latest/concepts/pydantic_settings/): For larger projects that need type validation and settings management
 
-### Exploring Linux
+### Linux
 
-- [Variables and Quoting](/linux/essentials/bash_variables/) — How environment variables work in Bash: `$VAR`, quoting rules, and `${VAR:-default}` patterns, the shell foundation this article builds on
+- [Variables and Quoting](/linux/essentials/bash_variables/): How environment variables work in Bash: `$VAR`, quoting rules, and `${VAR:-default}` patterns, the shell foundation this article builds on
 
-### Exploring Computer Science
+### Computer Science
 
-- [Client and Server: The Request/Response Lifecycle](/cs/efficiency/web/client_server_request_response/) — Why the token never belongs in committed source: the client is untrusted, so credentials are supplied at runtime, not baked into code
+- [Client and Server: The Request/Response Lifecycle](/cs/efficiency/web/client_server_request_response/): Why the token never belongs in committed source: the client is untrusted, so credentials are supplied at runtime, not baked into code

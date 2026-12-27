@@ -12,17 +12,19 @@ The column mixes two things. Sometimes it shows the Pod's phase (Pending, Runnin
 
 In the figure: kubectl get pods, then read the STATUS column. Crash Loop Back Off: the container started, then crashed; run kubectl logs dash dash previous to read its last output, and check whether its Last State is OOMKilled: if yes, the memory limit killed it; if not, it is the app's own error. Pending: the scheduler rejected every node; run kubectl describe pod and read the Events. Image Pull Back Off: a registry or image problem, such as the name, tag or credentials; run kubectl describe pod. Running but unresponsive: an application problem, not a Kubernetes one; use kubectl logs or kubectl exec.
 
-Crash Loop Back Off: What Actually Failed, The container starts, then exits, again and again; First Command, kubectl logs pod dash dash previous.
+Here are six statuses and, for each one, what actually failed and the first command.
 
-Pending: What Actually Failed, The scheduler couldn't find a Node that qualifies; First Command, kubectl describe pod pod (Events).
+Crash Loop Back Off: what actually failed, The container starts, then exits, again and again; first command, kubectl logs pod dash dash previous.
 
-Image Pull Back Off or Err Image Pull: What Actually Failed, The Pod has a Node, but the image can't be pulled; First Command, kubectl describe pod pod (Events).
+Pending: what actually failed, The scheduler couldn't find a Node that qualifies; first command, kubectl describe pod pod (Events).
 
-Create Container Config Error: What Actually Failed, A ConfigMap or Secret the container references is missing; First Command, kubectl describe pod pod (Events).
+Image Pull Back Off or Err Image Pull: what actually failed, The Pod has a Node, but the image can't be pulled; first command, kubectl describe pod pod (Events).
 
-OOM Killed: What Actually Failed, The container exceeded its memory limit; First Command, kubectl describe pod pod (Last State).
+Create Container Config Error: what actually failed, A ConfigMap or Secret the container references is missing; first command, kubectl describe pod pod (Events).
 
-Running, but unresponsive: What Actually Failed, The container is alive; the application inside it isn't answering; First Command, kubectl logs or kubectl exec.
+OOM Killed: what actually failed, The container exceeded its memory limit; first command, kubectl describe pod pod (Last State).
+
+Running, but unresponsive: what actually failed, The container is alive; the application inside it isn't answering; first command, kubectl logs or kubectl exec.
 
 ## CrashLoopBackOff.
 

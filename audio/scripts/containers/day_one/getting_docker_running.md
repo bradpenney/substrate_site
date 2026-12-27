@@ -22,7 +22,9 @@ In the figure: Three routes to the docker or podman CLI. Linux runs it on the na
 
 ## Installing It.
 
-The page has versions of this for Linux, macOS, and Windows. This is the one for Linux.
+The page covers this for Linux, macOS, and Windows.
+
+Now, for Linux.
 
 No VM is needed: the kernel is already there.
 
@@ -36,6 +38,8 @@ Podman accepts the same commands as Docker, so every docker command in Day One w
 
 Docker comes from the distribution's own package. Its engine runs as a root service, and adding yourself to the docker group lets you use it without sudo:
 
+The code is on the page.
+
 The group change applies from your next login: log out and back in (or run newgrp docker in the current shell) before docker works without sudo. RHEL's own repositories don't include Docker at all, only Podman; Docker on RHEL needs Docker's own repository.
 
 Danger: The docker Group Is Root Access.
@@ -44,13 +48,45 @@ Anyone in the docker group can start a container that mounts the host's whole fi
 
 Either tool works for Writing Your First Dockerfile.
 
+Now, for macOS.
+
+macOS has no Linux kernel, so both options run a small Linux VM, started and stopped from the terminal. Homebrew installs both.
+
+Docker, through Colima, which runs the VM and the Docker engine inside it; Homebrew's docker package is only the command-line client:
+
+Brew install docker colima. Colima start.
+
+colima start brings up the VM in the background, and docker commands work once it returns. No account is needed.
+
+Podman, with its own VM command:
+
+The code is on the page.
+
+First Start Takes a Minute.
+
+Both colima start and podman machine start download a Linux VM image the first time, then boot it. Later starts are much faster, because the image is kept.
+
+Now, for Windows.
+
+On Windows, the command-line route is Windows Subsystem for Linux, version 2 (WSL2), which runs a real Linux distribution in a lightweight VM. Install it, then follow the Linux tab inside it, unchanged.
+
+Wsl dash dash install.
+
+Restart when asked. On first launch it installs Ubuntu by default and asks for a Linux username and password; after that, the Ubuntu terminal is a full Linux system with a real Linux kernel.
+
+Many tutorials instead install Docker Desktop on the Windows side and enable its WSL2 backend. That's the graphical route this article avoids: run the Linux tab's commands inside the Ubuntu terminal, and nothing needs installing on the Windows side.
+
 ## Confirm It Works.
 
 One command checks the whole chain, from the command-line tool through the VM (where there is one) to a running container:
 
-The page has versions of this for Docker and Podman. This is the one for Docker.
+The page covers this for Docker and Podman.
 
-Safe (Read-Only):
+For Docker, the commands are on the page.
+
+Now, for Podman.
+
+The message says Docker under Podman too, because the text is part of the hello-world image. If it printed, the rest of Day One will work as written.
 
 ## Watch Out For.
 
@@ -62,4 +98,4 @@ Not knowing which tool answers to docker. Fedora and RHEL offer a podman-docker 
 
 ## Quick Recap.
 
-The page has a table here, comparing OS, tool, what Runs the Container, and install Path.
+The page has a table here. It gives what differs between operating systems.

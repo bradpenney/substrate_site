@@ -63,7 +63,7 @@ docker run -d -p 127.0.0.1:8000:8000 --env-file .env.local docker.io/yourusernam
 No source code changed hands. The image is exactly what was built and tested, because an [image is read-only](/containers/day_one/what_is_a_container/#image-vs-container-the-blueprint-and-the-building) and its digest identifies those bytes. Settings and secrets still have to be supplied where it runs, as in [Building and Running Your Image](/containers/day_one/app/build_and_run/#passing-in-what-the-image-shouldnt-contain).
 
 :::info[Where This Push Leads in a Real Pipeline]
-Like `docker build`, this `docker push` usually runs in a CI pipeline rather than by hand. [Your Flux Workflow](/gitops/day_one/your_flux_workflow/) on Exploring GitOps follows the image from there into a Kubernetes cluster, in a setup where *two* artifacts go to the registry: the image just pushed, and a separate package of the Kubernetes configuration that names which image to run. Flux, the deployment tool, watches the second one.
+Like `docker build`, this `docker push` usually runs in a CI pipeline rather than by hand. [Your Flux Workflow](/gitops/day_one/your_flux_workflow/) follows the image from there into a Kubernetes cluster, in a setup where *two* artifacts go to the registry: the image just pushed, and a separate package of the Kubernetes configuration that names which image to run. Flux, the deployment tool, watches the second one.
 :::
 
 ## Proving What You Pushed
@@ -135,17 +135,17 @@ For a large application on VMs rather than a single service, the monolith path s
 
 ### Official Documentation
 
-- [Docker Hub Documentation](https://docs.docker.com/docker-hub/) — repositories, visibility settings, access tokens
+- [Docker Hub Documentation](https://docs.docker.com/docker-hub/): repositories, visibility settings, access tokens
 - [`docker push` Reference](https://docs.docker.com/reference/cli/docker/image/push/)
-- [Docker Hub: Personal access tokens](https://docs.docker.com/security/access-tokens/) — creating and revoking tokens for `docker login`
-- [Trivy](https://trivy.dev/) — the open-source vulnerability scanner
-- [Sigstore: Signing containers](https://docs.sigstore.dev/cosign/signing/signing_with_containers/) — `cosign` signing and verification
+- [Docker Hub: Personal access tokens](https://docs.docker.com/security/access-tokens/): creating and revoking tokens for `docker login`
+- [Trivy](https://trivy.dev/): the open-source vulnerability scanner
+- [Sigstore: Signing containers](https://docs.sigstore.dev/cosign/signing/signing_with_containers/): `cosign` signing and verification
 
 ### Related Learning
 
-- [Your Flux Workflow](/gitops/day_one/your_flux_workflow/) — what automates the push you just did by hand, and the config-repo artifact that actually gets deployed
+- [Your Flux Workflow](/gitops/day_one/your_flux_workflow/): what automates the push you just did by hand, and the config-repo artifact that actually gets deployed
 
 ### Related Articles
 
-- [Writing Your First Dockerfile](/containers/day_one/app/first_dockerfile/) — the secrets-out-of-the-image rule this article extends to shared registries
-- [Day One Overview](/containers/basics/) — see both Day One pathways
+- [Writing Your First Dockerfile](/containers/day_one/app/first_dockerfile/): the secrets-out-of-the-image rule this article extends to shared registries
+- [Day One Overview](/containers/basics/): see both Day One pathways

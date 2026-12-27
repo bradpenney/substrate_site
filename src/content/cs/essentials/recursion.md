@@ -6,9 +6,9 @@ date: "2025-12-22 22:21"
 level: Essentials
 ---
 
-A function raises a `RecursionError` or a stack overflow, and the stack trace shows the same function name repeated hundreds of times. Recursive functions for tree traversal or directory walking read cleanly, right up until someone asks *why* recursion instead of a loop, and the answer doesn't come easily.
+A function raises a `RecursionError` or a stack overflow, and the stack trace shows the same function name repeated hundreds of times. In a review, someone asks why the function is recursive when a loop would do.
 
-**The "why" is divide-and-conquer.** Recursion is the natural computational strategy for problems with self-similar structure, not a syntax trick. Seen from the CS theory side, it becomes clear which problems *suit* recursion and which are just loops in disguise. This page covers the two parts every recursive procedure has, traces execution with the substitution model, works through three classic algorithms, and ends at the call stack, where recursion's limits come from.
+Recursion suits problems made of smaller copies of themselves, such as a directory full of directories. For a plain list of items, a loop is usually better. This article covers the two parts every recursive procedure has, traces execution with the substitution model, works through three classic algorithms, and ends with the call stack, which sets recursion's limits.
 
 :::info[Learning Objectives]
 
@@ -17,7 +17,7 @@ By the end of this article, you'll be able to:
 - Identify the base case and recursive step in any recursive function
 - Trace recursive execution using the substitution model
 - Apply the divide-and-conquer pattern to self-similar problems
-- Recognize which problems call for recursion and which are iteration in disguise
+- Recognize which problems call for recursion and which are better written as loops
 - Reason about call stack depth and explain what causes a stack overflow
 :::
 
@@ -29,7 +29,7 @@ Recursive structure appears in the code you work with every day:
 - **File system traversal:** `find`, `os.walk()`, and `filepath.WalkDir()` descend into subdirectories of unknown depth, either by recursing or by managing an explicit stack (Python 3.12's `os.walk()` switched to an explicit stack)
 - **JSON / XML parsing:** nested objects inside arrays inside objects; recursive descent parsers handle arbitrary nesting naturally
 - **Dependency resolution:** npm, pip, and cargo resolve packages by expanding dependencies of dependencies
-- **DOM (Document Object Model) traversal:** `querySelectorAll` walks a recursive tree structure; every React component renders child components
+- **Document Object Model (DOM) traversal:** `querySelectorAll` walks a recursive tree structure; every React component renders child components
 - **Database queries:** recursive common table expressions (CTEs, `WITH RECURSIVE`) express hierarchical queries the same way recursive procedures express hierarchical computation
 
 ## Why This Matters for Production Code
@@ -342,7 +342,7 @@ The greatest common divisor (GCD) of two numbers is the largest number that divi
 
 $$\gcd(a, b) = \begin{cases} a & \text{if } b = 0 \\ \gcd(b, a \bmod b) & \text{if } b > 0 \end{cases}$$
 
-The key insight: the GCD of `a` and `b` equals the GCD of `b` and `a mod b`. The recursive case shrinks the numbers *rapidly*, not just by 1 each step: the number of steps grows only with the number of digits, $$O(\log \min(a, b))$$, which is why it's still the standard algorithm.
+The GCD of `a` and `b` equals the GCD of `b` and `a mod b`. The recursive case shrinks the numbers *rapidly*, not just by 1 each step: the number of steps grows only with the number of digits, $$O(\log \min(a, b))$$, which is why it's still the standard algorithm.
 
 ::::tabs
 :::tab[Python]
@@ -453,14 +453,14 @@ When you see a stack trace that shows `factorial` repeated 100 times, that's thi
 
 Recursion questions go beyond "implement factorial." Interviewers probe the limits: what happens at depth, why languages handle it differently, and how the call stack relates to the data structures being processed.
 
-:::question[Your recursive solution passes tests but hits a RecursionError in production — what's the actual fix?]{collapsed}
+:::question[Your recursive solution passes tests but hits a RecursionError in production. What's the fix?]{collapsed}
 
-Not just raising `sys.setrecursionlimit`, which only moves the crash. The fix is converting to an explicit stack on the heap: every recursive algorithm can be rewritten iteratively because the call stack IS a stack. Iterative DFS manages a `list` explicitly; recursive DFS uses the call stack implicitly. The iterative version eliminates Python's 1,000-frame default limit and gives you control over memory allocation — useful when processing trees with millions of nodes.
+Not just raising `sys.setrecursionlimit`, which only moves the crash. The fix is converting to an explicit stack on the heap: every recursive algorithm can be rewritten iteratively because the call stack is itself a stack. Iterative DFS manages a `list` explicitly; recursive DFS uses the call stack implicitly. The iterative version eliminates Python's 1,000-frame default limit and gives you control over memory allocation, which is useful when processing trees with millions of nodes.
 :::
 
 :::question[What is tail call optimization, and why doesn't Python implement it?]{collapsed}
 
-A tail call is when the last operation in a function is a recursive call — nothing happens after it returns. Languages with TCO (Scheme, Erlang, some Scala) convert these into loops, giving $$O(1)$$ stack space regardless of recursion depth. Python's creator explicitly rejected TCO: it would collapse stack frames and make tracebacks ambiguous. Python prioritizes debuggability over this optimization. Knowing which languages implement TCO changes how you write recursive code in each.
+A tail call is when the last operation in a function is a recursive call, so nothing happens after it returns. Languages with TCO (Scheme, Erlang, some Scala) convert these into loops, giving $$O(1)$$ stack space regardless of recursion depth. Python's creator explicitly rejected TCO: it would collapse stack frames and make tracebacks ambiguous. Python prioritizes debuggability over this optimization. Knowing which languages implement TCO changes how you write recursive code in each.
 :::
 
 :::question[Can every recursive algorithm be converted to an iterative one?]{collapsed}
@@ -470,7 +470,7 @@ Yes, always: the call stack is a stack, and you can simulate it with an explicit
 
 :::question[What's the connection between recursion and mathematical induction?]{collapsed}
 
-The structure is identical. A proof by induction: base case (prove it for n=0) and inductive step (assume it holds for n, prove it for n+1). A recursive function: base case (return the direct answer for the smallest input) and recursive case (call itself on smaller input, combine results). Writing a correct recursive function is constructing an inductive proof — which is why formal verification tools can prove recursive functions correct more directly than iterative equivalents.
+The structure is identical. A proof by induction: base case (prove it for n=0) and inductive step (assume it holds for n, prove it for n+1). A recursive function: base case (return the direct answer for the smallest input) and recursive case (call itself on smaller input, combine results). Writing a correct recursive function is constructing an inductive proof, which is why formal verification tools can prove recursive functions correct more directly than iterative equivalents.
 :::
 
 ## Practice Problems
@@ -566,23 +566,23 @@ d. **Recursion**: JSON nesting is recursive (objects inside arrays inside object
 | Base case | The trivial input that can be answered directly, with no recursion |
 | Recursive case | Define the answer using the same function on smaller input |
 | Call stack | Each recursive call adds a frame; base case triggers the unwind |
-| Stack overflow | Too many frames — hit when input is too large or base case is missing |
+| Stack overflow | Too many frames: hit when input is too large or base case is missing |
 | Tail recursion | Recursive call is the last operation; enables stack-space optimization where the language provides it |
 | When to recurse | When the data structure or problem is self-similar (trees, nested structures) |
 
 ## What's Next
 
-- **[Trees](/cs/essentials/trees_basics/)** — the recursive data structure that recursion was made for: every subtree is a tree, so traversal, search, and depth all follow the base-case-plus-recursive-case template.
+- **[Trees](/cs/essentials/trees_basics/)**: the recursive data structure that recursion was made for: every subtree is a tree, so traversal, search, and depth all follow the base-case-plus-recursive-case template.
 
 ## Further Reading
 
-**On This Site**
+**Related Articles**
 
-- [Lists as Recursive Data Structures](/cs/efficiency/lists_recursive_structure/) — the recursive definition of lists; why list operations naturally follow the recursion template
+- [Lists as Recursive Data Structures](/cs/efficiency/lists_recursive_structure/): the recursive definition of lists; why list operations naturally follow the recursion template
 
 **External**
 
-- [*Introduction to Computing*](https://computingbook.org/) by David Evans, Chapter 4 — divide-and-conquer and recursive problem solving from first principles
-- [*Structure and Interpretation of Computer Programs* (SICP)](https://mitp-content-server.mit.edu/books/content/sectbyfn/books_pres_0/6515/sicp.zip/index.html), Chapter 1 — recursive vs. iterative processes, and the difference between recursion as a syntactic pattern and as a computational process
+- [*Introduction to Computing*](https://computingbook.org/) by David Evans, Chapter 4: divide-and-conquer and recursive problem solving from first principles
+- [*Structure and Interpretation of Computer Programs* (SICP)](https://mitp-content-server.mit.edu/books/content/sectbyfn/books_pres_0/6515/sicp.zip/index.html), Chapter 1: recursive vs. iterative processes, and the difference between recursion as a syntactic pattern and as a computational process
 
 Recursion is a way of thinking as much as a technique. Asking "if I had the answer for a slightly smaller version, how would I use it to solve the full problem?" is thinking recursively, and that question unlocks a family of solutions that match the structure of the problems they solve.

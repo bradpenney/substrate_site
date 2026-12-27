@@ -12,9 +12,7 @@ This article builds on [File Permissions](/linux/essentials/file_permissions/) a
 
 A web server needs one privileged thing: to listen on port 80 or 443, below the 1024 boundary where Linux has traditionally required root. It doesn't need to read other users' files, load kernel modules or change the clock. The traditional answer was still to start it as root, bind the port, and have it switch to an unprivileged user afterward, which works only if the server gets that switch right.
 
-Capabilities make the smaller grant possible. "Root" was never one switch: it's UID 0 passing dozens of separate permission checks in the kernel. **Linux capabilities** split those checks into independent privileges, 41 on current kernels, each covering one class of operation. Instead of "is this process root?", the kernel asks "does this process hold the capability this operation requires?"
-
-The whole article turns on that shift, from one question to a better one:
+Capabilities let you grant only the part it needs. When a process runs as root (UID 0), it passes dozens of separate permission checks in the kernel. **Linux capabilities** split those checks into independent privileges, 41 on current kernels, each covering one class of operation. So the kernel's question changes:
 
 - **The old question:** are you UID 0? If yes, everything is permitted.
 - **The new question:** do you hold `CAP_NET_BIND_SERVICE`? Then you may bind a low port, and nothing else follows from it.
@@ -34,13 +32,13 @@ A few are recognizable from their effects:
 | Capability | What it grants |
 |------------|----------------|
 | `CAP_NET_BIND_SERVICE` | Bind to ports below 1024 |
-| `CAP_NET_RAW` | Use raw sockets — what `ping` needs |
+| `CAP_NET_RAW` | Use raw sockets: what `ping` needs |
 | `CAP_CHOWN` | Change the ownership of files |
 | `CAP_DAC_OVERRIDE` | Bypass file read/write/execute permission checks |
 | `CAP_SETUID` / `CAP_SETGID` | Change process user and group IDs |
 | `CAP_KILL` | Send signals to processes you don't own |
 | `CAP_SYS_TIME` | Set the system clock |
-| `CAP_SYS_ADMIN` | A grab-bag of powerful operations — mount, and much more |
+| `CAP_SYS_ADMIN` | A grab-bag of powerful operations: mount, and much more |
 
 The last one needs a warning. `CAP_SYS_ADMIN` has collected so many unrelated operations over the years that it's often called "the new root": granting it narrows almost nothing. When reducing privilege, treat a need for `CAP_SYS_ADMIN` as a reason to look harder, not as the answer.
 
@@ -70,11 +68,11 @@ capsh --decode=00000000a80425fb    # (1)!
 
 A process holds capabilities in five sets, which interact. The exact rules are in `man 7 capabilities`; what matters day to day is each set's role, because tools and documentation refer to them by name:
 
-- **Permitted** — the capabilities a process is *allowed* to use. The upper bound on its power.
-- **Effective** — the capabilities currently *active* and actually checked by the kernel. A process can hold a permitted capability but keep it inactive until needed.
-- **Inheritable** — capabilities that can pass across an `execve()` into a new program, in the older inheritance scheme.
-- **Ambient** — the modern, saner way to preserve capabilities across `exec` for non-root processes, which inheritable alone couldn't do cleanly.
-- **Bounding** — a ceiling on what any program the process starts can gain. Dropping a capability from the bounding set is permanent for that process and all its descendants.
+- **Permitted:** the capabilities a process is *allowed* to use. The upper bound on its power.
+- **Effective:** the capabilities currently *active* and actually checked by the kernel. A process can hold a permitted capability but keep it inactive until needed.
+- **Inheritable:** capabilities that can pass across an `execve()` into a new program, in the older inheritance scheme.
+- **Ambient:** the modern, saner way to preserve capabilities across `exec` for non-root processes, which inheritable alone couldn't do cleanly.
+- **Bounding:** a ceiling on what any program the process starts can gain. Dropping a capability from the bounding set is permanent for that process and all its descendants.
 
 Three of these five constrain each other, each one a ceiling on the next:
 
@@ -184,7 +182,7 @@ grep Cap /proc/$$/status                # (3)!
 capsh --decode=<CapEff-value>           # (4)!
 ```
 
-1. Either `cap_net_raw=ep` (one capability, not full root) or nothing at all — both are valid answers on current distributions.
+1. Either `cap_net_raw=ep` (one capability, not full root) or nothing at all. Both are valid answers on current distributions.
 2. If `getcap` printed nothing, this shows why: a range like `0 2147483647` means every group, so every user, can open unprivileged ICMP echo sockets, and `ping` needs no privilege at all.
 3. Your shell's five capability bitmasks.
 4. Decode the `CapEff` value into names.
@@ -226,16 +224,16 @@ rm ~/sleep-copy
 
 ### Command References
 
-- `man 7 capabilities` — every capability, the operations it governs, and the exact rules for the five sets
-- `man 1 setcap` and `man 1 getcap` — attaching and reading file capabilities
-- `man 1 capsh` — inspecting, decoding, and experimenting with capability sets
+- `man 7 capabilities`: every capability, the operations it governs, and the exact rules for the five sets
+- `man 1 setcap` and `man 1 getcap`: attaching and reading file capabilities
+- `man 1 capsh`: inspecting, decoding, and experimenting with capability sets
 
 ### Deep Dives
 
-- [File Permissions](/linux/essentials/file_permissions/) — the setuid bit and the classic model capabilities refine
-- [Namespaces and cgroups](/linux/efficiency/namespaces_cgroups/) — the visibility and resource dimensions that complete process isolation
+- [File Permissions](/linux/essentials/file_permissions/): the setuid bit and the classic model capabilities refine
+- [Namespaces and cgroups](/linux/efficiency/namespaces_cgroups/): the visibility and resource dimensions that complete process isolation
 
 ### Official Documentation
 
-- [man7.org: capabilities(7)](https://man7.org/linux/man-pages/man7/capabilities.7.html) — the capabilities manual page online
-- [systemd.exec — Capabilities](https://www.freedesktop.org/software/systemd/man/latest/systemd.exec.html#Capabilities) — how `CapabilityBoundingSet` and `AmbientCapabilities` shape a service
+- [man7.org: capabilities(7)](https://man7.org/linux/man-pages/man7/capabilities.7.html): the capabilities manual page online
+- [systemd.exec: Capabilities](https://www.freedesktop.org/software/systemd/man/latest/systemd.exec.html#Capabilities): how `CapabilityBoundingSet` and `AmbientCapabilities` shape a service

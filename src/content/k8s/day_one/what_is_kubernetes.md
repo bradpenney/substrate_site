@@ -154,7 +154,7 @@ The name "Kubernetes" comes from the Greek for "helmsman" (the person who steers
 
 - **Run Anywhere**
 
-  **Why it matters:** Less vendor lock-in, and the same skills everywhere
+  Less vendor lock-in, and the same skills everywhere
 
   The same Kubernetes API runs on:
 
@@ -168,7 +168,7 @@ The name "Kubernetes" comes from the Greek for "helmsman" (the person who steers
 
 - **Self-Healing**
 
-  **Why it matters:** Fewer middle-of-the-night alerts, because common failures recover without a person
+  Fewer middle-of-the-night alerts, because common failures recover without a person
 
   Kubernetes handles these failures on its own:
 
@@ -180,7 +180,7 @@ The name "Kubernetes" comes from the Greek for "helmsman" (the person who steers
 
 - **Declarative Configuration**
 
-  **Why it matters:** Infrastructure as Code (configuration kept in files and version control, not typed by hand)
+  Infrastructure as Code (configuration kept in files and version control, not typed by hand)
 
   **Traditional approach:** Imperative scripts
 
@@ -221,7 +221,7 @@ The name "Kubernetes" comes from the Greek for "helmsman" (the person who steers
 
 - **Rolling Updates**
 
-  **Why it matters:** Deploy at any time, with no maintenance window (a scheduled period of planned downtime)
+  Deploy at any time, with no maintenance window (a scheduled period of planned downtime)
 
   Update your app from v1 to v2 without downtime:
 
@@ -319,7 +319,7 @@ Remember the scenarios from the overview? Here's how Kubernetes addresses them:
 We'll cover each of these in Day One, Essentials, and Efficiency.
 
 :::tip[Is Your Company Using GitOps?]
-Many production Kubernetes environments use a GitOps controller such as Flux, which watches a Git repository and applies it to the cluster. There you deploy by merging a pull request, not by running `kubectl apply`. If that's your situation, [Exploring GitOps](/gitops/day_one/what_is_gitops/) explains the paradigm.
+Many production Kubernetes environments use a GitOps controller such as Flux, which watches a Git repository and applies it to the cluster. There you deploy by merging a pull request, not by running `kubectl apply`. If that's your situation, [What Is GitOps?](/gitops/day_one/what_is_gitops/) explains the paradigm.
 :::
 
 ## Reflection Questions
@@ -361,7 +361,7 @@ We listed 6 orchestration challenges earlier. Can you match each problem to the 
 
 1. **Self-healing** - Kubernetes restarts crashed containers automatically
 2. **Load balancing** - Services spread traffic across Pods
-3. **Service discovery** - The cluster's built-in DNS (Domain Name System, the name-lookup service) lets services find each other by name
+3. **Service discovery** - The cluster's built-in Domain Name System (DNS), the name-lookup service, lets services find each other by name
 4. **Scaling** - Deployments can raise or lower the number of copies (*replicas*) on demand
 5. **Rolling updates** - Gradual replacement of old containers with new ones
 6. **Health checks** - Probes continuously monitor container health
@@ -376,7 +376,7 @@ Before Kubernetes (or right now, if you haven't deployed yet):
 
 **How does your team currently deploy applications?**
 
-- Log in to servers over SSH (Secure Shell) and run commands?
+- Log in to servers over Secure Shell (SSH) and run commands?
 - A CI/CD pipeline (continuous integration and delivery: an automated build-and-deploy system) that deploys to virtual machines?
 - Docker Compose on a single server?
 - Already using Kubernetes (but you don't understand it yet)?

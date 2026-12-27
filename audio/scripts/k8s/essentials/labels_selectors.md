@@ -8,7 +8,7 @@ Substrate. Kubernetes, Core Objects. Labels and Selectors: How Kubernetes Wires 
 
 A Service doesn't hold a list of Pod names, and it doesn't know any Pod's IP address. It holds a query, every Pod with app backend, and sends traffic to whatever matches right now. That's how a Service keeps working while its Pods are replaced.
 
-The mechanism is labels and selectors, and most of Kubernetes uses it. Services find their Pods this way, ReplicaSets decide which Pods they own this way, NetworkPolicies pick their targets this way, and kubectl get dash L filters its output this way. Seen as a query layer, a lot of Kubernetes behavior stops being surprising.
+The mechanism is labels and selectors, and most of Kubernetes uses it. Services find their Pods this way, ReplicaSets decide which Pods they own this way, NetworkPolicies pick their targets this way, and kubectl get dash L filters its output this way. A lot of Kubernetes behavior is easier to predict once you think of selectors as queries.
 
 What You'll Learn.
 
@@ -101,6 +101,8 @@ The limit is visible in the type: Service Spec dot Selector, core or v1/types.go
 When a Service's selector matches no Pods, its EndpointSlice is empty and traffic goes nowhere; Exercise 3 in Services works through finding the mismatch.
 
 ## Quick Recap.
+
+Here are seven concepts and, for each one, what to know.
 
 Label: Key or value metadata you select on; an annotation is metadata you don't.
 

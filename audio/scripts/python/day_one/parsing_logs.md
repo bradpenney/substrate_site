@@ -8,7 +8,7 @@ Substrate. Python, Useful First Scripts. What Just Broke?
 
 Quality assurance (QA) reports that the login flow is broken. On the app server, tail dash F shows a log moving fast, with hundreds of ERROR lines and no way to tell signal from noise. grep ERROR app dot log pipe head -20 gives 20 lines that could be anything.
 
-The job is to understand the failure, not just find it, and that's the gap between grep and Python. This page closes it in steps: count the errors, group them by component, find when they started, then combine all three into a script worth keeping.
+grep finds the lines. To understand the failure you need to count and group them, and that's easier in Python. This article does it in steps: count the errors, group them by component, find when they started, then combine all three into a script worth keeping.
 
 ## The Concept: Finding versus Understanding.
 
@@ -48,6 +48,8 @@ That one number already says something: a 6.9 percent error rate on login is a p
 
 Most application logs follow a pattern. A common one:
 
+The page shows it.
+
 The component name is in brackets. Pull it out:
 
 Note one. Counter is a dictionary that counts things. Counter starts empty; counter key equals 1 increments the count for that key, starting from zero.
@@ -62,11 +64,15 @@ Now the picture is clear: it's almost entirely Auth Service. The database pool e
 
 If your log lines start with a fixed-width timestamp, the first 19 characters are the time, and the first and last errors bound the window:
 
+The code is on the page.
+
 Cross that timestamp against your deploy log and you know immediately whether the errors started with the deploy. (Log timestamps without a time zone are usually the server's local time; check before comparing against a pipeline that logs in UTC.)
 
 ## Putting It Together.
 
 The three questions fit in one script, with a usage message when the log file is missing:
+
+The code is on the page.
 
 This is a script you keep. Add it to your dotfiles or internal tooling repo. Run it on any structured log file.
 
@@ -74,9 +80,13 @@ A tip: Different log format?
 
 Not every log uses Component Name. If yours uses key equals value pairs instead:
 
+The code is on the page.
+
 The extraction changes; the rest of the script stays the same. (Splitting on spaces breaks quoted values such as message equals token expired; for those, shlex dot split line respects the quotes.) If the logs are JSON, one object per line, skip the parsing entirely: json dot loads line returns a dictionary.
 
 ## Quick Recap.
+
+Here are five concepts and, for each one, what it does.
 
 the expression on the page plus for line in f: Read file one line at a time (memory efficient, same result on every machine).
 

@@ -14,6 +14,8 @@ This article follows that order: what a process is, how to see processes with ps
 
 Windows administration maps onto most of this directly: Task Manager, tasklist and taskkill. The difference is in how you stop something. taskkill either asks a program to close or, with slash F, ends it outright. Linux has the same two options, but as two of several signals, standard messages that can also pause a process, resume it, or tell a service to reload its configuration.
 
+Here are some things you may know from Windows, and the Linux equivalent of each.
+
 Task Manager (Processes tab): top or htop.
 
 Task Manager (Details tab), tasklist: ps aux.
@@ -28,7 +30,7 @@ taskkill slash F slash PID 1234 (ends it immediately): kill -9 1234 (SIGKILL).
 
 When you run a command, Linux creates a process: a running instance of the program, with its own memory, its own open files (tracked as numbered file descriptors), and its own state. Every process has:
 
-A PID (Process ID): unique numeric identifier. A PPID (Parent Process ID): the process that created it. An owner: the user whose permissions it runs with. A state: running, sleeping, stopped, or zombie.
+A PID (Process ID): unique numeric identifier. A Parent Process ID (PPID): the process that created it. An owner: the user whose permissions it runs with. A state: running, sleeping, stopped, or zombie.
 
 In the figure: A process tree. systemd, PID 1, is the ancestor of every user-space process. Under it, the SSH daemon sshd, PID 892, starts one session process per login, shown as sshd-session: you pts slash 0; that session starts your shell, bash, PID 1234, which starts the command you ran, ls, PID 1235. Also under systemd, the nginx master, PID 445, starts an nginx worker, PID 446, which does the actual serving.
 
@@ -62,7 +64,9 @@ Pgrep dash L eh nginx. Processes by name: their PIDs and full command lines, wit
 
 The columns of ps aux are the ones you'll read most often:
 
-The page has a table here, comparing column and meaning.
+The code is on the page.
+
+The page has a table here of ten columns. For each one, it gives the meaning.
 
 The CPU definition matters in an incident. A test process that ran flat out for three seconds and then went idle showed 74.7 in ps a second later, and 0.0 in top; a long-idle process that has just started spinning shows the opposite. top, next, measures current use.
 
@@ -70,7 +74,7 @@ The CPU definition matters in an incident. A test process that ran flat out for 
 
 The first letter of the STAT column is the process state; any letters after it are extra flags. Ss, for example, is a sleeping session leader:
 
-The page has a table here, comparing code, state, and meaning.
+The page has a table here of ten codes. For each one, it gives the state and the meaning.
 
 What to watch for:
 
@@ -108,9 +112,15 @@ us (user) is time spent running application code, and sy (system) is time spent 
 
 htop shows the same information with color, per-core meters, a tree view (F5), scrolling and mouse support, and lets you send a signal to the selected process with F9. It usually needs installing:
 
-The page has versions of this for RHEL or Fedora and Debian or Ubuntu. This is the one for RHEL or Fedora.
+The page covers this for RHEL or Fedora and Debian or Ubuntu.
 
-Sudo dnf install htop. Fedora packages it directly; on RHEL and its rebuilds it comes from EPEL (Extra Packages for Enterprise Linux), which has to be enabled first.
+Now, for RHEL or Fedora.
+
+Sudo dnf install htop. Fedora packages it directly; on RHEL and its rebuilds it comes from Extra Packages for Enterprise Linux (EPEL), which has to be enabled first.
+
+Now, for Debian or Ubuntu.
+
+Sudo apt install htop.
 
 ## Finding Processes.
 
@@ -160,7 +170,7 @@ Pkill -9 dash U jsmith. SIGKILL to all of jsmith's processes, for those still ru
 
 A handful of signals cover nearly all day-to-day use. The numbers are the ones on x86 and ARM Linux; a few differ on other architectures, so use the names in scripts, and kill dash L lists them all:
 
-The page has a table here, comparing signal, number, meaning, and can Be Caught?.
+The page has a table here of nine signals. For each one, it gives the number, the meaning, and whether it can be caught.
 
 ## The SIGTERM versus SIGKILL Decision.
 
@@ -220,7 +230,9 @@ nohup gives no way back to the program's terminal. A terminal multiplexer such a
 
 ## Common Scenarios.
 
-Server Is Slow: Find the Culprit.
+There are four to cover here.
+
+First: Server Is Slow: Find the Culprit.
 
 The server feels slow. Find out which resource is short, then which process is using it.
 
@@ -236,7 +248,7 @@ Processes in uninterruptible sleep. If load is high, CPU use is low, and this li
 
 Sudo iotop dash O. Which processes are doing disk I O right now (dash O hides idle ones). It needs root, and installing: iotop-c on Fedora (which installs the iotop command), iotop on Debian and Ubuntu.
 
-Kill a Hung Process.
+Next: Kill a Hung Process.
 
 An application has stopped responding. If it runs as a systemd service, sudo systemctl stop (or restart) does all of this for you, in the right order. For a process you started yourself:
 
@@ -250,7 +262,7 @@ Kill -9 1234. Force it (SIGKILL).
 
 Ps dash P 1234. Only the header row means it's gone. If it's still there, check its state: Z means it already exited and its parent hasn't collected it, D means it's stuck waiting on storage. No signal will remove either.
 
-Check What a Process Is Doing.
+Next: Check What a Process Is Doing.
 
 A process is using resources and you don't know what it's doing. The kernel exposes each process's details under slash proc slash PID; for processes owned by other users, most of it needs sudo.
 
@@ -266,7 +278,7 @@ Its environment variables, as they were when it started. This often includes pas
 
 Sudo readlink slash proc slash 1234 slash cwd. Its current working directory.
 
-Long-Running Job: Run and Detach.
+Last: Long-Running Job: Run and Detach.
 
 A script will run for hours, and you need to log out while it does.
 
@@ -284,8 +296,8 @@ Pgrep dash L eh backup-script. Either way, check whether it's still running.
 
 ## Quick Recap.
 
-Every process has a PID, PPID, owner, and state; all descend from PID 1 (systemd). ps aux, snapshot of all processes; ps auxf, with the parent or child tree; CPU there is a lifetime average. pgrep dash L eh name, find PIDs by name; ps u dash capital C name, the same, with the header row.
+Every process has a PID, PPID, owner, and state; all descend from PID 1 (systemd). ps aux: snapshot of all processes; ps auxf: with the parent or child tree; CPU there is a lifetime average. pgrep dash L eh name: find PIDs by name; ps u dash capital C name: the same, with the header row.
 
-top, live, current use; P sorts by CPU, M by memory, 1 shows each core. Process states: R running, S sleeping, D uninterruptible (no signal reaches it), Z zombie (already dead), T stopped. SIGTERM (15), a request the program can clean up after; SIGKILL (9), ended by the kernel, no cleanup; SIGTERM first, then wait.
+top: live, current use; P sorts by CPU, M by memory, 1 shows each core. Process states: R running, S sleeping, D uninterruptible (no signal reaches it), Z zombie (already dead), T stopped. SIGTERM (15): a request the program can clean up after; SIGKILL (9): ended by the kernel, no cleanup; SIGTERM first, then wait.
 
-SIGHUP (1), reload configuration for daemons; prefer systemctl reload for services. Job control: command ampersand runs in background, Ctrl Z pauses, fg or bg to move; tmux to leave and come back.
+SIGHUP (1): reload configuration for daemons; prefer systemctl reload for services. Job control: command ampersand runs in background, Ctrl Z pauses, fg or bg to move; tmux to leave and come back.

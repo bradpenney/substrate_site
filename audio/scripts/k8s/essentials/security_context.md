@@ -44,11 +44,15 @@ run As Non Root on its own is worth having even when the image already uses an o
 
 The next move is to bring in a tool or alter the app itself. Both need somewhere to write:
 
+The code is on the page.
+
 The app's code, its libraries and the system's programs can't be changed while the container runs. Paths the app does need to write to are granted one at a time, by mounting a volume there; the complete example below does it for slash tmp.
 
 ## Block Privilege Escalation.
 
 An ordinary user can still become root by running a program that has the set-user-ID bit, such as sudo or su (File Permissions explains the bit). One field turns that off:
+
+The code is on the page.
 
 It sets the kernel's no new privs flag on the process, and every process it starts inherits the flag. Set-user-ID programs still run, but they no longer change who you are.
 
@@ -100,19 +104,23 @@ Check that it took effect.
 
 Ask the running container who it is and what it holds. This needs permission to use kubectl exec, and changes nothing:
 
+The code is on the page.
+
 Cap Eff is the set of capabilities in effect: all zeros means none. Seccomp 2 means a filter is active.
 
 ## When It Breaks the App.
 
 Hardening breaks apps that were relying on what you removed. The failure usually names the setting, and four cases cover most of them.
 
-Read-only file system or a permission error at startup: Cause, The app writes somewhere on its root filesystem: a cache, a PID file, a temporary directory; Fix, Mount an empty Dir at exactly that path.
+Here are four symptoms and, for each one, the cause and the fix.
 
-the expression on the page: Cause, The image runs as root; Fix, Use an image built to run without root, or add a USER line to your own Dockerfile.
+Read-only file system or a permission error at startup: cause, The app writes somewhere on its root filesystem: a cache, a PID file, a temporary directory; fix, Mount an empty Dir at exactly that path.
 
-the expression on the page: Cause, The image names its user, and the kubelet can't tell what number that is; Fix, Set run As User to the number, or use a number in USER.
+the expression on the page: cause, The image runs as root; fix, Use an image built to run without root, or add a USER line to your own Dockerfile.
 
-Permission denied binding port 80: Cause, Ports below 1024 can need a capability you dropped, depending on the container runtime's settings; Fix, Listen on a high port, and let the Service offer 80.
+the expression on the page: cause, The image names its user, and the kubelet can't tell what number that is; fix, Set run As User to the number, or use a number in USER.
+
+Permission denied binding port 80: cause, Ports below 1024 can need a capability you dropped, depending on the container runtime's settings; fix, Listen on a high port, and let the Service offer 80.
 
 The second and third stop the container before it starts, so its status is Create Container Config Error. kubectl describe pod shows the message under Events.
 
@@ -130,12 +138,14 @@ There's a further step for workloads that need it. Setting host Users false in t
 
 ## Quick Recap.
 
-run As Non Root, run As User, run As Group: What it takes away, Being root; Where it goes, Pod or container.
+Here are five settings and, for each one, what it takes away and where it goes.
 
-read Only Root Filesystem true: What it takes away, Writing tools or changing the app; Where it goes, Container only.
+run As Non Root, run As User, run As Group: what it takes away, Being root; where it goes, Pod or container.
 
-allow Privilege Escalation false: What it takes away, Becoming root through a set-user-ID program; Where it goes, Container only.
+read Only Root Filesystem true: what it takes away, Writing tools or changing the app; where it goes, Container only.
 
-capabilities dot drop ALL: What it takes away, Root's individual powers; Where it goes, Container only.
+allow Privilege Escalation false: what it takes away, Becoming root through a set-user-ID program; where it goes, Container only.
 
-seccomp Profile Runtime Default: What it takes away, Rarely used system calls; Where it goes, Pod or container.
+capabilities dot drop ALL: what it takes away, Root's individual powers; where it goes, Container only.
+
+seccomp Profile Runtime Default: what it takes away, Rarely used system calls; where it goes, Pod or container.

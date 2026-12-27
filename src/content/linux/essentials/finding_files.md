@@ -8,7 +8,7 @@ level: Essentials
 
 An unfamiliar server often comes with an immediate task attached: find an application's config file, find what's eating critically low disk space, or track down where a rotated log file's compressed version ended up.
 
-Each of those has a tool that answers it in seconds, and a wrong tool that answers it slowly or not at all. This article starts with choosing the tool, then spends most of its time on `find`, the one that can answer almost any question about files, and ends with acting on what it finds.
+The right tool answers each of those in seconds. This article starts with choosing it, then spends most of its time on `find`, the one that can answer almost any question about files, and ends with acting on what it finds.
 
 ## Where You Might Have Seen This
 
@@ -33,9 +33,9 @@ Each card covers one tool from that decision:
 
 :::grid
 
-- **which / type -a — Finding Executables**
+- **which / type -a: Finding Executables**
 
-  **Why it matters:** when you type `python3`, the shell runs the first matching file in the directories listed in your `PATH` variable, in order. `which` shows that first match. `type -a`, a Bash builtin, shows every match in order, plus any alias or shell function of the same name, which `which` can't see.
+  When you type `python3`, the shell runs the first matching file in the directories listed in your `PATH` variable, in order. `which` shows that first match. `type -a`, a Bash builtin, shows every match in order, plus any alias or shell function of the same name, which `which` can't see.
 
   ```bash title="Finding Executable Locations"
   which python3
@@ -48,11 +48,11 @@ Each card covers one tool from that decision:
 
   1. Two copies: one installed by hand in `/usr/local/bin`, and the distribution's in `/usr/bin`. `/usr/local/bin` comes first in the default `PATH`, so the hand-installed copy is the one that runs, which is a common reason a script behaves differently on two servers.
 
-  **Key insight:** if `which` finds nothing, the command isn't in any `PATH` directory: it's either not installed or installed somewhere else, and `find` is the next step. On Debian, ordinary users' `PATH` leaves out `/usr/sbin`, so `which nginx` finds nothing there unless run with `sudo`.
+  If `which` finds nothing, the command isn't in any `PATH` directory: it's either not installed or installed somewhere else, and `find` is the next step. On Debian, ordinary users' `PATH` leaves out `/usr/sbin`, so `which nginx` finds nothing there unless run with `sudo`.
 
-- **locate — Fast Name Search**
+- **locate: Fast Name Search**
 
-  **Why it matters:** `locate` searches a database of file names built in advance, instead of walking the filesystem, so a search over the whole disk returns almost instantly. Current Fedora, RHEL, Debian and Ubuntu releases use the `plocate` package, which may need installing first. It only shows files you'd have permission to see anyway.
+  `locate` searches a database of file names built in advance, instead of walking the filesystem, so a search over the whole disk returns almost instantly. Current Fedora, RHEL, Debian and Ubuntu releases use the `plocate` package, which may need installing first. It only shows files you'd have permission to see anyway.
 
   ```bash title="Using locate"
   locate nginx.conf
@@ -64,7 +64,7 @@ Each card covers one tool from that decision:
 
   1. `-i` makes it case-insensitive.
 
-  **Key insight:** the database is only as fresh as its last update: files created since then are missing, and deleted ones still appear. A systemd timer, `plocate-updatedb.timer`, rebuilds it once a day; on a freshly installed server it may not have run yet. `sudo updatedb` rebuilds it now.
+  The database is only as fresh as its last update: files created since then are missing, and deleted ones still appear. A systemd timer, `plocate-updatedb.timer`, rebuilds it once a day; on a freshly installed server it may not have run yet. `sudo updatedb` rebuilds it now.
 
   ```bash title="Update locate Database"
   sudo updatedb       # (1)!
@@ -74,9 +74,9 @@ Each card covers one tool from that decision:
   1. Rebuild the database.
   2. Now it finds files created since the last update.
 
-- **find — Flexible Filesystem Search**
+- **find: Flexible Filesystem Search**
 
-  **Why it matters:** `find` walks the directory tree as it is right now. It's slower than `locate`, but it's always current, and it can search by name, type, size, age, owner, permissions or any combination of them.
+  `find` walks the directory tree as it is right now. It's slower than `locate`, but it's always current, and it can search by name, type, size, age, owner, permissions or any combination of them.
 
   ```bash title="find Basics"
   find /etc -name "nginx.conf"
@@ -91,11 +91,11 @@ Each card covers one tool from that decision:
   1. Regular files (not directories) whose names end in `.log`, anywhere under `/var/log`.
   2. `-xdev` keeps `find` on the root filesystem, skipping other disks and the kernel's virtual directories such as `/proc`. `2>/dev/null` discards the "Permission denied" messages for directories you can't read: `2>` redirects the error stream, and `/dev/null` throws away whatever is written to it. [Pipes and Redirection](/linux/essentials/pipes_and_redirection/) covers both.
 
-  **Key insight:** in scripts, use `find`. A script that depends on `locate` breaks whenever the database is out of date.
+  In scripts, use `find`. A script that depends on `locate` breaks whenever the database is out of date.
 
-- **grep -r — Search by Content**
+- **grep -r: Search by Content**
 
-  **Why it matters:** Sometimes you know what's *inside* a file but not the filename. `grep -r` searches file contents recursively.
+  Sometimes you know what's *inside* a file but not the filename. `grep -r` searches file contents recursively.
 
   ```bash title="Searching File Contents"
   grep -r "database_host" /etc/myapp/
@@ -107,7 +107,7 @@ Each card covers one tool from that decision:
 
   1. `-r` searches recursively. `-l` prints only the names of files that contain a match, without the matching lines.
 
-  **Key insight:** `grep -r` is for content; `find` is for file attributes. See the [grep article](/linux/essentials/grep/) for the full story on searching inside files.
+  `grep -r` is for content; `find` is for file attributes. See the [grep article](/linux/essentials/grep/) for the full story on searching inside files.
 
 :::
 
@@ -287,7 +287,7 @@ sudo find /etc -type f \( -name "*.yml" -o -name "*.yaml" \) -exec grep -l "myap
 systemctl cat myapp.service | grep -iE 'config|conf|env'
 ```
 
-**Pattern:** Start with the service name. If that fails, look for the config in the unit file — it usually references the path directly.
+**Pattern:** Start with the service name. If that fails, look for the config in the unit file, which usually gives the path.
 :::
 :::tab[Find Large Files Eating Disk]
 
@@ -394,7 +394,7 @@ locate sshd_config
 # /usr/share/doc/openssh/examples/sshd_config
 ```
 
-Note that `locate` may return documentation copies too — `find` is more precise when you know the directory to start from.
+Note that `locate` may return documentation copies too. `find` is more precise when you know the directory to start from.
 :::
 
 ::::
@@ -453,9 +453,9 @@ Once the account is gone, `-user olddev` fails with `invalid user name or UID ar
 
 ## Quick Recap
 
-- **`which`** — the first match on your `PATH`; `type -a` shows every match, in the order they'd run
-- **`locate`** — fast name search against a database rebuilt daily; may be stale, `sudo updatedb` refreshes it
-- **`find`** — a live walk of the directory tree; the right tool for scripts and precise searches
+- **`which`:** the first match on your `PATH`; `type -a` shows every match, in the order they'd run
+- **`locate`:** fast name search against a database rebuilt daily; may be stale, `sudo updatedb` refreshes it
+- **`find`:** a live walk of the directory tree; the right tool for scripts and precise searches
 - **`find` tests:** `-name`, `-type`, `-size` (rounds up: use bytes for "smaller than"), `-mtime` (whole days), `-user`, `-perm`, `-nouser`; group ORs in `\( \)`
 - **Acting on results:** `-exec command {} +` for batches, `-print0 | xargs -0` when you need `xargs`, and `-print` before `-delete`, every time
 - **`-xdev`** keeps a search off other filesystems and `/proc`; `2>/dev/null` hides permission errors
@@ -468,16 +468,16 @@ Once the account is gone, `-user olddev` fails with `invalid user name or UID ar
 
 ### Command References
 
-- `man find` — the complete `find` manual; extensive and worth reading
-- `man locate` — locate options and database management
-- `man xargs` — full xargs documentation, including parallel execution with `-P`
-- `man updatedb` — how the `locate` database is built, and which paths it skips
+- `man find`: the complete `find` manual; extensive and worth reading
+- `man locate`: locate options and database management
+- `man xargs`: full xargs documentation, including parallel execution with `-P`
+- `man updatedb`: how the `locate` database is built, and which paths it skips
 
 ### Deep Dives
 
-- [GNU findutils Manual](https://www.gnu.org/software/findutils/manual/find.html) — the authoritative `find` reference
-- [The Art of Command Line: Processing Files and Data](https://github.com/jlevy/the-art-of-command-line#processing-files-and-data) — practical `find`, `xargs` and text-processing patterns
+- [GNU findutils Manual](https://www.gnu.org/software/findutils/manual/find.html): the authoritative `find` reference
+- [The Art of Command Line: Processing Files and Data](https://github.com/jlevy/the-art-of-command-line#processing-files-and-data): practical `find`, `xargs` and text-processing patterns
 
 ### Official Documentation
 
-- [plocate](https://plocate.sesse.net/) — the `locate` implementation current distributions ship
+- [plocate](https://plocate.sesse.net/): the `locate` implementation current distributions ship

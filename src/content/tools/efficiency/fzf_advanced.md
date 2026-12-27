@@ -137,7 +137,7 @@ Three flags turn a basic selector into a real interface:
 
 - **The Preview Window**
 
-  **Why it matters:** It shows the contents of a file or the details of a resource *before* selection, instead of guessing from the name alone.
+  It shows the contents of a file or the details of a resource *before* selection, instead of guessing from the name alone.
 
   ```bash title="Preview Files While Filtering"
   fzf --preview 'bat --color=always {}'
@@ -145,7 +145,7 @@ Three flags turn a basic selector into a real interface:
 
 - **Multi-Select (`-m`)**
 
-  **Why it matters:** `Tab` marks several items, and `Enter` returns all of them, for bulk operations on a batch of files or services.
+  `Tab` marks several items, and `Enter` returns all of them, for bulk operations on a batch of files or services.
 
   ```bash title="Select Multiple Files, Then Remove Them"
   fzf --multi --print0 | xargs -0 -r rm --
@@ -155,7 +155,7 @@ Three flags turn a basic selector into a real interface:
 
 - **Custom Bindings**
 
-  **Why it matters:** Keys bound inside `fzf` act on the highlighted item without leaving the selector.
+  Keys bound inside `fzf` act on the highlighted item without leaving the selector.
 
   ```bash title="Open a File in Vim Without Leaving fzf"
   fzf --bind 'ctrl-e:execute(vim {})'
@@ -207,8 +207,8 @@ ps -ef | fzf | awk '{print $2}'
 
 ## What's Next
 
-- **[Multiple AI CLIs, One tmux Session](/tools/efficiency/multiple_ai_clis_tmux/)** — running several tools side by side in panes and moving answers between them.
-- **[GitHub CLI (gh): Workflow Automation](/tools/efficiency/github_cli/)** — lists of pull requests and workflow runs, ready to pipe into `fzf`.
+- **[Multiple AI CLIs, One tmux Session](/tools/efficiency/multiple_ai_clis_tmux/)**: running several tools side by side in panes and moving answers between them.
+- **[GitHub CLI (gh): Workflow Automation](/tools/efficiency/github_cli/)**: lists of pull requests and workflow runs, ready to pipe into `fzf`.
 
 ## Further Reading
 
@@ -224,4 +224,4 @@ ps -ef | fzf | awk '{print $2}'
 
 ### Deep Dives
 
-- [Pipes and Redirection](/linux/essentials/pipes_and_redirection/) - The core Unix philosophy — small tools connected by pipes — that makes `fzf` so powerful as connective tissue.
+- [Pipes and Redirection](/linux/essentials/pipes_and_redirection/): how to connect small tools with pipes, which is how `fzf` fits into other commands.

@@ -6,9 +6,9 @@ Substrate. Networking, TLS and Certificates. Automating TLS Certificates: ACME a
 
 [pause 1]
 
-The site is down. SEC ERROR EXPIRED CERTIFICATE. The incident review finds the same story it usually does: exactly one certificate lifetime since someone last renewed by hand, and that person changed teams months ago.
+The site is down. SEC ERROR EXPIRED CERTIFICATE. The incident review finds that someone used to renew the certificate by hand, and that person changed teams months ago.
 
-Certificate expiry is one of the most preventable outages in production, because the problem has been solved at the protocol level: ACME (Automatic Certificate Management Environment), a protocol that lets machines prove domain control and get certificates issued with no human in the loop, and Let's Encrypt, the free certificate authority (CA) built around it. This article follows that machinery in order: the tools that run it, how the proof works, when to renew as certificate lifetimes shrink, and the discipline that keeps you inside the CA's rate limits. Understand the protocol once, and every ACME client, from a systemd timer to a cluster controller, becomes the same story with different packaging.
+This outage is easy to prevent. Automatic Certificate Management Environment (ACME) is a protocol that lets a machine prove it controls a domain and get a certificate without a person involved. Let's Encrypt is the free certificate authority (CA) built around it. This article covers the tools that run ACME, how the proof works, when to renew as certificate lifetimes shrink, and how to stay inside the CA's rate limits. The same steps apply to every ACME client, whether it's a systemd timer or a cluster controller.
 
 ## Pick Your Level of Automation.
 
@@ -16,7 +16,7 @@ The same ACME protocol drives three tiers of tooling; match the tool to what you
 
 certbot: one server.
 
-Why it matters: the original ACME client, right for a single virtual machine (VM) running a web server.
+The original ACME client, right for a single virtual machine (VM) running a web server.
 
 A systemd timer (or cron job) renews and reloads. Fine at small scale; humans still own which machines run it.
 
@@ -24,7 +24,7 @@ certbot documentation.
 
 Traefik's built-in ACME: one proxy.
 
-Why it matters: the reverse proxy that terminates TLS can fetch its own certificates.
+The reverse proxy that terminates TLS can fetch its own certificates.
 
 Point Traefik at an ACME resolver and every route it serves gets issued and renewed in-process. Great until certificates need to outlive one proxy's storage.
 
@@ -32,7 +32,7 @@ Traefik's ACME resolvers.
 
 cert-manager: a fleet.
 
-Why it matters: the Kubernetes-native answer: certificates become declarative cluster resources, reconciled continuously.
+The Kubernetes-native answer: certificates become declarative cluster resources, reconciled continuously.
 
 The protocol below is exactly what it runs; the cluster machinery has its own article.
 
@@ -46,13 +46,15 @@ A CA will only sign a certificate for example dot com after you prove control of
 
 Two challenge types do essentially all the work, and choosing between them is the one real decision:
 
-HTTP-01: prove it on port 80.
+There are two to cover here.
 
-The CA says: serve this token at example dot com slash.well-known slash acme-challenge slash token. If your client can make that URL answer correctly, it controls the web server the domain points at. (This is the one place plain HTTP is required: the token is public by design and proves nothing secret.)
+First: HTTP-01: prove it on port 80.
+
+The CA says: serve this token at example dot com slash dot well-known slash acme-challenge slash token. If your client can make that URL answer correctly, it controls the web server the domain points at. (This is the one place plain HTTP is required: the token is public by design and proves nothing secret.)
 
 Requires: the domain resolves publicly and port 80 is reachable from the internet. The CA connects from outside; no exceptions. Can't do: wildcard certificates, or anything internal-only. If Let's Encrypt can't reach it, HTTP-01 can't prove it. Operationally simple: no DNS provider credentials needed, which is why it's the default when it fits.
 
-DNS-01: prove it in the zone.
+Second: DNS-01: prove it in the zone.
 
 The CA says: publish this value as a TXT record at acme-challenge dot example dot com. Only someone who controls the zone can do that, so control of DNS is the proof.
 
@@ -86,7 +88,7 @@ ACME with a public CA assumes the CA can see your domain in public DNS, and ever
 
 Automated issuance changes three things a platform team plans around:
 
-Expiry stops being an event. The goal isn't an earlier reminder; the date disappears from the calendar. The only certificate dates a platform team should ever discuss are the ones on systems not yet automated. The challenge type is an architecture decision. HTTP-01 binds you to public port-80 reachability; DNS-01 binds you to DNS-provider credentials. Wildcards and internal services force DNS-01; know which constraint you're accepting before the design review.
+Nobody tracks the expiry date. Renewal happens without a reminder. The only certificate dates a platform team should ever discuss are the ones on systems not yet automated. The challenge type is an architecture decision. HTTP-01 binds you to public port-80 reachability; DNS-01 binds you to DNS-provider credentials. Wildcards and internal services force DNS-01; know which constraint you're accepting before the design review.
 
 Rate limits are a production dependency. The CA is an external service with quotas; treat issuance like any other rate-limited API: staging for tests, production issuance only from long-lived environments.
 
@@ -94,19 +96,23 @@ Rate limits are a production dependency. The CA is an external service with quot
 
 Three failures account for most ACME tickets, and each one is in a different layer:
 
-DNS-01 keeps failing.
+There are three to cover here.
+
+First: DNS-01 keeps failing.
 
 The client reports TXT-record errors. Four usual causes: the DNS provider credentials are wrong or under-scoped (look for Forbidden in its logs); split-horizon DNS, where your internal resolvers see the record but the public zone the CA queries never got it; a CAA record that doesn't list Let's Encrypt; or a slow secondary. Good clients check that every authoritative server answers before asking the CA to look, but a lagging secondary can still serve the old zone.
 
-Renewed, but clients still get the old cert.
+Next: Renewed, but clients still get the old cert.
 
 The renewal succeeded; openssl s client against the live endpoint still shows the old certificate. The certificate isn't the problem; the termination point hasn't picked it up: a web server that needs a reload, or a content delivery network (CDN) or external load balancer in front holding its own copy. Verify what's actually served versus what was issued, then find the layer holding the stale copy.
 
-'too many requests' from the CA.
+Last: 'too many requests' from the CA.
 
 You've hit production rate limits, almost always from automation issuing real certificates per test run, or a broken client retrying in a tight loop. Switch tests to the staging endpoint, wait out the limit window, and add the guard that prevents recurrence: production issuance only from long-lived environments, never ephemeral ones.
 
 ## Key Takeaways.
+
+Here are eight concepts and, for each one, what it means.
 
 ACME: Machine-negotiated proof of domain control (RFC 8555): the protocol under all of this.
 

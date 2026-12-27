@@ -6,11 +6,9 @@ date: "2025-11-21 22:09"
 level: Essentials
 ---
 
-Shipping production code, profiling slow database queries, arguing about architecture in code review, reading stack traces during an incident: that is a normal week of engineering. Ask what computer science *actually is*, not a language, framework, or deployment tool, and the answer usually goes vague fast.
+You can ship production code, tune slow database queries, and read stack traces for years without being asked what computer science is.
 
-**This is the theory you were missing.**
-
-Computer science is about something deeper than computers, the same way astronomy is about more than telescopes, or biology about more than microscopes: **computation**, the systematic study of what can be computed, how efficiently, and what it means to solve problems algorithmically.
+It's the study of **computation**: what can be computed, how efficiently, and how to describe a solution as a series of exact steps. Computers are the tool, as telescopes are for astronomers.
 
 :::info[Learning Objectives]
 
@@ -32,7 +30,7 @@ Computer science (CS) shows up in everyday engineering long before anyone names 
 - **A linter that can't catch every possible bug:** a mathematical limit, not a tool limitation; Rice's theorem, a consequence of the Halting Problem, proves that no algorithm can decide every interesting property of every program
 - **Reaching for a binary search instead of a linear scan:** algorithmic thinking, applied without the formal definition
 
-The theory is already in the codebase. This site supplies the vocabulary to name it. This page maps the field: its classic definitions, the questions it asks, its subfields, and how it differs from programming and IT.
+The theory is already in the codebase. This section supplies the vocabulary to name it. This page maps the field: its classic definitions, the questions it asks, its subfields, and how it differs from programming and IT.
 
 ## The Classic Definitions
 
@@ -238,7 +236,7 @@ These terms are often confused; the table separates them by focus:
 
 A computer scientist might study whether a problem is solvable in polynomial time. A programmer implements a solution. An IT professional deploys it. These overlap, but they're distinct skill sets.
 
-You can be an excellent programmer without knowing complexity theory. You can understand theory without being able to ship production code. The most powerful combination is both.
+You can be an excellent programmer without knowing complexity theory. You can understand theory without being able to ship production code. You need both.
 
 ## The Philosophical Angle
 
@@ -339,7 +337,7 @@ Which of these problems can be solved algorithmically?
 
 **Solvable:**
 
-- ✅ #1: Prime testing, and efficiently: the AKS test (2002) runs in polynomial time
+- ✅ #1: Prime testing. It can even be done efficiently: the AKS test (2002) runs in polynomial time
 - ✅ #3: Finding the largest is one pass over the list
 - ✅ #5: Sorting has many algorithms
 
@@ -384,22 +382,22 @@ Classify each task as primarily Computer Science (theory), Software Engineering 
 
 ## What's Next
 
-- **[Big-O Notation](/cs/essentials/big_o_notation/)** — the formal tool for the second core question: how efficiently a problem can be solved, and why code that passes in testing times out in production.
+- **[Big-O Notation](/cs/essentials/big_o_notation/)**: the formal tool for the second core question: how efficiently a problem can be solved, and why code that passes in testing times out in production.
 
 ## Further Reading
 
-**On This Site**
+**Related Articles**
 
-- **[Trees](/cs/essentials/trees_basics/)** — The data structure behind your file system, JSON, and database indexes
-- **[Computational Thinking](/cs/efficiency/computational_thinking/)** — The four pillars CS gives you for problem-solving
-- **[Finite State Machines](/cs/efficiency/finite_state_machines/)** — Formal language theory made concrete
-- **[How Parsers Work](/cs/efficiency/how_parsers_work/)** — How computers make sense of structured text
+- **[Trees](/cs/essentials/trees_basics/)**: The data structure behind your file system, JSON, and database indexes
+- **[Computational Thinking](/cs/efficiency/computational_thinking/)**: The four pillars CS gives you for problem-solving
+- **[Finite State Machines](/cs/efficiency/finite_state_machines/)**: Formal language theory made concrete
+- **[How Parsers Work](/cs/efficiency/how_parsers_work/)**: How computers make sense of structured text
 
 **External**
 
-- [**Introduction to Computing: Explorations in Language, Logic, and Machines**](https://computingbook.org/) by David Evans — A free introductory Computer Science textbook
-- [**Code: The Hidden Language of Computer Hardware and Software**](https://en.wikipedia.org/wiki/Code:_The_Hidden_Language_of_Computer_Hardware_and_Software) by Charles Petzold — How computers actually work
-- [**Gödel, Escher, Bach**](https://en.wikipedia.org/wiki/G%C3%B6del,_Escher,_Bach) by Douglas Hofstadter — Mind-bending exploration of computation and consciousness
-- [**The Innovators**](https://en.wikipedia.org/wiki/The_Innovators_(book)) by Walter Isaacson — History of computing from Ada Lovelace to the internet
+- [**Introduction to Computing: Explorations in Language, Logic, and Machines**](https://computingbook.org/) by David Evans: A free introductory Computer Science textbook
+- [**Code: The Hidden Language of Computer Hardware and Software**](https://en.wikipedia.org/wiki/Code:_The_Hidden_Language_of_Computer_Hardware_and_Software) by Charles Petzold: How computers actually work
+- [**Gödel, Escher, Bach**](https://en.wikipedia.org/wiki/G%C3%B6del,_Escher,_Bach) by Douglas Hofstadter: Mind-bending exploration of computation and consciousness
+- [**The Innovators**](https://en.wikipedia.org/wiki/The_Innovators_(book)) by Walter Isaacson: History of computing from Ada Lovelace to the internet
 
-Most working engineers apply CS theory long before they can name it. The hash tables in the code, the complexity in the queries, the automata in the regex: it was always there. This site exists to give you the formal foundation that turns a working instinct into a principled understanding.
+Most working engineers apply CS theory long before they can name it. The hash tables in the code, the complexity in the queries, the automata in the regex: it was always there. This section exists to give you the formal foundation that turns a working instinct into a principled understanding.

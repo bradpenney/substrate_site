@@ -46,6 +46,18 @@ The alternative is a check at the top of the loop body: the expression on the pa
 
 Numeric ranges come in three forms:
 
+There are three to cover here: Brace range, With step, and C-style.
+
+Brace range, the commands are on the page.
+
+With step, the commands are on the page.
+
+Last: C-style.
+
+Brace ranges are expanded before variables, so open brace 1 dot dot dollar sign N close brace doesn't work: it loops once, over the literal text 1.3. When a limit comes from a variable, use the C-style form:
+
+The code is on the page.
+
 ## The while Loop.
 
 Use while when the list isn't known in advance: reading a file line by line, processing a command's output, or repeating until something becomes true. It runs its body as long as its condition, any command, exits 0:
@@ -82,11 +94,15 @@ Break. Leave the loop entirely, here at the first file with debug in its name. F
 
 These patterns combine loops with commands from earlier articles: grep and awk for filtering, and the exit codes that tell a caller how it went.
 
-Server Health Check.
+There are three to cover here: Server Health Check, Log File Batch Processing, and Retry Loop with Backoff.
+
+First: Server Health Check.
 
 Check a list of servers, count the failures, and exit non-zero if any are unreachable, so a monitoring system or a calling script can act on the result:
 
-Log File Batch Processing.
+The code is on the page.
+
+Next: Log File Batch Processing.
 
 Summarize every log file in a directory into one report, the kind of script that runs nightly from a scheduler. nginx's log directory is readable only by root, so it runs as root or with sudo:
 
@@ -96,7 +112,7 @@ Counts lines whose status field (dollar 9 in nginx's default format) starts with
 
 One redirection for the whole loop: the file is opened once, and replaced on each run (greater than), rather than reopened for every line.
 
-Retry Loop with Backoff.
+Last: Retry Loop with Backoff.
 
 Wait for a service to become available, retrying with longer delays each time. Deployment scripts need this after starting a service and before using it:
 
@@ -104,8 +120,8 @@ Waits 5, 10, 15 and then 20 seconds between attempts, giving the service longer 
 
 ## Quick Recap.
 
-Use for when you have a defined list, an array, a glob, or a range; open brace 1 dot dot dollar sign N close brace doesn't work, open paren open paren close paren close paren does. Use while when you don't know the size upfront, file input, command output, retry loops. the expression on the page, reading a file line by line, last line included.
+Use for when you have a defined list: an array, a glob, or a range; open brace 1 dot dot dollar sign N close brace doesn't work, open paren open paren close paren close paren does. Use while when you don't know the size upfront: file input, command output, retry loops. the expression on the page: reading a file line by line, last line included.
 
-done less than command, process substitution; feeds command output to a loop without a subshell. shopt dash S nullglob before glob loops, prevents the literal pattern when no files match. Quote array expansions: dollar sign open brace array open bracket at sign close bracket close brace, each element stays one item.
+done less than command: process substitution; feeds command output to a loop without a subshell. shopt dash S nullglob before glob loops: prevents the literal pattern when no files match. Quote array expansions, as in dollar sign open brace array open bracket at sign close bracket close brace, so each element stays one item.
 
 Count with the expression on the page; open paren open paren N plus plus close paren close paren fails from 0 under set dash E. break exits the loop; continue skips to the next iteration.

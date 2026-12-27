@@ -6,41 +6,37 @@ date: "2026-06-21 12:00"
 level: Essentials
 ---
 
-Calling APIs is routine: `curl` an endpoint, click "Send" in Postman, copy a bearer token into a header, watch a JSON (JavaScript Object Notation) blob come back. Making it work isn't the hard part. The ground shifts the moment someone asks for one to be *designed* ("expose an endpoint for the billing team"), and what's actually being exposed, the *thing* being asked for, turns out to be surprisingly hard to pin down.
+Most developers call an application programming interface (API) long before they design one. Calling one takes a `curl` command, a token in a header, and some JavaScript Object Notation (JSON) to read in the reply. Then a ticket says "expose an endpoint for the billing team", and you have to decide what goes in it.
 
-Using an API and knowing what an API fundamentally *is* are different skills, and this page is about the second.
-
-The short version: an API is a **contract**, not a piece of software. Once that clicks, everything downstream (how it's secured, where the front end stops and the back end begins, why it returns the status codes it does) stops being muddy.
+That decision is easier if you treat an API as a **contract**: a written promise about what callers can ask for and what they'll get back. This article explains what's in the contract and what stays out of it.
 
 ## The One-Sentence Definition
 
-**An API (Application Programming Interface) is a contract that defines how one piece of software can ask another piece of software to do something, without either side knowing how the other is built.**
+**An API is a contract that defines how one piece of software can ask another to do something, without either side knowing how the other is built.**
 
-Read that again with the emphasis on **contract** and **without knowing how the other is built**. Those two ideas are the whole concept.
+It has two halves:
 
-- The **contract** says: "Send me a request shaped like *this*, and I promise to respond shaped like *that*."
-- The **without knowing** part is what makes it useful: the caller doesn't care if your back end is Python, Go, a mainframe from 1994, or three microservices in a trench coat. It only cares that the contract holds.
+- **The contract** says: "Send me a request shaped like *this*, and I'll send back a response shaped like *that*."
+- **Not knowing how the other is built** is what makes the contract useful. The caller can't tell whether your back end is Python, Go, or a mainframe from 1994, so you're free to change it.
 
 ## Where You Might Have Seen This
 
-Running `curl https://api.example.com/users/42` and trusting that user 42 comes back as JSON is relying on a contract: the database, the language, and the server stay invisible.
+When you run `curl https://api.example.com/users/42` and expect user 42 back as JSON, you're relying on a contract. Nothing in the reply tells you which database or language produced it.
 
 ## The Menu, Not the Kitchen
 
-The most useful mental model for an API is a **restaurant menu**.
-
-When you sit down at a restaurant, you don't walk into the kitchen, inspect the fridge, and instruct the chef on knife technique. You read a **menu**: a defined list of things you're allowed to order, described in a way you understand. You place an order. Food comes out.
+A restaurant works the same way. You order from a **menu**, a fixed list of dishes described in terms you understand, and the food arrives without you ever seeing the kitchen.
 
 - The **menu** is the API: the agreed list of available operations and how to ask for them.
 - The **kitchen** is the implementation: the actual code, database, and infrastructure.
-- The **waiter** carries your order to the kitchen and the food back, following a fixed set of rules for how to do it. That rulebook is **HTTP**, the Hypertext Transfer Protocol (in practice almost always **HTTPS**, the same rules over an encrypted connection).
+- The **waiter** carries your order to the kitchen and the food back, following a fixed set of rules for how to do it. Those rules are the **Hypertext Transfer Protocol (HTTP)**, in practice almost always **HTTPS**, the same rules over an encrypted connection.
 
 :::info[HTTP vs HTTPS]{collapsed}
 
-HTTP is the set of rules for that round trip: how a request and a response are formatted. **HTTPS is the *same* HTTP, carried over an encrypted Transport Layer Security (TLS) connection**, so no one in between can read or tamper with the order on its way to the kitchen and back. Production APIs use HTTPS by default, but it changes nothing about the menu itself, only how the messages travel. (Where that encryption actually happens is its own topic, covered in [HTTPS for APIs: Where the Connection Gets Secured](/networking/essentials/tls/https_for_apis/); here, HTTPS = HTTP + encryption.)
+HTTP is the set of rules for that round trip: how a request and a response are formatted. **HTTPS is the *same* HTTP, carried over an encrypted Transport Layer Security (TLS) connection**, so no one in between can read or tamper with the order on its way to the kitchen and back. Production APIs use HTTPS by default. The menu stays the same either way. [HTTPS for APIs: Where the Connection Gets Secured](/networking/essentials/tls/https_for_apis/) covers where the encryption happens.
 :::
 
-The entire point of the menu is that it **hides the kitchen**. The restaurant can fire the chef, switch suppliers, or rebuild the kitchen overnight. As long as the menu still works, the diner never notices. That decoupling is not a side effect of an API. It *is* the API.
+The menu hides the kitchen. The restaurant can hire a new chef, switch suppliers, or rebuild the kitchen overnight, and diners won't notice as long as they can still order the same dishes. In software this is called **decoupling**, and it's the main reason to have an API at all.
 
 <figure>
 <img src="/images/cs/what_is_an_api/menu_not_kitchen.svg" alt="A caller asks for user 42 through the API, which is the contract: GET /users/{id} returns 200 with id and name, or 404 if absent, and the caller gets JSON back. Behind the API sits the hidden kitchen: code, database, servers and caches. All of it can be rebuilt overnight and callers never notice, as long as the contract holds." loading="lazy">
@@ -49,7 +45,7 @@ The entire point of the menu is that it **hides the kitchen**. The restaurant ca
 
 ## Two Meanings of "API" (and Why People Talk Past Each Other)
 
-A lot of the muddiness around APIs comes from one word meaning two related things:
+People use the word "API" for two related things:
 
 :::grid
 
@@ -57,30 +53,30 @@ A lot of the muddiness around APIs comes from one word meaning two related thing
 
   **The contract inside a single program.**
 
-  When you call `json.loads()` in Python or `array.push()` in JavaScript, you're using a *library API*. The functions, their parameters, and their return values are the contract. Same process, same machine, a function call away, with no network involved.
+  When you call `json.loads()` in Python or `array.push()` in JavaScript, you're using a *library API*. The functions, their parameters, and their return values are the contract. Everything happens inside one process on one machine.
 
 - __Web API__
 
   **The contract between separate programs over a network.**
 
-  When you `curl https://api.stripe.com`, you're using a *web API*. The request crosses a network to a machine you don't control. This is the kind teams get asked to design, and the kind the rest of this page is about.
+  When you `curl https://api.stripe.com`, you're using a *web API*. The request crosses a network to a machine you don't control. The rest of this article is about this kind.
 
 :::
 
 :::warning[The classic confusion: `requests.get()` is *both* at once]{collapsed}
 
-Here's where people trip. When you write `requests.get("https://api.example.com/users/42")`, you're calling the **library API** of the [`requests`](/python/day_one/health_check/) package: an ordinary function call inside your own process. But that function's entire job is to make a **web API** call: it opens a network connection and sends an HTTP request to a machine you don't control.
+When you write `requests.get("https://api.example.com/users/42")`, you're calling the **library API** of the [`requests`](/python/day_one/health_check/) package, an ordinary function inside your own process. That function then makes a **web API** call: it opens a network connection and sends an HTTP request to a machine you don't control.
 
-So "is `requests.get()` an API call?" has two correct answers: *yes*, the library API you're invoking, **and** *yes*, the web API it invokes on your behalf. The library API is the steering wheel; the web API is the road. Most "wait, which API do you mean?" confusion is exactly this: a local function call that wraps a remote one.
+So a single line of code uses both kinds. If a conversation about "the API" stops making sense, ask which of the two people mean.
 
-Want to see that library API in action? **[Is It Still Up?](/python/day_one/health_check/)** in the Python section builds a real health-check poller with `requests`.
+**[Is It Still Up?](/python/day_one/health_check/)** in the Python section builds a health-check poller with `requests`.
 :::
 
-Both are APIs because both are *contracts that hide an implementation*. The difference is **distance**: a library API is a function call away; a web API is a network away. That distance is where everything interesting (and everything insecure) lives, but the core idea is identical.
+Both are contracts that hide an implementation. The difference is the network. A library call is fast and rarely fails, while a web API call can be slow, time out, or be read by someone in between, so it needs error handling and security that a function call doesn't.
 
 ## The Contract Has Three Parts
 
-Designing a web API means designing three promises, and most confusing API debates turn out to be about one of them:
+When you design a web API, you're making three promises:
 
 | Part of the contract | The promise | Concrete example |
 | :--- | :--- | :--- |
@@ -88,17 +84,17 @@ Designing a web API means designing three promises, and most confusing API debat
 | **The request shape** | "Ask in this exact format." | JSON body, a `Content-Type` header, a token |
 | **The response shape** | "I'll answer in this exact format." | `200 OK` + a JSON user object, or `404` |
 
-Anyone who has *used* APIs knows these instinctively. Designing one means writing them down on purpose and not breaking them later. (The deep dives, [the request/response lifecycle](/cs/efficiency/web/client_server_request_response/) and [the anatomy of a request](/cs/efficiency/web/anatomy_of_request_response/), unpack each part.)
+If you've used APIs, you've relied on all three. As the designer, you write them down and then keep them. [The request/response lifecycle](/cs/efficiency/web/client_server_request_response/) and [the anatomy of a request](/cs/efficiency/web/anatomy_of_request_response/) cover each part in detail.
 
 ## Why This Matters for Production Code
 
-Treating an API as a contract rather than "some code that returns JSON" changes how you build and operate it:
+Thinking of an API as a contract affects how you build and run it:
 
-- **You can change the kitchen freely.** Rewrite the service, swap the database, move to a new cloud: as long as the contract holds, no caller breaks. This is why APIs enable teams to move independently.
-- **Breaking the contract breaks *other people's* software.** Renaming a field from `user_name` to `username` isn't a tidy-up; it's a breach. Someone's integration depends on the exact word. This is why APIs get *versioned* instead of casually edited.
-- **The contract is your security boundary.** Every field you expose is a door you've agreed to open. "How do I secure this endpoint?" really means "which doors does my contract open, and to whom?", the subject of [authentication vs authorization](/cs/efficiency/web/authentication_vs_authorization/).
+- **You can change the kitchen freely.** Rewrite the service, swap the database, or move to a new cloud. If the contract holds, no caller breaks, so teams can work independently.
+- **Changing the contract breaks other people's software.** Rename a field from `user_name` to `username` and every integration that reads the old name stops working. That's why APIs are *versioned*.
+- **The contract is also a security boundary.** Each field and operation you expose is something a caller can reach, so decide who is allowed to reach it. [Authentication vs authorization](/cs/efficiency/web/authentication_vs_authorization/) covers how.
 
-The reason the front-end/back-end split feels muddy is almost always that the contract is implicit. Make it explicit and the fog lifts.
+It also settles arguments about where the front end stops and the back end starts: the contract is the line between them. If your team keeps having that argument, the contract probably isn't written down.
 
 ## A Tiny Concrete Example
 
@@ -109,11 +105,15 @@ Here is a complete contract, in plain English, for one operation:
 - **Response (success):** `200 OK`, JSON `{ "id": 7, "name": "Widget", "price_cents": 1999 }`
 - **Response (not found):** `404 Not Found`, JSON `{ "error": "product not found" }`
 
-That's it. That short list *is* an API. A front-end developer in another country, using a different language, can build against it without ever seeing your code, because the contract told them everything they're allowed to assume. Whether you write the kitchen in Python, Go, or Rust is your business, not theirs.
+A front-end developer in another country, working in a different language, can build against those four lines without seeing your code. Everything they're allowed to assume is written there. Whether the service behind it is Python, Go, or Rust is up to you.
 
 ## Technical Interview Context
 
-"What is an API?" is a deceptively common interview opener. A junior answer is "it's how programs talk to each other." A stronger answer names the **contract** and the **decoupling**: an API is an agreed interface that lets one system use another without depending on its implementation, which is what allows independent deployment, language-agnostic integration, and stable versioning. If you can also distinguish a *library* API from a *web* API and explain that the difference is the network boundary, you've signalled real understanding rather than buzzword recall.
+"What is an API?" is a common opening question. "It's how programs talk to each other" is true but thin. A stronger answer covers three points:
+
+- An API is an agreed interface that lets one system use another without depending on its implementation.
+- That allows the two sides to be deployed separately and written in different languages.
+- A *library* API works inside one process, and a *web* API crosses a network, which adds latency, failures, and security concerns.
 
 ## Practice Problems
 
@@ -123,7 +123,7 @@ Your team rewrites a service from Python to Go for performance. The endpoints, r
 
 :::tip[Solution]{collapsed}
 
-**No.** You changed the *kitchen* (the implementation), not the *menu* (the contract). Because the contract (addresses, request shapes, response shapes) is identical, no caller can tell the difference, and none of them break. This is precisely the decoupling an API exists to provide.
+**No.** Only the kitchen (the implementation) changed. The addresses, request shapes, and response shapes are identical, so callers can't tell the difference and nothing breaks.
 :::
 
 ::::
@@ -134,18 +134,18 @@ A teammate renames a JSON response field from `created_at` to `createdAt` to mat
 
 :::tip[Solution]{collapsed}
 
-**No, it's a breaking change.** Every client that reads `created_at` will suddenly get nothing. The contract promised the field name `created_at`, and external callers depend on that exact string. Style preferences don't override the contract. This is why APIs are versioned: you'd expose `createdAt` in a new version, not silently swap it in the old one.
+**No, it's a breaking change.** The contract promised a field called `created_at`, and every client that reads it will find nothing there. Your own tests pass because they were updated along with the code; your callers' code wasn't. Put `createdAt` in a new version of the API and keep the old version working while callers move over.
 :::
 
 ::::
 
 ::::question[Practice Problem 3: Library vs Web]{collapsed}
 
-Calling `json.loads(text)` in Python and calling `GET /parse` on a remote service both "use an API." What's the fundamental difference, and why does it matter?
+Calling `json.loads(text)` in Python and calling `GET /parse` on a remote service both "use an API." What's the difference, and why does it matter?
 
 :::tip[Solution]{collapsed}
 
-`json.loads` is a **library API**: a function call inside your own process, effectively instant and reliable. `GET /parse` is a **web API**: the call crosses a network to a machine you don't control. The difference is the **network boundary**, and it matters because the network introduces latency, failure, and the need for authentication and authorization. A web API can be slow, time out, or reject you; a local function call generally can't.
+`json.loads` is a **library API**: a function call inside your own process, effectively instant and reliable. `GET /parse` is a **web API**: the call crosses a network to a machine you don't control. The difference is the **network boundary**. A call across it can be slow, time out, or be refused, so your code has to handle each of those, and the service has to check who is calling.
 :::
 
 ::::
@@ -154,28 +154,28 @@ Calling `json.loads(text)` in Python and calling `GET /parse` on a remote servic
 
 | Concept | What It Means |
 | :--- | :--- |
-| **API = contract** | An agreed interface for asking software to do something, not the software itself |
+| **API = contract** | An agreed interface for asking software to do something; the software behind it is separate |
 | **Decoupling** | Callers depend on the contract, never the implementation, so the kitchen can change freely |
-| **Menu vs kitchen** | The menu (API) hides the kitchen (code/DB/servers); HTTP is the waiter |
+| **Menu vs kitchen** | The menu (API) hides the kitchen (code, database, servers); HTTP is the waiter |
 | **Library vs web API** | Same idea, different distance: a function call vs a network hop |
 | **Three parts** | Address, request shape, response shape: the three promises you design |
 | **Breaking the contract** | Renaming or removing what callers depend on breaks their software, not just yours |
 
-Once you stop seeing an API as "code that returns JSON" and start seeing it as a **contract that hides a kitchen**, the design questions answer themselves. What should I expose? Only what you're willing to promise. How do I secure it? Decide who's allowed through each door in the contract. Where does the front end stop? Exactly at the contract: everything past it is your kitchen, and no one else's business.
+For the billing team's endpoint, that gives you three questions to answer before writing any code: what are you willing to promise, who is allowed to ask for it, and what stays in the kitchen?
 
 ## What's Next
 
-An API is a contract between two roles, client and server. The next step is seeing that contract in motion: **[Client and Server: The Request/Response Lifecycle](/cs/efficiency/web/client_server_request_response/)** traces one request end to end.
+**[Client and Server: The Request/Response Lifecycle](/cs/efficiency/web/client_server_request_response/)** follows one request from the client to the server and back.
 
 ## Further Reading
 
 ### Related Reading
 
-- [Client and Server: The Request/Response Lifecycle](/cs/efficiency/web/client_server_request_response/) — the contract from this article, executed one round trip at a time.
-- [Anatomy of an HTTP Request and Response](/cs/efficiency/web/anatomy_of_request_response/) — the three contract parts (address, request shape, response shape) made concrete.
-- [Authentication vs Authorization in APIs](/cs/efficiency/web/authentication_vs_authorization/) — deciding who may open each door the contract exposes.
+- [Client and Server: The Request/Response Lifecycle](/cs/efficiency/web/client_server_request_response/): the contract from this article, executed one round trip at a time.
+- [Anatomy of an HTTP Request and Response](/cs/efficiency/web/anatomy_of_request_response/): the three contract parts (address, request shape, response shape) made concrete.
+- [Authentication vs Authorization in APIs](/cs/efficiency/web/authentication_vs_authorization/): deciding who may open each door the contract exposes.
 
 ### External Resources
 
-- [MDN: An overview of HTTP](https://developer.mozilla.org/en-US/docs/Web/HTTP/Overview) — the protocol most web APIs ride on.
-- [How to design APIs (Stoplight)](https://stoplight.io/api-design-guide) — practical guidance on writing contracts that last.
+- [MDN: An overview of HTTP](https://developer.mozilla.org/en-US/docs/Web/HTTP/Overview): the protocol most web APIs ride on.
+- [How to design APIs (Stoplight)](https://stoplight.io/api-design-guide): practical guidance on writing contracts that last.

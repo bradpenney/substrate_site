@@ -60,7 +60,7 @@ Containers inside a Pod share three things:
 
 - **Shared Network**
 
-  **Why it matters:** The Pod gets one IP address. Every container inside uses `localhost` to talk to the others.
+  The Pod gets one IP address. Every container inside uses `localhost` to talk to the others.
 
   A web server on port 8080 and a sidecar on port 9090 can communicate on `localhost:8080` and `localhost:9090`, as if they're running on the same machine, because from a network perspective they are.
 
@@ -68,19 +68,19 @@ Containers inside a Pod share three things:
 
 - **Shared Storage (Volumes)**
 
-  **Why it matters:** You can attach a volume to a Pod and all containers can read and write to it.
+  You can attach a volume to a Pod and all containers can read and write to it.
 
   This is how the sidecar log pattern works: the main container writes logs to `/var/log/app`, the sidecar container reads from the same path. One volume, both containers, same node.
 
 - **Shared Lifecycle**
 
-  **Why it matters:** The Pod lives and dies as a unit.
+  The Pod lives and dies as a unit.
 
   A Pod is created on one node and stays there until it's deleted; it never moves. Deleting it stops every container in it. Containers inside can restart individually (the `kubelet` restarts one that crashes, in place, without touching the others), but the Pod is created and removed as a whole.
 
 :::
 
-:::info[How this actually works under the hood]
+:::info[How this works]
 The shared network, and optionally shared inter-process communication (IPC), come from **shared Linux namespaces**: the kernel mechanism covered in [Namespaces and cgroups: How Linux Isolates a Process](/linux/efficiency/namespaces_cgroups/) in the Linux section. When the `kubelet` starts a Pod, the container runtime first creates a tiny `pause` container that holds the Pod's network namespace open; every application container then *joins* that namespace instead of creating its own. That's the mechanism behind "one IP, talk over `localhost`": the containers are in the same network namespace. Shared volumes are mounted into each container's filesystem. Containers don't share a process namespace by default, so `ps` in one won't show the other's processes, unless the Pod sets `shareProcessNamespace: true`.
 :::
 
@@ -133,7 +133,7 @@ Every Kubernetes manifest (a Pod, a Service, a Deployment, a Secret) is built fr
 
 - `apiVersion`: which part of the Kubernetes API you're addressing. Core objects such as Pods are in `v1`; others are in named groups such as `apps/v1` (Deployments) or `batch/v1` (Jobs).
 - `kind`: *what* you're creating.
-- `metadata`: the object's identity: its `name`, its `namespace`, and the `labels` other resources use to find it.
+- `metadata`: the object's `name`, its `namespace`, and the `labels` other resources use to find it.
 - `spec`: the desired state. Everything specific to this kind of object goes here. (ConfigMaps and Secrets are the exception: they hold `data` instead.)
 
 The simplest Pod worth running is a single `nginx` container:
@@ -230,7 +230,7 @@ spec:
 5. Mounting the volume here hides the image's own `/var/log/nginx`, which sends logs straight to the container's output, so `nginx` writes real log files into the shared volume instead
 6. `emptyDir` is a temporary directory that exists for the lifetime of the Pod; both containers can read and write it
 
-**Key insight:** the two containers only share a directory. The web server doesn't know the sidecar exists, and the sidecar doesn't need to understand `nginx`: it follows a file.
+The two containers only share a directory. The web server doesn't know the sidecar exists, and the sidecar doesn't need to understand `nginx`: it follows a file.
 
 **When to use sidecars:** log shipping, metrics collection, configuration reloading, and network proxies such as the Envoy proxies a service mesh adds to every Pod. Older manifests put sidecars in `containers:` alongside the app; that still works, but without the start-first, stop-last ordering.
 

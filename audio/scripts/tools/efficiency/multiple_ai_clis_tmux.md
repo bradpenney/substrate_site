@@ -14,9 +14,15 @@ This page applies tmux panes to that cross-check: installing a CLI, the isolatio
 
 At least one AI CLI is needed; the technique works with any combination.
 
-The page has versions of this for Claude Code and Other AI CLIs. This is the one for Claude Code.
+There are two to cover here: Claude Code and Other AI CLIs.
+
+First: Claude Code.
 
 On Linux, Anthropic publishes signed apt and dnf repositories; the setup guide gives the repository steps, including how to verify the signing key. Prefer a signed package over piping an install script into a shell.
+
+Second: Other AI CLIs.
+
+Codex CLI (OpenAI) and Gemini CLI (Google) are each installed from their vendor's documentation. Package names and flags change faster than any article can track, so use the current command from those docs rather than one copied from here.
 
 ## The Core Idea: Panes as Independent Reviewers.
 
@@ -24,7 +30,7 @@ The setup is ordinary pane mechanics pointed at a new use: instead of one pane r
 
 In the figure: Cross-checking with two AI command-line tools in tmux panes. 1, you describe the problem to Model A in pane 1; 2, it returns a proposed diagnosis; 3, you paste that answer into pane 2 and ask Model B what it thinks; 4, Model B agrees, disagrees, or adds a gap. Where the models disagree is where to look first.
 
-The trick is a discipline. Each pane is a separate process with its own context; nothing you say to Model A is visible to Model B unless you put it there yourself. That isolation is the entire point. You're not asking one assistant to double-check itself; you're asking a second, unrelated one to react to the first one's answer cold.
+Each pane is a separate process with its own context, so Model B sees nothing you said to Model A unless you paste it in. That way the second model comes to the first one's answer without having been talked into it.
 
 ## Setting Up the Panes.
 
@@ -40,7 +46,7 @@ For a third pane, such as a shell for checking the models' claims, run tmux spli
 
 An AI CLI isn't a chat window: it runs as your user, in your shell, so by default it can read anything you can read and, once approved, run commands with your permissions. Three habits keep that safe:
 
-Keep production credentials out of reach. An agent can read home slash.kube slash config, home slash.aws slash credentials, dot env files and shell history, and send what it reads to the vendor's servers. Run AI CLIs from a workstation or session without production credentials loaded, never on a production host, and never with a break-glass role active.
+Keep production credentials out of reach. An agent can read home slash dot kube slash config, home slash dot aws slash credentials, dot env files and shell history, and send what it reads to the vendor's servers. Run AI CLIs from a workstation or session without production credentials loaded, never on a production host, and never with a break-glass role active.
 
 Use the tool's permission controls, not trust. Claude Code, for example, asks before shell commands and edits in its default mode, offers a read-only plan mode for investigation, and can sandbox shell commands to restrict file and network access; its permission rules can deny specific commands outright. Avoid modes that skip prompts (bypass Permissions) anywhere near real infrastructure.
 
@@ -52,17 +58,19 @@ No agent gets write access to anything that matters (see Key Takeaways) is enfor
 
 With both panes running, the technique itself is three moves, in order:
 
-Ask the First Question.
+There are three to cover here.
+
+First: Ask the First Question.
 
 In pane 1, describe the problem and let the model propose a diagnosis or a fix. Make it concrete: here's a stack trace from the checkout service, what's the likely cause? rather than what's wrong with this. Treat the answer as a draft, not a verdict, as with any single AI answer.
 
-Move the Answer, Not Just the Question.
+Next: Move the Answer, Not Just the Question.
 
 Switch panes (Prefix plus Arrow Key), and paste pane 1's actual answer into pane 2, not a paraphrase of it. Ask something specific: Here's another model's diagnosis of this stack trace. What's missing, or what would you check before trusting it?
 
 Pasting the real answer matters. A vague what do you think about X bug gets a generic response; a concrete claim to react to gets a concrete critique.
 
-Weigh the Disagreement, Don't Just Average It.
+Last: Weigh the Disagreement, Don't Just Average It.
 
 Agreement is mild evidence, not proof: models trained on similar data share blind spots. Disagreement is the useful signal, because it marks where the problem statement or the evidence is ambiguous.
 
@@ -70,11 +78,9 @@ Agreement is mild evidence, not proof: models trained on similar data share blin
 
 Cross-examining every question doubles your round-trip time for no reason. Reserve it for the moments where being wrong is expensive:
 
-A fix about to touch production: A syntax or flag question.
+These are worth cross-examining. A fix about to touch production. An architectural call you can't easily undo. A root-cause theory you're about to act on.
 
-An architectural call you can't easily undo: Something you can verify yourself in seconds.
-
-A root-cause theory you're about to act on: A question with only one reasonable answer.
+And these you can skip. A syntax or flag question. Something you can verify yourself in seconds. A question with only one reasonable answer.
 
 Judging that line takes practice: early on, expect to cross-examine things that didn't need it and skip something that did.
 
@@ -86,13 +92,15 @@ There's no command to run here. The check is whether the second opinion changed 
 
 Two friction points come up almost immediately:
 
-Copying between panes is clunky. Enable mouse mode (set dash G mouse on in home slash.tmux dot conf) so click-drag selects text within one pane; in most terminals, hold Shift while dragging to use the terminal's own selection instead. Without the mouse, use tmux copy mode: Prefix plus open bracket, then move and select. With set dash G mode-keys vi in the config, those are the hjkl keys from Vim Survival Mode, Space to start a selection, and Enter to copy; Prefix plus close bracket pastes.
+Copying between panes is clunky. Enable mouse mode (set dash G mouse on in home slash dot tmux dot conf) so click-drag selects text within one pane; in most terminals, hold Shift while dragging to use the terminal's own selection instead. Without the mouse, use tmux copy mode: Prefix plus open bracket, then move and select. With set dash G mode-keys vi in the config, those are the hjkl keys from Vim Survival Mode, Space to start a selection, and Enter to copy; Prefix plus close bracket pastes.
 
 It feels expensive on every question. It is; see When to Bother and reserve it for consequential decisions.
 
 ## Key Takeaways.
 
-Panes as isolation: Each AI CLI pane has its own context, nothing crosses between them unless you paste it.
+Here are seven concepts and, for each one, what it means.
+
+Panes as isolation: Each AI CLI pane has its own context; nothing crosses between them unless you paste it.
 
 Paste the answer, not a summary: A second model needs the first one's actual claim to give a useful critique.
 

@@ -6,9 +6,9 @@ date: "2026-07-28 09:00"
 level: Efficiency
 ---
 
-Download pages for desktop software (an editor, a container engine, a database client) rarely offer one file. They offer a menu: macOS (Apple Silicon), macOS (Intel), Windows, Linux (x86_64), Linux (ARM64). The *same program* needs separate builds to do the same job, because each build speaks a different processor's language.
+The download page for an editor or a database client usually offers several files: macOS (Apple Silicon), macOS (Intel), Windows, Linux (x86_64), Linux (ARM64). It's the same program each time, built separately for each kind of processor.
 
-That menu reflects engineering decisions made decades apart by different chip designers, and it has production consequences: a container image that fails in CI, a cloud bill, a choice of server instance. **[What Actually Happens When Your Code Runs](/cs/essentials/cpu_and_machine_code/)** established that every program eventually becomes opcodes for one specific instruction set architecture (ISA). This page compares the two design philosophies (CISC and RISC) and the three major ISAs that embody them, disassembles one function on all three, weighs how much the ISA really matters for power, and ends with what it means for multi-architecture container images.
+The differences come from decisions chip designers made decades apart, and they still affect production: which container images run in CI, which server instances you can choose, and what they cost. **[What Actually Happens When Your Code Runs](/cs/essentials/cpu_and_machine_code/)** established that every program eventually becomes opcodes for one specific instruction set architecture (ISA). This page compares the two design philosophies (complex instruction set computer, or CISC, and reduced instruction set computer, or RISC) and the three major ISAs that embody them, disassembles one function on all three, weighs how much the ISA really matters for power, and ends with what it means for multi-architecture container images.
 
 ## Where You Might Have Seen This
 
@@ -22,9 +22,9 @@ The instruction set surfaces in more places than download menus:
 
 ## Two Philosophies for the Same Job
 
-**x86-64** (what almost every laptop, desktop, and traditional cloud server runs) is a **CISC** (Complex Instruction Set Computer) design. Its instructions are *variable-length* (anywhere from 1 to 15 bytes) and individually powerful: a single x86 instruction can read from memory, perform arithmetic, and write the result back to memory, all in one opcode, with several different addressing modes for how it locates that memory.
+**x86-64** (what almost every laptop, desktop, and traditional cloud server runs) is a **CISC** design. Its instructions are *variable-length* (anywhere from 1 to 15 bytes) and individually powerful: a single x86 instruction can read from memory, perform arithmetic, and write the result back to memory, all in one opcode, with several different addressing modes for how it locates that memory.
 
-**ARM** (and, differently, **RISC-V**) are **RISC** (Reduced Instruction Set Computer) designs. Instructions are *fixed-length* (always 32 bits in 64-bit ARM; 32 bits in base RISC-V, with an optional 16-bit compressed form for common instructions) and deliberately simple: a **load/store architecture**, where only dedicated `load`/`store` instructions ever touch memory at all, and every arithmetic instruction operates purely on registers.
+**ARM** (and, differently, **RISC-V**) are **RISC** designs. Instructions are *fixed-length* (always 32 bits in 64-bit ARM; 32 bits in base RISC-V, with an optional 16-bit compressed form for common instructions) and deliberately simple: a **load/store architecture**, where only dedicated `load`/`store` instructions ever touch memory at all, and every arithmetic instruction operates purely on registers.
 
 <figure>
 <img src="/images/cs/x86_arm_risc/cisc_risc.svg" alt="The same job, a = a + b with both values in memory, on two architectures. x86-64, a CISC design, takes 2 instructions: mov rax, (b) loads b, then add (a), rax reads a, adds and writes a back, because arithmetic may read and write memory; even so it needs the load first, since no x86 instruction takes two memory operands. ARM64, a RISC design, takes 4: ldr x0, (a) and ldr x1, (b) load the values, add x0, x0, x1 works on registers only, and str x0, (a) stores the result; only load and store touch memory, and every instruction is a fixed 4 bytes. Addresses are written symbolically." loading="lazy">
@@ -255,7 +255,7 @@ The ISA shows up in production in four places:
 
 Two questions on this topic come up often:
 
-- **"Why does ARM tend to be more power-efficient than x86?":** the strong answer gives the mechanism and its limits: fixed-length instructions make parallel decode simpler, while x86 needs extra circuitry to find instruction boundaries and translate to micro-ops. Then the caveat that marks real understanding: decode is a modest share of core power, and most of the gap comes from design targets, process node, and SoC integration rather than the ISA itself.
+- **"Why does ARM tend to be more power-efficient than x86?":** the strong answer gives the mechanism and its limits: fixed-length instructions make parallel decode simpler, while x86 needs extra circuitry to find instruction boundaries and translate to micro-ops. Then add the caveat: decode is a modest share of core power, and most of the gap comes from design targets, process node, and SoC integration rather than the ISA itself.
 - **"What's the practical difference between ARM and RISC-V?":** both are RISC designs; the real-world difference is licensing and governance. ARM is a licensed, company-controlled architecture; RISC-V is an open standard anyone can implement free of royalties, which is why RISC-V adoption is concentrated in cost-sensitive and custom-silicon use cases.
 
 ## Practice Problems
@@ -297,8 +297,8 @@ The instruction set a program compiles to is a real design decision, with conseq
 
 ## What's Next
 
-- **[What Actually Happens When Your Code Runs](/cs/essentials/cpu_and_machine_code/)** — the fetch-decode-execute cycle and six-language disassembly on one ISA, now readable as one choice among three.
-- **[Compilers vs. Interpreters](/cs/efficiency/compilers_vs_interpreters/)** — how each language family gets from source to the opcodes of whichever ISA it runs on.
+- **[What Actually Happens When Your Code Runs](/cs/essentials/cpu_and_machine_code/)**: the fetch-decode-execute cycle and six-language disassembly on one ISA, now readable as one choice among three.
+- **[Compilers vs. Interpreters](/cs/efficiency/compilers_vs_interpreters/)**: how each language family gets from source to the opcodes of whichever ISA it runs on.
 
 ## Further Reading
 

@@ -10,9 +10,9 @@ level: Essentials
 If you're trying to find documentation about a *specific system* you've been handed (configs, logs, git history), see [Finding Documentation](/linux/day_one/finding_docs/) in Day One.
 :::
 
-Runbooks and incident notes are full of commands that someone used once, and flags nobody remembers. The fastest answer is usually already on the server: nearly every installed command carries its own documentation, readable over SSH, with no browser and no internet connection, and written for the exact version installed.
+Nobody remembers every flag. Nearly every command on a Linux server comes with its own documentation, written for the exact version installed, and you can read it over Secure Shell (SSH) without a browser or an internet connection.
 
-Fast lookups come from a habit, not a memory: start with the smallest source that can answer the question, and move to a bigger one only when it can't. This article goes through those sources from smallest to largest, then covers searching when you don't know the command's name, and where to go when the built-in help runs out.
+Start with the shortest source that can answer your question, and move to a longer one if it doesn't. This article goes through them in that order, then covers searching when you don't know the command's name, and where to go when the built-in help runs out.
 
 ## Where You Might Have Seen This
 
@@ -22,7 +22,7 @@ One difference to expect: many server images, including container images and Ubu
 
 ## Choosing Your Source
 
-Each help source answers a different size of question, so the choice comes down to how much you need:
+Which one to use depends on how much you need to know:
 
 <figure>
 <img src="/images/linux/finding_help/choose_source.svg" alt="A decision fan for getting help, by how much you need. A one-line summary: whatis. The flags, quickly: --help. Worked examples: tldr. Everything: man, the complete reference. You don't know the command's name: man -k with a keyword, the same as apropos." loading="lazy">
@@ -35,9 +35,9 @@ The four cards run from the quickest lookup to the most complete:
 
 :::grid
 
-- **--help — Fastest Flag Reference**
+- **--help: Fastest Flag Reference**
 
-  **Why it matters:** when you know the command but not the flag, `--help` is the fastest lookup. It prints a summary of the options straight to the terminal, with no pager to navigate.
+  When you know the command but not the flag, `--help` is the fastest lookup. It prints a summary of the options straight to the terminal, with no pager to navigate.
 
   ```bash title="Using --help"
   find --help
@@ -45,7 +45,7 @@ The four cards run from the quickest lookup to the most complete:
   systemctl --help
   ```
 
-  **Key insight:** `--help` output is meant to be scanned for the flag you need, not read top to bottom. Some tools accept only `-h`, but don't try `-h` blindly: for many commands it's an ordinary option (`df -h` and `ls -h` mean human-readable sizes, `grep -h` hides file names), so it runs the command instead of describing it. Bash's own builtins, such as `cd` and `read`, are documented by `help cd`.
+  `--help` output is meant to be scanned for the flag you need, not read top to bottom. Some tools accept only `-h`, but don't try `-h` blindly: for many commands it's an ordinary option (`df -h` and `ls -h` mean human-readable sizes, `grep -h` hides file names), so it runs the command instead of describing it. Bash's own builtins, such as `cd` and `read`, are documented by `help cd`.
 
   ```bash title="When --help is Too Long"
   find --help | grep -e '-name'   # (1)!
@@ -55,9 +55,9 @@ The four cards run from the quickest lookup to the most complete:
   1. Filter for the flag you need. `-e` tells `grep` that the next argument is the pattern, even though it starts with a dash.
   2. Page through it.
 
-- **whatis — One-Line Summaries**
+- **whatis: One-Line Summaries**
 
-  **Why it matters:** `whatis` prints the one-line description of a command from its man page: enough to know what an unfamiliar command does before you run it.
+  `whatis` prints the one-line description of a command from its man page: enough to know what an unfamiliar command does before you run it.
 
   ```bash title="Using whatis"
   whatis find
@@ -72,11 +72,11 @@ The four cards run from the quickest lookup to the most complete:
   # passwd (5)            - password file
   ```
 
-  **Key insight:** when `whatis` shows several results, as for `passwd`, the text in parentheses is the man page section: 1 is user commands, 5 is file formats, and a suffix such as `ossl` marks a page from a particular package, here OpenSSL. [Man Page Sections](#man-page-sections) below shows how to open the one you want.
+  When `whatis` shows several results, as for `passwd`, the text in parentheses is the man page section: 1 is user commands, 5 is file formats, and a suffix such as `ossl` marks a page from a particular package, here OpenSSL. [Man Page Sections](#man-page-sections) below shows how to open the one you want.
 
-- **man — Complete Documentation**
+- **man: Complete Documentation**
 
-  **Why it matters:** a man page (short for manual page) is the full reference for a command: every option, the edge cases, and the files it uses. It's installed with the command, so it describes the version you actually have.
+  A man page (short for manual page) is the full reference for a command: every option, the edge cases, and the files it uses. It's installed with the command, so it describes the version you actually have.
 
   ```bash title="Reading Man Pages"
   man find
@@ -88,11 +88,11 @@ The four cards run from the quickest lookup to the most complete:
   1. Section 5: the `/etc/passwd` file format.
   2. The filesystem layout, covered in [Filesystem Hierarchy](/linux/essentials/filesystem_hierarchy/).
 
-  **Key insight:** a man page is long because it's complete, and reading one from the top is the slow way to use it. [Reading Man Pages Effectively](#reading-man-pages-effectively) covers the fast way.
+  Don't read it from the top. [Reading Man Pages Effectively](#reading-man-pages-effectively) shows how to find the part you need.
 
-- **tldr — Practical Examples First**
+- **tldr: Practical Examples First**
 
-  **Why it matters:** `tldr` (from "too long; didn't read") shows a handful of worked examples for a command, written and reviewed by the community project tldr-pages. For a command you use occasionally, an example is often quicker to adapt than a list of options.
+  `tldr` (from "too long; didn't read") shows a handful of worked examples for a command, written and reviewed by the community project tldr-pages. For a command you use occasionally, an example is often quicker to adapt than a list of options.
 
   ```bash title="Using tldr"
   tldr find
@@ -114,17 +114,17 @@ The four cards run from the quickest lookup to the most complete:
   tldr --update                # (3)!
   ```
 
-  1. Fedora; on RHEL and its rebuilds it comes from EPEL (Extra Packages for Enterprise Linux), a repository that has to be enabled first.
+  1. Fedora; on RHEL and its rebuilds it comes from Extra Packages for Enterprise Linux (EPEL), a repository that has to be enabled first.
   2. Debian and Ubuntu.
   3. Download the example pages.
 
-  **Key insight:** the examples are a starting point, not the whole story. They show common uses and skip the options and caveats a man page covers, so check the man page before relying on an example in a script.
+  The examples show common uses and skip the options and caveats a man page covers, so check the man page before relying on an example in a script.
 
 :::
 
 ## Reading Man Pages Effectively
 
-A man page is a reference document: look things up in it, the way you'd use a dictionary, instead of reading it from the top. That takes three skills: knowing its layout, reading its usage summary, and searching inside it.
+Use a man page the way you'd use a dictionary: look up the part you need. To do that, you need to know its layout, how to read its usage summary, and how to search inside it.
 
 ### The Structure of a Man Page
 
@@ -154,10 +154,10 @@ The SYNOPSIS packs every way of calling the command into a few lines, using a co
 find [-H] [-L] [-P] [-D debugopts] [-Olevel] [starting-point...] [expression]
 ```
 
-- `[-H]` — square brackets mark something optional
-- `...` — the item before it can be repeated
-- `starting-point` — a word in plain or italic type is a placeholder for a value you supply; outside square brackets, it's required
-- `|` — choose one of the items it separates (when present)
+- `[-H]`: square brackets mark something optional
+- `...`: the item before it can be repeated
+- `starting-point`: a word in plain or italic type is a placeholder for a value you supply; outside square brackets, it's required
+- `|`: choose one of the items it separates (when present)
 
 In this example everything is in brackets: `find` with no arguments at all is valid, and searches the current directory. Scan the SYNOPSIS for the overall shape (what's required, what's optional, what order things go in) before reading the options.
 
@@ -231,7 +231,7 @@ apropos -s 8 routing                 # (1)!
 
 1. `-s 8` limits the search to section 8, the administration commands; without it, programming interfaces from sections 2 and 3 crowd the results.
 
-The search matches only the words in those one-line descriptions, so the trick is to guess the words the page's author used. `man -k "disk usage"` misses both `df` and `du`, because their descriptions say "space usage". When a search finds nothing useful, try a synonym, a shorter phrase, or a section filter.
+The search matches only the words in those one-line descriptions, so try to guess the words the page's author used. `man -k "disk usage"` misses both `df` and `du`, because their descriptions say "space usage". When a search finds nothing useful, try a synonym, a shorter phrase, or a section filter.
 
 ```bash title="Full-Text Search Across All Man Pages"
 man -K "TCP_NODELAY"    # (1)!
@@ -272,7 +272,7 @@ For questions about your specific distribution:
 
 - **RHEL family:** [docs.redhat.com](https://docs.redhat.com/) for RHEL, and [docs.fedoraproject.org](https://docs.fedoraproject.org/) for Fedora
 - **Debian / Ubuntu:** [ubuntu.com/server/docs](https://ubuntu.com/server/docs) and [The Debian Administrator's Handbook](https://debian-handbook.info/)
-- **Arch Linux Wiki:** [wiki.archlinux.org](https://wiki.archlinux.org) — written for Arch, but useful on any distribution
+- **Arch Linux Wiki:** [wiki.archlinux.org](https://wiki.archlinux.org): written for Arch, but useful on any distribution
 
 :::tip[Using the Arch Wiki on other distributions]
 The Arch Wiki explains how components such as systemd, SSH and the boot process work, and that holds on every distribution. What changes are the package names, file paths and default settings, so check those against your own distribution's documentation before copying a command.
@@ -283,17 +283,17 @@ The Arch Wiki explains how components such as systemd, SSH and the boot process 
 
 For command syntax, system calls, and file formats:
 
-- **[man7.org](https://man7.org/linux/man-pages/)** — the Linux man pages online, cross-referenced and searchable
-- **[explainshell.com](https://explainshell.com/)** — paste a command line and see each part matched to its man page entry
-- **[GNU Coreutils Manual](https://www.gnu.org/software/coreutils/manual/)** — the full reference for `ls`, `cp`, `mv` and the other core utilities (`find` has its own [findutils manual](https://www.gnu.org/software/findutils/manual/find.html))
+- **[man7.org](https://man7.org/linux/man-pages/)**: the Linux man pages online, cross-referenced and searchable
+- **[explainshell.com](https://explainshell.com/)**: paste a command line and see each part matched to its man page entry
+- **[GNU Coreutils Manual](https://www.gnu.org/software/coreutils/manual/)**: the full reference for `ls`, `cp`, `mv` and the other core utilities (`find` has its own [findutils manual](https://www.gnu.org/software/findutils/manual/find.html))
 ::::
 ::::tab[Community Resources]
 
 When you have a specific error or unusual situation:
 
-- **Unix & Linux Stack Exchange** — searching the exact error message often finds a direct answer; check the date and the distribution before applying it
-- **Project issue trackers** — for open source tools, issues often document edge cases the man page doesn't
-- **Vendor documentation** — for products such as nginx, Podman or PostgreSQL, the project's own documentation is usually far more detailed than its man page
+- **Unix & Linux Stack Exchange:** searching the exact error message often finds a direct answer; check the date and the distribution before applying it
+- **Project issue trackers:** for open source tools, issues often document edge cases the man page doesn't
+- **Vendor documentation:** for products such as nginx, Podman or PostgreSQL, the project's own documentation is usually far more detailed than its man page
 
 Read any command found online before running it, especially one that ends up running as root: the [Day One safety guide](/linux/day_one/safety_guide/) covers why.
 ::::
@@ -404,12 +404,12 @@ whatis crontab
 
 ## Quick Recap
 
-- **`--help`** — fastest way to see flags; pipe to `grep` or `less` when it's too long; `help` for Bash builtins; `-h` is often a real option, not help
-- **`whatis`** — one-line description; shows available man page sections
-- **`tldr`** — community examples; install it if it's not there
-- **`man`** — complete reference; navigate with `/keyword` not by reading top to bottom
-- **`man -k` / `apropos`** — search the one-line descriptions when you don't know the command name; try the author's words, and `-s` to filter sections
-- **Man sections** — `man 5 passwd` accesses file formats; `man 8 useradd` accesses admin commands
+- **`--help`:** fastest way to see flags; pipe to `grep` or `less` when it's too long; `help` for Bash builtins; `-h` is often a real option, not help
+- **`whatis`:** one-line description; shows available man page sections
+- **`tldr`:** community examples; install it if it's not there
+- **`man`:** complete reference; navigate with `/keyword` not by reading top to bottom
+- **`man -k` / `apropos`:** search the one-line descriptions when you don't know the command name; try the author's words, and `-s` to filter sections
+- **Man sections:** `man 5 passwd` accesses file formats; `man 8 useradd` accesses admin commands
 - **Online:** your distribution's documentation first; the Arch Wiki for how components work, checked against your distribution's paths and defaults
 
 ## What's Next?
@@ -420,21 +420,21 @@ whatis crontab
 
 ### Command References
 
-- `man man` — the manual for `man` itself, including the full list of sections and the SYNOPSIS conventions
-- `man apropos` — keyword search options
-- `man whatis` — one-line description lookup
-- `info info` — how to navigate `info`
-- `help` — Bash's builtin commands
+- `man man`: the manual for `man` itself, including the full list of sections and the SYNOPSIS conventions
+- `man apropos`: keyword search options
+- `man whatis`: one-line description lookup
+- `info info`: how to navigate `info`
+- `help`: Bash's builtin commands
 
 ### Deep Dives
 
-- [man7.org](https://man7.org/linux/man-pages/) — Linux man pages online, cross-referenced
-- [explainshell.com](https://explainshell.com/) — paste commands and see annotated explanations
-- [Arch Linux Wiki](https://wiki.archlinux.org/) — comprehensive Linux documentation for any distro
+- [man7.org](https://man7.org/linux/man-pages/): Linux man pages online, cross-referenced
+- [explainshell.com](https://explainshell.com/): paste commands and see annotated explanations
+- [Arch Linux Wiki](https://wiki.archlinux.org/): comprehensive Linux documentation for any distro
 
 ### Official Documentation
 
-- [GNU Coreutils Manual](https://www.gnu.org/software/coreutils/manual/) — authoritative reference for standard Unix utilities
-- [Red Hat Enterprise Linux Documentation](https://docs.redhat.com/) — RHEL system administration guides
-- [tldr-pages](https://tldr.sh/) — the project behind `tldr`, with every page browsable online
-- [Ubuntu Server Documentation](https://ubuntu.com/server/docs) — Ubuntu-specific server guides
+- [GNU Coreutils Manual](https://www.gnu.org/software/coreutils/manual/): authoritative reference for standard Unix utilities
+- [Red Hat Enterprise Linux Documentation](https://docs.redhat.com/): RHEL system administration guides
+- [tldr-pages](https://tldr.sh/): the project behind `tldr`, with every page browsable online
+- [Ubuntu Server Documentation](https://ubuntu.com/server/docs): Ubuntu-specific server guides

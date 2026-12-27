@@ -30,6 +30,8 @@ In the figure: Comparing expected dot json and actual dot json as trees, key by 
 
 Here are the two files the rest of the page works with. They list their keys in a different order and format them differently, and they disagree in exactly two places:
 
+The page has the details for expected.json and actual.json.
+
 The script parses both files and walks them key by key:
 
 Note one. json dot load f parses the JSON file into Python data: dicts, lists, strings, numbers. Key order and formatting disappear; only the data remains.
@@ -42,7 +44,7 @@ Note four. Each difference is one list entry, even when it prints on three lines
 
 Usage errors exit with code 2, which keeps code 1 meaning exactly one thing: the configurations differ.
 
-The second one, a feature flag gone missing, is exactly the kind of thing diff buries in formatting noise. (True is how Python prints JSON's true.)
+The second one, a feature flag gone missing, is easy to miss in diff output full of formatting changes. (True is how Python prints JSON's true.)
 
 ## Comparing YAML Files.
 
@@ -60,6 +62,8 @@ Once loaded, YAML becomes Python dicts and lists, so the same find differences f
 
 Comparing a running service's config against what you expect, with no file on disk for the live side, is where this becomes a daily-use tool. It needs the requests library (pip install requests):
 
+The code is on the page.
+
 This is the workflow that catches config drift in a running system: not just after a deploy, but on a schedule or as part of a smoke test. (A config endpoint can expose secrets; if yours does, keep it on an internal address behind authentication, and leave the secret fields out of the comparison with the ignore list below.)
 
 ## Ignoring Fields You Don't Care About.
@@ -68,9 +72,11 @@ Some fields change legitimately and shouldn't be compared: timestamps, instance 
 
 Set subtraction removes the ignored keys from comparison. To add another field to ignore, edit the set.
 
-Once you're comparing data instead of text, finding drift stops being a needle-in-a-haystack problem and becomes a script you run on a schedule.
+Because it compares data instead of text, you can run it on a schedule and trust what it reports.
 
 ## Quick Recap.
+
+Here are seven concepts and, for each one, what it does.
 
 json dot load f: Parse JSON file into Python dict or list.
 

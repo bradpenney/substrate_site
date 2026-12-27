@@ -8,7 +8,7 @@ level: Essentials
 
 A Service doesn't hold a list of Pod names, and it doesn't know any Pod's IP address. It holds a *query*, "every Pod with `app: backend`", and sends traffic to whatever matches right now. That's how a Service keeps working while its Pods are replaced.
 
-The mechanism is **labels and selectors**, and most of Kubernetes uses it. Services find their Pods this way, ReplicaSets decide which Pods they own this way, NetworkPolicies pick their targets this way, and `kubectl get -l` filters its output this way. Seen as a query layer, a lot of Kubernetes behavior stops being surprising.
+The mechanism is **labels and selectors**, and most of Kubernetes uses it. Services find their Pods this way, ReplicaSets decide which Pods they own this way, NetworkPolicies pick their targets this way, and `kubectl get -l` filters its output this way. A lot of Kubernetes behavior is easier to predict once you think of selectors as queries.
 
 :::info[What You'll Learn]
 By the end of this article, you'll understand:

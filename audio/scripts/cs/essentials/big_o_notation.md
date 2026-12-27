@@ -6,11 +6,9 @@ Substrate. Computer Science, Foundations. Big-O Notation: Why Your Code Is Slow.
 
 [pause 1]
 
-In code review, this is O of n squared is one of the most common objections a pull request (PR) gets. The fix that follows is usually a set or a dictionary, and the new version is faster, but the why, and the ability to predict where the next slowdown will come from, often stays fuzzy.
+In code review, this is O of n squared is one of the most common objections a pull request (PR) gets. The fix is usually a set or a dictionary, and the new version is faster. Big-O notation explains why, and helps you spot the next slow piece of code before it reaches production.
 
-This is the theory you were missing.
-
-Big-O notation is the language engineers use to discuss performance, predict scaling issues, and make informed decisions about trade-offs. Once it clicks, it shows up everywhere: in code reviews, in architecture discussions, and in every dot sort call. This page builds it from the ground up: what it measures, the simplification rules, the six complexity classes you'll meet in real code, and where it matters in production.
+It describes how the work a piece of code does grows as its input grows. This article covers what it measures, the simplification rules, the six complexity classes you'll meet in real code, and where it matters in production.
 
 Learning Objectives.
 
@@ -56,7 +54,7 @@ In the figure: A chart of operations against input size from 1 to 100. The const
 
 Approximate operation counts make the gap between classes concrete:
 
-The page has a table here, comparing big-O, n equals 10, n equals 100, n equals 1,000, and n equals 1,000,000.
+The page has a table here, showing how the number of steps grows with the size of the input.
 
 That O of n squared algorithm that runs in 1 second with 1,000 items? With 1 million items, it takes 11.5 days. The code didn't change. The data did.
 
@@ -64,7 +62,9 @@ That O of n squared algorithm that runs in 1 second with 1,000 items? With 1 mil
 
 The six classes below cover almost everything you'll meet in real code. Each tab gives the intuition, the tell in the code, and the same examples in six languages.
 
-O of 1, Constant Time.
+There are six to cover here.
+
+First: O of 1: Constant Time.
 
 An O of 1 operation takes the same amount of time regardless of input size. Ten items or ten million: same cost.
 
@@ -74,7 +74,7 @@ Array indexing works the same way. items 42 is arithmetic, not a search. The run
 
 This is why hash tables (Python dict, JavaScript Map, Go map) are such a foundational tool. They give you O of 1 lookups on average at any size; the worst case, when many keys collide in one bucket, degrades toward O of n, which is why language runtimes randomize their hash functions.
 
-The page has versions of this for Python, JavaScript, Go, Rust, Java, and C plus plus. This is the one for Python.
+The page has this in Python, JavaScript, Go, Rust, Java, and C plus plus. Here is the Python version.
 
 Note one. Array index access is O of 1: the address is calculated directly.
 
@@ -84,7 +84,7 @@ Note three. Same cost whether config has 5 keys or 500.
 
 Where you see O of 1: Hash table lookups (dicts, maps, sets), array indexing by position, stack push or pop, queue enqueue or dequeue, checking len on most collections. If you're not iterating, you're likely O of 1.
 
-O of n, Linear Time.
+Next: O of n: Linear Time.
 
 An O of n operation touches each element once. Double the input, double the time.
 
@@ -94,7 +94,7 @@ The tell in your code is a single loop that runs from start to end of your input
 
 Every time you call dot map, dot filter, dot for Each, reduce, or write a for loop over a list, you're doing O of n work. That's completely normal and expected.
 
-The page has versions of this for Python, JavaScript, Go, Rust, Java, and C plus plus. This is the one for Python.
+The page has this in Python, JavaScript, Go, Rust, Java, and C plus plus. Here is the Python version.
 
 Note one. One pass through all items; there's no way around it for unsorted data (and an empty list raises Index Error on items 0).
 
@@ -104,17 +104,17 @@ Note three. Every element contributes to the sum, so none can be skipped.
 
 Where you see O of n: Linear search, iterating through arrays or lists, map, filter, reduce, counting occurrences, finding min or max in unsorted data. Essentially anything with a single for loop over your input.
 
-O of n², Quadratic Time.
+Next: O of n²: Quadratic Time.
 
 O of n squared typically means a loop inside a loop, and both loops iterate over your input. The intuition to burn into your memory: for every item in your collection, you look at every other item. With 1,000 items, that's roughly 1,000,000 operations. With 10,000 items, it's 100,000,000.
 
-This is almost always what code reviewers are flagging. O of n squared functions are deceptively fine in development: test data has 50 items and runs in milliseconds. Promote that code to production against 500,000 records and you're looking at a timeout, a page full of alerts, and a very unpleasant post-mortem.
+This is almost always what code reviewers are flagging. O of n squared functions look fine in development: test data has 50 items and runs in milliseconds. Promote that code to production against 500,000 records and you're looking at a timeout, a page full of alerts, and a very unpleasant post-mortem.
 
 The tell: a for loop inside a for loop, where both loops depend on the same input size. The critical question to ask yourself: does the work inside the inner loop grow with the size of my data? If yes, you're at O of n squared or worse.
 
 The fix is almost always the same move: trade memory for time. Replace the inner loop with an O of 1 hash table lookup. You spend O of n extra memory to build the lookup structure, and you eliminate the quadratic behavior entirely.
 
-The page has versions of this for Python, JavaScript, Go, Rust, Java, and C plus plus. This is the one for Python.
+The page has this in Python, JavaScript, Go, Rust, Java, and C plus plus. Here is the Python version.
 
 Note one. Outer loop: n iterations.
 
@@ -128,7 +128,7 @@ One subtlety: the two versions report repeats differently. Three copies of a val
 
 The pattern to recognize: Nested loops both iterating over your input is your signal. Ask can I use a hash table to eliminate the inner loop? The answer is usually yes, and the fix is almost always the same: build a set or map in one pass, then use O of 1 lookups instead of re-scanning.
 
-O of log n, Logarithmic Time.
+Next: O of log n: Logarithmic Time.
 
 Logarithmic time is remarkable, and the intuition is simpler than the notation suggests.
 
@@ -142,7 +142,7 @@ This is how binary search works, and it's why database indexes are fast. A B-tre
 
 The catch: you need sorted data or a tree structure. You can't discard half the remaining elements if you don't know which half contains your target. Binary search only works on sorted arrays. B-tree indexes work because the database maintains the tree structure itself, sorted, on your behalf.
 
-The page has versions of this for Python, JavaScript, Go, Rust, Java, and C plus plus. This is the one for Python.
+The page has this in Python, JavaScript, Go, Rust, Java, and C plus plus. Here is the Python version.
 
 Note one. Check the middle element: is this the target?
 
@@ -152,7 +152,7 @@ Note three. Target is smaller: discard the entire right half.
 
 Where you see O of log n: Binary search, balanced tree operations (insert, lookup, delete), database B-tree index lookups. Any algorithm that repeatedly halves its remaining work.
 
-O of n log n, Linearithmic Time.
+Next: O of n log n: Linearithmic Time.
 
 O of n log n sits between linear and quadratic: slightly worse than linear, and dramatically better than O of n squared. In practice, this is the complexity class of efficient sorting algorithms, and it comes up every time you call dot sort.
 
@@ -162,7 +162,7 @@ O of n log n is also the theoretical lower bound for comparison-based sorting: a
 
 The practical implication: if your algorithm sorts data as a step and then does one linear pass, your total complexity is O of n log n plus O of n. Since O of n log n dominates, you're O of n log n overall. The sort controls your ceiling.
 
-The page has versions of this for Python, JavaScript, Go, Rust, Java, and C plus plus. This is the one for Python.
+The page has this in Python, JavaScript, Go, Rust, Java, and C plus plus. Here is the Python version.
 
 Note one. Base case: a list of 0 or 1 items is already sorted.
 
@@ -172,7 +172,7 @@ Note three. Merge two sorted halves: O of n work at each level, log n levels, O 
 
 Where you see O of n log n: Every call to dot sort, merge sort, quicksort (average case), heapsort. Any algorithm where you sort first and query later.
 
-O of 2 n, Exponential Time.
+Last: O of 2 n: Exponential Time.
 
 O of 2 to the n is the complexity class you want to avoid entirely. The table showed the numbers: at n equals 100, that's about 1.27 times 10 to the 30 operations. At a billion operations per second, that's roughly 40 trillion years, about 3,000 times the age of the universe, and faster hardware barely dents it.
 
@@ -180,7 +180,7 @@ The intuition: every new input doubles the work. A recursive function that calls
 
 The fix is almost always memoization: cache results you've already computed. What was O of 2 to the n becomes O of n: one computation per unique subproblem. This is the foundational insight of dynamic programming.
 
-The page has versions of this for Python, JavaScript, Go, Rust, Java, and C plus plus. This is the one for Python.
+The page has this in Python, JavaScript, Go, Rust, Java, and C plus plus. Here is the Python version.
 
 Note one. Both recursive calls re-solve overlapping subproblems. fibonacci slow 40 makes over 300 million calls.
 
@@ -192,13 +192,15 @@ Where you see O of 2 to the n: Naive recursive solutions without memoization, br
 
 Two situations account for most Big-O problems in production: queries without the right index, and loops hidden inside other loops.
 
-Database Queries.
+There are two to cover here.
+
+First: Database Queries.
 
 When the users table has 100 rows, both queries are fast. At 10 million rows, the unindexed version reads every row, potentially thousands of disk I O operations. The indexed version traverses a B-tree in about 24 comparisons and returns.
 
 That's the entire reason indexes exist: the database maintains a sorted, tree-structured copy of that column, so it can search by halving instead of scanning. You need an index on that column means this query is O of n, and it should be O of log n.
 
-Works in Dev, Dies in Production.
+Second: Works in Dev, Dies in Production.
 
 A common shape: an API endpoint loads users and checks each one's roles against a list of allowed roles.
 
@@ -208,10 +210,12 @@ With 50,000 users, 20 roles each, against 500 allowed roles: 50,000 times 20 tim
 
 The fix is one line: convert allowed roles to a set for O of 1 lookups.
 
+The page has this in Python, JavaScript, Go, Rust, Java, and C plus plus.
+
 Total complexity drops from O of n times r times a to O of n times r. With 50,000 users: 50,000 times 20 equals 1,000,000 operations. Completely manageable.
 
 Time and space complexity are linked: eliminating O of n squared loops usually means spending O of n extra memory on a hash table or set. Most of the time this is the right trade. In memory-constrained environments (embedded systems, serverless with tight limits), you may need the slower algorithm instead. Big-O gives you the vocabulary to make that call deliberately, rather than discover it during an incident.
 
 ## Key Takeaways.
 
-The page has a table here, comparing concept and what to Remember.
+The page has a table here of ten concepts. For each one, it gives what to remember.

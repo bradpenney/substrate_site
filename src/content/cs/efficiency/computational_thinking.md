@@ -6,13 +6,9 @@ date: "2025-12-22 22:21"
 level: Efficiency
 ---
 
-Breaking a large feature into tickets. Recognizing that a new problem is "basically the same as the caching issue solved last quarter." Writing a function that hides SMTP configuration from the rest of a codebase. Sketching a step-by-step plan before writing a single line of code. Engineering work is full of all four, usually without a name for any of them.
+You break a large feature into tickets. You notice that a new problem is the caching issue from last quarter again. You write a function that hides the mail server's configuration from the rest of the code, and you sketch the steps of a job before you start on it.
 
-That's computational thinking, practiced daily, minus the formal vocabulary for it.
-
-**This is the CS theory behind systematic problem-solving.**
-
-Computational thinking is a framework of four mental skills that underpin how computer scientists approach problems. Naming them sharpens the instincts and gives a vocabulary for why some solutions are better than others. This page defines each pillar with examples, applies all four to one feature, and then covers where each one goes wrong.
+Computer scientists call those four skills decomposition, pattern recognition, algorithm design, and abstraction, and the set of them **computational thinking**. Having names for them makes it easier to explain why one solution is better than another. This article defines each one with examples, applies all four to one feature, and then covers where each one goes wrong.
 
 :::info[Learning Objectives]
 
@@ -404,7 +400,7 @@ Each level abstracts the one below. You can write Python without understanding t
 
 :::tip[Abstraction in Data Structures]{collapsed}
 
-A prime example of abstraction in computing is the **Abstract Data Type (ADT)**—a way of defining data structures by *what they do* rather than *how they're implemented*.
+A prime example of abstraction in computing is the **abstract data type (ADT)**, a way of defining data structures by *what they do* rather than *how they're implemented*.
 
 When you use a Stack, you call `PUSH` and `POP` without caring whether it's built with arrays or linked lists. That's abstraction hiding complexity behind a clean interface.
 :::
@@ -446,7 +442,7 @@ Tedious? Yes. Unambiguous? Also yes. That's algorithm design.
 
 This is a classic CS education exercise. Try writing instructions for making a sandwich,
 then have someone follow them *literally*. You'll quickly discover your assumptions.
-"Spread the peanut butter" — with what? On which side? How much? Computers need this level of detail.
+"Spread the peanut butter" with what? On which side? How much? Computers need this level of detail.
 :::
 
 :::::
@@ -569,7 +565,7 @@ An exact algorithm guarantees a correct or optimal result. A heuristic trades th
 
 :::question[Why do senior engineers reach for pattern recognition before decomposing a problem from scratch?]{collapsed}
 
-Recognizing "this is a shortest-path problem" or "this is a producer-consumer problem" immediately provides a proven solution structure, known complexity bounds, and years of prior work on edge cases — for free. Building from scratch is slower, more error-prone, and produces solutions teammates can't reason about using shared vocabulary. Much of what experience adds is that library of patterns that makes decomposition faster and better-bounded.
+Recognizing "this is a shortest-path problem" or "this is a producer-consumer problem" immediately provides a proven solution structure, known complexity bounds, and years of prior work on edge cases. Building from scratch is slower, more error-prone, and produces solutions teammates can't reason about using shared vocabulary. Much of what experience adds is that library of patterns that makes decomposition faster and better-bounded.
 :::
 
 ## Practice Problems
@@ -584,12 +580,12 @@ How would you break down just the "streak tracking" feature?
 
 **Core components of a habit tracker:**
 
-- User Profile — authentication, settings, preferences
-- Habit List — create, edit, delete habits; set frequency
-- Tracking — record daily completions; mark today's habits done
-- Streaks — calculate current and longest streak per habit
-- Notifications — reminders at configured times
-- Data Storage — local database or remote sync
+- User Profile: authentication, settings, preferences
+- Habit List: create, edit, delete habits; set frequency
+- Tracking: record daily completions; mark today's habits done
+- Streaks: calculate current and longest streak per habit
+- Notifications: reminders at configured times
+- Data Storage: local database or remote sync
 
 **Breaking down "streak tracking" specifically:**
 
@@ -605,7 +601,7 @@ How would you break down just the "streak tracking" feature?
 - Habits with weekly frequency: adjacency rule is different from daily
 - Catching up: does completing yesterday restore a broken streak?
 
-Every one of those edge cases is a sub-problem. Decomposition reveals the decisions you need to make — before you write a single line of code.
+Every one of those edge cases is a sub-problem. Decomposition reveals the decisions you need to make before you write any code.
 :::
 
 ::::
@@ -709,17 +705,17 @@ The palindrome algorithm illustrates why precision matters: "check if it reads t
 
 ## What's Next
 
-- **[Finite State Machines](/cs/efficiency/finite_state_machines/)** — abstraction made formal: a whole system described as states and transitions, and the model behind regex engines, lexers, and network protocols.
+- **[Finite State Machines](/cs/efficiency/finite_state_machines/)**: abstraction made formal: a whole system described as states and transitions, and the model behind regex engines, lexers, and network protocols.
 
 ## Further Reading
 
-**On This Site**
+**Related Articles**
 
-- **[Big-O Notation](/cs/essentials/big_o_notation/)** — algorithm design applied to performance analysis
-- **[Trees](/cs/essentials/trees_basics/)** — hierarchical structures and abstraction in action
+- **[Big-O Notation](/cs/essentials/big_o_notation/)**: algorithm design applied to performance analysis
+- **[Trees](/cs/essentials/trees_basics/)**: hierarchical structures and abstraction in action
 
 **External**
 
-- **Jeannette Wing, ["Computational Thinking"](https://doi.org/10.1145/1118178.1118215)** — the paper that formalized the framework (2006, Communications of the ACM)
+- **Jeannette Wing, ["Computational Thinking"](https://doi.org/10.1145/1118178.1118215)**: the paper that formalized the framework (2006, Communications of the ACM)
 
 Computational thinking means thinking *clearly* enough that the reasoning could be explained to a computer. The four pillars work as lenses applied together, often without noticing, more than as a checklist. The more deliberately you practice them, the more naturally they surface when a problem resists an obvious solution.

@@ -38,7 +38,7 @@ Note five. The blast-radius decision; read on before choosing. Current releases 
 
 A warning: The filter limits the controller, not the credential.
 
-dash dash domain filter stops a correctly working external-dns from touching other zones. It does nothing about the API token in its Secret: anyone who can read that Secret, or run code in the external-dns Pod, can do whatever the token allows. Scope the credential at the DNS provider too: on Cloudflare, an API token limited to DNS edit on the one zone; on Route 53, an IAM policy limited to the one hosted zone; on BIND, a TSIG key that an update-policy limits to the names external-dns manages. The filter and the credential scope should describe the same boundary.
+dash dash domain filter stops a correctly working external-dns from touching other zones. It does nothing about the API token in its Secret: anyone who can read that Secret, or run code in the external-dns Pod, can do whatever the token allows. Scope the credential at the DNS provider too: on Cloudflare, an API token limited to DNS edit on the one zone; on Route 53, an IAM policy limited to the one hosted zone; on BIND, a Transaction Signature (TSIG) key that an update-policy limits to the names external-dns manages. The filter and the credential scope should describe the same boundary.
 
 ## Ownership: Why It Won't Eat Your Zone.
 
@@ -50,13 +50,15 @@ That's why dash dash txt owner id must be unique per cluster. Give staging and p
 
 Ownership settles what external-dns may touch. The policy setting settles what it does when the source of truth changes underneath it, and specifically when an HTTPRoute disappears.
 
-Route created: upsert-only, Record created; sync, Record created.
+Here is how upsert-only and sync compare, point by point.
 
-Route's hostname changed: upsert-only, New record created; old one stays; sync, Old record replaced.
+Route created: for upsert-only, Record created; for sync, Record created.
 
-Route deleted: upsert-only, Record stays until someone removes it; sync, Record deleted.
+Route's hostname changed: for upsert-only, New record created; old one stays; for sync, Old record replaced.
 
-Failure mode: upsert-only, The zone fills with stale records pointing at the Gateway; sync, Deleting a route (or Flux pruning it) also removes its DNS record.
+Route deleted: for upsert-only, Record stays until someone removes it; for sync, Record deleted.
+
+Failure mode: for upsert-only, The zone fills with stale records pointing at the Gateway; for sync, Deleting a route (or Flux pruning it) also removes its DNS record.
 
 (A third policy, create-only, never updates or deletes anything.)
 
@@ -70,7 +72,7 @@ Path one, a managed DNS provider. Route 53, Cloudflare, Google Cloud DNS: you ow
 
 Path two, authoritative DNS you run yourself. On-prem estates, regulated environments that can't put zone data in a third party's systems, and small self-hosted clusters end up here, often on BIND9, the software behind much of the internet's DNS. There are two ways to automate against it:
 
-external-dns with the rfc2136 provider. BIND9 accepts the standard dynamic-update protocol (RFC 2136), so external-dns can push records to a BIND server you already run, authenticated with a TSIG (Transaction Signature) key. Two details matter: BIND must also allow that key a zone transfer (AXFR), or external-dns can't read the zone and behaves as if the policy were create-only; and the BIND deployment itself stays something you manage by other means.
+external-dns with the rfc2136 provider. BIND9 accepts the standard dynamic-update protocol (RFC 2136), so external-dns can push records to a BIND server you already run, authenticated with a TSIG key. Two details matter: BIND must also allow that key a zone transfer (AXFR), or external-dns can't read the zone and behaves as if the policy were create-only; and the BIND deployment itself stays something you manage by other means.
 
 An operator that manages the DNS servers too, the fully declarative shape: the servers, zones and records all become Kubernetes resources. Bindy is one example: an operator that deploys and configures BIND9 clusters through custom resources (Bind9 Cluster, zones, and records applied over RNDC, BIND's remote control channel), extending the desired-state pattern down into the DNS layer.
 
@@ -92,19 +94,23 @@ No tickets and no consoles: every piece declarative, reviewed in Git and reconci
 
 ## Common Pitfalls.
 
-No records appear.
+There are three to cover here.
+
+First: No records appear.
 
 Check in order: is dash dash source gateway-httproute actually set? Does the hostname fall inside dash dash domain filter (a route for pay dot example dot io is silently ignored when the filter says example dot com)? Does the Gateway have an address in status dot addresses? No address means no target and no record; that's the L4 layer's problem, not external-dns's. The controller's logs narrate every decision, including what it skipped and why.
 
-It won't manage a record that already exists.
+Next: It won't manage a record that already exists.
 
 pay dot example dot com was created by hand months ago, and external-dns logs that it's skipping it. That's correct: the record carries no ownership stamp, so it isn't external-dns's to modify. To hand it over, delete the manual record and let the controller recreate it (mind the TTL window during the swap); don't hand-forge the registry record.
 
-Records vanished after a cluster migration.
+Last: Records vanished after a cluster migration.
 
 The old and new clusters both ran external-dns with dash dash policy sync and the same dash dash txt owner id against the shared zone. When the old cluster's routes were deleted during teardown, its controller deleted its records, which the new cluster believed were its own. Unique owner IDs per cluster, always. During a migration, run the incoming cluster as upsert-only until the outgoing one is fully off, and to hand existing records to the new owner ID, use dash dash migrate from txt owner rather than editing the TXT records by hand.
 
 ## Quick Recap.
+
+Here are eight concepts and, for each one, what to know.
 
 external-dns: A reconcile loop for a DNS zone: HTTPRoute hostnames plus the Gateway's address, then records.
 

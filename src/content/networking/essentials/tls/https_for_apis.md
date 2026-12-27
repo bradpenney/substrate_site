@@ -6,22 +6,22 @@ date: "2026-06-21 12:00"
 level: Essentials
 ---
 
-Putting `https://` in front of an application programming interface (API) is usually where the security conversation ends. Mostly that's fair, but "secured" hides a question that matters the moment you design the system: **where, physically, does the encryption stop?** It rarely stops where people assume, and that gap is the difference between an API that's actually private and one that quietly ships sensitive data in the clear inside your own network.
+Putting `https://` in front of an application programming interface (API) is often where the security discussion ends. If you're designing the system, there's one more question: **where does the encryption stop?** It often stops before the request reaches your application, and then sensitive data crosses your own network unencrypted.
 
-This article answers it in three steps: what HTTPS protects, where it terminates, and the mutual TLS (mTLS) handshake that has become the standard for every hop behind the edge. It builds on [how an endpoint gets exposed](/networking/essentials/http/from_url_to_endpoint/) and the base handshake in [TLS Basics](/networking/essentials/tls/tls_basics/), and adds the lock to the door.
+This article covers what HTTPS protects, where it terminates, and the mutual Transport Layer Security (mTLS) handshake that has become the standard for every hop behind the edge. It builds on [how an endpoint gets exposed](/networking/essentials/http/from_url_to_endpoint/) and the base handshake in [TLS Basics](/networking/essentials/tls/tls_basics/).
 
 ## What HTTPS Actually Protects (and What It Doesn't)
 
-HTTPS (HTTP Secure) is HTTP (Hypertext Transfer Protocol) carried inside a connection encrypted with TLS (Transport Layer Security). It gives you three guarantees **while data is in transit**:
+HTTPS is the Hypertext Transfer Protocol (HTTP) carried inside a connection encrypted with Transport Layer Security (TLS). It gives you three guarantees **while data is in transit**:
 
-- **Confidentiality** — eavesdroppers on the network can't read the request or response.
-- **Integrity** — the data can't be tampered with en route without detection.
-- **Authenticity** — the certificate proves you're talking to the real server, not an impostor (the chain of trust).
+- **Confidentiality:** eavesdroppers on the network can't read the request or response.
+- **Integrity:** the data can't be tampered with en route without detection.
+- **Authenticity:** the certificate proves you're talking to the real server, not an impostor (the chain of trust).
 
 What HTTPS does **not** do is just as important to internalize:
 
 - It does **not** authenticate the *caller*. HTTPS proves the server's identity to the client, not the other way around. Knowing *who is calling* is [authentication](/cs/efficiency/web/authentication_vs_authorization/), a separate layer that rides *inside* the encrypted channel.
-- It does **not** protect data **at rest** or **after** the connection terminates. The instant TLS is decrypted, the data is plaintext again, and that instant is the whole story of this article.
+- It does **not** protect data **at rest** or **after** the connection terminates. The instant TLS is decrypted, the data is plaintext again.
 
 :::warning[HTTPS secures the pipe, not the payload's whole life]
 
@@ -52,7 +52,7 @@ The catch: **after termination, that forwarded request is plaintext unless you s
 Edge termination handles the *client* leg. It says nothing about the hop **after** it (proxy to backend, service to service), and that hop is where production practice has moved decisively. **Zero-trust is the baseline now: no network is assumed safe, internal or not, so every hop is encrypted *and* every caller is authenticated. That is mutual TLS.** The older patterns still turn up in the wild, but they're debt, not designs.
 
 ::::tabs
-:::tab[Mutual TLS (mTLS) — the standard]
+:::tab[Mutual TLS (mTLS): the standard]
 
 This is the pattern to design for. Both ends present certificates: the client verifies the server *and* the server verifies the client. Every hop is encrypted, and every caller is cryptographically identified.
 
@@ -61,14 +61,14 @@ This is the pattern to design for. Both ends present certificates: the client ve
 - **Identity is not permission.** mTLS proves *who* is calling; it doesn't decide whether that caller may call *this* service. Pair it with an allow-list of the identities each service accepts (a mesh authorization policy, or a check in the receiving proxy), so a compromised but legitimately identified workload still can't reach everything.
 - **The cost is operational, not architectural:** issuance and rotation, and a mesh absorbs most of it. "mTLS is too heavy" was a fair objection a decade ago; the tooling closed that gap.
 :::
-:::tab[One-way re-encryption — legacy]
+:::tab[One-way re-encryption: legacy]
 
 You will meet this in older estates. The proxy terminates the client's TLS, then opens a **new**, server-authenticated TLS connection to the backend. Both legs are encrypted, but the backend still can't verify *who* is calling.
 
 - **Where you'll meet it:** estates that encrypted the wire before caller identity became table stakes. It protects the data but not the identity, so it stops half-way.
 - **Treat it as a migration source, not a destination.** You're already running TLS on the internal hop; adding client certificates to reach mTLS is a short step. Take it.
 :::
-:::tab[Edge termination to plaintext — insecure]
+:::tab[Edge termination to plaintext: insecure]
 
 This is the anti-pattern behind most internal data leaks. TLS is decrypted at the proxy and traffic to the backend is **plain HTTP**. Tokens, payloads, everything travels readable on the internal network.
 
@@ -114,12 +114,12 @@ Hand-managing a cert per service (issuing, distributing, rotating before expiry)
 - A **proxy beside each service** performs the mTLS handshake on its behalf: Envoy in Istio, `linkerd2-proxy` in Linkerd. Your application speaks plain HTTP to its *own* proxy over the loopback interface and never sees a certificate. (Istio's ambient mode moves that proxy into a per-node component instead of a sidecar per Pod; the principle is the same.)
 - A **control plane** (Istio's `istiod`, Linkerd's identity service, or SPIRE for plain SPIFFE) is the internal CA: it mints per-workload certs, pushes them to the proxies, and rotates them automatically, every 24 hours by default in both Istio and Linkerd.
 
-The result is mTLS on every hop with no certificates in your application code and no manual rotation. That automation is precisely why mTLS moved from "advanced" to "default."
+The result is mTLS on every hop with no certificates in your application code and no manual rotation. That automation is why mTLS is now a reasonable default.
 
 A full mesh isn't the only way to get there. For a single service, or anywhere you don't want to run a mesh, a **sidecar auth proxy** can terminate mTLS in front of your app and hand it plain HTTP, the same separation a mesh provides at smaller scale. [forevd](https://github.com/firestoned/forevd) is one such proxy: it terminates mTLS (and can add OpenID Connect (OIDC) login and group/user authorization on top), so the application never touches a certificate.
 
 :::info[Disclosure]
-I contribute to forevd and I recommend it — I have no financial stake in it, so the recommendation isn't a paid placement, just a genuine one.
+I contribute to forevd and I recommend it. I have no financial stake in it.
 :::
 
 ```bash title="Complete an mTLS handshake by hand"
@@ -163,7 +163,7 @@ The termination point decides where both the risk and the fix live:
 
 - **"We use HTTPS" is an incomplete answer to "is the API secure in transit?"** The real answer depends on where TLS terminates and what happens on the hops *after* it. If a token travels plaintext from the load balancer to the app across a shared network, an attacker on that network has it.
 - **Certificates usually live at the termination point.** When TLS breaks ("certificate expired," "hostname mismatch"), the fix is almost always at the proxy or load balancer that terminates it, not in your application. Knowing this saves debugging the wrong layer.
-- **Behind the edge, mTLS is the baseline — not an upgrade.** Zero-trust assumes the internal network is hostile, so the production standard is mutual TLS on every hop: encrypted *and* caller-authenticated. A plaintext internal hop is debt that surfaces as an audit finding; one-way re-encryption is only a stop on the way to mTLS.
+- **Behind the edge, mTLS is the baseline.** Zero-trust assumes the internal network is hostile, so the production standard is mutual TLS on every hop: encrypted *and* caller-authenticated. A plaintext internal hop is debt that surfaces as an audit finding; one-way re-encryption is only a stop on the way to mTLS.
 
 ## Common Scenarios
 
@@ -223,7 +223,7 @@ HTTPS authenticates the **server to the client** (via the certificate) and encry
 
 | Concept | What It Means |
 | :--- | :--- |
-| **HTTPS = HTTP over TLS** | Confidentiality, integrity, server authenticity — *in transit only* |
+| **HTTPS = HTTP over TLS** | Confidentiality, integrity, server authenticity: *in transit only* |
 | **Not caller auth** | HTTPS proves the *server*; identifying the *client* is a separate layer |
 | **TLS termination** | The point where the client's encryption is decrypted: usually the edge, not your app |
 | **mTLS is the standard** | The baseline behind the edge: every hop encrypted *and* every caller authenticated (zero-trust; a mesh automates it); authorization still decides who may call what |
@@ -241,17 +241,17 @@ HTTPS authenticates the **server to the client** (via the certificate) and encry
 
 ### Related Networking Articles
 
-- **[TLS Basics: Certificates, Handshakes, and the Chain of Trust](/networking/essentials/tls/tls_basics/)** — the handshake and the chain of trust this builds on.
-- **[Automating TLS Certificates: ACME and Let's Encrypt](/networking/efficiency/tls/certificate_management/)** — automating renewal so termination points never expire.
-- **[From URL to Endpoint](/networking/essentials/http/from_url_to_endpoint/)** — how the connection reaches the server in the first place.
-- **[Reverse Proxies and API Gateways](/networking/efficiency/api_gateways/reverse_proxies_and_gateways/)** — the component that usually terminates TLS.
+- **[TLS Basics: Certificates, Handshakes, and the Chain of Trust](/networking/essentials/tls/tls_basics/)**: the handshake and the chain of trust this builds on.
+- **[Automating TLS Certificates: ACME and Let's Encrypt](/networking/efficiency/tls/certificate_management/)**: automating renewal so termination points never expire.
+- **[From URL to Endpoint](/networking/essentials/http/from_url_to_endpoint/)**: how the connection reaches the server in the first place.
+- **[Reverse Proxies and API Gateways](/networking/efficiency/api_gateways/reverse_proxies_and_gateways/)**: the component that usually terminates TLS.
 
 ### Computer Science Fundamentals
 
-- **[Authentication vs Authorization (Computer Science)](/cs/efficiency/web/authentication_vs_authorization/)** — the caller-identity layer HTTPS doesn't provide.
+- **[Authentication vs Authorization (Computer Science)](/cs/efficiency/web/authentication_vs_authorization/)**: the caller-identity layer HTTPS doesn't provide.
 
 ### External Resources
 
-- [Cloudflare: What is HTTPS?](https://www.cloudflare.com/learning/ssl/what-is-https/) — a clear conceptual overview.
-- [Wikipedia: TLS termination proxy](https://en.wikipedia.org/wiki/TLS_termination_proxy) — the arrangements for terminating TLS, compared.
-- [MDN: HTTP Strict-Transport-Security](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Strict-Transport-Security) — forcing HTTPS for every request.
+- [Cloudflare: What is HTTPS?](https://www.cloudflare.com/learning/ssl/what-is-https/): a clear conceptual overview.
+- [Wikipedia: TLS termination proxy](https://en.wikipedia.org/wiki/TLS_termination_proxy): the arrangements for terminating TLS, compared.
+- [MDN: HTTP Strict-Transport-Security](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Strict-Transport-Security): forcing HTTPS for every request.

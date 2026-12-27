@@ -6,9 +6,9 @@ Substrate. Dev Tools, Reading Data. Seeing API Traffic: curl -v and the Network 
 
 [pause 1]
 
-Curling an API, reading the JSON, checking the status code, moving on: that's the routine. But when something's wrong (a 401 that's hard to explain, a request that works in curl but not the browser, a redirect that wasn't expected), the body of the response tells you almost nothing. The answer is in the parts you usually don't look at: the headers, the handshake, the redirects, the preflight.
+When an API call works, you read the JSON and the status code and move on. When something's wrong (a 401 that's hard to explain, a request that works in curl but not the browser, a redirect that wasn't expected), the body often tells you very little. The answer is usually in the headers, the handshake, the redirects, or the preflight.
 
-This page assumes basic curl and is about learning to see: using curl and the browser's DevTools to make the hidden parts of a request visible. It covers the diagnostic flags, a verbose transcript line by line, flags for specific layers, the browser's Network tab, and the credential leaks these tools make easy.
+This article assumes basic curl. It shows how to use curl and the browser's DevTools to see those parts, and covers the diagnostic flags, a verbose transcript line by line, flags for specific layers, the browser's Network tab, and the credential leaks these tools make easy.
 
 If the concepts underneath (methods, headers, status families) are fuzzy, the Anatomy of an HTTP Request and Response in the Computer Science section is the companion read. Here we make those parts observable on real traffic.
 
@@ -58,13 +58,13 @@ Different problems hide in different layers, so match the flag to the question:
 
 Confirm what you're sending.
 
-Why it matters: a common cause of auth doesn't work is a header that never left, often because dollar TOKEN was empty.
+A common cause of auth doesn't work is a header that never left, often because dollar TOKEN was empty.
 
 Check the greater than lines: did your header actually go out, spelled correctly?
 
 Follow redirects.
 
-Why it matters: a silent 301/302 can drop headers, and turns a POST into a GET.
+A silent 301/302 can drop headers, and turns a POST into a GET.
 
 Curl dash V dash capital L example dot com slash api.
 
@@ -72,13 +72,13 @@ dash capital L follows redirects; dash V shows each hop, including an http, then
 
 Send a real POST.
 
-Why it matters: reproduce a write the way the app does it.
+Reproduce a write the way the app does it.
 
 dash dash json (curl 7.82 or more) sends the body as a POST with Content-Type application slash json and Accept application slash json. Plain dash D sends Content-Type application slash x-www-form-urlencoded, a common cause of a valid JSON body being rejected.
 
 Measure the timing.
 
-Why it matters: separate slow DNS or TLS from a slow app.
+Separate slow DNS or TLS from a slow app.
 
 Each value is cumulative seconds since the start: name resolution, TCP connect, TLS done, first response byte (TTFB), and total. The gap between tls and ttfb is the server's own processing time plus one network round trip.
 
@@ -110,19 +110,23 @@ It bridges the front-end or back-end divide. When a front-end dev reports a fail
 
 Three scenarios account for many of the requests worth inspecting:
 
-Mysterious 401.
+There are three to cover here.
+
+First: Mysterious 401.
 
 The body just says unauthorized. Run curl dash V and read two things: the greater than lines (did your Authorization header actually send, and is it spelled right?) and the less than WWW-Authenticate header (the server's reason: expired, malformed, wrong scheme). The cause is almost always in those header lines, not the body.
 
-Headers vanish after a redirect.
+Next: Headers vanish after a redirect.
 
 Auth works against the final URL but fails against the public one. curl dash V dash capital L reveals a 301/302 in between, and curl drops the Authorization header when the redirect changes the host, port or scheme (browsers do too when the origin changes). Fix the client to call the final URL directly.
 
-Browser-only failure.
+Last: Browser-only failure.
 
 curl returns 200, the app shows an error. Open DevTools to Network, find the red request, read the Console. A CORS message plus a preceding OPTIONS confirms a server-side CORS config issue, invisible to curl by design.
 
 ## Key Takeaways.
+
+Here are eight concepts and, for each one, what it means.
 
 curl dash V: Full transcript: DNS, TLS, sent headers (greater than), received headers (less than), body.
 

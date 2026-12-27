@@ -6,9 +6,9 @@ date: "2026-07-26 10:00"
 level: Efficiency
 ---
 
-`nice -n 19 my_batch_job` is a routine prefix before a backup or a compile, usually with no clear picture of what the number does. `top`'s state column shows `R` for a process that may not be on a CPU at all, because `R` means *runnable*, not *running*. And "noisy neighbor" incidents on shared hosts keep happening, where one process starves everything else of CPU time it should have been entitled to.
+People put `nice -n 19` in front of a backup or a compile without knowing what the number does. `top` shows `R` for a process that may not be on a CPU at all, because `R` means *runnable*. And on a shared host, one busy process can leave the others short of CPU time.
 
-**[Processes and Threads](/cs/efficiency/systems/processes_and_threads/)** established that the kernel context-switches between runnable threads to create the illusion of simultaneity. It left one question open: *which thread runs next?* That's the scheduler's entire job. This page covers the problem it solves, Linux's fairness model and its `vruntime` bookkeeping, what `nice` really changes, and how the same machinery produces container CPU throttling.
+**[Processes and Threads](/cs/efficiency/systems/processes_and_threads/)** established that the kernel context-switches between runnable threads so that they appear to run at the same time. The scheduler decides *which thread runs next*. This article covers how it chooses, Linux's fairness model and its `vruntime` bookkeeping, what `nice` really changes, and how the same machinery produces container CPU throttling.
 
 ## Where You Might Have Seen This
 
@@ -36,7 +36,7 @@ CFS tracks, for every runnable thread, a value called **virtual runtime (`vrunti
 <figcaption>Running raises a thread's vruntime, so the thread that has had the least CPU always goes next.</figcaption>
 </figure>
 
-Kernels from 6.6 onward replace CFS's pick rule with **EEVDF** (Earliest Eligible Virtual Deadline First), described in the [kernel's EEVDF documentation](https://docs.kernel.org/scheduler/sched-eevdf.html). It keeps the weights, `vruntime`, and red-black tree, but instead of "lowest `vruntime`" it picks, among threads that haven't received more than their fair share (the *eligible* ones), the one with the earliest *virtual deadline*, which gives latency-sensitive threads tighter guarantees. Current distributions run EEVDF; the proportional-fairness model above describes both.
+Kernels from 6.6 onward replace CFS's pick rule with **Earliest Eligible Virtual Deadline First (EEVDF)**, described in the [kernel's EEVDF documentation](https://docs.kernel.org/scheduler/sched-eevdf.html). It keeps the weights, `vruntime`, and red-black tree, but instead of "lowest `vruntime`" it picks, among threads that haven't received more than their fair share (the *eligible* ones), the one with the earliest *virtual deadline*, which gives latency-sensitive threads tighter guarantees. Current distributions run EEVDF; the proportional-fairness model above describes both.
 
 ## `nice`: Adjusting the Weight, Not a Suggestion
 
@@ -112,8 +112,8 @@ This problem (many contenders, one resource, a rule for who goes next) doesn't d
 
 ## What's Next
 
-- **[Linux Processes](/linux/essentials/processes/)** — this theory on a real machine: `ps`, `top`, process states, and signals.
-- **[x86, ARM, and RISC-V](/cs/efficiency/systems/x86_arm_risc/)** — the processor families these schedulers run on, and why the instruction set matters.
+- **[Linux Processes](/linux/essentials/processes/)**: this theory on a real machine: `ps`, `top`, process states, and signals.
+- **[x86, ARM, and RISC-V](/cs/efficiency/systems/x86_arm_risc/)**: the processor families these schedulers run on, and why the instruction set matters.
 
 ## Further Reading
 

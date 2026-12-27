@@ -42,7 +42,7 @@ Two more decisions in the layout carry the rule:
 
 Everything upstream is vendored. The Gateway API CRDs and cert-manager's manifests are copied into the repo at a pinned version, never fetched from the internet at build or deploy time. The artifact is then self-contained: it deploys the same way with or without internet access from the cluster, this year or next. Upgrading a dependency is a PR that changes vendored files, so it's visible, reviewable and revertible.
 
-No secrets in the artifact. The Cloudflare token external-dns needs and the ACME (Automatic Certificate Management Environment) account key that cert-manager uses never go in it. Secrets reach the cluster through their own channel (External Secrets Operator, syncing from a secret manager); the artifact refers to Secrets by name, so it stays safe to store, copy and audit.
+No secrets in the artifact. The Cloudflare token external-dns needs and the Automatic Certificate Management Environment (ACME) account key that cert-manager uses never go in it. Secrets reach the cluster through their own channel (External Secrets Operator, syncing from a secret manager); the artifact refers to Secrets by name, so it stays safe to store, copy and audit.
 
 ## Packaging: A Version Number for Your Platform.
 
@@ -98,20 +98,22 @@ The audit trail is complete. What changed is in git log; what's deployed where i
 
 Three surprises come up often enough to recognize on sight.
 
-Pushed v1.4.3, nothing changed.
+There are three to cover here.
+
+First: Pushed v1.4.3, nothing changed.
 
 Working as designed: the cluster is pinned to version 1 point 4 point 2, and publishing deploys nothing. Promotion is changing the pinned tag in the cluster's configuration and merging. Automatic tracking, for a development cluster, is what a semver range on the OCI Repository is for: an explicit choice, never the production default.
 
 If the pin was moved and the status shows a verification error, the artifact's signature didn't match the expected identity: check that the release workflow signed it, and that the subject pattern matches the workflow's path.
 
-Prune deleted something I needed.
+Next: Prune deleted something I needed.
 
 Then it had been in an earlier version of the artifact and was removed from this one, deliberately or not. (Flux prunes only objects it created itself, so something applied by hand is never pruned; it's just left unmanaged.) The recovery is adding the manifest back to the config repo and releasing, never re-applying by hand. For objects that hold data, such as a PersistentVolumeClaim, the annotation kustomize dot toolkit dot fluxcd dot io slash prune disabled keeps Flux from deleting them even when their manifest disappears.
 
-The Kustomization is failing health checks.
+Last: The Kustomization is failing health checks.
 
 flux get kustomizations shows READY as False after a version bump. With wait true, applied isn't enough; something (say, the new Traefik image) never became ready. The Day One diagnosis order applies: the source first (is the artifact fetchable and correctly signed?), then the Kustomization's events, then the workload it's waiting on. Pin the previous tag while investigating: one diff restores service.
 
 ## Quick Recap.
 
-The page has a table here, comparing concept and what to Know.
+The page has a table here of eleven concepts. For each one, it gives what to know.

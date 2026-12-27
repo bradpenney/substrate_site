@@ -71,8 +71,12 @@ SAY_AS = {
     "gitignore": "git ignore", "dockerignore": "docker ignore", "dotenv": "dot env", "ingressclass": "ingress class", "appuser": "app user",
     "idempotent": "eye-dem-potent", "idempotency": "eye-dem-potency", "idempotence": "eye-dem-potence", "memoization": "memo-ization", "memoized": "memo-ized",
     "k8s": "kubernetes", "k0s": "K zero S", "spiffe": "spiffy", "etc": "et-see", "ed25519": "E D two five five one nine", "x25519": "X two five five one nine",
+    "ipv4": "I P V four", "ipv6": "I P V six", "kubelet": "koob-lit", "redis": "red-iss", "sudo": "soo-doo",
     "sha256": "shah two five six", "goarch": "go arch", "sigint": "sig int", "sighup": "sig hup",
 }
+# Words no spelling fixes: the sounds the dictionary gives, and the right ones. "Linux" came out as
+# "lin-UHKS", its second half as strong as its first (Brad, 2026-12-27).
+SOUNDS = {"linux": ("lˈɪnʌks", "lˈɪnɪks"), "async": ("ɐsˈɪŋk", "ˈeɪsɪŋk")}
 SAY_RE = re.compile(r"\b(" + "|".join(map(re.escape, SAY_AS)) + r")\b", re.IGNORECASE)
 
 
@@ -86,7 +90,7 @@ def say_as(text: str) -> str:
 # Acronyms Kokoro reads as words, or whose A it reads as the article "a" ("eh" makes it say the letter).
 # Case-sensitive. A plural is spelled out with a z sound on its last letter, which it otherwise drops.
 SPELL = ("AWS AST CI CLI OCI CRI CA CAA UID GID OIDC AKS EKS ISA SAN IAM BRE ERE PCRE ECR IPC IDE OCSP SOA EEVDF EBNF AXFR ASN AD "
-         "SPF RHCSA ECMP CNI CSI").split()
+         "SPF RHCSA ECMP CNI CSI MITM").split()
 PLURAL = "VM ID PR CRD SRE CLI TTL CA NFA DFA FSM UID AST IDE PID CTE BSD ISA PDA".split()
 NAME = {"A": "eh", "H": "aitch", "W": "double-you"}
 LAST = {"A": "eh's", "D": "dees", "E": "ease", "I": "eyes", "L": "ells", "M": "ems", "R": "ars", "S": "esses", "T": "tees"}
@@ -121,7 +125,8 @@ def digest(text: str) -> str:
     """Hash of what is spoken (after SAY_AS) and how: voice, language, speed, and the title in the MP3's tags."""
     meta, items = parse(text)
     spoken = json.dumps([meta.get("title", ""), items], ensure_ascii=False)
-    return hashlib.sha256(f"{VOICE}|{LANG}|{SPEED}|{spoken}".encode()).hexdigest()[:16]
+    sounds = "".join(right for word, (_, right) in SOUNDS.items() if word in spoken.lower())
+    return hashlib.sha256(f"{VOICE}|{LANG}|{SPEED}|{spoken}{sounds}".encode()).hexdigest()[:16]
 
 
 def article_hash(key: str) -> str:
@@ -168,6 +173,14 @@ def narrator():
     return Kokoro.from_session(session, str(MODEL / "voices-v1.0.bin"))
 
 
+def sounds(text: str) -> str:
+    """The text as phonemes, with SOUNDS put right."""
+    said = narrator().tokenizer.phonemize(text, LANG)
+    for wrong, right in SOUNDS.values():
+        said = said.replace(wrong, right)
+    return said
+
+
 def render(script: Path) -> dict:
     import numpy as np  # noqa: PLC0415 - only the render path needs the heavy imports
     import soundfile as sf  # noqa: PLC0415
@@ -182,7 +195,7 @@ def render(script: Path) -> dict:
         if kind == "pause":
             parts.append(silence(value))
             continue
-        samples, rate = kokoro.create(value, voice=VOICE, speed=SPEED, lang=LANG)
+        samples, rate = kokoro.create(sounds(value), voice=VOICE, speed=SPEED, lang=LANG, is_phonemes=True)
         if kind == "heading":
             parts += [silence(HEADING_GAP - GAP), samples.astype(np.float32), silence(HEADING_GAP)]
         else:

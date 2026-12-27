@@ -165,7 +165,7 @@ For Pod B, maybe: if its usage history shows legitimate peaks above the current 
 
 Most of the fixes above end in a change to a Pod's spec: a request, a limit, an environment variable, an image tag. In production that change goes through Git, not `kubectl edit`.
 
-**Next:** [Your Flux Workflow](/gitops/day_one/your_flux_workflow/), on Exploring GitOps: how a spec change travels from a commit to the cluster.
+**Next:** [Your Flux Workflow](/gitops/day_one/your_flux_workflow/): how a spec change travels from a commit to the cluster.
 
 ## Further Reading
 

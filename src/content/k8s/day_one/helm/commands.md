@@ -37,7 +37,7 @@ These three commands only read. They change nothing in the cluster and can be ru
 
 - **helm list**
 
-  **Why it matters:** it's the inventory of what's installed in your namespace: each release's name, revision, status, chart version and application version.
+  It's the inventory of what's installed in your namespace: each release's name, revision, status, chart version and application version.
 
   ```bash title="List releases in your current namespace"
   helm list
@@ -53,7 +53,7 @@ These three commands only read. They change nothing in the cluster and can be ru
 
 - **helm status**
 
-  **Why it matters:** it shows the result of the last operation on the release, plus the chart author's **NOTES**: instructions specific to that chart, such as how to reach the application.
+  It shows the result of the last operation on the release, plus the chart author's **NOTES**: instructions specific to that chart, such as how to reach the application.
 
   ```bash title="Check release status and notes"
   helm status my-web
@@ -76,7 +76,7 @@ These three commands only read. They change nothing in the cluster and can be ru
 
 - **helm get values**
 
-  **Why it matters:** it answers "what configuration is *actually* running?" from Helm's own record, not from the file you think you used.
+  It answers "what configuration is *actually* running?" from Helm's own record, not from the file you think you used.
 
   ```bash title="See the values supplied for a release"
   helm get values my-web
@@ -106,7 +106,7 @@ kubectl config view --minify | grep namespace
 
 ### Upgrade (Apply Changes)
 
-**Why it matters:** every change to a release (a new image tag, a different replica count, a new chart version) goes through `helm upgrade`.
+Every change to a release (a new image tag, a different replica count, a new chart version) goes through `helm upgrade`.
 
 The loop is always the same: edit the values file, commit it, upgrade with the full file:
 
@@ -139,7 +139,7 @@ In many clusters you won't run `helm upgrade` by hand at all. A GitOps controlle
 
 ### Rollback (Undo a Bad Deploy)
 
-**Why it matters:** Helm keeps the previous revisions of each release (the last 10, by default), so a bad upgrade can be undone without rebuilding anything.
+Helm keeps the previous revisions of each release (the last 10, by default), so a bad upgrade can be undone without rebuilding anything.
 
 Check the history first, to pick the revision to return to:
 
@@ -169,7 +169,7 @@ After a rollback, your committed values file still describes the bad revision. F
 
 ### Uninstall (Clean Up Everything)
 
-**Why it matters:** one command removes the release and every resource it created: Deployments, Services, ConfigMaps and the rest. Use it to decommission a release or to clean up after a test.
+One command removes the release and every resource it created: Deployments, Services, ConfigMaps and the rest. Use it to decommission a release or to clean up after a test.
 
 🚨 **DANGER (Destructive: removes all release resources):**
 
@@ -205,7 +205,7 @@ A failed upgrade shows as `failed`, with the error in `DESCRIPTION`. The last `d
 
 ### View Generated YAML
 
-**Why it matters:** a chart's templates turn your values into Kubernetes YAML, and `helm get manifest` shows that YAML exactly as it was sent to the cluster. When something is misconfigured, this is the ground truth.
+A chart's templates turn your values into Kubernetes YAML, and `helm get manifest` shows that YAML exactly as it was sent to the cluster. When something is misconfigured, this is the ground truth.
 
 ✅ **Read-only, but may show credentials:** the manifest includes any Secrets the chart created, and their contents are only base64-encoded, not encrypted.
 

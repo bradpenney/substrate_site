@@ -6,9 +6,9 @@ date: "2026-07-19 09:00"
 level: Essentials
 ---
 
-Creating a Deployment automatically creates a ReplicaSet behind it. So what does a ReplicaSet actually do, and why does Kubernetes bother with the extra layer?
+When you create a Deployment, Kubernetes creates a ReplicaSet behind it. The ReplicaSet has one job: keep the number of matching Pods equal to a target count. It takes two inputs, the count and a selector for finding Pods. It doesn't remember versions or manage rollouts, which is why the Deployment exists.
 
-**Short answer:** a ReplicaSet is deliberately simple. It has two inputs, a target count and a selector for finding Pods, and one job: make the number of matching Pods equal the count. It has no memory of versions and no rollout logic. Everything below follows from that narrowness: what a controller this simple is good at, what it can't do (hence the Deployment), and what goes wrong when one of its two inputs is wrong.
+This article covers what a ReplicaSet does well, what it leaves to the Deployment, and what goes wrong when one of its two inputs is wrong.
 
 <figure>
 <img src="/images/k8s/essentials_replicasets/self_healing.svg" alt="Three frames. Steady: desired 3, current 3. A Pod crashes: desired 3, current 2, one slot is gone. Replaced: the ReplicaSet controller notices the gap and creates a new Pod, so current is 3 again. No one runs a command." loading="lazy">
@@ -97,7 +97,7 @@ kubectl get replicasets
 
 ### Rolling Updates: Two ReplicaSets, Briefly
 
-That single ReplicaSet is the steady state. Changing the image to `nginx:1.22` in the Deployment's manifest and applying it is where the split between the two controllers earns its keep:
+That single ReplicaSet is the steady state. Changing the image to `nginx:1.22` in the Deployment's manifest and applying it shows how the two controllers share the work:
 
 ```bash title="After the rollout"
 kubectl get replicasets
@@ -257,7 +257,7 @@ After a rolling update, `kubectl get replicasets` shows the old ReplicaSet scale
 
 ## What's Next?
 
-Two inputs and one job: self-healing, rollbacks, adoption and the selector bugs all follow from that narrowness. Deployments and ReplicaSets keep Pods running forever; some work should run once and finish.
+Deployments and ReplicaSets keep Pods running forever; some work should run once and finish.
 
 **Next:** [Jobs and CronJobs](/k8s/essentials/jobs_cronjobs/): work that runs to completion, once or on a schedule.
 

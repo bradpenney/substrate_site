@@ -6,23 +6,23 @@ Substrate. Networking, HTTP and Gateways. From URL to Endpoint: How an API Gets 
 
 [pause 1]
 
-Expose an endpoint so the billing team can hit it is a common request for an application programming interface (API), and the word expose is doing a lot of quiet work in that sentence: curling endpoints all day doesn't automatically answer it. Expose it where? To whom? What physically has to be true for api dot example dot com slash orders to reach the code behind it, and what stops the whole internet from reaching it too?
+Expose an endpoint so the billing team can hit it is a common request for an application programming interface (API), and it leaves out the hard parts. Expose it where, and to whom? What has to be in place for api dot example dot com slash orders to reach the code behind it, and what stops the whole internet from reaching it too?
 
-This is the article that turns expose an endpoint from a vague instruction into a concrete chain of things you can point at. We'll follow a single URL from the address bar to the line of code that answers it.
+This article follows a single URL from the address bar to the line of code that answers it, and names each thing that has to work along the way.
 
 ## The URL Is a Set of Instructions.
 
-A URL isn't one thing: it's several routing instructions packed into one string. Pull api dot example dot com port 443 slash orders status equals open apart:
+A URL packs several routing instructions into one string. Pull api dot example dot com port 443 slash orders status equals open apart:
 
-Scheme: Value, https; What it tells the client, Use HTTP (Hypertext Transfer Protocol) over TLS (Transport Layer Security), so the connection is encrypted; implies port 443 by default.
+Scheme: value, https; what it tells the client, Use Hypertext Transfer Protocol (HTTP) over Transport Layer Security (TLS), so the connection is encrypted; implies port 443 by default.
 
-Host: Value, api dot example dot com; What it tells the client, Which machine (the hostname, or fully qualified domain name, FQDN); resolve this name to an Internet Protocol (IP) address.
+Host: value, api dot example dot com; what it tells the client, Which machine (the hostname, or fully qualified domain name, FQDN); resolve this name to an Internet Protocol (IP) address.
 
-Port: Value, 443; What it tells the client, Which door on that machine to knock on.
+Port: value, 443; what it tells the client, Which door on that machine to knock on.
 
-Path: Value, slash orders; What it tells the client, Which endpoint on the server to invoke.
+Path: value, slash orders; what it tells the client, Which endpoint on the server to invoke.
 
-Query: Value, status equals open; What it tells the client, Parameters for that endpoint.
+Query: value, status equals open; what it tells the client, Parameters for that endpoint.
 
 Exposing an endpoint means making every one of these resolve to something real: a name that resolves to an IP, a machine reachable on a port, a process listening on that port, and code that handles that path. Break any link and the endpoint is down, and knowing the chain is how you diagnose which link broke.
 
@@ -46,13 +46,13 @@ If dig returns nothing or the wrong IP, the endpoint will be unreachable no matt
 
 ## Stage 2: The Port Is the Door.
 
-An IP address gets you to the machine. A single machine can run many services at once (a web API, a database, an SSH daemon), so it needs a way to direct incoming connections to the right one. That's the port: a numbered door on the IP.
+An IP address gets you to the machine. A single machine can run many services at once (a web API, a database, a Secure Shell (SSH) daemon), so it needs a way to direct incoming connections to the right one. That's the port: a numbered door on the IP.
 
-80, HTTP (unencrypted), the default for HTTP. 443, HTTPS (encrypted), the default for HTTPS. 22, SSH (Secure Shell). 5432, PostgreSQL, 3306, MySQL, 6379, Redis.
+80: HTTP (unencrypted), the default for HTTP. 443: HTTPS (encrypted), the default for HTTPS. 22: SSH. 5432: PostgreSQL, 3306: MySQL, 6379: Redis.
 
 This is why api dot example dot com needs no colon 4 4 3: the scheme implies the port. Exposing an API means a process is listening on a port and the network path to that port is open. Two separate conditions, two separate failure modes:
 
-Nc dash Z V api dot example dot com 443. nc (netcat) tests raw TCP (Transmission Control Protocol) connectivity to a port without sending any HTTP. If this fails but DNS resolved fine, traffic to the port is blocked or nothing is listening. The output shown is the OpenBSD nc on Debian and Ubuntu; Fedora and RHEL ship Nmap's ncat as nc, which prints Ncat Connected to 203 dot 0 dot 113 dot 10 port 443. instead.
+Nc dash Z V api dot example dot com 443. nc (netcat) tests raw Transmission Control Protocol (TCP) connectivity to a port without sending any HTTP. If this fails but DNS resolved fine, traffic to the port is blocked or nothing is listening. The output shown is the OpenBSD nc on Debian and Ubuntu; Fedora and RHEL ship Nmap's ncat as nc, which prints Ncat Connected to 203 dot 0 dot 113 dot 10 port 443. instead.
 
 Curl dash V api dot example dot com. curl dash V shows the full connect, then TLS, then request sequence, so you can see exactly how far it gets.
 
@@ -94,19 +94,23 @@ It frames where a gateway fits. Most production APIs aren't exposed directly; th
 
 Each symptom below points at one link in the chain:
 
-'Connection refused' immediately.
+There are three to cover here.
+
+First: 'Connection refused' immediately.
 
 The client reached the machine, but nothing is listening on that port (or the process crashed). DNS and routing are fine. Check on the server with ss dash tlnp: is your process actually up and bound to the expected port? If it is, look for a firewall rule that rejects rather than drops: that also answers refused. Refused is fast and definite, which distinguishes it from a dropped-packet timeout.
 
-Connection hangs, then times out.
+Next: Connection hangs, then times out.
 
 Packets are being silently dropped: usually a firewall or cloud security group with no rule allowing the port. The server never gets a chance to refuse. A wrong IP or a host that is down looks the same, so confirm with dig that the name points where you expect. Then look for the missing allow rule: in the cloud security group, or in the host firewall (sudo nft list ruleset on modern Linux, or firewall-cmd dash dash list all and ufw status where those front ends manage it). A timeout (versus an instant refusal) is the signature of dropped packets.
 
-'Works on the server but not remotely'.
+Last: 'Works on the server but not remotely'.
 
 curl localhost port 8080 works when you SSH in, but remote clients can't connect. The service is bound to 127 dot 0 dot 0 dot 1, not 0 dot 0 dot 0 dot 0: it's listening for local connections only. Confirm with ss dash tlnp and rebind to an appropriate interface (or, better, front it with a gateway rather than exposing it directly).
 
 ## Key Takeaways.
+
+Here are six concepts and, for each one, what it means.
 
 URL equals instructions: Scheme, host, port, path each route the request one step further.
 
@@ -120,4 +124,4 @@ Bind address: 127 dot 0 dot 0 dot 1 equals local only; 0 dot 0 dot 0 dot 0 equal
 
 Exposed endpoint: DNS resolves plus port reachable plus process listening plus route handles the path.
 
-Expose an endpoint stops being intimidating once you can see the chain it really means: a name that resolves, a port that's reachable, a process that's listening on the right interface, and a route that handles the path. Each link has a command that proves it's working, so the next time someone says an API is unreachable, you won't guess. You'll bisect the chain and find the one link that broke.
+To expose an endpoint, you need four things: a name that resolves, a port that's reachable, a process that's listening on the right interface, and a route that handles the path. Each link has a command that proves it's working, so the next time someone says an API is unreachable, you won't guess. You'll bisect the chain and find the one link that broke.

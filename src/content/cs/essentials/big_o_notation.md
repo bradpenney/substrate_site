@@ -6,11 +6,9 @@ date: "2026-02-22 16:03"
 level: Essentials
 ---
 
-In code review, "this is $$O(n^2)$$" is one of the most common objections a pull request (PR) gets. The fix that follows is usually a set or a dictionary, and the new version is faster, but the *why*, and the ability to predict where the next slowdown will come from, often stays fuzzy.
+In code review, "this is $$O(n^2)$$" is one of the most common objections a pull request (PR) gets. The fix is usually a set or a dictionary, and the new version is faster. Big-O notation explains why, and helps you spot the next slow piece of code before it reaches production.
 
-**This is the theory you were missing.**
-
-Big-O notation is the language engineers use to discuss performance, predict scaling issues, and make informed decisions about trade-offs. Once it clicks, it shows up everywhere: in code reviews, in architecture discussions, and in every `.sort()` call. This page builds it from the ground up: what it measures, the simplification rules, the six complexity classes you'll meet in real code, and where it matters in production.
+It describes how the work a piece of code does grows as its input grows. This article covers what it measures, the simplification rules, the six complexity classes you'll meet in real code, and where it matters in production.
 
 :::info[Learning Objectives]
 
@@ -49,7 +47,7 @@ That framing cuts through a lot of confusion. A function that takes 10ms with 1,
 
 <canvas id="big-o-chart" role="img" aria-label="Line chart showing growth curves for six complexity classes. O(1) is flat, O(log n) grows slowly, O(n) grows linearly, O(n log n) slightly faster, while O(n²) and O(2ⁿ) curve sharply upward. Values above 300 are capped for readability."></canvas>
 
-<p style="text-align: center; font-size: 0.85em; color: #a9b6c6; margin-top: -0.5em;">O(n²) and O(2ⁿ) values above 300 are capped — they continue climbing far off the chart.</p>
+<p style="text-align: center; font-size: 0.85em; color: #a9b6c6; margin-top: -0.5em;">O(n²) and O(2ⁿ) values above 300 are capped; they continue climbing far off the chart.</p>
 
 ### The Simplification Rules
 
@@ -86,7 +84,7 @@ That $$O(n^2)$$ algorithm that runs in 1 second with 1,000 items? With 1 million
 The six classes below cover almost everything you'll meet in real code. Each tab gives the intuition, the tell in the code, and the same examples in six languages.
 
 ::::::tabs
-:::::tab[O(1) — Constant Time]
+:::::tab[O(1): Constant Time]
 
 An $$O(1)$$ operation takes the same amount of time regardless of input size. Ten items or ten million: same cost.
 
@@ -202,7 +200,7 @@ bool checkFlag(const std::unordered_map<std::string, bool>& config) {
 
 **Where you see $$O(1)$$:** Hash table lookups (dicts, maps, sets), array indexing by position, stack `push`/`pop`, queue `enqueue`/`dequeue`, checking `len()` on most collections. If you're not iterating, you're likely $$O(1)$$.
 :::::
-:::::tab[O(n) — Linear Time]
+:::::tab[O(n): Linear Time]
 
 An $$O(n)$$ operation touches each element once. Double the input, double the time.
 
@@ -366,11 +364,11 @@ int sumAll(const std::vector<int>& numbers) {
 
 **Where you see $$O(n)$$:** Linear search, iterating through arrays/lists, `map()`, `filter()`, `reduce()`, counting occurrences, finding min/max in unsorted data. Essentially anything with a single `for` loop over your input.
 :::::
-:::::tab[O(n²) — Quadratic Time]
+:::::tab[O(n²): Quadratic Time]
 
 $$O(n^2)$$ typically means a loop inside a loop, and both loops iterate over your input. The intuition to burn into your memory: **for every item in your collection, you look at every other item.** With 1,000 items, that's roughly 1,000,000 operations. With 10,000 items, it's 100,000,000.
 
-This is almost always what code reviewers are flagging. $$O(n^2)$$ functions are deceptively fine in development: test data has 50 items and runs in milliseconds. Promote that code to production against 500,000 records and you're looking at a timeout, a page full of alerts, and a very unpleasant post-mortem.
+This is almost always what code reviewers are flagging. $$O(n^2)$$ functions look fine in development: test data has 50 items and runs in milliseconds. Promote that code to production against 500,000 records and you're looking at a timeout, a page full of alerts, and a very unpleasant post-mortem.
 
 The tell: a `for` loop inside a `for` loop, where both loops depend on the same input size. The critical question to ask yourself: *does the work inside the inner loop grow with the size of my data?* If yes, you're at $$O(n^2)$$ or worse.
 
@@ -560,7 +558,7 @@ One subtlety: the two versions report repeats differently. Three copies of a val
 
 **The pattern to recognize:** Nested loops both iterating over your input is your signal. Ask "can I use a hash table to eliminate the inner loop?" The answer is usually yes, and the fix is almost always the same: build a set or map in one pass, then use $$O(1)$$ lookups instead of re-scanning.
 :::::
-:::::tab[O(log n) — Logarithmic Time]
+:::::tab[O(log n): Logarithmic Time]
 
 Logarithmic time is remarkable, and the intuition is simpler than the notation suggests.
 
@@ -715,7 +713,7 @@ int binarySearch(const std::vector<int>& sortedItems, int target) {
 
 **Where you see $$O(\log n)$$:** Binary search, balanced [tree operations](/cs/essentials/trees_basics/) (insert, lookup, delete), database B-tree index lookups. Any algorithm that repeatedly halves its remaining work.
 :::::
-:::::tab[O(n log n) — Linearithmic Time]
+:::::tab[O(n log n): Linearithmic Time]
 
 $$O(n \log n)$$ sits between linear and quadratic: slightly worse than linear, and dramatically better than $$O(n^2)$$. In practice, this is the complexity class of **efficient sorting algorithms**, and it comes up every time you call `.sort()`.
 
@@ -921,7 +919,7 @@ std::vector<int> merge(const std::vector<int>& left,
 
 **Where you see $$O(n \log n)$$:** Every call to `.sort()`, merge sort, quicksort (average case), heapsort. Any algorithm where you sort first and query later.
 :::::
-:::::tab[O(2^n) — Exponential Time]
+:::::tab[O(2^n): Exponential Time]
 
 $$O(2^n)$$ is the complexity class you want to avoid entirely. The table showed the numbers: at $$n=100$$, that's about $$1.27 \times 10^{30}$$ operations. At a billion operations per second, that's roughly 40 trillion years, about 3,000 times the age of the universe, and faster hardware barely dents it.
 
@@ -1318,7 +1316,7 @@ def two_sum(numbers, target):
     return None
 ```
 
-The insight: for each number, you need to know if its complement (target - num) has already appeared. Storing what you've seen in a set makes that check $$O(1)$$. One pass = $$O(n)$$ total.
+For each number, you need to know if its complement (target - num) has already appeared. Storing what you've seen in a set makes that check $$O(1)$$. One pass = $$O(n)$$ total.
 
 Compare the three approaches:
 
@@ -1348,22 +1346,22 @@ The hash table approach wins by trading $$O(n)$$ space for linear time, a classi
 
 ## What's Next
 
-Understanding Big-O is the foundation. Next, explore how specific data structures are designed to hit target complexity classes — starting with **[Trees](/cs/essentials/trees_basics/)**, which are the key to understanding why binary search and database index lookups run in $$O(\log n)$$.
+**[Trees](/cs/essentials/trees_basics/)** shows how one data structure is designed to hit a target complexity class, and why binary search and database index lookups run in $$O(\log n)$$.
 
 ## Further Reading
 
-### On This Site
+### Related Articles
 
-- **[Trees](/cs/essentials/trees_basics/)** — The data structures that enable $$O(\log n)$$: binary search trees, B-tree database indexes, and how depth maps to comparisons
-- **[Computational Thinking](/cs/efficiency/computational_thinking/)** — How Big-O fits into the broader practice of algorithm design and problem decomposition
+- **[Trees](/cs/essentials/trees_basics/)**: The data structures that enable $$O(\log n)$$: binary search trees, B-tree database indexes, and how depth maps to comparisons
+- **[Computational Thinking](/cs/efficiency/computational_thinking/)**: How Big-O fits into the broader practice of algorithm design and problem decomposition
 
 ### Reference
 
-- [Big-O Cheat Sheet](https://www.bigocheatsheet.com/) — Visual reference mapping common data structures and algorithms to their complexity classes
-- [Big O Notation — Wikipedia](https://en.wikipedia.org/wiki/Big_O_notation) — Mathematical foundations and formal definitions
-- [Bachmann-Landau Notation — Wikipedia](https://en.wikipedia.org/wiki/Bachmann%E2%80%93Landau_notation) — History and the full family of notations (Big-O, Big-Θ, Big-Ω)
-- [Timsort — Wikipedia](https://en.wikipedia.org/wiki/Timsort) — how Python's and V8's `.sort()` work under the hood
+- [Big-O Cheat Sheet](https://www.bigocheatsheet.com/): Visual reference mapping common data structures and algorithms to their complexity classes
+- [Big O Notation (Wikipedia)](https://en.wikipedia.org/wiki/Big_O_notation): Mathematical foundations and formal definitions
+- [Bachmann-Landau Notation (Wikipedia)](https://en.wikipedia.org/wiki/Bachmann%E2%80%93Landau_notation): History and the full family of notations (Big-O, Big-Θ, Big-Ω)
+- [Timsort (Wikipedia)](https://en.wikipedia.org/wiki/Timsort): how Python's and V8's `.sort()` work
 
 ### Courses
 
-- [MIT 6.006: Introduction to Algorithms](https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/) — Full lecture notes and problem sets from MIT's algorithms course, free on OpenCourseWare
+- [MIT 6.006: Introduction to Algorithms](https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/): Full lecture notes and problem sets from MIT's algorithms course, free on OpenCourseWare

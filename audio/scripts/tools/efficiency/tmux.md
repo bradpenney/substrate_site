@@ -6,13 +6,27 @@ Substrate. Dev Tools, Living in the Terminal. Terminal Multiplexing with tmux.
 
 [pause 1]
 
-When an SSH connection drops during a long-running database migration, the shell it was running in usually goes with it, and the migration may be killed partway through. Inside tmux, the migration keeps running, and reconnecting picks up the same terminal mid-command. That's why risky operations belong inside a multiplexer.
+When an SSH connection drops during a long-running database migration, the shell it was running in usually goes with it, and the migration may be killed partway through. Inside tmux, the migration keeps running, and reconnecting picks up the same terminal mid-command. Run anything risky or slow inside a multiplexer.
 
 tmux (terminal multiplexer) runs terminal sessions inside a server process on the remote machine, so they survive the connection that started them, and divides one terminal into windows and panes. This page covers installation, the three commands that matter most, how sessions, windows and panes nest, the prefix-key shortcuts, and three working scenarios.
 
 ## Installation.
 
 tmux is packaged everywhere; install it on the servers you connect to, since that's where sessions need to survive:
+
+The page covers this for Linux, macOS, and Windows.
+
+For Linux, the commands are on the page.
+
+Now, for macOS.
+
+Brew install tmux.
+
+Now, for Windows.
+
+tmux is a Unix tool with no native Windows build. Use it inside WSL:
+
+The command is on the page.
 
 ## Quick Start: The 3-Command Survival Guide.
 
@@ -32,33 +46,35 @@ Most tmux shortcuts start with a prefix, Ctrl b by default: press the prefix, re
 
 Window Management.
 
-Why it matters: Different tasks (logs, editing, monitoring) get separate tabs within one SSH session.
+Different tasks (logs, editing, monitoring) get separate tabs within one SSH session.
 
 Prefix plus c: Create a new window. Prefix plus n p: Next or Previous window. Prefix plus 0-9: Jump to specific window.
 
 Pane Management.
 
-Why it matters: Logs and a working shell sit side by side in the same view.
+Logs and a working shell sit side by side in the same view.
 
 Prefix plus percent: Split side by side (left and right; split-window dash H). Prefix plus double quote: Split stacked (top and bottom; split-window dash V). Prefix plus Arrow Keys: Move between panes. Prefix plus z: Zoom (maximize) the current pane.
 
 Session Management.
 
-Why it matters: Work persists across dropped connections and closed laptops (not server reboots: the tmux server dies with the machine).
+Work persists across dropped connections and closed laptops (not server reboots: the tmux server dies with the machine).
 
 tmux ls: List running sessions. tmux attach: Reconnect to the last session. Prefix plus d: Detach (disconnect without killing).
 
 ## Why Tmux Matters for Platform Work.
 
-For platform work, tmux provides resilience (work survives the connection) and multitasking (several views at once), and each shows up in a common scenario:
+For platform work, tmux provides resilience (work survives the connection) and multitasking (several views at once), and each shows up in a common scenario.
 
 ## Common Scenarios.
 
-Connection Resilience.
+There are three to cover here: Connection Resilience, Incident War Room, and Shared Troubleshooting.
+
+First: Connection Resilience.
 
 Run risky operations (a package upgrade, a database migration) inside a tmux session. If the VPN drops or the Wi-Fi flutters, the operation continues on the server; reconnect and the same terminal is there, mid-command.
 
-Incident War Room.
+Next: Incident War Room.
 
 Split one window into four quadrants (logs, resource usage, cluster state, and a free shell):
 
@@ -74,7 +90,7 @@ Tmux split-window dash V dash T incident-123 port 0 dot 0. Split pane 0 (the lef
 
 Type each pane's command after attaching, or pass it as the last argument to split-window. Multiple AI CLIs, One tmux Session uses the same mechanics to put AI assistants side by side.
 
-Shared Troubleshooting.
+Last: Shared Troubleshooting.
 
 Two people logged into the same server account can attach to the same tmux session and see each other's typing in real time: screen sharing for pair-debugging, with no extra software.
 
@@ -83,6 +99,8 @@ Tmux attach dash T shared-debug.
 Both run this against the same session name. tmux attach dash R attaches read-only, for someone who should watch but not type. Sharing across different accounts needs the server socket opened up (server-access in tmux 3.3 and later); keep in mind that anyone attached can type into a root shell if one is open.
 
 ## Key Takeaways.
+
+Here are seven actions and, for each one, the command or shortcut.
 
 Prefix: Ctrl b (Default).
 

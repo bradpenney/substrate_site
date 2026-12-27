@@ -50,7 +50,7 @@ ls -la  # (3)!
 2. Navigate into the cloned directory
 3. See all the files: a complete working copy
 
-**Key insight:** `clone` creates a new directory with the repository name. You get everything: files, history, branches.
+`clone` creates a new directory with the repository name. You get everything: files, history, branches.
 ::::
 ::::tab[Sharing Your Own Scripts]
 
@@ -89,7 +89,7 @@ Three commands control collaboration:
 
 ## Setting Up Remote Repositories
 
-The exact steps depend on where your team hosts its Git server — the underlying `git remote add` and `git push -u` commands are the same everywhere, only the web UI for creating the repository changes.
+The exact steps depend on where your team hosts its Git server, but only the web page for creating the repository changes. The `git remote add` and `git push -u` commands are the same everywhere.
 
 ::::tabs
 :::tab[GitHub]
@@ -610,7 +610,7 @@ git log origin/main..HEAD
 
 ## What's Next
 
-- **[Git Workflows for Infrastructure](/tools/efficiency/git_workflows/)** — the feature-branch discipline these commands build toward, including the extra validation a YAML merge conflict needs that code doesn't.
+- **[Git Workflows for Infrastructure](/tools/efficiency/git_workflows/)**: the feature-branch discipline these commands build toward, including the extra validation a YAML merge conflict needs that code doesn't.
 
 ## Further Reading
 

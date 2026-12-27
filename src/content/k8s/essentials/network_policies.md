@@ -389,7 +389,7 @@ On Tuesday, a fresh connection from an `api` Pod to `db` on 5432 would have time
 
 ## What's Next?
 
-A container with little power, credentials that are worth little, an identity that can do one job, a namespace that checks each Pod, and now a network where a foothold leads nowhere. Each of the five took a few lines of YAML, and each leaves an intruder less to work with.
+These five articles limited the container, its credentials, its identity, what the namespace accepts, and now the network. Each took a few lines of YAML, and each leaves an intruder less to work with.
 
 **Next:** [Diagnosing Pod Failure States](/k8s/essentials/pod_failure_states/): the other reasons a Pod doesn't run, and how to tell them apart.
 

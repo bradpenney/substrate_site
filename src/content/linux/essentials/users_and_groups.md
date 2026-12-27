@@ -7,7 +7,7 @@ level: Essentials
 ---
 
 :::tip[Prerequisites]
-For understanding your own access level — checking your groups, `sudo -l`, and why you get "Permission denied" — see [Understanding Your Permissions](/linux/day_one/permissions/) in Day One.
+To check your own access (your groups, `sudo -l`, and why you get "Permission denied"), see [Understanding Your Permissions](/linux/day_one/permissions/) in Day One.
 :::
 
 A new team member starts Monday and needs to read the application logs but not its secrets. A monitoring agent needs to run as its own user, so that a flaw in it doesn't hand an attacker root. Someone leaves, and their access has to end today.
@@ -54,7 +54,7 @@ The numbers fall into ranges, set in `/etc/login.defs`:
 
 | UID Range | Type | Examples |
 |-----------|------|---------|
-| `0` | Root | `root` — full system access |
+| `0` | Root | `root`: full system access |
 | `1–999` | System accounts | `nginx`, `www-data`, `chrony`, `sshd` |
 | `1000+` | Regular users | `jsmith`, `alice`, `bob` |
 | `65534` | `nobody` | The "no one in particular" account, outside both ranges |
@@ -230,7 +230,7 @@ id jsmith                             # (7)!
 4. Remove a user from a group.
 5. Delete a group. It refuses while the group is any user's primary group.
 6. Check group membership.
-7. The fuller view — numeric IDs alongside every group.
+7. The fuller view: numeric IDs alongside every group.
 
 ## Switching Users
 
@@ -503,12 +503,12 @@ Either way, `bob` sees the change only after logging in again.
 ## Quick Recap
 
 - **UIDs:** `0` = root, below 1000 = system accounts, `1000+` = regular users, `65534` = `nobody`
-- **`/etc/passwd`** — 7-field file defining every account; shell field determines login ability
-- **`useradd -m -s /bin/bash`** — create a regular user; `useradd -r -s /usr/sbin/nologin` for service accounts
-- **`usermod -aG group user`** — the `-a` is mandatory; without it you remove all other groups; changes apply at next login
+- **`/etc/passwd`:** 7-field file defining every account; shell field determines login ability
+- **`useradd -m -s /bin/bash`:** create a regular user; `useradd -r -s /usr/sbin/nologin` for service accounts
+- **`usermod -aG group user`:** the `-a` is mandatory; without it you remove all other groups; changes apply at next login
 - **Service accounts** run applications in isolation: each service gets its own UID, writes only its own state, and never owns its code
-- **Locking vs deleting** — `usermod -L -e 1` locks the password and expires the account, which also stops SSH keys; delete later, after review
-- **`docker` group** — root-equivalent; don't hand it out
+- **Locking vs deleting:** `usermod -L -e 1` locks the password and expires the account, which also stops SSH keys; delete later, after review
+- **`docker` group:** root-equivalent; don't hand it out
 
 ## What's Next?
 
@@ -518,21 +518,21 @@ Either way, `bob` sees the change only after logging in again.
 
 ### Command References
 
-- `man useradd` — user creation options and defaults
-- `man usermod` — account modification reference
-- `man passwd` — password management options
-- `man chage` — password aging configuration
-- `man su` — switching user context
-- `man getent` — query the system databases (passwd, group, etc.)
-- `man login.defs` — the UID ranges and account defaults
-- `man sudo` — `-i`, `-u`, and `-l -U` for checking another user's rights
+- `man useradd`: user creation options and defaults
+- `man usermod`: account modification reference
+- `man passwd`: password management options
+- `man chage`: password aging configuration
+- `man su`: switching user context
+- `man getent`: query the system databases (passwd, group, etc.)
+- `man login.defs`: the UID ranges and account defaults
+- `man sudo`: `-i`, `-u`, and `-l -U` for checking another user's rights
 
 ### Deep Dives
 
-- [Red Hat: Linux user account management](https://www.redhat.com/en/blog/linux-user-account-management) — an overview of the account commands and files
-- [Arch Wiki: Users and Groups](https://wiki.archlinux.org/title/Users_and_groups) — a thorough reference; check paths and defaults against your distribution
-- [SSSD](https://sssd.io/) — the project that connects Linux to Active Directory and other directories
+- [Red Hat: Linux user account management](https://www.redhat.com/en/blog/linux-user-account-management): an overview of the account commands and files
+- [Arch Wiki: Users and Groups](https://wiki.archlinux.org/title/Users_and_groups): a thorough reference; check paths and defaults against your distribution
+- [SSSD](https://sssd.io/): the project that connects Linux to Active Directory and other directories
 
 ### Official Documentation
 
-- [Ubuntu: User management](https://ubuntu.com/server/docs/how-to/security/user-management/) — Ubuntu Server's guide, including account locking
+- [Ubuntu: User management](https://ubuntu.com/server/docs/how-to/security/user-management/): Ubuntu Server's guide, including account locking

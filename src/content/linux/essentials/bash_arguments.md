@@ -111,12 +111,12 @@ Every program finishes with an exit code, a number from 0 to 255. When a cron jo
 
 Only 0 has a fixed meaning; the rest are conventions, and some are set by the shell rather than the program:
 
-- **0** — success
-- **1** — general failure
-- **2** — called incorrectly (bad arguments or options); Bash's built-ins and many tools use it
-- **126** — set by the shell: the command was found but couldn't be run, usually because it isn't executable
-- **127** — set by the shell: command not found
-- **128+N** — the process was ended by signal N: 130 after `Ctrl+C` (SIGINT, 2), 137 after SIGKILL (9), 143 after SIGTERM (15)
+- **0:** success
+- **1:** general failure
+- **2:** called incorrectly (bad arguments or options); Bash's built-ins and many tools use it
+- **126:** set by the shell: the command was found but couldn't be run, usually because it isn't executable
+- **127:** set by the shell: command not found
+- **128+N:** the process was ended by signal N: 130 after `Ctrl+C` (SIGINT, 2), 137 after SIGKILL (9), 143 after SIGTERM (15)
 
 Values wrap around at 256: `exit 256` reports 0, so keep your own codes below 126.
 
@@ -323,13 +323,13 @@ exit 0
 ## Quick Recap
 
 - Copy `$1`, `$2` into named variables at the top; `${10}` needs braces
-- `$#` — argument count; check it first and exit 2 with a usage message if it's wrong
-- `"$@"` — all arguments, each kept intact; always quoted, and the form to pass arguments on
-- `$0` — the script's name as called; use it in usage messages
+- `$#`: argument count; check it first and exit 2 with a usage message if it's wrong
+- `"$@"`: all arguments, each kept intact; always quoted, and the form to pass arguments on
+- `$0`: the script's name as called; use it in usage messages
 - Exit codes: 0 is success, anything else failure; 2 for usage errors, 126/127 from the shell, 128+N for a signal
 - A script exits with its last command's status unless you call `exit`; a pipeline reports its last command unless `pipefail` is set
 - Use `if ! command; then` rather than checking `$?` afterward
-- Write error messages to stderr: `echo "Error" >&2` — covered in [Pipes and Redirection](/linux/essentials/pipes_and_redirection/)
+- Write error messages to stderr: `echo "Error" >&2`, covered in [Pipes and Redirection](/linux/essentials/pipes_and_redirection/)
 
 ## What's Next?
 
@@ -339,20 +339,20 @@ exit 0
 
 ### Command References
 
-- `man bash` — the "Special Parameters" section documents `$@`, `$*`, `$#`, `$?`, `$$`, and `$0`
-- `help shift` — documentation for the `shift` builtin
-- `help getopts` — Bash's built-in parser for single-letter options
+- `man bash`: the "Special Parameters" section documents `$@`, `$*`, `$#`, `$?`, `$$`, and `$0`
+- `help shift`: documentation for the `shift` builtin
+- `help getopts`: Bash's built-in parser for single-letter options
 
 ### Deep Dives
 
-- [Bash FAQ: Capture Output and Exit Status](https://mywiki.wooledge.org/BashFAQ/002) — Wooledge on storing command output and checking `$?`
-- [GNU Bash Manual: Pipelines](https://www.gnu.org/software/bash/manual/bash.html#Pipelines) — a pipeline's exit status, and what `pipefail` changes
+- [Bash FAQ: Capture Output and Exit Status](https://mywiki.wooledge.org/BashFAQ/002): Wooledge on storing command output and checking `$?`
+- [GNU Bash Manual: Pipelines](https://www.gnu.org/software/bash/manual/bash.html#Pipelines): a pipeline's exit status, and what `pipefail` changes
 
 ### Official Documentation
 
 - [GNU Bash Manual: Special Parameters](https://www.gnu.org/software/bash/manual/bash.html#Special-Parameters)
 - [GNU Bash Manual: Exit Status](https://www.gnu.org/software/bash/manual/bash.html#Exit-Status)
 
-### Exploring Python
+### Python
 
-- [My Bash Script Is Getting Out of Hand](/python/day_one/wrapping_bash/) — moving a script with many options to Python, with proper parsing and `--help` output
+- [My Bash Script Is Getting Out of Hand](/python/day_one/wrapping_bash/): moving a script with many options to Python, with proper parsing and `--help` output

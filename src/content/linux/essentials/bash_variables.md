@@ -186,7 +186,7 @@ log_dir="${LOG_DIR-/var/log/myapp}"   # (2)!
 ```
 
 1. Use the default if `LOG_DIR` is unset **or empty**.
-2. Use the default only if `LOG_DIR` is unset — an empty string is kept as-is.
+2. Use the default only if `LOG_DIR` is unset: an empty string is kept as-is.
 3. Set `DEPLOY_ENV` to `production` if unset or empty, and keep it set. The `:` command discards the value; the side effect is the assignment.
 4. Print the message to standard error and exit with a non-zero status if `API_KEY` is unset or empty. In an interactive shell it stops the command instead of closing the shell.
 
@@ -281,10 +281,10 @@ echo "Time:   ${timestamp}"
 
 ## Quick Recap
 
-- `name="value"` — no spaces around `=`; a space makes `name` a command. Every value is a string
+- `name="value"`: no spaces around `=`; a space makes `name` a command. Every value is a string
 - Always quote variable expansions, `"$var"`: unquoted, a value is split at spaces and its wildcards are expanded
 - Double quotes expand variables; single quotes are literal
-- Variables come from your script, the environment, or Bash itself — knowing the source speeds up debugging
+- Variables come from your script, the environment, or Bash itself: knowing the source speeds up debugging
 - `$(command)` captures standard output, minus trailing newlines; quote the result like any other variable
 - `${VAR:-default}` for optional settings; `${VAR:?message}` to stop when a required value is missing or empty
 - `export VAR` makes a variable visible to child processes; `readonly VAR` prevents reassignment
@@ -297,19 +297,19 @@ echo "Time:   ${timestamp}"
 
 ### Command References
 
-- `man bash` — search the "Parameter Expansion" section for the full list of `${VAR:-}` operators
-- `man env` — running a command with a changed environment, and how `env` works in shebangs
+- `man bash`: search the "Parameter Expansion" section for the full list of `${VAR:-}` operators
+- `man env`: running a command with a changed environment, and how `env` works in shebangs
 
 ### Deep Dives
 
-- [Bash Pitfalls](https://mywiki.wooledge.org/BashPitfalls) — the Wooledge wiki's list of common Bash mistakes; many are about quoting
-- [Wooledge wiki: Quotes](https://mywiki.wooledge.org/Quotes) — a thorough guide to quoting, with the reasoning behind each rule
+- [Bash Pitfalls](https://mywiki.wooledge.org/BashPitfalls): the Wooledge wiki's list of common Bash mistakes; many are about quoting
+- [Wooledge wiki: Quotes](https://mywiki.wooledge.org/Quotes): a thorough guide to quoting, with the reasoning behind each rule
 
 ### Official Documentation
 
-- [GNU Bash Manual: Shell Parameters](https://www.gnu.org/software/bash/manual/bash.html#Shell-Parameters) — all special variables
+- [GNU Bash Manual: Shell Parameters](https://www.gnu.org/software/bash/manual/bash.html#Shell-Parameters): all special variables
 - [GNU Bash Manual: Command Substitution](https://www.gnu.org/software/bash/manual/bash.html#Command-Substitution)
 
-### Exploring Python
+### Python
 
-- [Environment Variables and Secrets](/python/essentials/env_and_secrets/) — the same ideas in Python: `os.environ`, `.env` files, and keeping secrets out of code
+- [Environment Variables and Secrets](/python/essentials/env_and_secrets/): the same ideas in Python: `os.environ`, `.env` files, and keeping secrets out of code

@@ -56,6 +56,8 @@ Note three. Flux checks the artifact's cosign signature before using it, and ref
 
 The status shows the version Flux has fetched, with its digest:
 
+The code is on the page.
+
 Its Conditions section shows when the state last changed, and, if READY is False, why in the Message field. A failed signature check shows up there too.
 
 ## Kustomization.
@@ -110,17 +112,21 @@ In the figure: Three Flux resources. The OCIRepository, the source, polls the en
 
 ## Quick Recap.
 
-OCI Repository: Type, Source; What It Does, Fetches a pinned version (production) or the newest in a range (development) from a registry.
+Here are six resources and, for each one, the type and what it does.
 
-Kustomization: Type, Reconciler; What It Does, Applies a source's manifests, and prunes what was removed.
+OCI Repository: type, Source; what it does, Fetches a pinned version (production) or the newest in a range (development) from a registry.
 
-Helm Release: Type, Reconciler; What It Does, Installs and upgrades a Helm chart declaratively.
+Kustomization: type, Reconciler; what it does, Applies a source's manifests, and prunes what was removed.
 
-spec dot verify: Type, Field; What It Does, Refuses artifacts not signed by the expected identity.
+Helm Release: type, Reconciler; what it does, Installs and upgrades a Helm chart declaratively.
 
-service Account Name: Type, Field; What It Does, Limits what Flux may change when applying.
+spec dot verify: type, Field; what it does, Refuses artifacts not signed by the expected identity.
 
-prune true: Type, Field; What It Does, Removing a manifest deletes the object.
+service Account Name: type, Field; what it does, Limits what Flux may change when applying.
+
+prune true: type, Field; what it does, Removing a manifest deletes the object.
+
+Here are four commands and, for each one, what you'll learn.
 
 kubectl get ocirepository dash N flux-system: Is Flux fetching the artifact?
 

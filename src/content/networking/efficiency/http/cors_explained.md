@@ -6,13 +6,13 @@ date: "2026-06-21 12:00"
 level: Efficiency
 ---
 
-An API works perfectly: `curl` returns `200 OK`, and so does Postman. Then a front-end developer wires it into a web app, and the browser console fills with red:
+You test an API with `curl` and get `200 OK`. Postman gets the same. Then a front-end developer calls it from a web app, and the browser console says:
 
 > Access to fetch at 'https://api.example.com/orders' from origin 'https://app.example.com' has been blocked by CORS policy.
 
-Nothing about the API changed. `curl` and Postman still work. Only the *browser* refuses. This is one of the most confusing things about the front-end/back-end border, because CORS (Cross-Origin Resource Sharing) is **a browser rule rather than an API rule**, and the two tools developers test with don't enforce it.
+The API hasn't changed, and `curl` and Postman still work. Cross-origin resource sharing (CORS) is **a rule that browsers enforce**, and the two tools you tested with don't.
 
-This article walks that border in order: what the browser is protecting, why `curl` is exempt, exactly which server response unblocks the call, and the one thing CORS was never designed to stop.
+This article covers what the browser is protecting, why `curl` is exempt, which server response allows the call, and what CORS doesn't protect you from.
 
 ## The Foundation: The Same-Origin Policy
 
@@ -25,11 +25,11 @@ Browsers enforce a deep security rule called the **Same-Origin Policy (SOP)**: b
 | `https://app.example.com` | `http://app.example.com/data` | ❌ No: different scheme |
 | `https://app.example.com` | `https://app.example.com:8443` | ❌ No: different port |
 
-Why does the browser care? Because it carries your **ambient credentials** (cookies, sessions) and sends them automatically. Without SOP, any malicious site you visited could run JavaScript that calls `bank.example`, ride your logged-in session, and read your balance. SOP is what stops `attacker.example` from quietly reading another site's data with your identity. It's one of the foundations of web security.
+Why does the browser care? Because it carries your **ambient credentials** (cookies, sessions) and sends them automatically. Without SOP, any malicious site you visited could run JavaScript that calls `bank.example`, ride your logged-in session, and read your balance. SOP is what stops `attacker.example` from reading another site's data with your identity. It's one of the foundations of web security.
 
 :::tip[Why curl and Postman 'work']
 
-`curl` and Postman are **not browsers**. They have no logged-in user, no ambient cookies to protect, and no Same-Origin Policy. So they happily call any origin, which is exactly why the API "works" everywhere *except* the browser. CORS problems are invisible to your usual testing tools, and that's the root of the confusion.
+`curl` and Postman are **not browsers**. They have no logged-in user, no ambient cookies to protect, and no Same-Origin Policy. So they happily call any origin, so the API "works" everywhere *except* the browser. Your usual testing tools can't show you a CORS problem.
 :::
 
 ## CORS Is the Permission System That Relaxes SOP
@@ -86,7 +86,7 @@ Only if the preflight is approved does the browser send the actual `DELETE`. Thi
 
 :::warning[A redirect on the preflight kills the request]
 
-The browser will **not** follow a `3xx` redirect returned to an `OPTIONS` preflight; it treats it as a CORS failure and stops. This bites surprisingly often when an API redirects `/orders` to `/orders/` (trailing slash): the preflight gets a `301`, the browser blocks it, and the real request never fires. Answer the preflight with a `2xx` directly on CORS-enabled routes, with no redirect.
+The browser will **not** follow a `3xx` redirect returned to an `OPTIONS` preflight; it treats it as a CORS failure and stops. This often happens when an API redirects `/orders` to `/orders/` (trailing slash): the preflight gets a `301`, the browser blocks it, and the real request never fires. Answer the preflight with a `2xx` directly on CORS-enabled routes, with no redirect.
 :::
 
 <figure>
@@ -157,7 +157,7 @@ Auth works same-origin but the session cookie isn't sent cross-origin. Two thing
 
 ::::question[Practice Problem 1: Whose Bug Is It?]{collapsed}
 
-A front-end developer says, "Your API is broken — I get a CORS error." You test the exact same endpoint with `curl` and get a clean `200 OK`. Is the API broken? Who fixes this and how?
+A front-end developer says, "Your API is broken. I get a CORS error." You test the exact same endpoint with `curl` and get a clean `200 OK`. Is the API broken? Who fixes this and how?
 
 :::tip[Solution]{collapsed}
 
@@ -168,7 +168,7 @@ The API isn't "broken" in the sense the developer means: it returns correct data
 
 ::::question[Practice Problem 2: The Phantom OPTIONS Request]{collapsed}
 
-Your API logs show occasional `OPTIONS` requests to endpoints your front end calls with `DELETE` — but your code never sends `OPTIONS`. Where are they coming from, and what happens if you return `404` to them?
+Your API logs show occasional `OPTIONS` requests to endpoints your front end calls with `DELETE`, but your code never sends `OPTIONS`. Where are they coming from, and what happens if you return `404` to them?
 
 :::tip[Solution]{collapsed}
 
@@ -200,7 +200,7 @@ Echoing back *whatever* origin arrives means the server allows **every** origin,
 | **Fix is server-side** | `Access-Control-Allow-*` headers from an allow-list, plus `Vary: Origin`; never reflect arbitrary origins with credentials |
 | **Not CSRF protection** | CORS governs reading responses; `SameSite` cookies and CSRF tokens stop forged sends |
 
-CORS feels like the browser fighting you, but it's the browser protecting your users, refusing to let arbitrary sites read with their credentials behind their backs. Once you see that the Same-Origin Policy is the default, CORS is the *server's* way to relax it on purpose, and `curl`/Postman simply don't play the game, the red console errors stop being a mystery and become a one-line server header. That's the front-end/back-end border, finally drawn in ink.
+CORS feels like the browser fighting you, but it's the browser protecting your users, refusing to let arbitrary sites read with their credentials behind their backs. The Same-Origin Policy is the browser's default, and CORS is how a *server* relaxes it on purpose. `curl` and Postman don't apply either one. When you see the red console error, the fix is a header on the server. That's the front-end/back-end border, finally drawn in ink.
 
 ## What's Next
 
@@ -210,16 +210,16 @@ CORS feels like the browser fighting you, but it's the browser protecting your u
 
 ### Related Networking Articles
 
-- **[From URL to Endpoint](/networking/essentials/http/from_url_to_endpoint/)** — what "origin" means at the network level.
-- **[Reverse Proxies and API Gateways](/networking/efficiency/api_gateways/reverse_proxies_and_gateways/)** — CORS headers are often applied at the gateway.
+- **[From URL to Endpoint](/networking/essentials/http/from_url_to_endpoint/)**: what "origin" means at the network level.
+- **[Reverse Proxies and API Gateways](/networking/efficiency/api_gateways/reverse_proxies_and_gateways/)**: CORS headers are often applied at the gateway.
 
 ### Computer Science Fundamentals
 
-- **[Anatomy of an HTTP Request and Response (Computer Science)](/cs/efficiency/web/anatomy_of_request_response/)** — the headers and methods CORS relies on.
-- **[Client and Server: The Request/Response Lifecycle (Computer Science)](/cs/efficiency/web/client_server_request_response/)** — why the front end is an untrusted client.
+- **[Anatomy of an HTTP Request and Response (Computer Science)](/cs/efficiency/web/anatomy_of_request_response/)**: the headers and methods CORS relies on.
+- **[Client and Server: The Request/Response Lifecycle (Computer Science)](/cs/efficiency/web/client_server_request_response/)**: why the front end is an untrusted client.
 
 ### External Resources
 
-- [MDN: Cross-Origin Resource Sharing (CORS)](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS) — the definitive reference.
-- [MDN: Same-origin policy](https://developer.mozilla.org/en-US/docs/Web/Security/Defenses/Same-origin_policy) — the rule CORS relaxes.
-- [web.dev: Cross-Origin Resource Sharing](https://web.dev/articles/cross-origin-resource-sharing) — a practical walkthrough.
+- [MDN: Cross-Origin Resource Sharing (CORS)](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS): the definitive reference.
+- [MDN: Same-origin policy](https://developer.mozilla.org/en-US/docs/Web/Security/Defenses/Same-origin_policy): the rule CORS relaxes.
+- [web.dev: Cross-Origin Resource Sharing](https://web.dev/articles/cross-origin-resource-sharing): a practical walkthrough.

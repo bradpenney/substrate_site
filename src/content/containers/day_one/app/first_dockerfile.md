@@ -7,12 +7,12 @@ level: Day One
 ---
 
 :::tip[Prerequisites]
-Read [What Is a Container, Really?](/containers/day_one/what_is_a_container/) first if you haven't, and make sure `docker` actually runs on your machine — [Getting Docker Running on Your Machine](/containers/day_one/getting_docker_running/) covers that if it doesn't yet.
+Read [What Is a Container, Really?](/containers/day_one/what_is_a_container/) first if you haven't, and make sure `docker` runs on your machine. If it doesn't yet, see [Getting Docker Running on Your Machine](/containers/day_one/getting_docker_running/).
 :::
 
-Working code that runs fine on one machine is the easy part. The moment someone needs it to run *anywhere else*, "it works on my machine" stops being an acceptable answer.
+Your code runs on your machine. Now it has to run on a colleague's laptop, a build server, and a production host, each with its own versions of everything.
 
-A Dockerfile is the fix: a plain-text list of instructions that tells Docker exactly how to build an image containing your app and everything it needs to run. Not a script that Docker executes top to bottom like a shell script — a series of layered steps, each one building on the last.
+A Dockerfile solves that. It's a plain-text list of instructions that tells Docker exactly how to build an image containing your app and everything it needs to run. Each instruction adds a layer on top of the one before it.
 
 :::tip[Docker or Podman? Everything Here Works with Both]
 Day One uses `docker` commands because Docker is the tool most workplaces meet first. [Podman](https://podman.io/) is worth knowing from the start: it has **no root daemon** and runs containers **rootless by default**, as your own user rather than root, which is the security standard this site teaches. Its commands match Docker's, so every command in this path works with `podman` in place of `docker` (`alias docker=podman` is a common setup), and it builds the same Dockerfile unchanged. [Getting Docker Running on Your Machine](/containers/day_one/getting_docker_running/) installs either one.
@@ -222,11 +222,11 @@ The official Node images already include an ordinary user named `node` (UID 1000
 
 ### Official Documentation
 
-- [Dockerfile Reference](https://docs.docker.com/reference/dockerfile/) — every instruction, in full
-- [Docker Build Best Practices](https://docs.docker.com/build/building/best-practices/) — the official guidance this article's defaults are drawn from
-- [npm ci](https://docs.npmjs.com/cli/commands/npm-ci/) — how it differs from `npm install`
+- [Dockerfile Reference](https://docs.docker.com/reference/dockerfile/): every instruction, in full
+- [Docker Build Best Practices](https://docs.docker.com/build/building/best-practices/): the official guidance this article's defaults are drawn from
+- [npm ci](https://docs.npmjs.com/cli/commands/npm-ci/): how it differs from `npm install`
 
 ### Related Articles
 
-- [What Is a Container, Really?](/containers/day_one/what_is_a_container/) — the image-vs-container distinction this article builds on
-- [Day One Overview](/containers/basics/) — see both Day One pathways
+- [What Is a Container, Really?](/containers/day_one/what_is_a_container/): the image-vs-container distinction this article builds on
+- [Day One Overview](/containers/basics/): see both Day One pathways

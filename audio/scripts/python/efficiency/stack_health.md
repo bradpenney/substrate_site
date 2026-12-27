@@ -50,11 +50,11 @@ Fetching each config is I O-bound, so the threads help there exactly as they did
 
 Here is that effect measured: four large configs (60,000 entries each), four workers, Python 3.14.11 (the standard build, with the GIL) on a 16-core laptop, the median of three runs:
 
-Sequential: Diff configs already in memory, 1.0 s; Each worker loads its own configs, 2.1 s.
+Sequential: for Diff configs already in memory, 1.0 s; for Each worker loads its own configs, 2.1 s.
 
-Threads: Diff configs already in memory, 1.1 s; Each worker loads its own configs, 2.3 s.
+Threads: for Diff configs already in memory, 1.1 s; for Each worker loads its own configs, 2.3 s.
 
-Processes: Diff configs already in memory, 1.7 s; Each worker loads its own configs, 0.6 s.
+Processes: for Diff configs already in memory, 1.7 s; for Each worker loads its own configs, 0.6 s.
 
 The thread column is the GIL doing what it's designed to do: only one thread executes Python bytecode at a time, and find differences never blocks on anything that would release it. Four threads computing four diffs take turns, with the cost of switching between them on top of the same total work, so they're never meaningfully faster than sequential and often a little slower. The process column needs the next section to explain, including why it loses in the first case and wins by more than three times in the second.
 
@@ -93,6 +93,8 @@ Light computation on small inputs: Neither: process startup and serialization ov
 The fastest way to get this wrong is guessing. If a change to max workers doesn't move the needle, the bottleneck probably isn't where you assumed: time each stage with time dot perf counter, or profile with python dash M c Profile, before reaching for a bigger pool.
 
 ## Quick Recap.
+
+Here are seven concepts and, for each one, what it does.
 
 Thread Pool Executor: Runs calls on separate threads; helps when work is I O-bound (the GIL releases during blocking waits).
 

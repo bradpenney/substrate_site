@@ -13,7 +13,7 @@ This builds on [Essentials: Architecture](/k8s/essentials/architecture/); read t
 When Kubernetes 1.24 removed "Docker support" in 2022, many teams braced for broken clusters, and almost nothing broke. Most clusters run on `containerd`, some on `CRI-O`, a few on sandboxed runtimes, and the `kubelet` doesn't need to know which: it talks to all of them through one interface. That interface, and what sits below it, is the subject here.
 
 :::info[What You'll Learn]
-- **What the CRI specifies:** the two services the `kubelet` calls, not a vague "runtime API"
+- **What the Container Runtime Interface (CRI) specifies:** the two services the `kubelet` calls, not a vague "runtime API"
 - **Why it exists:** the history of Docker built into the `kubelet`, and what forced the boundary
 - **The dockershim story:** how Kubernetes kept running on Docker for years, and why that shim was removed
 - **The full path from `kubectl apply` to a running process:** `kubelet` → CRI → runtime → OCI runtime → kernel
@@ -28,7 +28,7 @@ When Kubernetes 1.24 removed "Docker support" in 2022, many teams braced for bro
 
 ## The Interface, Not the Implementation
 
-The **Container Runtime Interface (CRI)** is an API defined in gRPC (a remote procedure call framework: typed requests and responses over HTTP/2), served on a Unix socket on each node. It has two services:
+The **CRI** is an API defined in gRPC (a remote procedure call framework: typed requests and responses over HTTP/2), served on a Unix socket on each node. It has two services:
 
 - **`RuntimeService`:** the Pod and container lifecycle: create a Pod sandbox, create, start, stop and remove containers, run `exec` sessions, report status.
 - **`ImageService`:** pulling, listing and removing container images on the node.

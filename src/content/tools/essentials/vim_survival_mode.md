@@ -40,7 +40,7 @@ In Normal Mode, letter keys move the cursor and edit text instead of typing it:
 
 - **Basic Navigation**
 
-  **Why it matters:** These keys work in every `vi`, including the minimal builds where arrow keys misbehave.
+  These keys work in every `vi`, including the minimal builds where arrow keys misbehave.
 
   - `h` (left), `j` (down), `k` (up), `l` (right)
   - `w`: Move forward one word
@@ -48,7 +48,7 @@ In Normal Mode, letter keys move the cursor and edit text instead of typing it:
 
 - **Jumping Around**
 
-  **Why it matters:** They cross a large config file or long log in one keystroke.
+  They cross a large config file or long log in one keystroke.
 
   - `gg`: Go to the top of the file
   - `G`: Go to the bottom of the file
@@ -57,7 +57,7 @@ In Normal Mode, letter keys move the cursor and edit text instead of typing it:
 
 - **Quick Edits**
 
-  **Why it matters:** They fix mistakes without entering Insert Mode.
+  They fix mistakes without entering Insert Mode.
 
   - `x`: Delete a single character
   - `dd`: Delete the entire line
@@ -144,7 +144,7 @@ Type `5dd`. In Vim, many commands can be preceded by a number to repeat the acti
 
 ## What's Next
 
-- **[Terminal Multiplexing with tmux](/tools/efficiency/tmux/)** — keeping a terminal session alive when the SSH connection drops.
+- **[Terminal Multiplexing with tmux](/tools/efficiency/tmux/)**: keeping a terminal session alive when the SSH connection drops.
 
 ## Further Reading
 

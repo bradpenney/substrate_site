@@ -6,9 +6,9 @@ Substrate. Networking, Reaching a Server. SSH Tunnels: One Connection Carrying A
 
 [pause 1]
 
-A database is listening on localhost inside a private subnet, and the one approved way in is SSH to a jump host in that subnet. Opening the database to the network would widen its exposure for one engineer's afternoon of debugging. This is what a tunnel is for: reaching the database through the access you already hold, without opening anything new.
+A database is listening on localhost inside a private subnet, and the one approved way in is Secure Shell (SSH) to a jump host in that subnet. Opening the database to the network would widen its exposure for one engineer's afternoon of debugging. This is what a tunnel is for: reaching the database through the access you already hold, without opening anything new.
 
-The word tunnel gets used loosely (a VPN tunnel, an SSH tunnel, a Proxy Jump tunnel), as if each were a different kind of connection. Here, it means one thing. This article starts from the one idea underneath, applies it through four SSH (Secure Shell) flags, then covers where each forwarded port listens and how to use tunnels without creating the exposure they were meant to avoid.
+The word tunnel gets used loosely (a VPN tunnel, an SSH tunnel, a Proxy Jump tunnel), as if each were a different kind of connection. Here, it means one thing. This article starts from the one idea underneath, applies it through four SSH flags, then covers where each forwarded port listens and how to use tunnels without creating the exposure they were meant to avoid.
 
 ## The One Idea.
 
@@ -24,7 +24,7 @@ SSH exposes that one idea through four flags, each solving a different shape of 
 
 Local Forwarding (dash capital L).
 
-Why it matters: A remote service, made to answer on your own machine as if it were local.
+A remote service, made to answer on your own machine as if it were local.
 
 Ssh dash capital L 5432 localhost port 5432 db-host.
 
@@ -32,7 +32,7 @@ Point a local client at localhost port 5432; SSH carries the traffic to db-host,
 
 Remote Forwarding (dash capital R).
 
-Why it matters: The reverse: a service running on your machine, made reachable from the remote server.
+The reverse: a service running on your machine, made reachable from the remote server.
 
 Ssh dash capital R 8080 localhost port 3000 remote-host.
 
@@ -40,7 +40,7 @@ A process on remote-host that connects to its own localhost port 8080 reaches yo
 
 Dynamic Forwarding (dash capital D).
 
-Why it matters: Turns the tunnel into a full SOCKS proxy (the Socket Secure protocol) instead of one fixed port: each connection names its own destination, and the remote side makes it.
+Turns the tunnel into a full SOCKS proxy (the Socket Secure protocol) instead of one fixed port: each connection names its own destination, and the remote side makes it.
 
 Ssh dash capital D 1080 remote-host.
 
@@ -48,7 +48,7 @@ Point a browser or curl dash dash socks5 hostname at localhost port 1080.
 
 ProxyJump (dash capital J).
 
-Why it matters: The traffic riding inside the tunnel is a second SSH connection, relayed through the first to reach a host that isn't directly reachable.
+The traffic riding inside the tunnel is a second SSH connection, relayed through the first to reach a host that isn't directly reachable.
 
 Ssh dash capital J user at jump-host user at 10 dot 0 dot 4 dot 122.
 
@@ -84,13 +84,17 @@ Treat dash capital R as publishing a service. Whatever you forward is reachable 
 
 Each scenario below is one flag applied to a common request:
 
-A Database With No Public Access.
+There are three to cover here.
+
+First: A Database With No Public Access.
 
 The database only accepts connections from inside its own subnet, and that is the right design. If you're authorized to SSH into a jump host inside that subnet, local forwarding gets you a connection without changing the database's exposure:
 
+The code is on the page.
+
 The client believes it's talking to localhost. Every byte is actually crossing the SSH connection to jump-host first, which connects onward to db-internal. The hop from jump-host to db-internal is outside the tunnel, so it needs its own TLS (sslmode equals verify-full for PostgreSQL) if the database supports it.
 
-Showing Someone a Local Build.
+Next: Showing Someone a Local Build.
 
 A teammate needs to see something running on your laptop, and it isn't deployed anywhere yet. Remote forwarding puts a port on a shared host in front of it:
 
@@ -98,9 +102,11 @@ Ssh dash capital N dash capital R 9000 localhost port 3000 shared-host.
 
 Anyone logged in to shared-host can now curl localhost port 9000 and see your localhost port 3000, without you deploying anything. Close it (Ctrl plus C in that terminal) when the demo ends: until then, every user and process on that host can reach your dev server.
 
-Routing Traffic From a Specific Location.
+Last: Routing Traffic From a Specific Location.
 
 Sometimes outbound traffic has to originate from a specific network: testing what a service looks like from a particular region or office, say. Dynamic forwarding turns one SSH connection into a proxy for anything that supports SOCKS:
+
+The command is on the page.
 
 dash dash socks5 hostname sends the name through the proxy, so remote-host does the DNS lookup too. Plain dash dash socks5 resolves the name on your laptop first, which defeats the point when the service answers differently by location.
 
@@ -116,6 +122,6 @@ Dynamic forwarding is a debugging tool, not just an escape hatch. Routing a sing
 
 ## Key Takeaways.
 
-The page has a table here, comparing flag, direction, listens on (by default), and carries.
+The page has a table here of four flags. For each one, it gives the direction, where it listens, and what it carries.
 
-Four flags, one idea: an SSH connection is a channel, and a channel can carry more than the shell session it was opened for. Once that clicks, dash capital L, dash capital R, dash capital D, and dash capital J stop being four things to memorize and become one trick, aimed at whichever direction the problem points, with the database from the opening reached through access you already held.
+Four flags, one idea: an SSH connection is a channel, and a channel can carry more than the shell session it was opened for. dash capital L, dash capital R, dash capital D, and dash capital J all do the same job in different directions, and you can reach the database from the opening with the access you already had.

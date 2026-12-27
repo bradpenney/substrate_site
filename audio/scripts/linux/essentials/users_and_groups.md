@@ -40,19 +40,21 @@ The two families differ in one default: useradd creates a home directory automat
 
 The kernel doesn't know users by name. It tracks every user by a number, the UID (user ID), and every group by a GID (group ID); names are labels looked up when something needs to show them:
 
+The command is on the page.
+
 gid equals 1001 jsmith is a user private group: both families create a group with the same name as each new user, as that user's primary group. wheel is the RHEL family's administrators group; Debian and Ubuntu call it sudo.
 
 ## The UID Ranges.
 
 The numbers fall into ranges, set in slash etc slash login dot defs:
 
-0: Type, Root; Examples, root, full system access.
+0: type, Root; examples, root: full system access.
 
-1 to 999: Type, System accounts; Examples, nginx, www-data, chrony, sshd.
+1 to 999: type, System accounts; examples, nginx, www-data, chrony, sshd.
 
-1000: Type, Regular users; Examples, jsmith, alice, bob.
+1000: type, Regular users; examples, jsmith, alice, bob.
 
-65534: Type, nobody; Examples, The no one in particular account, outside both ranges.
+65534: type, nobody; examples, The no one in particular account, outside both ranges.
 
 The exact split varies a little: the RHEL family hands out system UIDs from 201 up (the lower numbers are reserved for fixed assignments), and Debian from 100 up. Only UID 0 is special to the kernel; the ranges are conventions that tools such as useradd dash R follow.
 
@@ -66,7 +68,13 @@ Three files in slash etc define every local user and group, and a fourth, slash 
 
 Despite the name, slash etc slash passwd doesn't contain passwords; they moved to slash etc slash shadow decades ago, because slash etc slash passwd has to be readable by everyone. It defines every local account:
 
+The code is on the page.
+
 Each line has seven colon-separated fields:
+
+The page shows it.
+
+Here are seven fields and, for each one, the meaning.
 
 username: Login name.
 
@@ -88,6 +96,8 @@ The shell field is how to spot a service account. slash usr slash sbin slash nol
 
 slash etc slash group lists every local group and its members:
 
+The code is on the page.
+
 Each line is group name password GID member list.
 
 The member list holds only the users who have this as a secondary group. Users whose primary group it is aren't listed here, because the primary group is recorded in their slash etc slash passwd line; getent group and id are the reliable way to see everyone.
@@ -95,6 +105,8 @@ The member list holds only the users who have this as a secondary group. Users w
 ## slash etc slash shadow, Password Hashes.
 
 slash etc slash shadow holds the password hashes (one-way scrambles of the passwords) and the password-aging settings. Only root can read it:
+
+The command is on the page.
 
 The fields are the expression on the page, plus a reserved ninth. The y prefix names the hashing method, here yescrypt, the default on current Fedora, Debian and Ubuntu (RHEL 9 still uses SHA-512, shown as 6). A hash starting with exclamation mark belongs to a locked password. last changed and expiry count days since 1 January 1970.
 
@@ -111,6 +123,8 @@ The same, with a comment (the full name) and a chosen UID. Fixed UIDs matter whe
 A service account: system UID range, no home directory, no login shell.
 
 Sudo passwd jsmith. Set a password. For servers reached over SSH, users usually log in with keys, and the password matters only for sudo; the Getting Access article covers keys.
+
+Here are eight flags and, for each one, the meaning.
 
 dash M: Create home directory at slash home slash username.
 
@@ -184,7 +198,7 @@ Sudo groupdel developers. Delete a group. It refuses while the group is any user
 
 Groups jsmith. Check group membership.
 
-Id jsmith. The fuller view, numeric IDs alongside every group.
+Id jsmith. The fuller view: numeric IDs alongside every group.
 
 ## Switching Users.
 
@@ -224,7 +238,9 @@ For a service run by systemd, there's an option that needs no account at all: Dy
 
 ## Common Scenarios.
 
-New Team Member Onboarding.
+There are four to cover here: New Team Member Onboarding, Offboarding a User, Deploying an Application Service, and Auditing User Access.
+
+First: New Team Member Onboarding.
 
 A new developer needs to log in, belong to the team group, and read the system logs.
 
@@ -242,7 +258,7 @@ Danger: Don't add developers to the docker group.
 
 Membership of the docker group is equivalent to root: anyone in it can start a container that mounts the host's root filesystem. Understanding Your Permissions explains why. Rootless Podman lets developers run containers as themselves, with no group to grant.
 
-Offboarding a User.
+Next: Offboarding a User.
 
 A developer is leaving: end their access now, review what they own, and remove the account later.
 
@@ -260,7 +276,7 @@ Sudo userdel dash R jsmith. After the review period, remove the account and home
 
 On a server joined to a directory such as AD, disabling the account in the directory is the step that matters; the local commands above are for local accounts.
 
-Deploying an Application Service.
+Next: Deploying an Application Service.
 
 A new application needs to run as its own user, reading its code and configuration and writing only its own state.
 
@@ -276,7 +292,7 @@ Sudo su dash orders-api. Confirm nobody can log in as the account.
 
 The service's logs go to the systemd journal, so it needs no log directory of its own. The File Permissions article explains why a service shouldn't own its own code.
 
-Auditing User Access.
+Last: Auditing User Access.
 
 For a security audit or an incident, find out who has access to what.
 
@@ -294,8 +310,8 @@ Sudo chage dash L jsmith. Password and account aging, including the expiry date.
 
 ## Quick Recap.
 
-UIDs: 0 equals root, below 1000 equals system accounts, 1000 equals regular users, 65534 equals nobody. slash etc slash passwd, 7-field file defining every account; shell field determines login ability. useradd dash M dash S slash bin slash bash, create a regular user; useradd dash R dash S slash usr slash sbin slash nologin for service accounts.
+UIDs: 0 equals root, below 1000 equals system accounts, 1000 equals regular users, 65534 equals nobody. slash etc slash passwd: 7-field file defining every account; shell field determines login ability. useradd dash M dash S slash bin slash bash: create a regular user; useradd dash R dash S slash usr slash sbin slash nologin for service accounts.
 
-usermod dash eh G group user, the dash eh is mandatory; without it you remove all other groups; changes apply at next login. Service accounts run applications in isolation: each service gets its own UID, writes only its own state, and never owns its code. Locking versus deleting, usermod dash capital L dash E 1 locks the password and expires the account, which also stops SSH keys; delete later, after review.
+usermod dash eh G group user: the dash eh is mandatory; without it you remove all other groups; changes apply at next login. Service accounts run applications in isolation: each service gets its own UID, writes only its own state, and never owns its code. Locking versus deleting: usermod dash capital L dash E 1 locks the password and expires the account, which also stops SSH keys; delete later, after review.
 
-docker group, root-equivalent; don't hand it out.
+docker group: root-equivalent; don't hand it out.

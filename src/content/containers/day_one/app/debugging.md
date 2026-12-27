@@ -169,13 +169,13 @@ Whether the app listens on `0.0.0.0` or on `127.0.0.1` (`localhost`). A reset co
 
 - [`docker logs` Reference](https://docs.docker.com/reference/cli/docker/container/logs/)
 - [`docker exec` Reference](https://docs.docker.com/reference/cli/docker/container/exec/)
-- [`docker run` options](https://docs.docker.com/reference/cli/docker/container/run/) — including `--init`, which adds an init process as PID 1
+- [`docker run` options](https://docs.docker.com/reference/cli/docker/container/run/): including `--init`, which adds an init process as PID 1
 
 ### Deep Dives
 
-- [Processes](/linux/essentials/processes/) — signals, `SIGTERM` versus `SIGKILL`, and exit codes on Linux
+- [Processes](/linux/essentials/processes/): signals, `SIGTERM` versus `SIGKILL`, and exit codes on Linux
 
 ### Related Articles
 
-- [Building and Running Your Image](/containers/day_one/app/build_and_run/) — the run command and env-var setup this article debugs
-- [Writing Your First Dockerfile](/containers/day_one/app/first_dockerfile/) — the non-root `USER` setup behind the permission-crash scenario
+- [Building and Running Your Image](/containers/day_one/app/build_and_run/): the run command and env-var setup this article debugs
+- [Writing Your First Dockerfile](/containers/day_one/app/first_dockerfile/): the non-root `USER` setup behind the permission-crash scenario

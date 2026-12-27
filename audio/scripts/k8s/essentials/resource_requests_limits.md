@@ -44,7 +44,9 @@ The asymmetry that matters: CPU and memory are enforced completely differently, 
 
 The asymmetry has a concrete consequence when a container reaches its ceiling: CPU and memory fail differently, and knowing which one you're looking at changes how you debug it.
 
-CPU: throttled, not killed.
+There are two to cover here.
+
+First: CPU: throttled, not killed.
 
 CPU is compressible: the kernel can give a process less of it, moment to moment, without destroying anything. A container that reaches its CPU limit isn't killed; it's throttled, meaning the kernel refuses it CPU time until the next accounting window. The process is alive, just waiting.
 
@@ -52,7 +54,7 @@ CPU is compressible: the kernel can give a process less of it, moment to moment,
 
 What throttling looks like from the outside: requests get slower, not rejected. No error, no restart, nothing in the Pod's status or events. You have to look for it, in the container's cgroup counters (nr throttled and throttled usec in cpu dot stat) or in the metric built from them, container cpu cfs throttled periods total.
 
-Memory: OOMKilled, not throttled.
+Second: Memory: OOMKilled, not throttled.
 
 Memory is incompressible: the kernel can't ask a process to slow down and use less RAM. A container that exceeds its memory limit is killed outright by the kernel's out-of-memory (OOM) killer: OOM Killed, exit code 137 (128 plus signal 9, SIGKILL).
 
@@ -84,8 +86,6 @@ Always set a memory limit. Memory has no throttling to fall back on: an unbounde
 
 CPU throttling hides; a memory limit does the opposite. A container killed repeatedly for memory looks like this:
 
-Safe (Read-Only):
-
 STATUS shows OOM Killed only for the moment after a kill; once the restarts repeat, the kubelet waits longer between them and shows Crash Loop Back Off, so the reason is in Last State. The three usual causes: a memory leak (usage climbs steadily and the kills come at roughly the same uptime), a limit too low for legitimate peaks (the kills line up with traffic or particular operations), or a startup spike, where initialization briefly needs more than steady running does. kubectl logs dash dash previous shows what the container printed before the last kill.
 
 A namespace can enforce all of this from above: a Resource Quota caps the namespace's total, and a Limit Range supplies per-container defaults, so one namespace can't starve the rest of a shared cluster.
@@ -94,11 +94,11 @@ A namespace can enforce all of this from above: a Resource Quota caps the namesp
 
 A memory limit protects the node from one container. A node can still run short when many containers use more than they requested, and then the kubelet evicts Pods (stops them so their controllers recreate them elsewhere). The kubelet evicts first the Pods whose usage exceeds their requests, then by Pod priority, then by how far usage exceeds the request. Kubernetes also sorts every Pod into a quality-of-service (QoS) class from its settings, and because of how the classes are defined, they line up with that order:
 
-Guaranteed: When a Pod gets it, Every container sets CPU and memory limits equal to its requests; Under memory pressure, Last to go.
+Guaranteed: when a Pod gets it, Every container sets CPU and memory limits equal to its requests; under memory pressure, Last to go.
 
-Burstable: When a Pod gets it, At least one request or limit set, but not Guaranteed; Under memory pressure, Evicted by how far usage exceeds requests.
+Burstable: when a Pod gets it, At least one request or limit set, but not Guaranteed; under memory pressure, Evicted by how far usage exceeds requests.
 
-BestEffort: When a Pod gets it, No requests or limits on any container; Under memory pressure, First to go.
+BestEffort: when a Pod gets it, No requests or limits on any container; under memory pressure, First to go.
 
 So the memory request is the line that matters under pressure: a service whose memory request matches its real usage, or whose memory request equals its limit, is near the back of the queue. the expression on the page shows a Pod's class.
 
@@ -111,6 +111,8 @@ Never ship resources curly braces. With no requests, the scheduler treats the Po
 Set requests near typical usage, and limits dot memory above the observed peak with real headroom (20 to 30 percent is a reasonable starting buffer, not a rule). Setting the memory request equal to the limit buys the most protection from eviction, at the cost of booking the peak. For CPU, request what the service needs and skip the limit unless you have a specific reason (see above), then revisit once you have throttling data.
 
 ## Quick Recap.
+
+Here are seven concepts and, for each one, what to know.
 
 Requests: What the scheduler books, plus the CPU share under contention; not a hard reservation.
 

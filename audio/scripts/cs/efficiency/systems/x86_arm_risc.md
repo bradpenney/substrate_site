@@ -6,9 +6,9 @@ Substrate. Computer Science, The Machine. x86, ARM, and RISC-V: Why Your CPU's I
 
 [pause 1]
 
-Download pages for desktop software (an editor, a container engine, a database client) rarely offer one file. They offer a menu: macOS (Apple Silicon), macOS (Intel), Windows, Linux (x86 64), Linux (ARM64). The same program needs separate builds to do the same job, because each build speaks a different processor's language.
+The download page for an editor or a database client usually offers several files: macOS (Apple Silicon), macOS (Intel), Windows, Linux (x86 64), Linux (ARM64). It's the same program each time, built separately for each kind of processor.
 
-That menu reflects engineering decisions made decades apart by different chip designers, and it has production consequences: a container image that fails in CI, a cloud bill, a choice of server instance. What Actually Happens When Your Code Runs established that every program eventually becomes opcodes for one specific instruction set architecture (ISA). This page compares the two design philosophies (CISC and RISC) and the three major ISAs that embody them, disassembles one function on all three, weighs how much the ISA really matters for power, and ends with what it means for multi-architecture container images.
+The differences come from decisions chip designers made decades apart, and they still affect production: which container images run in CI, which server instances you can choose, and what they cost. What Actually Happens When Your Code Runs established that every program eventually becomes opcodes for one specific instruction set architecture (ISA). This page compares the two design philosophies (complex instruction set computer, or CISC, and reduced instruction set computer, or RISC) and the three major ISAs that embody them, disassembles one function on all three, weighs how much the ISA really matters for power, and ends with what it means for multi-architecture container images.
 
 ## Where You Might Have Seen This.
 
@@ -20,9 +20,9 @@ AWS Graviton, Google Axion, Azure Cobalt: cloud providers' own ARM-based server 
 
 ## Two Philosophies for the Same Job.
 
-x86-64 (what almost every laptop, desktop, and traditional cloud server runs) is a CISC (Complex Instruction Set Computer) design. Its instructions are variable-length (anywhere from 1 to 15 bytes) and individually powerful: a single x86 instruction can read from memory, perform arithmetic, and write the result back to memory, all in one opcode, with several different addressing modes for how it locates that memory.
+x86-64 (what almost every laptop, desktop, and traditional cloud server runs) is a CISC design. Its instructions are variable-length (anywhere from 1 to 15 bytes) and individually powerful: a single x86 instruction can read from memory, perform arithmetic, and write the result back to memory, all in one opcode, with several different addressing modes for how it locates that memory.
 
-ARM (and, differently, RISC-V) are RISC (Reduced Instruction Set Computer) designs. Instructions are fixed-length (always 32 bits in 64-bit ARM; 32 bits in base RISC-V, with an optional 16-bit compressed form for common instructions) and deliberately simple: a load or store architecture, where only dedicated load or store instructions ever touch memory at all, and every arithmetic instruction operates purely on registers.
+ARM (and, differently, RISC-V) are RISC designs. Instructions are fixed-length (always 32 bits in 64-bit ARM; 32 bits in base RISC-V, with an optional 16-bit compressed form for common instructions) and deliberately simple: a load or store architecture, where only dedicated load or store instructions ever touch memory at all, and every arithmetic instruction operates purely on registers.
 
 In the figure: The same job, a equals a plus b with both values in memory, on two architectures. x86-64, a CISC design, takes 2 instructions: mov rax, (b) loads b, then add (a), rax reads a, adds and writes a back, because arithmetic may read and write memory; even so it needs the load first, since no x86 instruction takes two memory operands. ARM64, a RISC design, takes 4: ldr x0, (a) and ldr x1, (b) load the values, add x0, x0, x1 works on registers only, and str x0, (a) stores the result; only load and store touch memory, and every instruction is a fixed 4 bytes. Addresses are written symbolically.
 
@@ -32,21 +32,25 @@ Same job, same result, genuinely different instructions underneath, not just dif
 
 The clearest demonstration is one trivial function, compiled for all three ISAs by each language that produces native code at build time (outputs below are from Go 1.27, Rust 1.92, and GCC 16):
 
-Go.
+There are three to cover here: Go, Rust, and C plus plus.
+
+First: Go.
 
 Unlike Python or JavaScript, Go compiles straight to native machine code, so this has to happen three times. (slash slash go noinline keeps the compiler from inlining add into main, which would leave nothing to disassemble; a main package won't build without main.)
 
 Same go build, one environment variable, three genuinely different binaries: exactly what a multi-platform container build automates. (Addresses vary between Go versions.) All three converge on the same shape here, one register-to-register add and one ret, because Go passes arguments in registers on all three; the function is trivial enough that the architecture barely shows through until the C plus plus tab, where -O0 stops smoothing it over.
 
-Rust.
+Next: Rust.
 
 Without this, Rust mangles the symbol into something like ZN3add3add17h, E to support overloading and generics. no mangle keeps the symbol readable as plain add in the disassembly below; it changes nothing about the generated instructions.
 
 Also compiled ahead of time, also needs a build per target. dash dash emit obj skips linking entirely, since disassembling one function doesn't need a runnable binary, and that sidesteps needing a cross-linker for each target (each target is added once with rustup target add):
 
+The code is on the page.
+
 Optimized Rust collapses to almost nothing on all three: one add-family instruction and a return. RISC-V and ARM64 land on nearly the same shape; x86-64's lea trick is the odd one out, folding the addition into an address calculation. RISC-V's version here is only 2 bytes per instruction, not 4, because real-world RV64GC toolchains default to the compressed extension, which packs common instructions into 16 bits. The next tab turns compression off deliberately, to compare RISC-V against ARM64's always-4-bytes rule on equal footing.
 
-C plus plus.
+Last: C plus plus.
 
 Compiled straight to native machine code, same as Go and Rust. The same three-target story:
 
@@ -66,11 +70,13 @@ Not shown above on purpose. None of them normally produce architecture-specific 
 
 A CPU has to decode every instruction before executing it: work the fetch-decode-execute cycle does billions of times a second. The two designs pay a very different price for that.
 
-x86-64 (Variable-Length Decode).
+There are two to cover here.
+
+First: x86-64 (Variable-Length Decode).
 
 Variable-length x86 instructions mean the decoder doesn't know where the next instruction starts until it has worked out the length of the current one, so decoding several at once takes extra circuitry. Modern x86 chips spend real silicon on a stage that translates these instructions into simpler internal micro-ops, and add a micro-op cache so hot loops skip decoding altogether.
 
-ARM and RISC-V (Fixed-Length Decode).
+Second: ARM and RISC-V (Fixed-Length Decode).
 
 Fixed-length instructions sidestep that: the decoder always knows exactly where the next instruction starts, so several instructions can be decoded in parallel with simpler circuitry. Simpler decode logic means fewer transistors switching per instruction, so less power drawn.
 
@@ -82,13 +88,13 @@ Less than the reputation suggests. Measurements on AMD's Zen 2 found that the wh
 
 RISC-V is an open standard: the specification is public, and anyone can design a chip that implements it without paying a license fee. ARM is something else: a separate, independently designed RISC instruction set, not a version of RISC-V and not built on it. The differences are mostly about governance:
 
-Governed by: ARM, Arm, a company; RISC-V, RISC-V International, an open standards body.
+Governed by: for ARM, Arm, a company; for RISC-V, RISC-V International, an open standards body.
 
-License fee: ARM, Yes: chip makers license designs or the architecture; RISC-V, None.
+License fee: for ARM, Yes: chip makers license designs or the architecture; for RISC-V, None.
 
-Who can implement it: ARM, Licensees only; RISC-V, Anyone.
+Who can implement it: for ARM, Licensees only; for RISC-V, Anyone.
 
-Extensibility: ARM, Controlled by Arm (custom instructions only on some cores); RISC-V, Modular: base ISA plus optional standardized extensions, and room for custom ones.
+Extensibility: for ARM, Controlled by Arm (custom instructions only on some cores); for RISC-V, Modular: base ISA plus optional standardized extensions, and room for custom ones.
 
 x86-64, ARM, and RISC-V are three separate, mutually incompatible instruction sets, as the disassembly tabs showed. What RISC-V changes is less the design than who's allowed to build one, and that combination (free and modular) is why it has spread first where a license fee or x86's legacy weighs most: microcontrollers (Espressif's ESP32-C3, for example, is a RISC-V chip), small control cores embedded inside larger chips, and custom accelerators. RISC-V servers and laptops exist but are still early.
 
@@ -103,6 +109,8 @@ ARM server instances like AWS Graviton often cost less for the same throughput, 
 Cross-compiling generates a genuinely different program, not a translation. GOARCH equals arm64 go build doesn't convert an x86 binary: the compiler emits ARM64 opcodes from the source directly, the same as building for x86-64 does, just targeting the other ISA from the start.
 
 ## Key Takeaways.
+
+Here are six concepts and, for each one, what it means.
 
 CISC (x86-64): Variable-length, powerful instructions; can touch memory and do arithmetic in one instruction.
 

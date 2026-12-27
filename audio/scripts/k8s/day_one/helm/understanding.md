@@ -42,7 +42,7 @@ Nothing in it is specific to Helm. The kind Deployment is the same object you wo
 
 The bridge between paths.
 
-The kubectl path and the Helm path through Day One end in the same place: Deployments, ReplicaSets, Pods and Services, managed by Kubernetes. The kubectl path writes that YAML directly; the Helm path generates it from a chart. From Essentials on, this site works with the YAML directly, and it's the same YAML helm get manifest prints.
+The kubectl path and the Helm path through Day One end in the same place: Deployments, ReplicaSets, Pods and Services, managed by Kubernetes. The kubectl path writes that YAML directly; the Helm path generates it from a chart. From Essentials on, this section works with the YAML directly, and it's the same YAML helm get manifest prints.
 
 ## How Resources Connect: The Hierarchy.
 
@@ -84,7 +84,11 @@ Scenario 1: Values Rejected or Template Fails.
 
 The errors: a chart with a values schema rejects a bad value by name:
 
+The page shows it.
+
 A chart without a schema can fail inside a template instead. Here a values file left out the whole image section that the template reads:
+
+The page shows it.
 
 The layer: values or template. Both happen before Kubernetes sees anything, so nothing changed in the cluster.
 
@@ -98,6 +102,8 @@ What happened: the install ran without dash dash wait, so Helm reported success 
 
 The layer: running resources. Start at the bottom:
 
+The code is on the page.
+
 Scenario 3: Service Returns 503 Errors.
 
 The symptom: the Pods are running, but requests through the Service fail. Through an Ingress or gateway this usually shows as a 503 (Service Unavailable); from inside the cluster, as a refused or timed-out connection.
@@ -106,19 +112,21 @@ What happened: the Service has no ready Pods to send traffic to. Either the Pods
 
 The layer: running resources first, then rendered YAML:
 
+The code is on the page.
+
 An empty ENDPOINTS column with 0 slash 1 Pods points at the probe; check kubectl describe pod for the probe failure. Ready Pods with no endpoints point at the selector.
 
 ## The Troubleshooting Stack.
 
 The same four layers as a table, in the order you check them:
 
-Running resources: What to Check, Are the Pods running and ready?; Command, kubectl get pods or kubectl describe pod.
+Running resources: what to check, Are the Pods running and ready?; command, kubectl get pods or kubectl describe pod.
 
-Rendered YAML: What to Check, What did Helm actually apply?; Command, helm get manifest release.
+Rendered YAML: what to check, What did Helm actually apply?; command, helm get manifest release.
 
-Applied values: What to Check, What configuration was used?; Command, helm get values release.
+Applied values: what to check, What configuration was used?; command, helm get values release.
 
-Template logic: What to Check, What does the chart expect?; Command, helm show values chart.
+Template logic: what to check, What does the chart expect?; command, helm show values chart.
 
 ## What You Need to Succeed with Helm.
 
@@ -131,6 +139,8 @@ A tip: Day One Reality Check.
 Learning Kubernetes and Helm at the same time means learning two systems, and every error starts with the question is this a Kubernetes problem or a Helm problem? The layer an error comes from answers it, and the second exercise below practices exactly that.
 
 ## Quick Recap.
+
+Here are five concepts and, for each one, what to know.
 
 Helm is a YAML generator: It checks values, renders templates on your machine, sends the YAML to the API, and records what it sent.
 

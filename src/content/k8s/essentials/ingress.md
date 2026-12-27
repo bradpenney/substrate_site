@@ -12,9 +12,9 @@ It reads best after [Gateway API with Traefik](/k8s/efficiency/networking/gatewa
 
 New exposure work belongs on [Gateway API](/k8s/efficiency/networking/gateway_api/). Existing clusters are another matter: on a cluster that's been running for a few years, `kubectl get ingress -A` commonly returns dozens of objects, all serving production traffic, none of them going away this quarter. **Ingress** ran the front door of nearly every Kubernetes cluster built between 2016 and the mid-2020s, so reading it fluently is a current skill, needed on any cluster older than Gateway API.
 
-There's a deadline, too. The most widely deployed controller behind those objects, **ingress-nginx, was retired in March 2026**: no more releases, no more security fixes. A cluster running it needs a migration plan, not just someone who can read its configuration. This article covers both: the resource as you'll find it, and the way off.
+It's also urgent. The most widely deployed controller behind those objects, **ingress-nginx, was retired in March 2026**: no more releases, no more security fixes. A cluster running it needs a migration plan, not just someone who can read its configuration. This article covers both: the resource as you'll find it, and the way off.
 
-One idea organizes all of it: **an Ingress is only data, and every hard question about it is answered by its *controller*, not by Kubernetes.** What does this path match? What does that annotation do? Why doesn't it route at all, and is it safe to keep running? Each answer depends on *which controller reads this*.
+**An Ingress is only data. Its *controller* decides what that data does.** What a path matches, what an annotation does, whether traffic is routed at all, and whether it's safe to keep running all depend on which controller is reading it.
 
 :::info[What You'll Learn]
 By the end of this article, you'll understand:
@@ -64,7 +64,7 @@ spec:
 ```
 
 1. Controller-specific behavior lives in annotations; these two belong to ingress-nginx. More on this below, because it's the resource's defining flaw.
-2. Which controller should act on this object. `nginx` here: the retired one, which is exactly what you'll inherit most often.
+2. Which controller should act on this object. `nginx` here: the retired one, and the one you're most likely to inherit.
 3. TLS termination: the certificate is a standard `kubernetes.io/tls` Secret in this namespace, the *same* Secret shape a Gateway listener references. Certificates outlive the resource kind that mounts them.
 4. Host-based routing: this rule only applies to requests whose `Host` header says `shop.example.com`. A rule with no `host` matches everything; worth noticing when auditing.
 5. The match semantics (see the `pathType` section); this field causes real incidents.
@@ -113,14 +113,14 @@ The Ingress spec standardized only host/path/Service/TLS. Everything else a real
 - **You can't read the annotations without knowing the controller.** `nginx.ingress.kubernetes.io/rewrite-target` means something to ingress-nginx and *nothing* to Traefik's standard Ingress provider, which won't error or warn; it just won't do it. (Traefik also has a separate provider that does read these annotations, built for the migration below.) An annotation is a string to Kubernetes; only its controller gives it meaning.
 - **The config isn't portable.** Swap controllers and the rules/tls sections carry over, but every annotation must be translated into the new controller's dialect, or into typed Gateway API fields, which is the actual fix.
 
-This is precisely the gap [Gateway API](/k8s/efficiency/networking/gateway_api/) closed with typed rules: the redirect that's an annotation string here is a `RequestRedirect` filter there, spec'd, validated, and portable. When you meet an annotation you don't recognize, the controller's docs, not the Kubernetes docs, are where its meaning lives.
+This is the gap [Gateway API](/k8s/efficiency/networking/gateway_api/) closed with typed rules: the redirect that's an annotation string here is a `RequestRedirect` filter there, spec'd, validated, and portable. When you meet an annotation you don't recognize, the controller's docs, not the Kubernetes docs, are where its meaning lives.
 
 ## The ingress-nginx Retirement: Your Inherited Clock
 
 Every section so far ends at the same answer: *ask the controller*. In many existing clusters, the controller is a project that's no longer maintained.
 
-:::danger[ingress-nginx is dead software. Never use it for new work — and migrate off it now.]
-After years of chronic under-maintainership, Kubernetes SIG Network announced ingress-nginx's retirement in November 2025 and **halted all maintenance in March 2026**: no further releases, no bug fixes, and, the part that matters at a security boundary, **no fixes for newly discovered CVEs, ever**. Deployments keep running and the artifacts remain downloadable, which is exactly what makes it dangerous: nothing forces the issue while an unpatchable L7 proxy holds your TLS keys and faces the internet.
+:::danger[ingress-nginx is dead software. Never use it for new work, and migrate off it now.]
+After years of chronic under-maintainership, Kubernetes SIG Network announced ingress-nginx's retirement in November 2025 and **halted all maintenance in March 2026**: no further releases, no bug fixes, and, the part that matters at a security boundary, **no fixes for newly discovered CVEs, ever**. Deployments keep running and the artifacts remain downloadable, so it's easy to put off the migration. Meanwhile a proxy that can't be patched holds your TLS keys and faces the internet.
 
 So let there be zero ambiguity:
 
@@ -200,7 +200,7 @@ Start with `kubectl get ingressclass` (then the `-o custom-columns` audit from t
 Take the specimen Ingress and sketch its Gateway API replacement as taught in [the Gateway article](/k8s/efficiency/networking/gateway_api/): name each resource that must exist, who owns it, and where each of these lands: the hostname, the TLS Secret, the `Prefix` path, and the `ssl-redirect` annotation.
 
 :::tip[Solution]{collapsed}
-**Platform-owned:** the GatewayClass (one manifest in the platform config) and a Gateway with an HTTPS listener (`hostname` covering `shop.example.com`, `tls.certificateRefs` → the *same* `shop-tls` Secret), plus a port-80 listener whose attached route carries a `RequestRedirect` filter (`scheme: https`): that filter *is* the `ssl-redirect` annotation, now typed and portable. **App-owned (`team-shop`):** an HTTPRoute with `parentRefs` → the Gateway, `hostnames: [shop.example.com]`, a `PathPrefix: /` match, and `backendRef: shop-svc:80`. The one-object Ingress splits along the ownership line, which is the entire point of the new model. (`ingress2gateway` drafts exactly this for review.)
+**Platform-owned:** the GatewayClass (one manifest in the platform config) and a Gateway with an HTTPS listener (`hostname` covering `shop.example.com`, `tls.certificateRefs` → the *same* `shop-tls` Secret), plus a port-80 listener whose attached route carries a `RequestRedirect` filter (`scheme: https`): that filter *is* the `ssl-redirect` annotation, now typed and portable. **App-owned (`team-shop`):** an HTTPRoute with `parentRefs` → the Gateway, `hostnames: [shop.example.com]`, a `PathPrefix: /` match, and `backendRef: shop-svc:80`. The one-object Ingress splits along the ownership line. (`ingress2gateway` drafts exactly this for review.)
 :::
 
 ::::

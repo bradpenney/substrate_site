@@ -32,7 +32,7 @@ By the end of this article, you'll understand:
 
 The principle predates Kubernetes: it's factor III of the [Twelve-Factor App](https://12factor.net/config), keep configuration in the environment rather than the code. Kubernetes provides objects to hold it.
 
-The payoff is concrete:
+This is what you get:
 
 | Benefit | What it gives you |
 | :--- | :--- |

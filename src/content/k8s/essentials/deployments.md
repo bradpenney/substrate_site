@@ -26,7 +26,7 @@ The loop never stops. If a node dies and takes a Pod with it, the count drops to
 </figure>
 
 :::warning[In practice: GitOps applies this, and manual changes don't stick]
-Every example on this page uses `kubectl apply -f` directly, because that's the fastest way to *learn* what a Deployment does. In production, the applying is done by a controller such as Flux, reconciling on a loop. The configuration is *authored* in Git, then packaged and pushed to an OCI (Open Container Initiative) registry as an artifact, and that artifact is what the cluster pulls, so the cluster doesn't depend on a Git host being reachable. It's the same controller loop shown above; only the thing putting the manifest in front of the API server changes.
+Every example on this page uses `kubectl apply -f` directly, because that's the fastest way to *learn* what a Deployment does. In production, the applying is done by a controller such as Flux, reconciling on a loop. The configuration is *authored* in Git, then packaged and pushed to an Open Container Initiative (OCI) registry as an artifact, and that artifact is what the cluster pulls, so the cluster doesn't depend on a Git host being reachable. It's the same controller loop shown above; only the thing putting the manifest in front of the API server changes.
 
 The consequence: if a resource is under Flux's control, editing it directly (`kubectl edit`, `kubectl scale`, `kubectl set image`, any of it) only lasts until the next reconcile. Flux compares live state back to the artifact on its own schedule and overwrites the drift, silently, whether or not the change was intentional. "It reverted my fix" is expected behavior here, not a bug.
 
@@ -40,7 +40,7 @@ flux resume kustomization <name>
 # artifact) BEFORE resuming, or the manual change disappears anyway
 ```
 
-A suspended Kustomization stops correcting drift in both directions: Flux won't undo your change, and it won't notice anything *else* that changes underneath you either. Treat suspension as a narrow, deliberately temporary window, and resume it the moment the incident's over. If this workflow is new to you, [Your Flux Workflow](/gitops/day_one/your_flux_workflow/) on [Exploring GitOps](/gitops/) walks through it.
+A suspended Kustomization stops correcting drift in both directions: Flux won't undo your change, and it won't notice anything *else* that changes underneath you either. Treat suspension as a narrow, deliberately temporary window, and resume it the moment the incident's over. If this workflow is new to you, [Your Flux Workflow](/gitops/day_one/your_flux_workflow/) walks through it.
 :::
 
 ## Deployments, ReplicaSets, and Pods

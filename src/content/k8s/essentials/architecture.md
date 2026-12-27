@@ -66,7 +66,7 @@ Every node runs the same small set of components, and the control plane reaches 
 **Container runtime** is what actually starts and stops [containers](/containers/day_one/what_is_a_container/) on the node, usually `containerd` or `CRI-O`. The `kubelet` asks; the runtime does it.
 
 :::info[Why the runtime is a separate, swappable piece]
-The `kubelet` doesn't call `containerd` or `CRI-O` directly. It talks to both through one standard interface, the **CRI** (Container Runtime Interface), which is why one cluster can run `containerd` and another `CRI-O` with no change to the `kubelet`. The interface, the history behind it, and how a request to start a Pod travels from the `kubelet` to a running process are covered in [The CRI: How kubelet Talks to Container Runtimes](/k8s/efficiency/container_runtime/).
+The `kubelet` doesn't call `containerd` or `CRI-O` directly. It talks to both through one standard interface, the **Container Runtime Interface (CRI)**, which is why one cluster can run `containerd` and another `CRI-O` with no change to the `kubelet`. The interface, the history behind it, and how a request to start a Pod travels from the `kubelet` to a running process are covered in [The CRI: How kubelet Talks to Container Runtimes](/k8s/efficiency/container_runtime/).
 :::
 
 ## The Reconcile Loop: Desired vs. Actual
@@ -137,7 +137,7 @@ Nothing changed in either case: a rejected request is never stored.
 
 ## What's Next?
 
-The machinery now has names. Where to go next depends on which thread you're pulling:
+Where to go next depends on what you want to know:
 
 :::grid
 

@@ -4,7 +4,7 @@
       "title": "How APIs Actually Work",
       "tagline": "Past `curl` and Postman to what is really happening on the wire.",
       "description": "You use APIs every day but the under-the-hood picture stays fuzzy: what an endpoint really is, where the front-end/back-end line sits, and how it all gets secured. This pathway walks from the core concept, to how an endpoint is exposed and protected, to seeing it live in your terminal.",
-      "intro": "You can already call an API — what's missing is the model underneath, not another framework to learn. Ten lessons across three sites, in order; each stands alone, but together they close the loop.",
+      "intro": "You can already call an API — what's missing is the model underneath, not another framework to learn. Ten lessons across three subjects, in order; each stands alone, but together they close the loop.",
       "outcomes": [
         "Explain what an API really is — a contract, not code — and where the front-end/back-end line actually falls.",
         "Trace a request end to end: DNS, ports, TLS termination, the gateway, and the handler that answers.",

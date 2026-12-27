@@ -39,7 +39,7 @@ Each card says why the question matters, then shows the commands and how to read
 
 - **Your Identity**
 
-  **Why it matters:** Your privilege level decides what a mistake could damage. Can you run commands as the administrator with `sudo`?
+  Your privilege level decides what a mistake could damage. Can you run commands as the administrator with `sudo`?
 
   ```bash title="✅ Safe: Check Who You Are"
   whoami
@@ -49,11 +49,11 @@ Each card says why the question matters, then shows the commands and how to read
   # uid=1001(jsmith) gid=1001(jsmith) groups=1001(jsmith),10(wheel)
   ```
 
-  **Key insight:** `wheel` is the administrators group on the RHEL family; Debian and Ubuntu call the same group `sudo`. Membership of either means you can run any command as root, the all-powerful administrator account, so treat every `sudo` as a production change.
+  `wheel` is the administrators group on the RHEL family; Debian and Ubuntu call the same group `sudo`. Membership of either means you can run any command as root, the all-powerful administrator account, so treat every `sudo` as a production change.
 
 - **Server Identity**
 
-  **Why it matters:** The same command is harmless on a test machine and an incident on production. Know which one this is.
+  The same command is harmless on a test machine and an incident on production. Know which one this is.
 
   ```bash title="✅ Safe: What Server Is This?"
   hostname
@@ -66,11 +66,11 @@ Each card says why the question matters, then shows the commands and how to read
 
   1. `/etc/os-release` describes the installed distribution on every modern Linux. `grep` prints only the lines that match a pattern: `^` means "at the start of the line", and `(NAME|VERSION)` means either word, so you get exactly those two lines and not `PRETTY_NAME=` or `VERSION_ID=`. On Ubuntu the same command prints `NAME="Ubuntu"` and a version such as `"24.04.1 LTS (Noble Numbat)"`.
 
-  **Key insight:** Where a team names servers by role, the hostname tells you a lot: `prod-web-01` is a production web server, `staging-db` a staging database. Where names don't help, ask before you act.
+  Where a team names servers by role, the hostname tells you a lot: `prod-web-01` is a production web server, `staging-db` a staging database. Where names don't help, ask before you act.
 
 - **Resource Check**
 
-  **Why it matters:** A server that is already short of memory, disk or CPU is the wrong place to start anything heavy.
+  A server that is already short of memory, disk or CPU is the wrong place to start anything heavy.
 
   ```bash title="✅ Safe: System Health Snapshot"
   free -h      # (1)!
@@ -84,11 +84,11 @@ Each card says why the question matters, then shows the commands and how to read
   3. How long the server has been up, and its load average over the last 1, 5 and 15 minutes.
   4. The number of CPU cores, which is what the load average is compared against.
 
-  **Key insight:** Load average counts the tasks running or waiting to run (on Linux, including tasks waiting on disk). A load at or below the core count means the server is keeping up; one well above it means work is queuing. Combined with available memory under about a tenth of the total, or a disk over 90% full, it means proceed carefully. The next section's scenarios show real output.
+  Load average counts the tasks running or waiting to run (on Linux, including tasks waiting on disk). A load at or below the core count means the server is keeping up; one well above it means work is queuing. Combined with available memory under about a tenth of the total, or a disk over 90% full, it means proceed carefully. The next section's scenarios show real output.
 
 - **Who Else Is Here?**
 
-  **Why it matters:** If someone else is working on this server right now, a change you make could collide with theirs.
+  If someone else is working on this server right now, a change you make could collide with theirs.
 
   ```bash title="✅ Safe: Check Other Users"
   w   # (1)!
@@ -96,7 +96,7 @@ Each card says why the question matters, then shows the commands and how to read
 
   1. Lists each logged-in session: the user, when they logged in, how long they've been idle, and the command they're running.
 
-  **Key insight:** An `IDLE` time of a few minutes or less means that person is actively working. Talk to them before changing anything.
+  An `IDLE` time of a few minutes or less means that person is actively working. Talk to them before changing anything.
 
 :::
 

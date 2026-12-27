@@ -81,7 +81,7 @@ The syscall boundary explains four recurring production puzzles:
 
 Two questions on this topic come up often:
 
-- **"Why can't a user-space process directly access hardware?":** the answer that shows real understanding names the mechanism: CPU privilege rings enforced in hardware, not an OS-level convention that a sufficiently clever program could route around.
+- **"Why can't a user-space process directly access hardware?":** a good answer names the mechanism: CPU privilege rings enforced in hardware, not an OS-level convention that a sufficiently clever program could route around.
 - **"What's the performance cost of a system call, and why?":** beyond "it's slower," the real answer is the privilege-level switch itself (saving and restoring CPU state, switching stacks and, with Meltdown mitigations, page tables, and validating the request in the kernel). That cost exists even for a syscall that does almost nothing, which is why syscall *count*, not just I/O volume, is a real optimization target.
 
 ## Practice Problems

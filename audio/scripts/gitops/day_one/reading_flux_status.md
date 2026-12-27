@@ -42,19 +42,19 @@ The flux CLI: flux get kustomizations and flux get sources oci show status, and 
 
 OCIRepository Status.
 
-Why it matters: everything downstream reads from this source. If Flux can't reach the registry, or no version matches what it's told to track, nothing new gets applied.
+Everything downstream reads from this source. If Flux can't reach the registry, or no version matches what it's told to track, nothing new gets applied.
 
 What to look for: READY is True, and the stored version is the one expected (version 2 point 1 point 0). False means Flux can't reach the registry or can't find a matching version; kubectl describe says which.
 
 Kustomization Status.
 
-Why it matters: this shows whether the artifact's manifests have been applied, and whether what they created is healthy.
+This shows whether the artifact's manifests have been applied, and whether what they created is healthy.
 
 What to look for: READY is True and the Applied revision names the version expected (version 2 point 1 point 0). False means something failed to apply or failed its health check.
 
 HelmRelease Status.
 
-Why it matters: where an application is deployed as a Helm chart, this shows whether the install or upgrade succeeded.
+Where an application is deployed as a Helm chart, this shows whether the install or upgrade succeeded.
 
 What to look for: READY is True. A failed install or upgrade shows False, with the reason in STATUS.
 
@@ -62,11 +62,9 @@ What to look for: READY is True. A failed install or upgrade shows False, with t
 
 kubectl get shows a summary. When something is READY False, or the full error is needed, kubectl describe shows the detail:
 
+The command is on the page.
+
 The important section is Conditions near the bottom of the output.
-
-When reconciliation succeeded:
-
-When reconciliation failed:
 
 The Message field holds the actual error. Here, a Service refers to a named port (web) that the Pod's container doesn't declare, a mistake nothing caught until Flux tried to apply it. Running the same validation in CI (kubectl apply dash dash dry run server against a test cluster, for one) catches this class of error before release.
 
@@ -74,25 +72,21 @@ The Message field holds the actual error. Here, a Service refers to a named port
 
 Most status checks end in one of four states, and each has a different next step.
 
-Everything Is Healthy.
+There are four to cover here.
 
-What you see:
+First: Everything Is Healthy.
 
 What it means: Flux fetched the artifact and applied the manifests. To confirm the change reached the workload, check the resource itself:
 
-Pending, Not Reconciled Yet.
+The code is on the page.
 
-What you see:
+Next: Pending: Not Reconciled Yet.
 
 What it means: READY Unknown means Flux is partway through, applying the artifact or waiting for health checks to pass. If instead READY is True but the Applied revision is still the previous version, Flux hasn't polled the registry since the push; there, the revision is the tell, not READY.
 
 Either way, give it time. Each OCI Repository and Kustomization sets its own polling interval, commonly between 1 and 10 minutes. Someone with permission can skip the wait with flux reconcile source oci my-app. If nothing has changed after two intervals, check the OCI Repository: Flux may not be reaching the registry.
 
-Reconciliation Failed.
-
-What you see:
-
-What to do:
+Next: Reconciliation Failed.
 
 The Message field names the problem. Common causes:
 
@@ -100,9 +94,7 @@ YAML syntax error: a malformed manifest. Missing resource: a reference to a Conf
 
 The fix goes through the normal path: correct the manifest, merge, release a new version. A cluster that's failing on version 2 point 1 point 0 keeps running what it last applied successfully, so nothing is down while the fix goes through.
 
-OCIRepository Not Ready.
-
-What you see:
+Last: OCIRepository Not Ready.
 
 What it means: Flux can't reach the registry, or can't find a version it's allowed to use. Common causes:
 
@@ -112,11 +104,15 @@ kubectl describe ocirepository my-app dash N flux-system shows which in its Mess
 
 ## Quick Recap.
 
-OCI Repository: Namespace, usually flux-system; What It Tells You, Is Flux fetching the expected artifact version?
+Here are three resources and, for each one, the namespace and what it tells you.
 
-Kustomization: Namespace, usually flux-system; What It Tells You, Were the manifests applied, and are they healthy?
+OCI Repository: namespace, usually flux-system; what it tells you, Is Flux fetching the expected artifact version?
 
-Helm Release: Namespace, the application's namespace; What It Tells You, Did the chart install or upgrade?
+Kustomization: namespace, usually flux-system; what it tells you, Were the manifests applied, and are they healthy?
+
+Helm Release: namespace, the application's namespace; what it tells you, Did the chart install or upgrade?
+
+Here are four commands and, for each one, when to use.
 
 kubectl get ocirepository dash N flux-system: First check: is Flux fetching the artifact?
 

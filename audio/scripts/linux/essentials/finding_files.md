@@ -8,7 +8,7 @@ Substrate. Linux, The Command Line. Finding Files.
 
 An unfamiliar server often comes with an immediate task attached: find an application's config file, find what's eating critically low disk space, or track down where a rotated log file's compressed version ended up.
 
-Each of those has a tool that answers it in seconds, and a wrong tool that answers it slowly or not at all. This article starts with choosing the tool, then spends most of its time on find, the one that can answer almost any question about files, and ends with acting on what it finds.
+The right tool answers each of those in seconds. This article starts with choosing it, then spends most of its time on find, the one that can answer almost any question about files, and ends with acting on what it finds.
 
 ## Where You Might Have Seen This.
 
@@ -28,43 +28,43 @@ In the figure: A decision fan for finding a file, by what you already know. It i
 
 Each card covers one tool from that decision:
 
-which or type -a, Finding Executables.
+which or type -a: Finding Executables.
 
-Why it matters: when you type python3, the shell runs the first matching file in the directories listed in your PATH variable, in order. which shows that first match. type dash eh, a Bash builtin, shows every match in order, plus any alias or shell function of the same name, which which can't see.
+When you type python3, the shell runs the first matching file in the directories listed in your PATH variable, in order. which shows that first match. type dash eh, a Bash builtin, shows every match in order, plus any alias or shell function of the same name, which which can't see.
 
 Type dash eh python3. Two copies: one installed by hand in slash usr slash local slash bin, and the distribution's in slash usr slash bin. slash usr slash local slash bin comes first in the default PATH, so the hand-installed copy is the one that runs, which is a common reason a script behaves differently on two servers.
 
-Key insight: if which finds nothing, the command isn't in any PATH directory: it's either not installed or installed somewhere else, and find is the next step. On Debian, ordinary users' PATH leaves out slash usr slash sbin, so which nginx finds nothing there unless run with sudo.
+If which finds nothing, the command isn't in any PATH directory: it's either not installed or installed somewhere else, and find is the next step. On Debian, ordinary users' PATH leaves out slash usr slash sbin, so which nginx finds nothing there unless run with sudo.
 
-locate, Fast Name Search.
+locate: Fast Name Search.
 
-Why it matters: locate searches a database of file names built in advance, instead of walking the filesystem, so a search over the whole disk returns almost instantly. Current Fedora, RHEL, Debian and Ubuntu releases use the plocate package, which may need installing first. It only shows files you'd have permission to see anyway.
+locate searches a database of file names built in advance, instead of walking the filesystem, so a search over the whole disk returns almost instantly. Current Fedora, RHEL, Debian and Ubuntu releases use the plocate package, which may need installing first. It only shows files you'd have permission to see anyway.
 
 Locate dash I readme. dash I makes it case-insensitive.
 
-Key insight: the database is only as fresh as its last update: files created since then are missing, and deleted ones still appear. A systemd timer, plocate-updatedb dot timer, rebuilds it once a day; on a freshly installed server it may not have run yet. sudo updatedb rebuilds it now.
+The database is only as fresh as its last update: files created since then are missing, and deleted ones still appear. A systemd timer, plocate-updatedb dot timer, rebuilds it once a day; on a freshly installed server it may not have run yet. sudo updatedb rebuilds it now.
 
 Sudo updatedb. Rebuild the database.
 
 Locate myapp dot conf. Now it finds files created since the last update.
 
-find, Flexible Filesystem Search.
+find: Flexible Filesystem Search.
 
-Why it matters: find walks the directory tree as it is right now. It's slower than locate, but it's always current, and it can search by name, type, size, age, owner, permissions or any combination of them.
+find walks the directory tree as it is right now. It's slower than locate, but it's always current, and it can search by name, type, size, age, owner, permissions or any combination of them.
 
 Regular files (not directories) whose names end in dot log, anywhere under slash var slash log.
 
 dash xdev keeps find on the root filesystem, skipping other disks and the kernel's virtual directories such as slash proc. 2 slash dev slash null discards the Permission denied messages for directories you can't read: two greater than redirects the error stream, and slash dev slash null throws away whatever is written to it. Pipes and Redirection covers both.
 
-Key insight: in scripts, use find. A script that depends on locate breaks whenever the database is out of date.
+In scripts, use find. A script that depends on locate breaks whenever the database is out of date.
 
-grep -r, Search by Content.
+grep -r: Search by Content.
 
-Why it matters: Sometimes you know what's inside a file but not the filename. grep dash R searches file contents recursively.
+Sometimes you know what's inside a file but not the filename. grep dash R searches file contents recursively.
 
 Sudo grep dash R L Failed password slash var slash log. dash R searches recursively. dash L prints only the names of files that contain a match, without the matching lines.
 
-Key insight: grep dash R is for content; find is for file attributes. See the grep article for the full story on searching inside files.
+grep dash R is for content; find is for file attributes. See the grep article for the full story on searching inside files.
 
 ## Mastering find.
 
@@ -182,13 +182,15 @@ For most jobs, dash exec open brace close brace plus does the same work with no 
 
 ## Common Real-World Patterns.
 
-Find a Config File.
+There are four to cover here.
+
+First: Find a Config File.
 
 You know a service is configured somewhere but don't know the exact path.
 
-Pattern: Start with the service name. If that fails, look for the config in the unit file, it usually references the path directly.
+Pattern: Start with the service name. If that fails, look for the config in the unit file, which usually gives the path.
 
-Find Large Files Eating Disk.
+Next: Find Large Files Eating Disk.
 
 The disk is full, and you need to know what's using the space.
 
@@ -198,7 +200,7 @@ Large files under slash var modified in the last day: the ones that are growing 
 
 Pattern: use the expression on the page (from Filesystem Hierarchy) to find which directory is growing, then drill in with find dash size.
 
-Find Recently Changed Files.
+Next: Find Recently Changed Files.
 
 Something broke recently, and you want to know what changed.
 
@@ -210,7 +212,7 @@ Sudo find slash etc dash type f -newer slash etc slash hosts. Files changed more
 
 Pattern: before a planned change, create your own reference point with touch home slash before-change. Afterwards, the expression on the page lists everything modified since.
 
-Find Files by Owner.
+Last: Find Files by Owner.
 
 Auditing user files, or tracking down orphaned files after a user was removed.
 
@@ -222,7 +224,7 @@ Files owned by root inside users' home directories, where they're usually left b
 
 ## Quick Recap.
 
-which, the first match on your PATH; type dash eh shows every match, in the order they'd run. locate, fast name search against a database rebuilt daily; may be stale, sudo updatedb refreshes it. find, a live walk of the directory tree; the right tool for scripts and precise searches.
+which: the first match on your PATH; type dash eh shows every match, in the order they'd run. locate: fast name search against a database rebuilt daily; may be stale, sudo updatedb refreshes it. find: a live walk of the directory tree; the right tool for scripts and precise searches.
 
 find tests: dash name, dash type, dash size (rounds up: use bytes for smaller than), -mtime (whole days), dash user, dash perm, -nouser; group ORs in backslash open paren backslash close paren. Acting on results: dash exec command curly braces plus for batches, -print0 pipe xargs -0 when you need xargs, and -print before -delete, every time.
 

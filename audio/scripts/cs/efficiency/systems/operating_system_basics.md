@@ -42,6 +42,8 @@ The syscall instruction (or int 0x80, the legacy 32-bit Linux path) is one of th
 
 strace shows it happening; dash C counts the calls instead of printing each one:
 
+The command is on the page.
+
 Over five hundred syscalls to run a one-line script. Nearly all of them are the interpreter starting up: loading shared libraries, mapping memory, and searching the import path, which is why most openat and newfstatat calls fail (each miss is a directory where a module wasn't). One openat and the single write correspond to what the script asked for. Every one of those calls crossed the ring 3, then ring 0 boundary and came back. (Exact counts vary by Python version and installed packages.)
 
 That crossing isn't free. Switching privilege levels, saving and restoring registers, validating the request, and switching back costs real cycles (more since the 2018 Meltdown mitigations, which also switch page tables on each crossing), far more than a plain function call that stays in user space. This is the mechanism behind advice like batch your writes or buffer before flushing: each individual write call pays the full syscall cost again, so fewer, larger calls beat many small ones. Linux even avoids the crossing for a few hot, read-only calls such as clock gettime, which run in user space through the vDSO.
@@ -59,6 +61,8 @@ Permission denied in a container that has file permissions on paper is often a m
 strace (and DTrace on macOS and the BSDs) is the ground truth for what is this process actually doing when application logging goes quiet. A hung process is usually stuck in, or endlessly repeating, a specific syscall, and that's visible at this layer even when nothing else is.
 
 ## Key Takeaways.
+
+Here are six concepts and, for each one, what it means.
 
 Kernel: The only code with direct hardware access; runs in the CPU's most privileged mode.
 

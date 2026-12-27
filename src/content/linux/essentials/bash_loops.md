@@ -320,12 +320,12 @@ echo "${failed} host(s) failed"
 
 ## Quick Recap
 
-- Use `for` when you have a defined list — an array, a glob, or a range; `{1..$n}` doesn't work, `(( ))` does
-- Use `while` when you don't know the size upfront — file input, command output, retry loops
-- `while IFS= read -r line || [[ -n $line ]]; do ... done < file` — reading a file line by line, last line included
-- `done < <(command)` — process substitution; feeds command output to a loop without a subshell
-- `shopt -s nullglob` before glob loops — prevents the literal pattern when no files match
-- Quote array expansions: `"${array[@]}"` — each element stays one item
+- Use `for` when you have a defined list: an array, a glob, or a range; `{1..$n}` doesn't work, `(( ))` does
+- Use `while` when you don't know the size upfront: file input, command output, retry loops
+- `while IFS= read -r line || [[ -n $line ]]; do ... done < file`: reading a file line by line, last line included
+- `done < <(command)`: process substitution; feeds command output to a loop without a subshell
+- `shopt -s nullglob` before glob loops: prevents the literal pattern when no files match
+- Quote array expansions, as in `"${array[@]}"`, so each element stays one item
 - Count with `n=$(( n + 1 ))`; `(( n++ ))` fails from 0 under `set -e`
 - `break` exits the loop; `continue` skips to the next iteration
 
@@ -337,22 +337,22 @@ echo "${failed} host(s) failed"
 
 ### Command References
 
-- `man bash` — the "Looping Constructs" section covers `for`, `while`, `until`, and `select`
-- `help read` — documentation for the `read` builtin, including all flags
-- `help shopt` — shell options such as `nullglob`
+- `man bash`: the "Looping Constructs" section covers `for`, `while`, `until`, and `select`
+- `help read`: documentation for the `read` builtin, including all flags
+- `help shopt`: shell options such as `nullglob`
 
 ### Deep Dives
 
-- [Bash FAQ: How do I read a file line by line?](https://mywiki.wooledge.org/BashFAQ/001) — the `IFS= read -r` pattern, its variations and its traps
-- [Bash FAQ: Why is my loop eating my input?](https://mywiki.wooledge.org/BashFAQ/089) — the `ssh`-inside-`while read` problem and its fixes
-- [Process Substitution](https://mywiki.wooledge.org/ProcessSubstitution) — Wooledge wiki on `< <(command)` and when to use it
+- [Bash FAQ: How do I read a file line by line?](https://mywiki.wooledge.org/BashFAQ/001): the `IFS= read -r` pattern, its variations and its traps
+- [Bash FAQ: Why is my loop eating my input?](https://mywiki.wooledge.org/BashFAQ/089): the `ssh`-inside-`while read` problem and its fixes
+- [Process Substitution](https://mywiki.wooledge.org/ProcessSubstitution): Wooledge wiki on `< <(command)` and when to use it
 
 ### Official Documentation
 
 - [GNU Bash Manual: Looping Constructs](https://www.gnu.org/software/bash/manual/bash.html#Looping-Constructs)
 - [GNU Bash Manual: Process Substitution](https://www.gnu.org/software/bash/manual/bash.html#Process-Substitution)
 
-### Exploring Python
+### Python
 
-- [What Just Broke?](/python/day_one/parsing_logs/) — log parsing in Python, for when a `while read` loop is no longer enough
-- [Run This Everywhere](/python/day_one/run_everywhere/) — running a task across many hosts in parallel, with structured error handling
+- [What Just Broke?](/python/day_one/parsing_logs/): log parsing in Python, for when a `while read` loop is no longer enough
+- [Run This Everywhere](/python/day_one/run_everywhere/): running a task across many hosts in parallel, with structured error handling

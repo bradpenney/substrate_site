@@ -94,7 +94,7 @@ Both `colima start` and `podman machine start` download a Linux VM image the fir
 ::::
 ::::tab[Windows]
 
-On Windows, the command-line route is WSL2 (Windows Subsystem for Linux, version 2), which runs a real Linux distribution in a lightweight VM. Install it, then follow the **Linux** tab inside it, unchanged.
+On Windows, the command-line route is Windows Subsystem for Linux, version 2 (WSL2), which runs a real Linux distribution in a lightweight VM. Install it, then follow the **Linux** tab inside it, unchanged.
 
 ```powershell title="Install WSL2 (PowerShell, as Administrator)"
 wsl --install
@@ -188,13 +188,13 @@ The path now splits: [Writing Your First Dockerfile](/containers/day_one/app/fir
 
 ### Official Documentation
 
-- [Docker Engine Install Docs](https://docs.docker.com/engine/install/) — official, distro-by-distro install instructions
-- [Podman Installation](https://podman.io/docs/installation) — official install instructions, all platforms
-- [Colima](https://github.com/abiosoft/colima) — the command-line container runtime for macOS used above
-- [Docker: Rootless mode](https://docs.docker.com/engine/security/rootless/) — running the Docker engine without root
-- [Install WSL](https://learn.microsoft.com/en-us/windows/wsl/install) — Microsoft's official WSL2 setup guide
+- [Docker Engine Install Docs](https://docs.docker.com/engine/install/): official, distro-by-distro install instructions
+- [Podman Installation](https://podman.io/docs/installation): official install instructions, all platforms
+- [Colima](https://github.com/abiosoft/colima): the command-line container runtime for macOS used above
+- [Docker: Rootless mode](https://docs.docker.com/engine/security/rootless/): running the Docker engine without root
+- [Install WSL](https://learn.microsoft.com/en-us/windows/wsl/install): Microsoft's official WSL2 setup guide
 
 ### Related Articles
 
-- [What Is a Container, Really?](/containers/day_one/what_is_a_container/) — the kernel-sharing concept this article's OS differences come from
-- [Day One Overview](/containers/basics/) — see both Day One pathways
+- [What Is a Container, Really?](/containers/day_one/what_is_a_container/): the kernel-sharing concept this article's OS differences come from
+- [Day One Overview](/containers/basics/): see both Day One pathways

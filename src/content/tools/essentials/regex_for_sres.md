@@ -157,8 +157,8 @@ A teammate's pattern `grep -E 'id=\d+' app.log` returns lines like `id=dd`, and 
 
 ## What's Next
 
-- **[Regular Expressions: The Formal Model (Computer Science)](/cs/efficiency/regular_expressions/)** — how regex engines work, why a regex can take down a production system, and why some patterns are formally impossible to write.
-- **[Terminal Diagnostics: The SRE's Vital Signs](/tools/essentials/terminal_diagnostics/)** — putting these patterns to work alongside `journalctl`, `ss`, and `strace`.
+- **[Regular Expressions: The Formal Model (Computer Science)](/cs/efficiency/regular_expressions/)**: how regex engines work, why a regex can take down a production system, and why some patterns are formally impossible to write.
+- **[Terminal Diagnostics: The SRE's Vital Signs](/tools/essentials/terminal_diagnostics/)**: putting these patterns to work alongside `journalctl`, `ss`, and `strace`.
 
 ## Further Reading
 

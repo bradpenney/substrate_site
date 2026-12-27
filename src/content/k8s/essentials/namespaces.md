@@ -271,9 +271,9 @@ Isolation comes from three kinds of policy, each attached to the namespace:
 
 :::grid
 
-- **RBAC** = who can touch the objects
+- **Role-based access control (RBAC)** = who can touch the objects
 
-  Role-based access control (RBAC) decides which users and service accounts may read or change which objects in a namespace. A Role lists the allowed actions; a RoleBinding grants it to someone in that namespace. ([Using RBAC Authorization](https://kubernetes.io/docs/reference/access-authn-authz/rbac/))
+  RBAC decides which users and service accounts may read or change which objects in a namespace. A Role lists the allowed actions; a RoleBinding grants it to someone in that namespace. ([Using RBAC Authorization](https://kubernetes.io/docs/reference/access-authn-authz/rbac/))
 
 - **NetworkPolicies** = who can talk to whom
 

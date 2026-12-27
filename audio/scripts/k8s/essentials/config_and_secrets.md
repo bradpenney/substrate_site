@@ -26,7 +26,7 @@ In the figure: A Config Map, for non-sensitive settings, and a Secret, for sensi
 
 The principle predates Kubernetes: it's factor III of the Twelve-Factor App, keep configuration in the environment rather than the code. Kubernetes provides objects to hold it.
 
-The payoff is concrete:
+This is what you get:
 
 One artifact, every environment: The image you tested is the image you promote; the differences live in ConfigMaps and Secrets.
 
@@ -54,15 +54,15 @@ Note three. A value can be a whole file. The pipe block scalar keeps the newline
 
 Unlike Deployments or Services, a ConfigMap has no spec: data sits directly on the object. That's visible in the real struct: Config Map, core or v1/types.go in the Kubernetes API source.
 
-Caution (Modifies Resources):
-
 kubectl create configmap app-config dash dash from literal LOG LEVEL equals info builds the same kind of object from the command line. It leaves nothing in Git for anyone to review or reapply, so it's for scratch experiments only.
 
 ## Consuming Config in a Pod.
 
 A ConfigMap's data reaches a container in one of two ways, and the choice decides what happens when the data changes (covered below).
 
-As environment variables.
+There are two to cover here: As environment variables and As mounted files.
+
+First: As environment variables.
 
 Note one. Map one key to one environment variable, which can have a different name from the key.
 
@@ -70,7 +70,7 @@ Note two. Turn every key into an environment variable at once. Convenient, but i
 
 Tradeoff: the simplest option for apps that already read their settings from the environment. But environment variables are set once, when the container starts: a ConfigMap change does nothing until the Pod is replaced.
 
-As mounted files.
+Second: As mounted files.
 
 Note one. Each key becomes a file: slash etc slash config slash LOG LEVEL, slash etc slash config slash app dot properties, and so on.
 
@@ -92,19 +92,19 @@ A Secret's values are base64-encoded, so they survive being stored as text. Enco
 
 Everything else in a GitOps repository is committed as a manifest; a Secret's values can't be. Plaintext or base64 Secret values must never reach Git: a committed Secret is a leaked credential for everyone who can clone the repository, and it stays in the history after it's deleted. The production patterns keep the declarative workflow and move the values somewhere else.
 
-Production: External Secrets.
+There are three to cover here.
+
+First: Production: External Secrets.
 
 In production, nobody writes Secret YAML by hand. A controller such as the External Secrets Operator reads values from a secret manager (HashiCorp Vault, AWS Secrets Manager, Google Secret Manager, Azure Key Vault) and creates the Kubernetes Secret from them. Git holds only an External Secret object, which names where the value is, not the value. The secret manager stays the source of truth: it can rotate the value, and it records who read it.
 
 The other common pattern encrypts the values before they're committed: SOPS (Secrets OPerationS) encrypts the values in the manifest, Flux holds the key that decrypts them, and it decrypts them as it applies the manifest. Either way, Git holds nothing an attacker could use.
 
-Scratch work: imperative.
-
-Caution (Modifies Resources):
+Next: Scratch work: imperative.
 
 For experiments on a scratch cluster only: nothing is committed, so nothing can be reviewed or recreated. Reading the values from files keeps them out of your shell history, which dash dash from literal password equals, would not; delete the files afterwards.
 
-The object itself.
+Last: The object itself.
 
 This is what the object looks like, whichever tool creates it:
 
@@ -132,17 +132,17 @@ Environment variables leak. kubectl exec pod dash dash env prints them all, ever
 
 Opaque covers most cases. Typed Secrets exist so that other components know which keys to expect, and the API server checks those keys are present:
 
-Opaque: Use Case, Generic credentials, tokens; Key Fields, arbitrary keys.
+Opaque: use case, Generic credentials, tokens; key fields, arbitrary keys.
 
-kubernetes dot io slash tls: Use Case, TLS cert plus key (for example, for Ingress); Key Fields, tls dot crt, tls dot key.
+kubernetes dot io slash tls: use case, TLS cert plus key (for example, for Ingress); key fields, tls dot crt, tls dot key.
 
-kubernetes dot io slash dockerconfigjson: Use Case, Pull from a private registry; Key Fields, dot dockerconfigjson.
+kubernetes dot io slash dockerconfigjson: use case, Pull from a private registry; key fields, dot dockerconfigjson.
 
-kubernetes dot io slash basic-auth: Use Case, Basic-auth credentials; Key Fields, username, password.
+kubernetes dot io slash basic-auth: use case, Basic-auth credentials; key fields, username, password.
 
-kubernetes dot io slash ssh-auth: Use Case, SSH private key; Key Fields, ssh-privatekey.
+kubernetes dot io slash ssh-auth: use case, SSH private key; key fields, ssh-privatekey.
 
-kubernetes dot io slash service-account-token: Use Case, Long-lived service account token (legacy); Key Fields, filled in by the cluster.
+kubernetes dot io slash service-account-token: use case, Long-lived service account token (legacy); key fields, filled in by the cluster.
 
 The last type is a leftover: Pods now receive short-lived service account tokens automatically, which expire and rotate, so a long-lived token Secret is only for tools outside the cluster that can't use anything else.
 
@@ -187,6 +187,8 @@ A warning: Treated a Secret as if it were encrypted.
 It isn't. If a base64 value ended up somewhere it shouldn't (a committed manifest, a chat message, a log line), treat the credential as compromised and rotate it: issue a new one and revoke the old. Deleting the message or rewriting the Git history doesn't undo a copy someone already has.
 
 ## Quick Recap.
+
+Here are seven concepts and, for each one, what to know.
 
 ConfigMap: Non-sensitive string keys and values; committed to Git as YAML.
 

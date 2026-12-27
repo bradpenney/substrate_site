@@ -6,31 +6,33 @@ Substrate. Networking, HTTP and Gateways. CORS Explained: The Front-End or Back-
 
 [pause 1]
 
-An API works perfectly: curl returns 200 OK, and so does Postman. Then a front-end developer wires it into a web app, and the browser console fills with red:
+You test an API with curl and get 200 OK. Postman gets the same. Then a front-end developer calls it from a web app, and the browser console says:
 
 Access to fetch at 'the address on the page from origin 'the address on the page has been blocked by CORS policy.
 
-Nothing about the API changed. curl and Postman still work. Only the browser refuses. This is one of the most confusing things about the front-end or back-end border, because CORS (Cross-Origin Resource Sharing) is a browser rule rather than an API rule, and the two tools developers test with don't enforce it.
+The API hasn't changed, and curl and Postman still work. Cross-origin resource sharing (CORS) is a rule that browsers enforce, and the two tools you tested with don't.
 
-This article walks that border in order: what the browser is protecting, why curl is exempt, exactly which server response unblocks the call, and the one thing CORS was never designed to stop.
+This article covers what the browser is protecting, why curl is exempt, which server response allows the call, and what CORS doesn't protect you from.
 
 ## The Foundation: The Same-Origin Policy.
 
 Browsers enforce a deep security rule called the Same-Origin Policy (SOP): by default, JavaScript running on one origin may not read responses from a different origin. An origin is the triple scheme plus host plus port, and all three must match.
 
-app dot example dot com: URL it calls, app dot example dot com slash data; Same origin?, Yes.
+Here are four URLs and, for each one, the URL it calls and whether that is the same origin.
 
-app dot example dot com: URL it calls, api dot example dot com slash data; Same origin?, No: different host.
+app dot example dot com: URL it calls, app dot example dot com slash data; same origin, Yes.
 
-app dot example dot com: URL it calls, app dot example dot com slash data; Same origin?, No: different scheme.
+app dot example dot com: URL it calls, api dot example dot com slash data; same origin, No: different host.
 
-app dot example dot com: URL it calls, app dot example dot com port 8443; Same origin?, No: different port.
+app dot example dot com: URL it calls, app dot example dot com slash data; same origin, No: different scheme.
 
-Why does the browser care? Because it carries your ambient credentials (cookies, sessions) and sends them automatically. Without SOP, any malicious site you visited could run JavaScript that calls bank dot example, ride your logged-in session, and read your balance. SOP is what stops attacker dot example from quietly reading another site's data with your identity. It's one of the foundations of web security.
+app dot example dot com: URL it calls, app dot example dot com port 8443; same origin, No: different port.
+
+Why does the browser care? Because it carries your ambient credentials (cookies, sessions) and sends them automatically. Without SOP, any malicious site you visited could run JavaScript that calls bank dot example, ride your logged-in session, and read your balance. SOP is what stops attacker dot example from reading another site's data with your identity. It's one of the foundations of web security.
 
 A tip: Why curl and Postman 'work'.
 
-curl and Postman are not browsers. They have no logged-in user, no ambient cookies to protect, and no Same-Origin Policy. So they happily call any origin, which is exactly why the API works everywhere except the browser. CORS problems are invisible to your usual testing tools, and that's the root of the confusion.
+curl and Postman are not browsers. They have no logged-in user, no ambient cookies to protect, and no Same-Origin Policy. So they happily call any origin, so the API works everywhere except the browser. Your usual testing tools can't show you a CORS problem.
 
 ## CORS Is the Permission System That Relaxes SOP.
 
@@ -44,6 +46,8 @@ In the figure: CORS: the server grants permission and the browser enforces it. J
 
 The browser sends an Origin header announcing where the page came from. The server grants access by echoing back an Access-Control-Allow-Origin header:
 
+The code is on the page.
+
 If Access-Control-Allow-Origin matches the page's origin (or is the wildcard star), the browser releases the response to the JavaScript. If it's absent or doesn't match, the browser throws the CORS error, regardless of the status code. A 200 OK with no CORS header still gets blocked.
 
 This is why the fix is always on the server, never the front end. When the server allows more than one origin, it checks the incoming Origin against an allow-list and echoes back the one that matched, and it must also send Vary Origin. Without that header, a cache or content delivery network (CDN) in front of the API can store the response granted to one origin and replay it to another, which breaks the second origin or grants it access it shouldn't have. The front-end developer can't make the browser ignore CORS; only the server can send the header that grants permission.
@@ -56,7 +60,7 @@ Only if the preflight is approved does the browser send the actual DELETE. This 
 
 A warning: A redirect on the preflight kills the request.
 
-The browser will not follow a 3xx redirect returned to an OPTIONS preflight; it treats it as a CORS failure and stops. This bites surprisingly often when an API redirects slash orders to slash orders (trailing slash): the preflight gets a 301, the browser blocks it, and the real request never fires. Answer the preflight with a 2xx directly on CORS-enabled routes, with no redirect.
+The browser will not follow a 3xx redirect returned to an OPTIONS preflight; it treats it as a CORS failure and stops. This often happens when an API redirects slash orders to slash orders (trailing slash): the preflight gets a 301, the browser blocks it, and the real request never fires. Answer the preflight with a 2xx directly on CORS-enabled routes, with no redirect.
 
 In the figure: A CORS preflight. Before a non-simple request, the browser sends OPTIONS slash orders, asking whether it may DELETE with auth. The server answers 204 with Allow-Methods and Allow-Headers: yes. Only then does the real request leave: DELETE slash orders slash 88, answered 200 with Allow-Origin.
 
@@ -64,17 +68,17 @@ In the figure: A CORS preflight. Before a non-simple request, the browser sends 
 
 Six headers do all of CORS's work; one comes from the browser, five from the server:
 
-Origin: Sent by, browser; Purpose, Announces the calling page's origin.
+Origin: sent by, browser; purpose, Announces the calling page's origin.
 
-Access-Control-Allow-Origin: Sent by, server; Purpose, Which origin(s) may read the response.
+Access-Control-Allow-Origin: sent by, server; purpose, Which origin(s) may read the response.
 
-Access-Control-Allow-Methods: Sent by, server; Purpose, Which methods are permitted (preflight).
+Access-Control-Allow-Methods: sent by, server; purpose, Which methods are permitted (preflight).
 
-Access-Control-Allow-Headers: Sent by, server; Purpose, Which request headers are permitted (preflight).
+Access-Control-Allow-Headers: sent by, server; purpose, Which request headers are permitted (preflight).
 
-Access-Control-Allow-Credentials: Sent by, server; Purpose, Whether the page may read a response to a request that carried cookies.
+Access-Control-Allow-Credentials: sent by, server; purpose, Whether the page may read a response to a request that carried cookies.
 
-Access-Control-Max-Age: Sent by, server; Purpose, How long the browser may cache the preflight approval.
+Access-Control-Max-Age: sent by, server; purpose, How long the browser may cache the preflight approval.
 
 One more header belongs beside them even though CORS doesn't define it: Vary Origin, whenever the allowed origin depends on the request.
 
@@ -106,19 +110,23 @@ It explains the works in Postman, fails in the browser report you'll get constan
 
 Three reports cover most CORS tickets, and each has a server-side fix:
 
-'Works in Postman, not the browser'.
+There are three to cover here.
+
+First: 'Works in Postman, not the browser'.
 
 The request succeeds in Postman or curl but the browser shows a CORS error. The API is missing Access-Control-Allow-Origin for the front end's origin. Postman doesn't enforce SOP, so it never noticed. Fix: configure the server to return the allow-origin header for the front-end's origin. This is the most common CORS report of all.
 
-A mysterious OPTIONS 404.
+Next: A mysterious OPTIONS 404.
 
 Logs show an OPTIONS slash orders returning 404 or 405, and the real request never arrives. The route doesn't handle preflight. The browser asked permission, got rejected, and refused to send the actual request. Fix: ensure the framework or gateway answers OPTIONS with the appropriate Access-Control-Allow- star headers (most CORS middleware does this automatically once enabled).
 
-Cookies not being sent cross-origin.
+Last: Cookies not being sent cross-origin.
 
 Auth works same-origin but the session cookie isn't sent cross-origin. Two things must align: the client must opt in (the expression on the page) and the server must send Access-Control-Allow-Credentials true with a specific (non-wildcard) Access-Control-Allow-Origin. Without the first, the cookie is never sent. Without the second, it's sent, and the browser withholds the response from the page.
 
 ## Key Takeaways.
+
+Here are seven concepts and, for each one, what it means.
 
 Same-Origin Policy: Browsers block cross-origin reads by default to protect ambient credentials.
 
@@ -134,4 +142,4 @@ Fix is server-side: Access-Control-Allow- star headers from an allow-list, plus 
 
 Not CSRF protection: CORS governs reading responses; Same Site cookies and CSRF tokens stop forged sends.
 
-CORS feels like the browser fighting you, but it's the browser protecting your users, refusing to let arbitrary sites read with their credentials behind their backs. Once you see that the Same-Origin Policy is the default, CORS is the server's way to relax it on purpose, and curl or Postman simply don't play the game, the red console errors stop being a mystery and become a one-line server header. That's the front-end or back-end border, finally drawn in ink.
+CORS feels like the browser fighting you, but it's the browser protecting your users, refusing to let arbitrary sites read with their credentials behind their backs. The Same-Origin Policy is the browser's default, and CORS is how a server relaxes it on purpose. curl and Postman don't apply either one. When you see the red console error, the fix is a header on the server. That's the front-end or back-end border, finally drawn in ink.

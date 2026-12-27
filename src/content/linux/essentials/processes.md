@@ -27,7 +27,7 @@ Windows administration maps onto most of this directly: Task Manager, `tasklist`
 When you run a command, Linux creates a **process**: a running instance of the program, with its own memory, its own open files (tracked as numbered *file descriptors*), and its own state. Every process has:
 
 - A **PID** (Process ID): unique numeric identifier
-- A **PPID** (Parent Process ID): the process that created it
+- A **Parent Process ID (PPID)**: the process that created it
 - An **owner**: the user whose permissions it runs with
 - A **state**: running, sleeping, stopped, or zombie
 
@@ -164,7 +164,7 @@ MiB Swap:   2048.0 total,  2048.0 free,     0.0 used.  10834.6 avail Mem
 sudo dnf install htop    # (1)!
 ```
 
-1. Fedora packages it directly; on RHEL and its rebuilds it comes from EPEL (Extra Packages for Enterprise Linux), which has to be enabled first.
+1. Fedora packages it directly; on RHEL and its rebuilds it comes from Extra Packages for Enterprise Linux (EPEL), which has to be enabled first.
 :::
 :::tab[Debian / Ubuntu]
 
@@ -553,12 +553,12 @@ jobs                                 # (8)!
 ## Quick Recap
 
 - **Every process** has a PID, PPID, owner, and state; all descend from PID 1 (systemd)
-- **`ps aux`** — snapshot of all processes; **`ps auxf`** — with the parent/child tree; `%CPU` there is a lifetime average
-- **`pgrep -la name`** — find PIDs by name; **`ps u -C name`** — the same, with the header row
-- **`top`** — live, current use; `P` sorts by CPU, `M` by memory, `1` shows each core
+- **`ps aux`:** snapshot of all processes; **`ps auxf`**: with the parent/child tree; `%CPU` there is a lifetime average
+- **`pgrep -la name`:** find PIDs by name; **`ps u -C name`**: the same, with the header row
+- **`top`:** live, current use; `P` sorts by CPU, `M` by memory, `1` shows each core
 - **Process states:** `R` running, `S` sleeping, `D` uninterruptible (no signal reaches it), `Z` zombie (already dead), `T` stopped
-- **SIGTERM (15)** — a request the program can clean up after; **SIGKILL (9)** — ended by the kernel, no cleanup; SIGTERM first, then wait
-- **SIGHUP (1)** — "reload configuration" for daemons; prefer `systemctl reload` for services
+- **SIGTERM (15):** a request the program can clean up after; **SIGKILL (9)**: ended by the kernel, no cleanup; SIGTERM first, then wait
+- **SIGHUP (1):** "reload configuration" for daemons; prefer `systemctl reload` for services
 - **Job control:** `command &` runs in background, `Ctrl+Z` pauses, `fg`/`bg` to move; `tmux` to leave and come back
 
 ## What's Next?
@@ -569,21 +569,21 @@ jobs                                 # (8)!
 
 ### Command References
 
-- `man ps` — all ps options including output formatting
-- `man top` — complete top reference and interactive commands
-- `man kill` — sending signals by name or number
-- `man 7 signal` — every signal, its default action and its number on each architecture
-- `man pgrep` — finding and signaling processes by name, user and more
-- `man lsof` — listing open files and sockets
-- `help jobs`, `help fg`, `help bg` — Bash's job control built-ins
+- `man ps`: all ps options including output formatting
+- `man top`: complete top reference and interactive commands
+- `man kill`: sending signals by name or number
+- `man 7 signal`: every signal, its default action and its number on each architecture
+- `man pgrep`: finding and signaling processes by name, user and more
+- `man lsof`: listing open files and sockets
+- `help jobs`, `help fg`, `help bg`: Bash's job control built-ins
 
 ### Deep Dives
 
-- [Brendan Gregg: Linux Performance](https://www.brendangregg.com/linuxperf.html) — maps of the Linux performance tools, by the subsystem each one observes
-- [Baeldung: Linux Process States](https://www.baeldung.com/linux/process-states) — each process state, with how processes move between them
-- [tmux: Getting Started](https://github.com/tmux/tmux/wiki/Getting-Started) — sessions, windows and detaching, from the tmux project
+- [Brendan Gregg: Linux Performance](https://www.brendangregg.com/linuxperf.html): maps of the Linux performance tools, by the subsystem each one observes
+- [Baeldung: Linux Process States](https://www.baeldung.com/linux/process-states): each process state, with how processes move between them
+- [tmux: Getting Started](https://github.com/tmux/tmux/wiki/Getting-Started): sessions, windows and detaching, from the tmux project
 
 ### Official Documentation
 
-- [Linux Kernel Documentation: /proc](https://www.kernel.org/doc/html/latest/filesystems/proc.html) — the `/proc` filesystem, including every file under `/proc/PID/`
-- [man7.org: signal(7)](https://man7.org/linux/man-pages/man7/signal.7.html) — the signal manual page online
+- [Linux Kernel Documentation: /proc](https://www.kernel.org/doc/html/latest/filesystems/proc.html): the `/proc` filesystem, including every file under `/proc/PID/`
+- [man7.org: signal(7)](https://man7.org/linux/man-pages/man7/signal.7.html): the signal manual page online

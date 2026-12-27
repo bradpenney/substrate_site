@@ -56,7 +56,7 @@ A Kubernetes cluster is a group of servers that Kubernetes runs as one system. S
 
 - The cluster is a shared server
 - Your namespace is your home directory
-- `kubectl` is your SSH (Secure Shell) client: the tool you connect with
+- `kubectl` is your Secure Shell (SSH) client: the tool you connect with
 
 Two separate mechanisms shape what you see. **Namespaces** divide the cluster into named partitions, and `kubectl` works in one namespace at a time (your default, unless you name another with `-n`). **RBAC** (role-based access control, the cluster's permission system) decides what you're allowed to do in each one. On a typical company cluster, a developer's permissions cover their own namespace and little else. So when `kubectl get pods` answers "No resources found", that only means nothing is deployed in your namespace yet. Other teams' applications are running in theirs, and RBAC, not the namespace itself, is what keeps you out of them.
 
@@ -404,7 +404,7 @@ What your platform team's instructions asked you to install tells you which meth
 
   - Instructions mention "EKS" or "Elastic Kubernetes Service"
   - You were told to install AWS CLI (`aws`)
-  - You have AWS IAM access or AWS SSO login
+  - You have AWS Identity and Access Management (IAM) access or AWS SSO login
 
   → Use the **Cloud Provider (AWS EKS)** tab below
 
@@ -449,7 +449,7 @@ Company clusters authenticate in one of these ways. Read the tab that matches yo
 ::::::tabs
 :::::tab[Cloud Provider (Most Common)]
 
-**Why it matters:** Your company's cloud identity becomes your Kubernetes identity. That's AWS IAM (Identity and Access Management) on AWS, a Google account on Google Cloud, and Microsoft Entra ID on Azure. There's no separate Kubernetes password, the credential refreshes itself, and access is managed in one place. It's the usual setup on the managed services (EKS, GKE, AKS).
+Your company's cloud identity becomes your Kubernetes identity. That's IAM on AWS, a Google account on Google Cloud, and Microsoft Entra ID on Azure. There's no separate Kubernetes password, the credential refreshes itself, and access is managed in one place. It's the usual setup on the managed services (EKS, GKE, AKS).
 
 **If your cluster runs on AWS, Google Cloud, or Azure**, the cloud's command-line tool fetches short-lived Kubernetes credentials for you.
 
@@ -593,7 +593,7 @@ kubelogin convert-kubeconfig -l azurecli                        # (4)!
 :::::
 :::::tab[OIDC/SSO Login]
 
-**Why it matters:** Single sign-on means one company login for Kubernetes, email and internal tools. Access follows group membership in your identity provider (the system that holds company accounts, such as Okta or Entra ID): IT adds or removes you from a group, and the change reaches Kubernetes the next time your token is refreshed. A browser login with a second factor is also much harder to steal than a long-lived file.
+Single sign-on means one company login for Kubernetes, email and internal tools. Access follows group membership in your identity provider (the system that holds company accounts, such as Okta or Entra ID): IT adds or removes you from a group, and the change reaches Kubernetes the next time your token is refreshed. A browser login with a second factor is also much harder to steal than a long-lived file.
 
 **If your company uses Okta, Entra ID, or Google Workspace**, you authenticate through a browser login. The standard behind it is OIDC (OpenID Connect), which lets the cluster trust tokens issued by your company's identity provider.
 
@@ -714,7 +714,7 @@ company-k8s-login dev
 :::::
 :::::tab[Certificate-Based Auth]
 
-**Why it matters:** A client certificate needs no external identity provider, so it works on clusters that can't reach one, including air-gapped clusters (networks with no connection to the internet). The trade-off is that you hold a private key, and the cluster can't cancel a certificate once it's issued.
+A client certificate needs no external identity provider, so it works on clusters that can't reach one, including air-gapped clusters (networks with no connection to the internet). The trade-off is that you hold a private key, and the cluster can't cancel a certificate once it's issued.
 
 Some companies, mostly with self-hosted clusters, issue each person an X.509 client certificate (the same certificate standard websites use for HTTPS).
 
@@ -727,7 +727,7 @@ Some companies, mostly with self-hosted clusters, issue each person an X.509 cli
 **How certificates work:**
 
 - The cluster has a Certificate Authority (CA): a key it uses to sign certificates it will trust
-- Your platform team (or you, in the CSR tab) produces a certificate and private key, signed by that CA
+- Your platform team (or you, in the Certificate Signing Request, or CSR, tab) produces a certificate and private key, signed by that CA
 - The certificate's Common Name (CN) field holds your username, and its Organization (O) fields become your groups
 - The cluster accepts any unexpired certificate signed by its CA
 - **Certificates expire** on a date your company chooses. `kubeadm`'s default for the certificates it issues is one year
@@ -788,7 +788,7 @@ kubectl config use-context my-cluster
 :::
 :::tab[CSR Workflow (Advanced)]
 
-With a **Certificate Signing Request (CSR)**, you generate the private key yourself, so it never leaves your machine. That makes it the most secure of the three workflows. You send only the request, which contains your public key and your name:
+With a **CSR**, you generate the private key yourself, so it never leaves your machine. That makes it the most secure of the three workflows. You send only the request, which contains your public key and your name:
 
 ```bash title="Generate a key and certificate signing request"
 openssl genrsa -out yourname.key 2048   # (1)!

@@ -6,7 +6,7 @@ Substrate. GitOps, Working with Flux. What Is GitOps?
 
 [pause 1]
 
-Joining a team that uses GitOps usually means deployments work differently overnight: someone mentions Flux, kubectl apply stops being the way changes reach the cluster, and the reasons often go unexplained. This article covers those reasons, which the rest of Day One builds on.
+When you join a team that uses GitOps, nobody runs kubectl apply to deploy. Changes go into Git, a tool called Flux puts them on the cluster, and people may not stop to explain why. This article explains why, and the rest of Day One builds on it.
 
 What You'll Learn.
 
@@ -15,6 +15,8 @@ What GitOps is, and what it doesn't cover. The problem GitOps solves. How the Gi
 ## The Problem GitOps Solves.
 
 Before GitOps, deploying to Kubernetes looked something like this:
+
+The code is on the page.
 
 These commands work, but they leave the record of what's running in the cluster alone. The cluster knows what's running; nothing outside it does. Four problems follow:
 
@@ -46,7 +48,7 @@ GitOps: each environment runs a specific artifact version, and the same version 
 
 GitOps rests on one idea: the cluster's desired state is declared in version control, and the cluster continuously brings itself into line with it.
 
-In the setup this site teaches, that happens in three steps. The desired state, as Kubernetes manifests, is written and reviewed in Git. A release packages it into a versioned artifact, an OCI (Open Container Initiative) artifact stored in a container registry beside the images. And the cluster continuously reconciles toward that artifact: it compares what's running with what the artifact declares and corrects the difference. To run something different, change Git and release a new version. If someone changes the cluster directly, reconciliation reverses it.
+In the setup this site teaches, that happens in three steps. The desired state, as Kubernetes manifests, is written and reviewed in Git. A release packages it into a versioned artifact, an Open Container Initiative (OCI) artifact stored in a container registry beside the images. And the cluster continuously reconciles toward that artifact: it compares what's running with what the artifact declares and corrects the difference. To run something different, change Git and release a new version. If someone changes the cluster directly, reconciliation reverses it.
 
 First, a change becomes a versioned artifact:
 
@@ -66,25 +68,27 @@ The figures simplify one thing: development and staging can follow each new vers
 
 GitOps is defined by principles rather than by a tool. The OpenGitOps project, part of the Cloud Native Computing Foundation (CNCF), defines four:
 
-Declarative.
+There are four to cover here: Declarative, Versioned and Immutable, Pulled Automatically, and Continuously Reconciled.
+
+First: Declarative.
 
 The desired state is declared, not scripted. Instead of run these five commands to deploy, it's here is the YAML describing what should exist. Kubernetes is already declarative; GitOps extends that to the delivery process.
 
 What this means for you: the Kubernetes manifests and Kustomize overlays are the source of truth, not the commands used to apply them.
 
-Versioned and Immutable.
+Next: Versioned and Immutable.
 
 Every change is a commit in Git, and every release is an artifact with a semantic version (semver: major dot minor dot patch), such as registry slash my-app-config v1 dot 2 dot 3. Git records who changed what, and when; the artifact records exactly what was deployed, identified by its digest. A branch can't do that: main today isn't main last week, but v1 dot 2 dot 3 sha256, is the same bytes for good.
 
 What this means for you: the authorship trail is git log, and the exact version that ran is the artifact version. That's what gets pinned, audited and rolled back to.
 
-Pulled Automatically.
+Next: Pulled Automatically.
 
 A software agent inside the cluster pulls the desired state from its source, the artifact registry, and applies it. Nothing outside pushes changes into the cluster.
 
 This is the main mental shift: no one deploys to the cluster; the cluster fetches its own desired state. One consequence is that no pipeline needs credentials to the cluster.
 
-Continuously Reconciled.
+Last: Continuously Reconciled.
 
 The agent doesn't apply the state once and stop. It keeps comparing what's running with the declared state and corrects drift: if someone changes a declared setting by hand, the agent changes it back.
 
@@ -96,15 +100,15 @@ FluxCD is an agent that implements these principles for Kubernetes. It runs insi
 
 FluxCD and Argo CD.
 
-Flux and Argo CD are the two widely used GitOps tools for Kubernetes. Both are graduated CNCF projects implementing the same principles. This site covers Flux only, because Flux is what I run and know in depth; with Argo CD, Day One's concepts still apply, though the resources, commands and workflow differ.
+Flux and Argo CD are the two widely used GitOps tools for Kubernetes. Both are graduated CNCF projects implementing the same principles. This section covers Flux only, because Flux is what I run and know in depth; with Argo CD, Day One's concepts still apply, though the resources, commands and workflow differ.
 
 In the figure: Flux runs in your cluster as a set of controllers. The Source Controller watches OCI registries, Git repositories and Helm registries. The Kustomize Controller applies Kubernetes manifests. The Helm Controller manages Helm releases. The optional Image Reflector and Image Automation Controllers find new image tags in a registry and update them in Git. The Notification Controller reports to Slack, Git Hub status and webhooks.
 
 Flux is composed of several controllers, each responsible for a specific part of the GitOps pipeline:
 
-Source Controller, watches OCI artifact registries, Git repositories, and Helm registries for changes. Kustomize Controller, applies Kubernetes YAML (via Kustomize overlays or plain manifests). Helm Controller, manages Helm releases declaratively. Image Reflector and Image Automation Controllers, optional: one scans a registry for new image tags, the other writes the newest matching tag into Git. This site's workflow has a person choose the image version instead (see Your Flux Workflow), but many teams use them for development environments.
+Source Controller: watches OCI artifact registries, Git repositories, and Helm registries for changes. Kustomize Controller: applies Kubernetes YAML (via Kustomize overlays or plain manifests). Helm Controller: manages Helm releases declaratively. Image Reflector and Image Automation Controllers: optional: one scans a registry for new image tags, the other writes the newest matching tag into Git. This site's workflow has a person choose the image version instead (see Your Flux Workflow), but many teams use them for development environments.
 
-Notification Controller, sends deployment events to chat tools, Git commit statuses and webhooks, and receives webhooks that trigger an immediate check.
+Notification Controller: sends deployment events to chat tools, Git commit statuses and webhooks, and receives webhooks that trigger an immediate check.
 
 Day One doesn't need all of these. What matters is that Flux runs inside the cluster, polls its sources, and does the applying.
 
@@ -134,6 +138,8 @@ Two kinds of change survive, which is worth knowing when debugging. A setting th
 
 ## Quick Recap.
 
+Here are seven concepts and, for each one, what it means.
+
 GitOps: Desired state is declared in Git; the cluster continuously reconciles toward the released artifact built from it.
 
 Declarative: You describe what you want, not how to get there.
@@ -142,7 +148,7 @@ Versioned artifact: A semver-tagged package of the manifests, identified exactly
 
 Reconciliation: Flux continuously compares and corrects cluster state toward its declared state.
 
-Pull-based: The cluster pulls its desired state from the registry, you don't push to the cluster.
+Pull-based: The cluster pulls its desired state from the registry; you don't push to the cluster.
 
 FluxCD: The controller that implements GitOps for Kubernetes.
 

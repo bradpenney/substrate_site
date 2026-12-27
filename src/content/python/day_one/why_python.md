@@ -10,9 +10,9 @@ level: Day One
 This is part of [Day One: Python for Platform Engineers](/python/scripts/).
 :::
 
-A monitoring script that logs `Health check failed` and exits 1 has thrown away the one thing on-call needs: *why*. Was it a refused connection, an HTTP 500, or a timeout? The information existed when the check ran; the script reduced it to one bit.
+A monitoring script that logs `Health check failed` and exits 1 doesn't tell the person on call *why*. It could have been a refused connection, an HTTP 500, or a timeout. The script knew when it ran the check, and it didn't say.
 
-That loss is the flip-over point this page is about. It isn't an argument against `bash`. It's a decision framework: what `bash` does best, where it starts to cost you, the signals that say switch, and what the switch buys in practice.
+You can fix that in `bash`, but it's about the point where Python becomes easier. This article covers what `bash` does best, where it starts to cost you, the signs that it's time to switch, and what you get when you do.
 
 ## What Bash Is Good At
 
@@ -62,7 +62,7 @@ For JSON (JavaScript Object Notation), `jq` handles a single query well:
 curl -s http://api/status | jq '.services[] | select(.healthy == false) | .name'
 ```
 
-`jq` is powerful, but it's its own language. Nested conditions and multi-step transformations become hard to read and nearly impossible to test.
+`jq` can do it, but it's a language of its own. Nested conditions and multi-step transformations become hard to read and nearly impossible to test.
 
 ## The Flip-Over Point
 
@@ -84,7 +84,7 @@ These are rules of thumb, not laws. Reach for Python when your `bash` script hit
 
 ## The Real Difference in Practice
 
-The difference isn't syntax. It's how much of a failure survives into the code that has to react to it. Both versions below make the same check:
+The difference is how much your code knows about a failure when it has to react to it. Both versions below make the same check:
 
 ::::tabs
 :::tab[Bash approach]
@@ -224,23 +224,23 @@ The decision in one table:
 
 The rest of Day One is specific tasks where Python is the right call, each one self-contained:
 
-- **[Is It Still Up?](/python/day_one/health_check/)** — Health checking during a redeploy
-- **[What Just Broke?](/python/day_one/parsing_logs/)** — Parsing logs to understand failures
-- **[Did the Config Change?](/python/day_one/comparing_configs/)** — Config comparison after a deploy
-- **[Run This Everywhere](/python/day_one/run_everywhere/)** — Fleet-wide checks
-- **[My Bash Script Is Getting Out of Hand](/python/day_one/wrapping_bash/)** — Migrating an unwieldy `bash` script
+- **[Is It Still Up?](/python/day_one/health_check/)**: Health checking during a redeploy
+- **[What Just Broke?](/python/day_one/parsing_logs/)**: Parsing logs to understand failures
+- **[Did the Config Change?](/python/day_one/comparing_configs/)**: Config comparison after a deploy
+- **[Run This Everywhere](/python/day_one/run_everywhere/)**: Fleet-wide checks
+- **[My Bash Script Is Getting Out of Hand](/python/day_one/wrapping_bash/)**: Migrating an unwieldy `bash` script
 
 ## Further Reading
 
 ### Official Documentation
 
-- [`subprocess` module](https://docs.python.org/3/library/subprocess.html) — Running shell commands from Python
-- [`requests` library](https://requests.readthedocs.io/) — HTTP in Python, used in the health check example
+- [`subprocess` module](https://docs.python.org/3/library/subprocess.html): Running shell commands from Python
+- [`requests` library](https://requests.readthedocs.io/): HTTP in Python, used in the health check example
 
 ### Perspective
 
-- [Google Shell Style Guide](https://google.github.io/styleguide/shellguide.html) — When Google uses shell scripts and when they don't; the same decision framework applied at scale
+- [Google Shell Style Guide](https://google.github.io/styleguide/shellguide.html): When Google uses shell scripts and when they don't; the same decision framework applied at scale
 
-### Exploring Linux
+### Linux
 
-- [Bash Scripting Essentials](/linux/bash/) — The full bash scripting foundation: if you haven't hit these limits yet, start here first
+- [Bash Scripting Essentials](/linux/bash/): The full bash scripting foundation: if you haven't hit these limits yet, start here first

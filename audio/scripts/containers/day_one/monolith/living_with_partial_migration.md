@@ -46,6 +46,8 @@ Extracting because extraction is what the team now does. Re-run the four signals
 
 ## Quick Recap.
 
+Here are six practices and, for each one, why it matters.
+
 Keep a current service ownership map: Prevents debugging in the wrong codebase.
 
 Pin versions on every extracted service: Same discipline as sharing a single app, now multiplied.

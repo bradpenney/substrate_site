@@ -14,11 +14,25 @@ yq is a command-line YAML processor that applies jq-style filters to YAML, editi
 
 yq is a single Go binary; the package name is where the trouble starts:
 
+The page covers this for Linux, macOS, and Windows.
+
+For Linux, the commands are on the page.
+
+Now, for macOS.
+
+Brew install yq.
+
+For Windows, the commands are on the page.
+
 Verify the installation and confirm it's the mikefarah or yq implementation (several unrelated tools share the name):
+
+The command is on the page.
 
 ## Quick Start: Get Productive in 5 Minutes.
 
 yq syntax deliberately mirrors jq, so the same filter shapes carry over:
+
+The code is on the page.
 
 The merge is the pattern worth internalizing: a base config and an environment-specific overlay combine into one result, the same shape whether two files are reconciled by hand or by a tool such as Kustomize:
 
@@ -32,13 +46,17 @@ YAML carries most Infrastructure as Code (IaC), and one wrong indentation can br
 
 Three tasks show the range:
 
-K8s Manifest Auditing.
+There are three to cover here: K8s Manifest Auditing, CI CD Pipeline Updates, and Config Transformation.
+
+First: K8s Manifest Auditing.
 
 Find every container in a Deployment, init containers included, that has no resource limits:
 
+The command is on the page.
+
 Testing dot resources dot limits rather than has resources also catches the common resources curly braces, which has the key and sets nothing.
 
-CI CD Pipeline Updates.
+Next: CI CD Pipeline Updates.
 
 Update the image tag in the build step of every GitHub Actions workflow:
 
@@ -46,9 +64,11 @@ One yq dash I per file. Given several files, yq dash I writes the combined resul
 
 The parentheses matter: they make the whole path the left side of equals, so yq updates that node and writes back the full document. Without them, dash I replaces the file with just the selected step. double equals in yq treats star as a wildcard, so this matches any version of the action.
 
-Config Transformation.
+Last: Config Transformation.
 
 Extract values from a legacy config and reshape them for a new system (keys in a yq object literal must be quoted, unlike jq):
+
+The command is on the page.
 
 ## Core Functionality.
 
@@ -56,23 +76,23 @@ Three behaviors cover most day-to-day use:
 
 In-place Editing (dash I).
 
-Why it matters: It modifies files directly, without temporary files or redirects.
+It modifies files directly, without temporary files or redirects.
 
-Key insight: Run the filter without dash I first and read the full output: if it shows only a fragment, dash I would have written only that fragment. Then edit the Git-tracked manifest, commit, and let the pipeline or reconciler apply it; piping straight into kubectl apply skips the review and audit trail Git exists to give.
+Run the filter without dash I first and read the full output: if it shows only a fragment, dash I would have written only that fragment. Then edit the Git-tracked manifest, commit, and let the pipeline or reconciler apply it; piping straight into kubectl apply skips the review and audit trail Git exists to give.
 
 Multi-document Handling.
 
-Why it matters: Kubernetes files often contain multiple documents separated by ---.
+Kubernetes files often contain multiple documents separated by ---.
 
 Yq dot kind multi dot yaml.
 
-Key insight: yq runs the filter against each document in turn and keeps the --- separators in its output; select open paren dot kind equals equals Service close paren picks out documents by type.
+yq runs the filter against each document in turn and keeps the --- separators in its output; select open paren dot kind equals equals Service close paren picks out documents by type.
 
 Format Conversion (dash O).
 
-Why it matters: Some tools only accept JSON.
+Some tools only accept JSON.
 
-Key insight: dash O also writes XML, TOML, CSV and properties; dash P sets the input format.
+dash O also writes XML, TOML, CSV and properties; dash P sets the input format.
 
 ## Common Pitfalls.
 
@@ -90,7 +110,11 @@ Same Shell-Quoting Trap as jq.
 
 yq filters starting with dot and containing square brackets are just as vulnerable to shell glob expansion as jq's are. Always quote:
 
+The command is on the page.
+
 ## Key Takeaways.
+
+Here are seven features and, for each one, the command or filter.
 
 Read: yq dot path dot to dot key file dot yaml.
 

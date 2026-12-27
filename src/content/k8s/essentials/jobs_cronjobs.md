@@ -6,7 +6,7 @@ date: "2026-07-19 09:00"
 level: Essentials
 ---
 
-A Deployment exists to keep something running forever. A schema migration, a nightly report or a batch of image resizing has the opposite goal: run, finish, stop. For a Job, *not* finishing is the failure, and everything below follows from that inversion. Once a resource's purpose is to finish, three questions define its features: how many times does it need to succeed, on what schedule, and what happens when it doesn't?
+A Deployment exists to keep something running forever. A schema migration, a nightly report or a batch of image resizing has the opposite goal: run, finish, stop. For a Job, *not* finishing is the failure. Its settings answer three questions: how many times does it need to succeed, on what schedule, and what happens when it doesn't?
 
 ## Jobs vs Deployments
 
@@ -426,7 +426,7 @@ kubectl delete cronjob hourly-backup  # 🚨
 
 ## What's Next?
 
-A Job is three questions: how many times (`completions`, `parallelism`), on what schedule (a CronJob's `schedule` and `jobTemplate`), and what happens when it doesn't finish (`backoffLimit`, `activeDeadlineSeconds`, `concurrencyPolicy`). Seen as a resource whose purpose is to finish, none of those fields is arbitrary.
+A Job answers three questions: how many times (`completions`, `parallelism`), on what schedule (a CronJob's `schedule` and `jobTemplate`), and what happens when it doesn't finish (`backoffLimit`, `activeDeadlineSeconds`, `concurrencyPolicy`).
 
 A Job's Pods need the same resource settings as a Deployment's: a batch job with no limits can starve everything else on its node. Readiness probes rarely matter for Jobs, since nothing routes traffic to a Pod that's meant to exit.
 

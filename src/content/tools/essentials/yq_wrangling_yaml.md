@@ -131,33 +131,33 @@ Three behaviors cover most day-to-day use:
 
 - **In-place Editing (`-i`)**
 
-  **Why it matters:** It modifies files directly, without temporary files or redirects.
+  It modifies files directly, without temporary files or redirects.
 
   ```bash title="Update Config"
   yq -i '.debug = true' config.yaml
   ```
 
-  **Key insight:** Run the filter *without* `-i` first and read the full output: if it shows only a fragment, `-i` would have written only that fragment. Then edit the Git-tracked manifest, commit, and let the pipeline or reconciler apply it; piping straight into `kubectl apply` skips the review and audit trail Git exists to give.
+  Run the filter *without* `-i` first and read the full output: if it shows only a fragment, `-i` would have written only that fragment. Then edit the Git-tracked manifest, commit, and let the pipeline or reconciler apply it; piping straight into `kubectl apply` skips the review and audit trail Git exists to give.
 
 - **Multi-document Handling**
 
-  **Why it matters:** Kubernetes files often contain multiple documents separated by `---`.
+  Kubernetes files often contain multiple documents separated by `---`.
 
   ```bash title="Read All Documents"
   yq '.kind' multi.yaml
   ```
 
-  **Key insight:** `yq` runs the filter against each document in turn and keeps the `---` separators in its output; `select(.kind == "Service")` picks out documents by type.
+  `yq` runs the filter against each document in turn and keeps the `---` separators in its output; `select(.kind == "Service")` picks out documents by type.
 
 - **Format Conversion (`-o`)**
 
-  **Why it matters:** Some tools only accept JSON.
+  Some tools only accept JSON.
 
   ```bash title="YAML to JSON"
   yq -o=json '.' service.yaml
   ```
 
-  **Key insight:** `-o` also writes XML, TOML, CSV and properties; `-p` sets the input format.
+  `-o` also writes XML, TOML, CSV and properties; `-p` sets the input format.
 
 :::
 
@@ -245,7 +245,7 @@ yq -i '.metadata.labels.app = "my-app"' file.yaml
 
 ## What's Next
 
-- **[Vim Survival Mode: The Bare Essentials](/tools/essentials/vim_survival_mode/)** — the editor present on almost every server, for the YAML edits a filter can't express.
+- **[Vim Survival Mode: The Bare Essentials](/tools/essentials/vim_survival_mode/)**: the editor present on almost every server, for the YAML edits a filter can't express.
 
 ## Further Reading
 

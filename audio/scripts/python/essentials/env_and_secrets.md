@@ -12,7 +12,7 @@ The Day One safety guide set the rule: never hardcode credentials. This article 
 
 The same pattern already runs in bash:
 
-The value comes from a secrets manager (HashiCorp Vault here), so it never appears in the script or in your shell history. Typing export DB PASSWORD equals hunter2 would write the password into home slash.bash history.
+The value comes from a secrets manager (HashiCorp Vault here), so it never appears in the script or in your shell history. Typing export DB PASSWORD equals hunter2 would write the password into home slash dot bash history.
 
 Continuous integration and delivery (CI CD) systems do it too. GitHub Actions calls them secrets and GitLab calls them CI CD variables, but the mechanism is the same: the value is injected into the environment at runtime, and your script reads dollar DB PASSWORD without ever seeing where it came from.
 
@@ -34,13 +34,19 @@ Note three. the expression on the page returns INFO if LOG LEVEL isn't set. Use 
 
 A script that starts without its credentials and fails 30 steps later is painful to debug. Validate at startup:
 
+The code is on the page.
+
 Run this before you open database connections, before you import configuration, before you do anything. Missing credentials surface in the first second, not after a 45-second deploy sequence.
 
 ## The dot env File Pattern.
 
 For local development, setting export for every variable before running a script is tedious. A dot env file is the common solution, holding development values only:
 
+The page shows it.
+
 Never commit dot env to Git. Add it to dot gitignore before the file exists:
+
+The page shows it.
 
 The last line keeps one exception: a committed dot env dot example that lists every variable name with a placeholder value, so a new teammate knows what to set.
 
@@ -86,13 +92,17 @@ Reading secrets from the environment keeps them out of your code, but the enviro
 
 Most leaks are a print statement added while debugging:
 
+The code is on the page.
+
 field repr equals False protects print config and s formatting, but not vars, asdict, or an explicit config dot db password, so those never belong in a log line.
 
 ## Quick Recap.
 
-os dot environ VAR: Required variable, fail fast if missing.
+Here are eight patterns and, for each one, when to use.
 
-os dot environ dot get VAR: Optional variable, handle None yourself.
+os dot environ VAR: Required variable: fail fast if missing.
+
+os dot environ dot get VAR: Optional variable: handle None yourself.
 
 the expression on the page: Variable with a sensible fallback.
 

@@ -13,7 +13,7 @@ This is the second article in the Helm Path for [Day One: Getting Started](/k8s/
 A lot of software reaches a Kubernetes cluster as a Helm chart: a package of Kubernetes manifests with settings you fill in. Vendors ship their products as charts, open-source tools publish them, and many teams package their own applications the same way, so running an application on Kubernetes often starts with installing someone else's chart. Helm is the command-line tool that installs those charts and keeps track of what it installed. This article sets it up on your machine and confirms it can reach your cluster.
 
 :::info[Where Helm fits, and where it stops]
-Helm earns its place on Day One because charts are something you *inherit*: from vendors, and from whoever packaged your team's application before you. It isn't the pattern the rest of this site builds on. Further in, deployment becomes plain declarative manifests [delivered automatically from version control](/gitops/day_one/what_is_gitops/). Learn Helm here to run what you've been handed.
+Helm earns its place on Day One because charts are something you *inherit*: from vendors, and from whoever packaged your team's application before you. It isn't the pattern the rest of the Kubernetes section builds on. Further in, deployment becomes plain declarative manifests [delivered automatically from version control](/gitops/day_one/what_is_gitops/). Learn Helm here to run what you've been handed.
 :::
 
 :::info[What You'll Learn]
@@ -277,7 +277,7 @@ helm show chart oci://ghcr.io/stefanprodan/charts/podinfo
 # ...
 ```
 
-`podinfo` is a small demonstration web application, used by CNCF (Cloud Native Computing Foundation) projects for testing; this site uses its chart as the example third-party chart. The **digest** is a fingerprint of the exact chart contents: the same digest always means the same chart.
+`podinfo` is a small demonstration web application, used by Cloud Native Computing Foundation (CNCF) projects for testing; this site uses its chart as the example third-party chart. The **digest** is a fingerprint of the exact chart contents: the same digest always means the same chart.
 
 A classic repository has to be added to Helm under a short name first, which is what the rest of this section covers.
 

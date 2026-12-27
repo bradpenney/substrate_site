@@ -6,11 +6,11 @@ date: "2026-06-21 12:00"
 level: Efficiency
 ---
 
-A request leaves application code and, a few milliseconds later, JSON comes back. The part in between, where "the front end" hands off to "the back end", is routinely treated as a black box, until someone has to *design* that boundary and the vague questions turn sharp: what runs where, and who is responsible for what?
+Your code sends a request and, a few milliseconds later, JSON comes back. You can ignore what happened in between until you have to *design* it. Then you need to know what runs where, and whether the front end or the back end is responsible for each part.
 
-The way through is to trace the middle as a sequence. Follow one request from the instant it's initiated to the instant the response renders, name every actor it touches, and the front-end/back-end split becomes a diagram to point at. This page defines the two roles, traces one request end to end, untangles the three overlaps that blur the split, and shows the same request in six languages.
+The easiest way to see it is to follow one request from start to finish and name everything it touches. This article defines the two roles, traces one request end to end, covers three cases where the split isn't obvious, and shows the same request in six languages.
 
-This builds on the idea that [an API is a contract](/cs/essentials/what_is_an_api/). Here we watch that contract get *executed*, one round trip at a time.
+This builds on the idea that [an API is a contract](/cs/essentials/what_is_an_api/). Here you see that contract in use.
 
 ## The Only Two Roles That Exist
 
@@ -21,7 +21,7 @@ Every web interaction, no matter how complex, is built from two roles:
 
 That's the whole model. The subtlety is that "client" and "server" are **roles, not machines**, and a single program can play both at different moments.
 
-:::tip[The insight that clears the fog]
+:::tip[Client and server are roles]
 
 "Front end" and "back end" are not the same axis as "client" and "server." The front end is almost always a *client*. But your back end is *also a client* whenever it calls another service. The role is defined by **who initiates this particular request**, not by where the code lives.
 :::
@@ -49,7 +49,7 @@ Walk through it:
 
 Before step 1 can even start, the browser does setup work the first time it talks to a server: a DNS lookup to find the IP address, a TCP handshake to open a connection, and a TLS handshake to encrypt it (HTTP/3 replaces TCP with QUIC, which combines the transport and TLS handshakes). That setup is why the first request to a new host is slower than the rest; [From URL to Endpoint](/networking/essentials/http/from_url_to_endpoint/) covers it.
 
-Nothing in that sequence is mysterious once you see that **each arrow is one request/response pair**, and the labels "client" and "server" apply *per arrow*, not per box.
+**Each arrow is one request/response pair**, and the labels "client" and "server" apply *per arrow*, not per box.
 
 ## Why the Front-End/Back-End Split Feels Muddy
 
@@ -62,11 +62,11 @@ Modern front ends (React, Vue) run real code in the browser: validation, routing
 :::
 :::tab['The back end calls other back ends']
 
-Your service calls payments, which calls a bank, which calls a fraud system. Each hop is a fresh client/server pair. There is no single "the back end" — there's a chain of servers, each acting as a client to the next. Trace one arrow at a time and the chain is simple.
+Your service calls payments, which calls a bank, which calls a fraud system. Each hop is a fresh client/server pair. "The back end" is really a chain of servers, each acting as a client to the next, so trace it one arrow at a time.
 :::
 :::tab['Who holds the data?']
 
-The muddiness peaks around *state*. Where does "the logged-in user" live? Where does the shopping cart live? The answer drives the whole design, and it's subtle enough that [statelessness gets its own article](/cs/efficiency/web/http_statelessness/). The short version: by default the server remembers **nothing** between requests, so the client must re-send whatever context the server needs.
+The muddiness peaks around *state*. Where does "the logged-in user" live? Where does the shopping cart live? The answer drives the whole design, and it's subtle enough that [statelessness gets its own article](/cs/efficiency/web/http_statelessness/). By default the server remembers **nothing** between requests, so the client must re-send whatever context the server needs.
 :::
 ::::
 
@@ -218,7 +218,7 @@ Tracing requests this way answers three production questions:
 
 ## Technical Interview Context
 
-A common system-design probe is "walk me through what happens when a user clicks this button." Weak answers jump straight to the database. Strong answers narrate the **lifecycle**: client initiates → connection setup (DNS, TCP, TLS) → request crosses the network → server authenticates and authorizes → server may act as a client to downstream services → server responds → client renders. The strongest add that **client and server are per-request roles** and that **the client is untrusted, so the server must independently verify everything**, which is exactly why "we validate on the front end" is never a complete answer.
+A common system-design probe is "walk me through what happens when a user clicks this button." Weak answers jump straight to the database. Strong answers narrate the **lifecycle**: client initiates → connection setup (DNS, TCP, TLS) → request crosses the network → server authenticates and authorizes → server may act as a client to downstream services → server responds → client renders. The strongest add that **client and server are per-request roles** and that **the client is untrusted, so the server must independently verify everything**, so "we validate on the front end" is never a complete answer.
 
 ## Practice Problems
 
@@ -270,18 +270,18 @@ The front-end/back-end boundary is the point where the **client stops and the se
 
 ## What's Next
 
-- **[Why HTTP APIs Forget You: Statelessness](/cs/efficiency/web/http_statelessness/)** — why the server remembers nothing between these requests, and where the state goes instead.
-- **[From URL to Endpoint](/networking/essentials/http/from_url_to_endpoint/)** — the request grounded in the internet's actual addressing: DNS, ports, and binding.
+- **[Why HTTP APIs Forget You: Statelessness](/cs/efficiency/web/http_statelessness/)**: why the server remembers nothing between these requests, and where the state goes instead.
+- **[From URL to Endpoint](/networking/essentials/http/from_url_to_endpoint/)**: the request grounded in the internet's actual addressing: DNS, ports, and binding.
 
 ## Further Reading
 
 ### Related Reading
 
-- [What an API Actually Is](/cs/essentials/what_is_an_api/) — the contract this lifecycle executes.
-- [Anatomy of an HTTP Request and Response](/cs/efficiency/web/anatomy_of_request_response/) — a close-up of each arrow in the round trip.
-- [Why HTTP APIs Forget You: Statelessness](/cs/efficiency/web/http_statelessness/) — why the server remembers nothing between these requests.
+- [What an API Actually Is](/cs/essentials/what_is_an_api/): the contract this lifecycle executes.
+- [Anatomy of an HTTP Request and Response](/cs/efficiency/web/anatomy_of_request_response/): a close-up of each arrow in the round trip.
+- [Why HTTP APIs Forget You: Statelessness](/cs/efficiency/web/http_statelessness/): why the server remembers nothing between these requests.
 
 ### External Resources
 
-- [MDN: A typical HTTP session](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Session) — the request/response cycle from the protocol's perspective.
-- [MDN: Client-Server overview](https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Server-side/First_steps/Client-Server_overview) — a complementary walkthrough.
+- [MDN: A typical HTTP session](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Session): the request/response cycle from the protocol's perspective.
+- [MDN: Client-Server overview](https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Server-side/First_steps/Client-Server_overview): a complementary walkthrough.

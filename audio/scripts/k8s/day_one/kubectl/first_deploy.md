@@ -76,17 +76,15 @@ Why this matters: The file is the record of what should run. Keeping it means yo
 
 Step 2: Apply It.
 
-Caution (Modifies Resources):
-
 apply sends the file to the cluster, which records it as the desired state and starts creating Pods. It lands in your current namespace; Getting kubectl Access showed how to check which one that is.
 
 In your own dev namespace, the blast radius is your own work. If something goes wrong, kubectl delete dash F nginx-deployment dot yaml removes it and you apply again.
 
 Step 3: Watch It Come Up.
 
-Safe (Read-Only):
-
 Container Creating means the image is downloading and the container is starting. rollout status waits until every Pod is ready, then returns:
+
+The code is on the page.
 
 READY 1 slash 1 means one of one containers in the Pod is ready. The random suffixes in the names come from Kubernetes, which is why later commands refer to the Deployment rather than a Pod name where they can.
 
@@ -110,11 +108,7 @@ Note seven. The port on the Pod to send traffic to (the container's port 80).
 
 The Service's fields come from Service Spec, core or v1/types.go. Services that accept traffic from outside the cluster (Node Port, Load Balancer) affect everyone sharing it, so they're usually a platform team decision. Services compares the types.
 
-Apply the Service:
-
-Caution (Modifies Resources):
-
-Safe (Read-Only):
+Apply the Service.
 
 ## Testing It.
 
@@ -123,8 +117,6 @@ There are two useful views of the Service: from your laptop, the way you'll chec
 Option 1: Port Forward (Easiest).
 
 Goal: Reach the Service from your own machine without exposing it to anyone else.
-
-Safe (Creates Temporary Tunnel):
 
 kubectl opens a tunnel from port 8080 on your machine, through the API server, to one of the Service's Pods. Only you can use it, and it closes when you stop the command. Open localhost port 8080 in your browser and you should see the Welcome to nginx! page. Press Ctrl C to stop.
 
@@ -137,6 +129,8 @@ Caution (Creates Temporary Pod):
 Starts a throwaway Pod running busybox, a tiny image with basic network tools, and opens a shell in it. dash dash rm deletes the Pod when you exit, and dash dash restart Never stops Kubernetes from restarting it in the meantime. If your cluster only allows images from your company's registry, this is refused; Option 1 is enough on its own.
 
 Safe (Read-Only from Inside Pod):
+
+The code is on the page.
 
 my-first-app-svc resolves because the cluster's DNS gives every Service a name. From another namespace, the name would be my-first-app-svc. your-namespace.
 
@@ -162,8 +156,6 @@ Once the Deployment is running, the day-to-day work is reading its state, changi
 
 These commands look without changing anything.
 
-Safe (Read-Only):
-
 Kubectl logs deployment slash my-first-app. Naming the Deployment saves looking up a Pod name; kubectl picks one of its Pods. Name a Pod directly when you need a specific one.
 
 Kubectl logs dash F deployment slash my-first-app. dash F follows the log live. Press Ctrl C to stop.
@@ -171,6 +163,8 @@ Kubectl logs dash F deployment slash my-first-app. dash F follows the log live. 
 kubectl exec runs a command inside a running container. It's labeled with care because it acts inside your live application, with the container's access to its data and secrets, even when the command itself only reads:
 
 Caution (Runs Inside the Container):
+
+The command is on the page.
 
 ## Scaling Up.
 
@@ -180,15 +174,13 @@ Caution (Modifies Resources):
 
 Edit nginx-deployment dot yaml and change replicas 2 to replicas 5, then:
 
-Safe (Read-Only):
+The command is on the page.
 
 Kubernetes compared the new count with the existing two Pods and created three more. Scaling down works the same way: lower the number, apply, and the extra Pods are removed.
 
 ## Cleaning Up.
 
 Deleting through the same files you applied removes exactly what they created:
-
-DANGER (Destructive):
 
 Deleting by type and name does the same: kubectl delete deployment my-first-app and kubectl delete service my-first-app-svc.
 

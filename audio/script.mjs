@@ -46,7 +46,7 @@ function sayWord(w) {
   if (/^[\w.-]+@[\w.-]+$/.test(w)) return w.split('@').map(sayWord).join(' at ');
   if (/^:\w+!?$/.test(w)) return `colon ${letters(w.slice(1).replace('!', ''))}${w.endsWith('!') ? ' bang' : ''}`;
   let s = w.replace(/^https?:\/\//, '').replace(/["'`;,]/g, '').replace(/\(\)$/, '').replace(/^~\//, 'home slash ');
-  s = s.replace(/^\.\//, 'dot slash ').replace(/^\.(?=\w)/, 'dot ').replace(/^\//, 'slash ').replace(/\/$/, '').replace(/\//g, ' slash ')
+  s = s.replace(/^\.\//, 'dot slash ').replace(/(^|[\s/])\.(?=\w)/g, '$1dot ').replace(/^\//, 'slash ').replace(/\/$/, '').replace(/\//g, ' slash ')
     .replace(/(?<=[\w)])\.(?=\w)/g, ' dot ').replace(/=/g, ' equals ').replace(/:(?=\d)/g, ' port ').replace(/:/g, ' ').replace(/\*/g, ' star ')
     .replace(/<([^>]+)>/g, ' $1 ').replace(/[<>{}()[\]|&$\\^~!?#%@+]/g, ' ').replace(/_/g, ' ').replace(/(?<=\w)-(?=\w)/g, '-');
   return s.split(' ').filter(Boolean).map((x) => (/^[A-Z][A-Z0-9]+$/.test(x) ? x : camel(x))).join(' ');
@@ -86,7 +86,7 @@ function sayMath(tex) {
 
 /** Prose tidied for the ear. */
 function tidy(s) {
-  return s.replace(/\s+/g, ' ').replace(/\$([@*#?])/g, (_, c) => ` dollar ${{ '@': 'at', '*': 'star', '#': 'hash', '?': 'question mark' }[c]}`).replace(/C\+\+/g, 'C plus plus').replace(/\bO\(([^()]*)\)/g, 'O of $1').replace(/\b(\d+)ms\b/g, '$1 milliseconds').replace(/\b(\d+)x\b/g, '$1 times').replace(/(\w)=(\w)/g, '$1 equals $2')
+  return s.replace(/\s+/g, ' ').replace(/\b(\d+) ?([KMGT])i?B\+/g, (_, n, u) => `${n} ${{ K: 'kilo', M: 'mega', G: 'giga', T: 'tera' }[u]}bytes or more`).replace(/\$([@*#?])/g, (_, c) => ` dollar ${{ '@': 'at', '*': 'star', '#': 'hash', '?': 'question mark' }[c]}`).replace(/C\+\+/g, 'C plus plus').replace(/\bO\(([^()]*)\)/g, 'O of $1').replace(/\b(\d+)ms\b/g, '$1 milliseconds').replace(/\b(\d+)x\b/g, '$1 times').replace(/(\w)=(\w)/g, '$1 equals $2')
     .replace(/https?:\/\/\S+/g, 'the address on the page')
     .replace(/^\s*[✓✅✔]\uFE0F?\s*$/u, 'yes').replace(/^\s*[❌✗✘]\uFE0F?\s*$/u, 'no')
     .replace(/#!(?=\/)/g, 'shebang ').replace(/(^|[\s(,])((?:\/[\w.-]+)+)(?=[\s,.;:)]|$)/g, (_, a, x) => `${a}${sayWord(x.replace(/\.$/, ''))}`)
@@ -120,8 +120,76 @@ const label = (n) => { const l = n.children.find((c) => c.data?.directiveLabel);
 const body = (n) => n.children.filter((c) => !c.data?.directiveLabel);
 const words = (nodes) => nodes.reduce((n, c) => n + (['code', 'html'].includes(c.type) ? 0 : ['list', 'tabs', 'tab', 'grid', 'listItem'].includes(c.type) || c.children ? c.type === 'paragraph' ? say(c).split(' ').length : words(c.children) : 0), 0);
 
+/** Tables whose columns are separate lists: read down each column, not across. */
+const COLUMNS = {
+  'pros|cons': ['Here are some of the pros.', 'And some of the cons.'],
+  'safe (read-only)|dangerous (modifies)': ['These are safe, because they only read.', 'And these are dangerous, because they change something.'],
+  'cross-examine|skip it': ['These are worth cross-examining.', 'And these you can skip.'],
+};
+/** First columns that don't name a kind of thing: how to introduce the table. */
+const LEADS = {
+  'what you did': 'Here is what you did, and the command for each.', 'who': 'Here is each one, and its meaning.', 'before gitops': 'Here is how things change, from before GitOps to with it.',
+  'windows': 'Here are some things you may know from Windows, and the Linux equivalent of each.', 'active directory': 'Here are some things you may know from Active Directory, and the Linux equivalent of each.',
+  'installed via': 'Where the binary lives depends on how it was installed.', 'consumed as': 'What happens on an update depends on how it is consumed.', 'from': 'Here is where each input leads, state by state.',
+  'ingress': 'Here is each part of Ingress, and its counterpart in the Gateway API.', '#': 'Here are the checks, in order, and what to look for.', 'os': 'Here is what differs between operating systems.', 'rhel / fedora': 'Here are the names on RHEL and Fedora, then on Debian and Ubuntu, and what each one means.',
+  "what you're looking for": 'Here is where to look, depending on what you want.', 'what you need': 'Here is what to use, depending on what you need.', 'what you need to match': 'Here is the right tool, depending on what you need to match.',
+  'you need to...': 'Here is what to reach for, depending on what you need to do.', 'if you want to...': 'Here is what to use, depending on what you want to do.', "you're investigating...": 'Here is where to start, depending on what you are investigating.',
+  'question being asked': 'Does containerizing it as it is answer the question? That depends on the question.', 'the message says': 'Here is what to add, depending on what the message says.', 'ls shows': 'Here is what the output of L S can show, and what each one means.',
+};
+/** Tables too wide or long to read aloud, described. */
+const WHOLE = {
+  'step|alice|bob|eve sees': 'The page has a table here, showing what Alice and Bob each do, step by step, and what Eve sees.',
+  'from|nickel (+5¢)|dime (+10¢)|quarter (+25¢)': 'The page has a table here, showing where each coin leads from each state.',
+  'context|variable expands?|word splitting?|globbing?': 'The page has a table here, showing what the shell expands, splits and globs in each context.',
+  'big-o|n=10|n=100|n=1,000|n=1,000,000': 'The page has a table here, showing how the number of steps grows with the size of the input.',
+  'pathtype|path: /app matches|doesn\'t match|notes': 'The page has a table here, showing what each path type matches.',
+};
+const ASPECT = /^(|feature|dimension|aspect|approach|situation|operation|error type)$/;
+const plural = (w) => (/^(uid range|url of the page|part of the contract)$/i.test(w) ? { u: 'ranges of UID', url: 'URLs', p: 'parts of the contract' }[/^url/i.test(w) ? 'url' : w[0].toLowerCase()]
+  : /(s|x|ch|sh)$/i.test(w) ? `${w}es` : /[^aeiou]y$/i.test(w) ? `${w.slice(0, -1)}ies` : /[A-Z]$/.test(w) ? `${w}s` : `${w}s`);
+const lower = (h) => h.split(' ').map((w) => (/^\W?([A-Z][\w.-]*[A-Z0-9]|[A-Z]$)/.test(w) || /^(Python|Linux|Podman|Docker|Kubernetes|Pod)/.test(w) ? w : w.toLowerCase())).join(' ');
+/** What a column tells you, as the end of "for each one, ...". */
+const COLUMN = {
+  'safe?': 'whether it is safe', safety: 'how safe it is', 'safety level': 'how safe it is', 'can be caught?': 'whether it can be caught', 'lives on': 'where it lives', 'sent by': 'who sends it', 'on failure': 'what happens when it fails',
+  'use it for': 'what to use it for', use: 'what to use', allows: 'what it allows', checks: 'what it checks', maps: 'what it maps', matches: 'what it matches', match: 'what it matches', "doesn't match": "what doesn't match", carries: 'what it carries',
+  'listens on (by default)': 'where it listens', avoid: 'what to avoid', 'persistent?': 'whether it persists', 'same origin?': 'whether that is the same origin', 'in the message': 'what it is in the message', 'reach for it when': 'when to reach for it',
+  'if yes...': 'what a yes means', 'url it calls': 'the URL it calls', 'you interact with it?': 'whether you interact with it', 'question to ask': 'the question to ask', 'for files': 'what it does for files', 'for directories': 'what it does for directories',
+  examples: 'some examples', commands: 'the commands', 'cumulative total': 'the running total', 'job': 'its job', 'add this': 'what to add', 'red flag': 'the red flag',
+};
+const column = (h, raw) => { if (COLUMN[raw]) return COLUMN[raw]; const l = lower(h.replace(/[?.]+$/, '')); return /^(what|when|why|how|where|who|which)\b/.test(l) ? l : `the ${l}`; };
+/** A table is read with what it's about first, then a sentence or two for each row. */
+function table(n, introduced) {
+  const [head, ...rows] = n.children.map((r) => r.children.map((c) => { const s = say(c); return /[\p{L}\p{N}]/u.test(s) ? s : ''; }));
+  const raw = n.children[0].children.map((c) => (c.children ?? []).map((x) => x.value ?? (x.children ?? []).map((y) => y.value).join('')).join('').trim().toLowerCase());
+  const cap = (s) => s && s[0].toUpperCase() + s.slice(1);
+  const columns = COLUMNS[raw.join('|')];
+  if (columns) return columns.map((lead, k) => [lead, ...rows.map((r) => stop(cap(r[k]))).filter(Boolean)].join(' '));
+  const [first, ...rest] = head;
+  const long = rows.length > 9 || head.length > 3;
+  const compares = ASPECT.test(raw[0]) && rest.length === 2 && !/^(command|flag|type|meaning|purpose|how|what|recommended|combining|example)/.test(raw[1]);
+  const count = NUM[rows.length] ?? rows.length;
+  const things = plural(first ? lower(first) : 'point');
+  const tells = rest.map((h, k) => h && column(h, raw[k + 1])).filter(Boolean);
+  const lead = LEADS[raw[0]];
+  if (long) return [WHOLE[raw.join('|')] ?? (compares ? `The page has a table here, comparing ${list.format(rest)}.` : lead ? `The page has a table here. ${lead.replace(/^Here (is|are) /, 'It gives ')}`
+    : `The page has a table here of ${count} ${things}. For each one, it gives ${list.format(tells)}.`)];
+  const out = [];
+  if (!introduced) out.push(LEADS[raw[0]] ?? (compares ? `Here is how ${rest[0]} and ${rest[1]} compare, point by point.` : `Here are ${count} ${things} and, for each one, ${list.format(tells)}.`));
+  for (const [a, ...cells] of rows) {
+    const said = cells.map((c, k) => (c && cells.length > 1 && head[k + 1] ? `${compares ? `for ${head[k + 1]}` : lower(head[k + 1]).replace(/\?$/, '')}, ${c}` : c)).filter(Boolean);
+    if (a || said.length) out.push(stop(said.length ? `${a}: ${said.join('; ').replace(/\.;/g, ';')}` : a));
+  }
+  return out;
+}
+
 function blocks(nodes, out, depth = 0) {
   let skipping = 0;
+  /** "With real values:" and then nothing: finish the thought, or leave it out. */
+  const dangling = (where) => {
+    const l = out.at(-1);
+    if (!l || l.startsWith('#') || !/:$/.test(l)) return;
+    if (l.split(' ').length < 5) out.pop(); else out.push(where);
+  };
   for (let i = 0; i < nodes.length; i++) {
     const n = nodes[i];
     if (n.type === 'heading') {
@@ -156,7 +224,8 @@ function blocks(nodes, out, depth = 0) {
       } else if (SHELL.has(n.lang) && n.lang !== 'text' && lines.filter((l) => l.trim()).length <= 2) {
         const said = lines.map(sayLine);
         if (said.every(Boolean)) out.push(said.map((s) => stop(s[0].toUpperCase() + s.slice(1))).join(' '));
-      }
+        else dangling('The command is on the page.');
+      } else dangling(n.lang === 'text' || !n.lang ? 'The page shows it.' : 'The code is on the page.');
     } else if (n.type === 'list') {
       if (n.spoken) continue;
       const simple = n.children.every((li) => li.children.length === 1 && li.children[0].type === 'paragraph');
@@ -167,11 +236,7 @@ function blocks(nodes, out, depth = 0) {
         if (run.length) out.push(run.join(' '));
       } else for (const li of n.children) blocks(li.children, out, depth + 1);
     } else if (n.type === 'table') {
-      const [head, ...rows] = n.children.map((r) => r.children.map((c) => say(c)));
-      if (rows.length <= 9 && head.length <= 3) for (const r of rows) {
-        const [a, ...rest] = r;
-        out.push(stop(`${a}: ${rest.map((c, k) => (!c || /^\W*$/.test(c) ? '' : rest.length > 1 && head[k + 1] ? `${head[k + 1]}, ${c}` : c)).filter(Boolean).join('; ')}`));
-      } else out.push(`The page has a table here, comparing ${list.format(head.filter(Boolean).map((h) => h.toLowerCase() === h || /^[A-Z]{2,}/.test(h) ? h : h[0].toLowerCase() + h.slice(1)))}.`);
+      out.push(...table(n, /:$/.test(out.at(-1) ?? '')));
     } else if (n.type === 'math') out.push('The formula is on the page.');
     else if (n.type === 'blockquote') blocks(n.children, out, depth + 1);
     else if (n.type === 'html') {
@@ -180,11 +245,30 @@ function blocks(nodes, out, depth = 0) {
     } else if (n.type === 'containerDirective' && n.name === 'tabs') {
       const tabs = n.children.filter((c) => c.name === 'tab');
       const labels = tabs.map(label);
-      // tabs that hold the same code in several languages, or for several systems: read the first
-      const samey = tabs.length > 1 && tabs.every((t) => words(body(t)) < 45 || /^(python|javascript|go|rust|java|c\+\+|typescript|bash|macos|linux|windows|debian|fedora|rhel|ubuntu|docker|podman)/i.test(label(t)));
-      if (samey) { out.push(`The page has versions of this for ${list.format(labels)}. This is the one for ${labels[0]}.`); const n0 = out.length; blocks(body(tabs[0]), out, depth + 1); if (out.length === n0) out.pop(); }
-      else for (const [k, t] of tabs.entries()) { out.push(stop(labels[k])); blocks(body(t), out, depth + 1); }
-    } else if (n.type === 'containerDirective' && n.name !== 'question') {
+      const short = labels.map((l) => l.replace(/ \((recommended|default|quick start|windows quick start)\)$/i, ''));
+      const told = tabs.map((c) => { const o = []; blocks(body(c), o, depth + 1); return o; });
+      // the same program in several programming languages: read one. Anything else is read tab by tab.
+      if (tabs.length > 1 && /^python\b/i.test(labels[0]) && /^(javascript|typescript|go)\b/i.test(labels[1])) {
+        const langs = list.format(short.map((l) => l.split(',')[0]));
+        out.push(told[0].length ? `The page has this in ${langs}. Here is the Python version.` : `The page has this in ${langs}.`, ...told[0]);
+      } else if (told.every((o) => !o.length)) { if (tabs.length > 1) out.push(`The page has the details for ${list.format(short)}.`); }
+      else {
+        const own = /^(scenario|option|step|part|method|approach)\b/i.test(labels[0]);
+        const system = labels.every((l) => /\b(linux|macos|mac|windows|rhel|debian|ubuntu|fedora|podman|docker|zsh|powershell)\b/i.test(l));
+        if (system) out.push(`The page covers this for ${list.format(short)}.`);
+        else if (!own && tabs.length > 1) out.push(short.every((l) => l.split(' ').length < 5 && !/[,:?;]/.test(l)) ? `There are ${NUM[tabs.length]} to cover here: ${list.format(short)}.` : `There are ${NUM[tabs.length]} to cover here.`);
+        for (const [k, o] of told.entries()) {
+          const at = k === 0 ? 'First' : k === tabs.length - 1 ? tabs.length > 2 ? 'Last' : 'Second' : 'Next';
+          if (!o.length) out.push(`${system ? `For ${short[k]}` : short[k]}, the commands are on the page.`);
+          else out.push(stop(own || tabs.length < 2 ? labels[k] : system ? `Now, for ${short[k]}` : `${at}: ${labels[k]}`), ...o);
+        }
+      }
+    } else if (n.type === 'containerDirective' && n.name === 'question') {
+      if (nodes[i - 1]?.name === 'question' || !/:$/.test(out.at(-1) ?? '')) continue;
+      const names = [];
+      for (let k = i; nodes[k]?.name === 'question'; k++) names.push(label(nodes[k]));
+      out.push(names.some((l) => !l || /[?.]$/.test(l)) ? 'The page has them.' : `The page has an entry on each of these: ${list.format(names)}.`);
+    } else if (n.type === 'containerDirective') {
       const l = label(n);
       if (/prerequisite|before you start|part of|related article/i.test(l)) continue;
       const lead = { warning: 'A warning', danger: 'Danger', tip: 'A tip', success: '', info: '', abstract: '', example: 'An example', note: 'A note' }[n.name] ?? '';
@@ -208,6 +292,8 @@ export function script(id, place) {
   const out = blocks(md.parse(rest.join('\n---\n')).children, []);
   // a heading with nothing under it says nothing
   const kept = out.filter((b, i) => b && !(b.startsWith('## ') && (!out[i + 1] || out[i + 1].startsWith('## '))));
+  // a lead-in that a heading follows ends there
+  kept.forEach((b, i) => { if (/:$/.test(b) && (kept[i + 1] ?? '## ').startsWith('## ')) kept[i] = b.replace(/:$/, '.'); });
   const intro = `Substrate. ${place.section}, ${place.topic}. ${stop(tidy(heading.replace(/`/g, '')))}`;
   return `---\ntitle: ${JSON.stringify(heading.replace(/`/g, ''))}\n---\n\n${[intro, '[pause 1]', ...kept].join('\n\n')}\n`;
 }

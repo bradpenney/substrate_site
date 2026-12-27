@@ -8,7 +8,7 @@ level: Day One
 
 Quality assurance (QA) reports that the login flow is broken. On the app server, `tail -f` shows a log moving fast, with hundreds of `ERROR` lines and no way to tell signal from noise. `grep ERROR app.log | head -20` gives 20 lines that could be anything.
 
-The job is to understand the failure, not just find it, and that's the gap between `grep` and Python. This page closes it in steps: count the errors, group them by component, find when they started, then combine all three into a script worth keeping.
+`grep` finds the lines. To understand the failure you need to count and group them, and that's easier in Python. This article does it in steps: count the errors, group them by component, find when they started, then combine all three into a script worth keeping.
 
 ## The Concept: Finding vs. Understanding
 
@@ -284,21 +284,21 @@ print(f"{recent_errors} errors since {cutoff}")
 
 ## What's Next
 
-- **[Did the Config Change?](/python/day_one/comparing_configs/)** — When you suspect the error is configuration drift, not application code
+- **[Did the Config Change?](/python/day_one/comparing_configs/)**: When you suspect the error is configuration drift, not application code
 
 ## Further Reading
 
 ### Official Documentation
 
-- [`collections.Counter`](https://docs.python.org/3/library/collections.html#collections.Counter) — The counting dictionary
-- [Python file I/O](https://docs.python.org/3/tutorial/inputoutput.html#reading-and-writing-files) — `open()`, `readlines()`, `with` statement
+- [`collections.Counter`](https://docs.python.org/3/library/collections.html#collections.Counter): The counting dictionary
+- [Python file I/O](https://docs.python.org/3/tutorial/inputoutput.html#reading-and-writing-files): `open()`, `readlines()`, `with` statement
 
 ### Deep Dives
 
-- [Regular expressions in Python](https://docs.python.org/3/library/re.html) — for log formats that aren't cleanly delimited by brackets or spaces.
+- [Regular expressions in Python](https://docs.python.org/3/library/re.html): for log formats that aren't cleanly delimited by brackets or spaces.
 
-### Exploring Linux
+### Linux
 
-- [Reading Logs](/linux/day_one/reading_logs/) — The Linux side: `journalctl`, `tail -f`, and navigating log files from the command line
-- [grep](/linux/essentials/grep/) — When your log parsing can stay in bash, `grep` is what you reach for first
-- [Bash Loops](/linux/essentials/bash_loops/) — The `while IFS= read -r` pattern that handles simple log cases before Python is worth it
+- [Reading Logs](/linux/day_one/reading_logs/): The Linux side: `journalctl`, `tail -f`, and navigating log files from the command line
+- [grep](/linux/essentials/grep/): When your log parsing can stay in bash, `grep` is what you reach for first
+- [Bash Loops](/linux/essentials/bash_loops/): The `while IFS= read -r` pattern that handles simple log cases before Python is worth it

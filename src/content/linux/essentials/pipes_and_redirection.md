@@ -12,7 +12,7 @@ This article assumes you're comfortable with basic commands and [command chainin
 
 The most useful Linux one-liners are rarely one clever command. They're several simple ones connected: `grep ' 500 ' access.log | awk '{print $1}' | sort | uniq -c | sort -nr | head -10` lists the ten addresses causing the most server errors, and each stage does one small job.
 
-That's the Unix design at work: small programs that each read text and write text, joined by the shell. This article starts with the three streams every process has, then covers redirecting them to and from files, connecting commands with pipes, and the handful of tools that do most of the work inside a pipeline.
+This article starts with the three streams every process has, then covers redirecting them to and from files, connecting commands with pipes, and the handful of tools that do most of the work inside a pipeline.
 
 ## Where You Might Have Seen This
 
@@ -45,7 +45,7 @@ Redirection changes where a stream goes: from the terminal to a file, or from a 
 
 - **Output Redirection (>)**
 
-  **Why it matters:** it captures a command's output in a file, to keep, compare later, or send to someone.
+  It captures a command's output in a file, to keep, compare later, or send to someone.
 
   ```bash title="Redirect stdout to a File"
   ls -lh /var/log/ > filelist.txt   # (1)!
@@ -72,7 +72,7 @@ Redirection changes where a stream goes: from the terminal to a file, or from a 
 
 - **Append Redirection (>>)**
 
-  **Why it matters:** it adds to the end of a file instead of replacing it, for logs and anything that accumulates.
+  It adds to the end of a file instead of replacing it, for logs and anything that accumulates.
 
   ```bash title="Append to a File"
   echo "Deployment started at $(date)" >> deploy.log
@@ -86,7 +86,7 @@ Redirection changes where a stream goes: from the terminal to a file, or from a 
 
 - **Input Redirection (<)**
 
-  **Why it matters:** it feeds a file to a command's standard input. Most tools also accept a file name, but a few read only from standard input, and `<` is how you give them a file.
+  It feeds a file to a command's standard input. Most tools also accept a file name, but a few read only from standard input, and `<` is how you give them a file.
 
   ```bash title="Redirect File to stdin"
   tr 'a-z' 'A-Z' < names.txt     # (1)!
@@ -100,7 +100,7 @@ Redirection changes where a stream goes: from the terminal to a file, or from a 
 
 - **stderr Redirection (2>)**
 
-  **Why it matters:** `>` redirects only standard output, so errors still print to the terminal. `2>` redirects stream 2, the errors.
+  `>` redirects only standard output, so errors still print to the terminal. `2>` redirects stream 2, the errors.
 
   ```bash title="Redirect stderr"
   find / -name "hosts" 2>/dev/null      # (1)!
@@ -224,7 +224,7 @@ These commands are built to work in pipelines. Several look interchangeable at f
 | See only the first or last N lines | `head` / `tail` |
 
 ::::tabs
-:::tab[grep — Filter Lines]
+:::tab[grep: Filter Lines]
 
 Keep only the lines that match a pattern. [grep](/linux/essentials/grep/) covers it in depth.
 
@@ -238,7 +238,7 @@ grep -v "nologin" /etc/passwd          # (2)!
 
 `ps aux | grep nginx` is a common way to find processes, but it also lists the `grep` command itself, because its own command line contains "nginx". `pgrep -a nginx` asks the right question directly.
 :::
-:::tab[sort — Sort Lines]
+:::tab[sort: Sort Lines]
 
 Sort lines alphabetically or numerically.
 
@@ -254,7 +254,7 @@ sort -u file.txt                  # (4)!
 3. Numeric sort.
 4. Sort and remove duplicates.
 :::
-:::tab[uniq — Remove Duplicates / Count]
+:::tab[uniq: Remove Duplicates / Count]
 
 Collapse runs of *adjacent* identical lines, or count them. Because it only compares neighbors, it almost always follows `sort`.
 
@@ -270,7 +270,7 @@ sort file.txt | uniq -d            # (3)!
 
 `uniq` compares whole lines, so lines that differ only by a timestamp all count as different. Cut the varying part away first (with `awk` or `cut`) before counting.
 :::
-:::tab[wc — Count]
+:::tab[wc: Count]
 
 Count lines, words, or characters.
 
@@ -289,7 +289,7 @@ wc -c < file.txt                     # (3)!
 The four tools above filter, sort, deduplicate and count. Five more reshape, rewrite or copy a stream instead of narrowing it:
 
 ::::tabs
-:::tab[awk — Extract Fields]
+:::tab[awk: Extract Fields]
 
 Pick out columns from text and, if needed, filter, calculate or reformat as it goes. By default `awk` splits each line on runs of spaces and tabs, which suits command output aligned in columns. Choose it over `cut` as soon as you need more than selecting columns.
 
@@ -303,7 +303,7 @@ awk -F: '{print $1, $3}' /etc/passwd         # (3)!
 2. Filesystems more than 80% full: `$5+0` turns `83%` into the number 83.
 3. Username and UID; `-F:` splits on colons instead of spaces.
 :::
-:::tab[sed — Find and Replace]
+:::tab[sed: Find and Replace]
 
 Rewrite text as it streams past: substitute, delete, or print particular lines.
 
@@ -319,7 +319,7 @@ sed '/^#/d' app.conf                  # (3)!
 
 `sed -i` edits the file in place instead, with no undo. Preview the command without `-i` first, and use `-i.bak` to keep a copy of the original.
 :::
-:::tab[cut — Extract Columns]
+:::tab[cut: Extract Columns]
 
 Pick out fields by a single delimiter character, or characters by position. Simpler than `awk` when the delimiter is consistent and you only need selection. Unlike `awk`, it treats every delimiter as a separate field boundary, so it suits files like `/etc/passwd` and not output padded with runs of spaces.
 
@@ -333,7 +333,7 @@ ls -l | cut -c1-10                # (3)!
 2. Username and UID.
 3. The first 10 characters of each line: the permission string.
 :::
-:::tab[tee — Split Output]
+:::tab[tee: Split Output]
 
 Write the stream to a file *and* pass it on down the pipeline, to save an intermediate result.
 
@@ -345,7 +345,7 @@ command | tee output.txt | grep "ERROR"                    # (2)!
 1. Saves the file list and prints the count.
 2. Saves everything to `output.txt` and passes it on, where `grep` keeps only the errors.
 :::
-:::tab[head / tail — Limit Output]
+:::tab[head / tail: Limit Output]
 
 Keep only the first or last N lines; common at the end of a pipeline.
 
@@ -568,13 +568,13 @@ find / -name "sshd_config" 2>/dev/null | tee ~/found.txt | wc -l   # (1)!
 
 ## Quick Recap
 
-- **Three streams:** stdin (0), stdout (1), stderr (2) — redirect each independently
-- **`>`** overwrites; **`>>`** appends — the most common mistake is using `>` when you meant `>>`
-- **`2>/dev/null`** — silence errors; ubiquitous in `find` and other commands that hit permission-denied directories
-- **`2>&1`** — merge stderr into stdout; essential when capturing all output to a file
-- **`|`** pipes only stdout — to include stderr, add `2>&1` before the pipe
-- **Here documents** — quote the marker (`<< 'EOF'`) unless you want variables expanded; `sudo tee file > /dev/null` to write as root
-- **Build pipelines incrementally** — add one stage at a time, verify output, then extend
+- **Three streams:** stdin (0), stdout (1), stderr (2): redirect each independently
+- **`>`** overwrites; **`>>`** appends: the most common mistake is using `>` when you meant `>>`
+- **`2>/dev/null`:** silence errors; ubiquitous in `find` and other commands that hit permission-denied directories
+- **`2>&1`:** merge stderr into stdout; essential when capturing all output to a file
+- **`|`** pipes only stdout: to include stderr, add `2>&1` before the pipe
+- **Here documents:** quote the marker (`<< 'EOF'`) unless you want variables expanded; `sudo tee file > /dev/null` to write as root
+- **Build pipelines incrementally:** add one stage at a time, verify output, then extend
 - **Core toolkit:** `grep`, `sort`, `uniq -c`, `wc -l`, `head`, `tail`, `awk`, `sed`, `cut`, `tee`; most of them read files directly, so `cat file |` is rarely needed
 
 ## What's Next?
@@ -585,19 +585,19 @@ find / -name "sshd_config" 2>/dev/null | tee ~/found.txt | wc -l   # (1)!
 
 ### Command References
 
-- `man bash` — the "Redirection" section covers every redirect operator
-- `man tee` — the tee command in detail
-- `man awk` — the full awk reference (also `man gawk` for GNU awk)
-- `man sort` — sort options including locale-aware and stable sorting
-- `man uniq` — uniq options
+- `man bash`: the "Redirection" section covers every redirect operator
+- `man tee`: the tee command in detail
+- `man awk`: the full awk reference (also `man gawk` for GNU awk)
+- `man sort`: sort options including locale-aware and stable sorting
+- `man uniq`: uniq options
 
 ### Deep Dives
 
-- [The Art of Command Line: Processing Files and Data](https://github.com/jlevy/the-art-of-command-line#processing-files-and-data) — practical pipeline patterns
-- [Bash Hackers Wiki: Illustrated Redirection Tutorial](https://bash-hackers.gabe565.com/howto/redirection_tutorial/) — how each redirection changes the file descriptor table, step by step (community-hosted archive of the original wiki)
-- [Unix Philosophy](https://en.wikipedia.org/wiki/Unix_philosophy) — why pipes exist and why they work
+- [The Art of Command Line: Processing Files and Data](https://github.com/jlevy/the-art-of-command-line#processing-files-and-data): practical pipeline patterns
+- [Bash Hackers Wiki: Illustrated Redirection Tutorial](https://bash-hackers.gabe565.com/howto/redirection_tutorial/): how each redirection changes the file descriptor table, step by step (community-hosted archive of the original wiki)
+- [Unix Philosophy](https://en.wikipedia.org/wiki/Unix_philosophy): why pipes exist and why they work
 
 ### Official Documentation
 
-- [GNU Coreutils Manual](https://www.gnu.org/software/coreutils/manual/) — sort, uniq, wc, tee, head, tail
-- [GNU Bash Manual: Redirections](https://www.gnu.org/software/bash/manual/bash.html#Redirections) — complete redirect reference, including here documents and here strings
+- [GNU Coreutils Manual](https://www.gnu.org/software/coreutils/manual/): sort, uniq, wc, tee, head, tail
+- [GNU Bash Manual: Redirections](https://www.gnu.org/software/bash/manual/bash.html#Redirections): complete redirect reference, including here documents and here strings

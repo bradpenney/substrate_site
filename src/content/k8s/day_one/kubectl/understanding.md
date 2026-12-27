@@ -54,7 +54,7 @@ Pods don't know about the Service, and the Deployment doesn't know about it eith
 
 - **Deployment: The Manager**
 
-  **Why it matters:** The Deployment is the object you write and change. It records what you want: which Pod template, how many copies, and how to roll out changes.
+  The Deployment is the object you write and change. It records what you want: which Pod template, how many copies, and how to roll out changes.
 
   ```bash title="See Your Deployment"
   kubectl get deployments
@@ -72,7 +72,7 @@ Pods don't know about the Service, and the Deployment doesn't know about it eith
 
 - **ReplicaSet: The Supervisor**
 
-  **Why it matters:** The ReplicaSet keeps a fixed number of Pods from one template in existence. If one of its Pods disappears, it creates another.
+  The ReplicaSet keeps a fixed number of Pods from one template in existence. If one of its Pods disappears, it creates another.
 
   ```bash title="See Your ReplicaSet"
   kubectl get replicasets
@@ -91,7 +91,7 @@ Pods don't know about the Service, and the Deployment doesn't know about it eith
 
 - **Pods: The Workers**
 
-  **Why it matters:** Pods are where your containers run. Everything else exists to manage them. Logs, `exec` and network problems are all about Pods.
+  Pods are where your containers run. Everything else exists to manage them. Logs, `exec` and network problems are all about Pods.
 
   ```bash title="See Your Pods"
   kubectl get pods
@@ -112,7 +112,7 @@ Pods don't know about the Service, and the Deployment doesn't know about it eith
 
 - **Service: The Router (Separate YAML!)**
 
-  **Why it matters:** A Service gives a changing set of Pods one stable address, so other applications never need to know which Pods exist right now.
+  A Service gives a changing set of Pods one stable address, so other applications never need to know which Pods exist right now.
 
   The Deployment doesn't create the Service. It came from its own file, and it finds Pods purely by label.
 
@@ -152,7 +152,7 @@ kubectl describe deployment my-first-app
 - **Pod Template:** the blueprint for every Pod (image, ports, resources)
 - **Events:** what the Deployment did, such as `ScalingReplicaSet` when it grew or shrank a ReplicaSet
 
-**Why it matters:** the events are the Deployment's timeline. A rollout that's stuck shows up here first.
+The events are the Deployment's timeline. A rollout that's stuck shows up here first.
 :::
 :::tab[Describe a Pod]
 
@@ -170,7 +170,7 @@ kubectl describe pod my-first-app-7c5ddbdf54-8kp2m
 - **Containers:** image, ports, resource requests and limits, and each container's state and restart count
 - **Events:** the Pod's lifecycle (scheduled, image pulled, container created and started)
 
-**Why it matters:** if a Pod won't start, the events say why: an image that can't be pulled, no node with room for its requests, or a container that keeps crashing.
+If a Pod won't start, the events say why: an image that can't be pulled, no node with room for its requests, or a container that keeps crashing.
 :::
 :::tab[Describe a Service]
 
@@ -187,7 +187,7 @@ kubectl describe service my-first-app-svc
 - **Endpoints:** the addresses of the ready Pods it currently sends traffic to
 - **Events:** any problems the cluster had setting the Service up
 
-**Why it matters:** an empty endpoints list means no ready Pod matches the selector, which is the first thing to check when a Service doesn't answer.
+An empty endpoints list means no ready Pod matches the selector, which is the first thing to check when a Service doesn't answer.
 :::
 ::::
 
@@ -252,7 +252,7 @@ Docker isn't involved, even if Docker built the image: Kubernetes removed its Do
 :::info[Step 6: The Service routes traffic (separate YAML you created)]{collapsed}
 The Service from `nginx-service.yaml` is watched by another controller, which keeps a list of the addresses of every **ready** Pod matching its selector (stored in EndpointSlice objects). Traffic sent to the Service's address is spread across that list, and as Pods come and go, the list follows.
 
-**Key insight:** the Deployment never told the Service anything. The two are independent objects that meet only through the label `app: nginx`.
+The Deployment never told the Service anything. The two are independent objects that meet only through the label `app: nginx`.
 :::
 
 ## What Happens When...
@@ -263,7 +263,7 @@ The same controllers handle every later change. Four common ones:
 
 - **You scale the Deployment**
 
-  **Why it matters:** capacity changes by editing one number.
+  Capacity changes by editing one number.
 
   ⚠️ **Caution (Modifies Resources):**
 
@@ -299,7 +299,7 @@ The same controllers handle every later change. Four common ones:
 
 - **You update the image**
 
-  **Why it matters:** this is how every new version of your code reaches the cluster.
+  This is how every new version of your code reaches the cluster.
 
   ⚠️ **Caution (Modifies Resources):**
 
@@ -321,7 +321,7 @@ The same controllers handle every later change. Four common ones:
 
 - **You delete the Deployment**
 
-  **Why it matters:** cleanup removes everything the Deployment created, but nothing it didn't.
+  Cleanup removes everything the Deployment created, but nothing it didn't.
 
   🚨 **DANGER (Destructive):**
 

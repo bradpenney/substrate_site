@@ -10,7 +10,7 @@ A lot of software reaches a Kubernetes cluster as a Helm chart: a package of Kub
 
 Where Helm fits, and where it stops.
 
-Helm earns its place on Day One because charts are something you inherit: from vendors, and from whoever packaged your team's application before you. It isn't the pattern the rest of this site builds on. Further in, deployment becomes plain declarative manifests delivered automatically from version control. Learn Helm here to run what you've been handed.
+Helm earns its place on Day One because charts are something you inherit: from vendors, and from whoever packaged your team's application before you. It isn't the pattern the rest of the Kubernetes section builds on. Further in, deployment becomes plain declarative manifests delivered automatically from version control. Learn Helm here to run what you've been handed.
 
 What You'll Learn.
 
@@ -26,7 +26,7 @@ The relationship:
 
 Kubernetes is the platform that runs your containers. kubectl is the general-purpose client for reading and changing anything in the cluster. helm is a package manager for the cluster, as apt or brew are for a machine: it installs a chart, upgrades it, and removes it as one unit.
 
-helm reads the same kubeconfig file (home slash.kube slash config) you set up in Getting kubectl Access. Your cluster, your identity and your default namespace all come from there, so everything that article covered about authentication, contexts and namespaces applies to Helm unchanged.
+helm reads the same kubeconfig file (home slash dot kube slash config) you set up in Getting kubectl Access. Your cluster, your identity and your default namespace all come from there, so everything that article covered about authentication, contexts and namespaces applies to Helm unchanged.
 
 In the figure: Two command-line tools, kubectl and helm, both read the same kubeconfig file, which names your cluster, your user and your namespace, dev-yourteam. Helm is a separate tool and does not call kubectl. With the same identity, both reach the same namespace in the cluster: whatever kubectl can do there, helm can too, and nothing more.
 
@@ -42,13 +42,15 @@ The test is one command: if kubectl get pods works, helm will be able to reach t
 
 Helm makes installing a packaged application easier, and it makes troubleshooting that application harder. Both are worth knowing before you choose the Helm path.
 
-What You Gain.
+There are two to cover here: What You Gain and What You Trade.
+
+First: What You Gain.
 
 One command for many resources, A chart can contain a Deployment, a Service, a ConfigMap and a dozen other objects; helm install creates them all, in the right order. Ready-made packages, Tools such as Prometheus publish charts, so installing them doesn't mean writing their Kubernetes YAML yourself.
 
 Settings in one file, You change a chart through its values file (values dot yaml): replicas, image tag, environment variables. You never edit the chart's templates. Release history, Helm records every install and upgrade as a numbered revision, and helm rollback returns to an earlier one.
 
-What You Trade.
+Second: What You Trade.
 
 More layers to debug, When something breaks, the cause could be in your values, in the chart's templates, in the Kubernetes YAML they produced, or in the running resources. Each layer has its own command and its own kind of error. Hidden YAML, What actually reaches the cluster is generated from templates. Until you look at it with helm get manifest, you're trusting the chart author's template logic.
 
@@ -66,7 +68,9 @@ The rest of this article assumes you're taking the Helm path.
 
 helm is a single binary. Each tab below installs the current Helm 4 release; after installing, check the version.
 
-The page has versions of this for macOS, Linux, and Windows. This is the one for macOS.
+The page covers this for macOS, Linux, and Windows.
+
+Now, for macOS.
 
 Using Homebrew:
 
@@ -74,7 +78,65 @@ Brew install helm.
 
 The Homebrew formula is maintained by Homebrew's community rather than the Helm project.
 
+Now, for Linux.
+
+Using the Helm project's install script:
+
+The script finds the latest release, downloads it, checks its SHA-256 checksum, and installs it to slash usr slash local slash bin. Setting VERIFY SIGNATURES equals true makes it check the release's GPG signature as well (it needs gpg installed). Download the script and read it before running it, rather than piping it straight into bash:
+
+The code is on the page.
+
+On Fedora, sudo dnf install helm installs the distribution's package instead. Distribution packages are community-built and can trail the latest release, security releases included, so check helm version afterwards.
+
+A warning: Debian and Ubuntu: check your apt sources.
+
+Older guides add an apt repository at baltocdn dot com. That domain no longer belongs to the Helm project and has been re-registered by a third party; remove any reference to it. The Helm project's current apt repository is in the installation guide.
+
+Now, for Windows.
+
+There are four to cover here: winget, PowerShell (Manual), Chocolatey, and Scoop.
+
+First: winget.
+
+Using winget, built into current Windows 10 and 11:
+
+Winget install Helm dot Helm.
+
+Close and reopen PowerShell so the new PATH takes effect, then check:
+
+The command is on the page.
+
+Next: PowerShell (Manual).
+
+Works on any Windows machine, without a package manager. It downloads the latest release and checks it against the published checksum before installing anything:
+
+The code is on the page.
+
+curl dot exe ships with Windows 10 and 11 (it's the real curl, unlike the curl alias in older PowerShell). Get-File Hash returns the hash in capitals and the published file is lowercase; PowerShell's dash N E ignores case, so the comparison still works.
+
+Close and reopen PowerShell, then check:
+
+The command is on the page.
+
+Next: Chocolatey.
+
+If you already use Chocolatey:
+
+Choco install kubernetes-helm.
+
 Verify the installation:
+
+Helm version dash dash short.
+
+Last: Scoop.
+
+If you already use Scoop:
+
+Scoop install helm.
+
+Verify the installation:
+
+Helm version dash dash short.
 
 Whichever method you used, the version should start with v4. A v3 means an older copy is first on your PATH; which helm (or Get-Command helm in PowerShell) shows which file is running.
 
@@ -87,6 +149,8 @@ Once helm is installed, confirm it can reach the cluster and see the namespace y
 ## Step 1: Check your context and namespace.
 
 helm uses whichever context is current in your kubeconfig, and that context's namespace. Check both the same way you did for kubectl (the kubectl access guide explains the output):
+
+The code is on the page.
 
 If the cluster and namespace are the ones your team uses, go on to Step 2.
 
@@ -106,7 +170,9 @@ Charts are published in two ways, and you'll meet both. Newer charts are pushed 
 
 An OCI chart needs no setup. You use its address directly, starting with oci slash. This reads the chart's description without installing anything:
 
-podinfo is a small demonstration web application, used by CNCF (Cloud Native Computing Foundation) projects for testing; this site uses its chart as the example third-party chart. The digest is a fingerprint of the exact chart contents: the same digest always means the same chart.
+The code is on the page.
+
+podinfo is a small demonstration web application, used by Cloud Native Computing Foundation (CNCF) projects for testing; this site uses its chart as the example third-party chart. The digest is a fingerprint of the exact chart contents: the same digest always means the same chart.
 
 A classic repository has to be added to Helm under a short name first, which is what the rest of this section covers.
 
@@ -120,6 +186,8 @@ A release is different. Once you run helm install, the release lives in the clus
 
 Projects that use classic repositories publish the URL in their installation instructions. Two examples, one for a monitoring stack and one for the podinfo chart above (which is published both ways):
 
+The code is on the page.
+
 helm repo update refreshes your local copy of each repository's index. Run it before searching or installing, or Helm will only know about chart versions that existed when you last updated.
 
 A warning: Older guides and the Bitnami repository.
@@ -129,6 +197,8 @@ Many tutorials use charts dot bitnami dot com slash bitnami. Since August 2025, 
 ## Searching for Software.
 
 helm search repo searches the indexes of the repositories you've added:
+
+The code is on the page.
 
 CHART VERSION is the version of the package; APP VERSION is the version of the software inside it. They change independently: a chart fix bumps the chart version without changing the application.
 
@@ -147,6 +217,8 @@ Before you install anything:
 Check your namespace (Step 1 above); helm install uses it unless you pass dash N. Releases belong to one namespace, like the resources they create. helm list, helm search and helm show only read; helm install, helm upgrade and helm uninstall change the cluster.
 
 ## Quick Recap.
+
+Here are seven goals and, for each one, the command.
 
 Install Helm: brew install helm (macOS), get-helm-4 script (Linux), winget install Helm dot Helm (Windows).
 

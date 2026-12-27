@@ -44,6 +44,8 @@ The slice joins the same network, with no dash P: only containers on migration c
 
 Safe (Read-Only, Checking Both Are Up):
 
+The code is on the page.
+
 The monolith still handles everything, including the notifications logic not yet cut over. The new container runs and responds, but nothing in production depends on it until that responsibility is deliberately moved. This is the strangler fig pattern on a small scale, named after a vine that grows around a tree: the new piece grows next to the old system and takes over one responsibility at a time, and the monolith shrinks only as pieces are handed off and verified.
 
 ## Prove Parity Before You Cut Over.
@@ -63,6 +65,8 @@ Cutting over before proving parity. A running container is a successful build, n
 Leaving both code paths running. After cutover, the old path should be switched off but kept, behind a configuration switch, so it can be switched back (Exercise 2 shows why). What causes trouble is both paths active: two systems sending the same emails, or sharing state inconsistently. Delete the old path once the new one has run in production long enough to trust.
 
 ## Quick Recap.
+
+Here are five steps and, for each one, what changes.
 
 Give the slice an interface: Events or a synchronous call, chosen deliberately, and authenticated.
 

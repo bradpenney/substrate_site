@@ -6,13 +6,13 @@ Substrate. Computer Science, Web, APIs and Security. Authentication versus Autho
 
 [pause 1]
 
-Configuring auth is routine work: pasting API keys, generating bearer tokens, wiring up OAuth in a client. What stays muddy is the layer underneath: where in the flow each check happens, why two different things both get called auth, and what secure an endpoint is actually deciding.
+You paste API keys, generate bearer tokens, and set up OAuth in a client. It's harder to say where in the flow each check happens, why two different things are both called auth, and what you're deciding when you secure an endpoint.
 
-It comes apart cleanly as two distinct questions, asked in order, on every request:
+Every request has to answer two questions, in this order:
 
 Authentication: who is this? (Can the caller prove an identity?) Authorization: what may they do? (Given that identity, is this request allowed?)
 
-They sound similar and get abbreviated to the same auth, which is exactly why they blur. Kept separate, securing an API becomes a clear two-step decision. This page builds the distinction with an analogy, covers the credentials that answer the first question and the models that answer the second, shows where each check physically runs, and ends with the failure mode behind the most common API breach.
+This article explains the difference with an analogy, then covers the credentials that answer the first question and the models that answer the second, where each check runs, and the mistake behind the most common API breach.
 
 This rests on two earlier ideas: statelessness (why identity must travel on every request) and the request anatomy (the Authorization header it travels in).
 
@@ -60,7 +60,7 @@ Authorization Bearer ey Jhb Gc.
 
 No server lookup needed: the signature proves authenticity. Fast and scalable, but hard to revoke before expiry, which is why access tokens are kept short-lived (minutes to an hour) and renewed with a refresh token.
 
-The session-versus-token trade-off (where the state lives, how revocation works) is the same one from statelessness; here the point is that each is, at its core, a way to answer who is this? on a stateless protocol.
+The session-versus-token trade-off (where the state lives, how revocation works) is the same one from statelessness; here, each one is a way to answer who is this? on a stateless protocol.
 
 All three are what the client presents after logging in. The login itself is where a human proves identity, and a password alone is the weakest form of that proof. Multi-factor authentication (MFA) adds a second factor, such as a one-time code or a hardware key, and passkeys replace the password with a public-key credential stored on the user's device: the server holds only the public key, and the private key never leaves the device, so there is nothing to phish or leak from a database. The OWASP Authentication Cheat Sheet covers the login side in depth.
 
@@ -102,7 +102,7 @@ A related form of offloading is a sidecar auth proxy, a small proxy deployed alo
 
 The client side is uniform across languages: attach the credential to every request, and treat 401 and 403 differently.
 
-The page has versions of this for Python, JavaScript, Go, Rust, Java, and C plus plus. This is the one for Python.
+The page has this in Python, JavaScript, Go, Rust, Java, and C plus plus. Here is the Python version.
 
 Note one. The proof of identity rides on every call (statelessness demands it).
 
@@ -119,6 +119,8 @@ The top API risk is broken authorization, not authentication. The OWASP API Secu
 Never authorize on the client. A front end that hides admin buttons is UX, not security; the user controls the client and can forge the request. Authorization is a server decision, every time. (This is the untrusted-client principle from the lifecycle.) Right status code, right diagnosis. Returning 403 for a missing or expired token (it should be 401) sends clients to fix permissions when they need a new credential. The one deliberate exception: returning 404 instead of 403 for a resource the caller may not see is legitimate when even confirming that the resource exists would leak information (HTTP's own specification allows it, and code hosts do it for private repositories).
 
 ## Key Takeaways.
+
+Here are seven concepts and, for each one, what it means.
 
 Authentication: Who is this? Proving identity; fails with 401.
 

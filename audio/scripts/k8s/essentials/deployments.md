@@ -22,13 +22,15 @@ In the figure: A loop run by the Deployment controller. Observe: 2 Pods are runn
 
 A warning: In practice: GitOps applies this, and manual changes don't stick.
 
-Every example on this page uses kubectl apply dash F directly, because that's the fastest way to learn what a Deployment does. In production, the applying is done by a controller such as Flux, reconciling on a loop. The configuration is authored in Git, then packaged and pushed to an OCI (Open Container Initiative) registry as an artifact, and that artifact is what the cluster pulls, so the cluster doesn't depend on a Git host being reachable. It's the same controller loop shown above; only the thing putting the manifest in front of the API server changes.
+Every example on this page uses kubectl apply dash F directly, because that's the fastest way to learn what a Deployment does. In production, the applying is done by a controller such as Flux, reconciling on a loop. The configuration is authored in Git, then packaged and pushed to an Open Container Initiative (OCI) registry as an artifact, and that artifact is what the cluster pulls, so the cluster doesn't depend on a Git host being reachable. It's the same controller loop shown above; only the thing putting the manifest in front of the API server changes.
 
 The consequence: if a resource is under Flux's control, editing it directly (kubectl edit, kubectl scale, kubectl set image, any of it) only lasts until the next reconcile. Flux compares live state back to the artifact on its own schedule and overwrites the drift, silently, whether or not the change was intentional. It reverted my fix is expected behavior here, not a bug.
 
 For an emergency where a manual change has to last (a live incident, a debugging session), suspend reconciliation first:
 
-A suspended Kustomization stops correcting drift in both directions: Flux won't undo your change, and it won't notice anything else that changes underneath you either. Treat suspension as a narrow, deliberately temporary window, and resume it the moment the incident's over. If this workflow is new to you, Your Flux Workflow on Exploring GitOps walks through it.
+The code is on the page.
+
+A suspended Kustomization stops correcting drift in both directions: Flux won't undo your change, and it won't notice anything else that changes underneath you either. Treat suspension as a narrow, deliberately temporary window, and resume it the moment the incident's over. If this workflow is new to you, Your Flux Workflow walks through it.
 
 ## Deployments, ReplicaSets, and Pods.
 
@@ -58,8 +60,6 @@ Note six. The container image. Changing anything in the template, usually this, 
 
 replicas, selector, template, and the rolling-update controls further down are all fields on one real Go struct: Deployment Spec, apps or v1/types.go in the Kubernetes API source.
 
-Caution (Modifies Resources):
-
 A production Deployment also sets resources (what the scheduler books and the kernel enforces) and probes (how Kubernetes knows a Pod is ready for traffic) in the same container block. Each has its own article: Resource Requests and Limits and Health Checks and Probes.
 
 ## Rolling Updates: Zero Downtime.
@@ -70,9 +70,11 @@ Whether callers see a gap depends on two things the Deployment can't supply itse
 
 The production path is declarative: edit the manifest and apply it. The change is in Git, reviewable and revertible:
 
-Caution (Modifies Resources):
+The code is on the page.
 
 Caution (Modifies Resources): a dev shortcut, not the production path:
+
+The command is on the page.
 
 This does the same thing imperatively. It's fine for a quick test on a scratch cluster, but it changes nothing in Git: the next apply of the manifest, or Flux's next reconcile, quietly puts the old image back. Treat it the way you'd treat editing a file directly on a server.
 
@@ -108,6 +110,8 @@ Scaling is a change to replicas, and the production path is the same as for an i
 
 Caution (Modifies Resources): a dev shortcut:
 
+The command is on the page.
+
 Fine for more capacity for this load test, right now. It lasts until the next apply or reconcile, which resets replicas to the manifest's number.
 
 Autoscaling: a HorizontalPodAutoscaler (HPA) adjusts replicas automatically, here to keep average CPU use near 80 percent of what the Pods request:
@@ -122,11 +126,15 @@ Once an HPA owns replicas, remove replicas from the Deployment's manifest. Other
 
 The commands from this article, gathered as a reference and grouped by how much each can affect:
 
+The code is on the page.
+
 A warning: Blast Radius: Deleting a Deployment.
 
 Deleting a Deployment deletes its ReplicaSets and every Pod they own. A Service that routed to those Pods now has no endpoints, and callers get connection failures, not a graceful error. Check the name and your context before running it. On a cluster Flux manages, a Deployment deleted by hand comes back at the next reconcile; removing it for good means removing it from Git.
 
 ## Quick Recap.
+
+Here are seven objects and, for each one, the purpose.
 
 Pod: Atomic unit of execution.
 

@@ -62,7 +62,7 @@ Every program finishes with an exit code, a number from 0 to 255. When a cron jo
 
 Only 0 has a fixed meaning; the rest are conventions, and some are set by the shell rather than the program:
 
-0, success. 1, general failure. 2, called incorrectly (bad arguments or options); Bash's built-ins and many tools use it. 126, set by the shell: the command was found but couldn't be run, usually because it isn't executable. 127, set by the shell: command not found. 128 plus N, the process was ended by signal N: 130 after Ctrl C (SIGINT, 2), 137 after SIGKILL (9), 143 after SIGTERM (15).
+0: success. 1: general failure. 2: called incorrectly (bad arguments or options); Bash's built-ins and many tools use it. 126: set by the shell: the command was found but couldn't be run, usually because it isn't executable. 127: set by the shell: command not found. 128 plus N: the process was ended by signal N: 130 after Ctrl C (SIGINT, 2), 137 after SIGKILL (9), 143 after SIGTERM (15).
 
 Values wrap around at 256: exit 256 reports 0, so keep your own codes below 126.
 
@@ -94,11 +94,15 @@ Using the command itself as the condition: if runs it and tests its exit code, w
 
 The same few argument-handling patterns come up in most scripts:
 
-Validate Required Arguments.
+There are three to cover here: Validate Required Arguments, Optional Arguments with Defaults, and Pass-Through Arguments.
+
+First: Validate Required Arguments.
 
 A script with required arguments checks dollar hash first and stops with a usage message if they're missing. Putting the message in a small function (functions get their own article) lets every check reuse it:
 
-Optional Arguments with Defaults.
+The code is on the page.
+
+Next: Optional Arguments with Defaults.
 
 Optional arguments take a default when the caller leaves them out, using the, operator from Variables and Quoting:
 
@@ -106,7 +110,7 @@ staging if there's no first argument, or it's empty.
 
 30 seconds if there's no second argument. Positional arguments can't be skipped: to pass a timeout, the caller has to give an environment too.
 
-Pass-Through Arguments.
+Last: Pass-Through Arguments.
 
 Wrapper scripts take fixed arguments for themselves and forward the rest to another command. shift consumes the fixed arguments, leaving dollar at as the remainder:
 
@@ -118,8 +122,8 @@ Positional arguments suit two or three required values. Once a script needs name
 
 ## Quick Recap.
 
-Copy dollar 1, dollar 2 into named variables at the top; dollar sign open brace 10 close brace needs braces. dollar hash, argument count; check it first and exit 2 with a usage message if it's wrong. dollar at, all arguments, each kept intact; always quoted, and the form to pass arguments on.
+Copy dollar 1, dollar 2 into named variables at the top; dollar sign open brace 10 close brace needs braces. dollar hash: argument count; check it first and exit 2 with a usage message if it's wrong. dollar at: all arguments, each kept intact; always quoted, and the form to pass arguments on.
 
-dollar zero, the script's name as called; use it in usage messages. Exit codes: 0 is success, anything else failure; 2 for usage errors, 126/127 from the shell, 128 plus N for a signal. A script exits with its last command's status unless you call exit; a pipeline reports its last command unless pipefail is set.
+dollar zero: the script's name as called; use it in usage messages. Exit codes: 0 is success, anything else failure; 2 for usage errors, 126/127 from the shell, 128 plus N for a signal. A script exits with its last command's status unless you call exit; a pipeline reports its last command unless pipefail is set.
 
 Use if exclamation mark command then rather than checking dollar question mark afterward. Write error messages to stderr: echo Error 2, covered in Pipes and Redirection.

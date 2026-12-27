@@ -6,13 +6,13 @@ date: "2026-07-09 12:00"
 level: Essentials
 ---
 
-It's migration day. You've moved the API to new infrastructure, updated the A record to the new IP, and confirmed it with `dig`. An hour later, monitoring shows half your traffic still arriving at the old server. Nothing is broken. This is the Domain Name System (DNS) working exactly as designed, and it will keep "misbehaving" until the machinery underneath makes sense.
+You've moved an API to new servers, updated its A record to the new IP address, and checked it with `dig`. An hour later, half your traffic is still arriving at the old server. Nothing is broken. The Domain Name System (DNS) is designed to work this way.
 
-In [From URL to Endpoint](/networking/essentials/http/from_url_to_endpoint/) we treated DNS as a single step: a name goes in, an IP comes out. This article opens that box. Everything inside it hangs on four questions about that answer: **who** gives it, **what** it contains, **how long** it lives, and **who controls** it. Walk those four in order, and "waiting for DNS to propagate" turns out to be a myth with a precise replacement, and the migration-day mystery above gets an exact explanation and a fix.
+In [From URL to Endpoint](/networking/essentials/http/from_url_to_endpoint/) DNS was a single step: a name goes in and an IP address comes out. This article looks at that step in detail with four questions: **who** gives the answer, **what** it contains, **how long** it lasts, and **who controls** it. By the end you'll know why half the traffic went to the old server and how to avoid it next time.
 
 ## A Name Is a Path Through a Tree
 
-DNS is not a lookup table on some central server. It's a **distributed, hierarchical database**: a tree of zones, where each level only knows who to ask about the level below it.
+DNS is a **distributed, hierarchical database**: a tree of zones, where each level only knows who to ask about the level below it.
 
 Read `api.example.com.` right to left (that trailing dot is real; it's the root of the tree):
 
@@ -22,7 +22,7 @@ Read `api.example.com.` right to left (that trailing dot is real; it's the root 
 | `com` | The TLD registry (Verisign for `com`) | Which nameservers are **authoritative** for `example.com` |
 | `example.com` | Whoever the domain owner delegates to | Every record in the zone: `api`, `www`, mail settings, … |
 
-Each arrow down the tree is a **delegation**, expressed as name server (NS) records: "I don't know `api.example.com`, but *these* servers do; go ask them." No single machine holds the whole database, which is exactly why DNS has survived at internet scale since the 1980s.
+Each arrow down the tree is a **delegation**, expressed as name server (NS) records: "I don't know `api.example.com`, but *these* servers do; go ask them." No single machine holds the whole database, which is why DNS has worked at internet scale since the 1980s.
 
 That's the map. The first of our four questions, *who actually gives you an answer*, is about the actors who walk it.
 
@@ -68,14 +68,14 @@ So much for *who* answers. Question two, *what the answer contains*, is the zone
 | **CNAME** (canonical name) | name → another name | Aliasing `www.example.com` to `example.com`, or a name to a cloud load balancer's hostname |
 | **NS** | zone → its authoritative servers | Delegating a domain (or subdomain) to a DNS host |
 | **SOA** (start of authority) | zone → its metadata | Rarely by hand, but its serial number and negative-cache TTL affect you (more below) |
-| **TXT** | name → arbitrary text | Proving domain ownership: ACME certificate challenges, SPF (Sender Policy Framework) and DKIM (DomainKeys Identified Mail) for mail |
+| **TXT** | name → arbitrary text | Proving domain ownership: Automatic Certificate Management Environment (ACME) certificate challenges, Sender Policy Framework (SPF) and DomainKeys Identified Mail (DKIM) for mail |
 | **MX** (mail exchanger) | domain → mail servers | Setting up email, never your app traffic |
-| **CAA** (Certification Authority Authorization) | domain → CAs allowed to issue | Limiting which certificate authorities may issue for your names |
+| **Certification Authority Authorization (CAA)** | domain → CAs allowed to issue | Limiting which certificate authorities may issue for your names |
 
 Two rules that bite people constantly:
 
 - **A CNAME cannot coexist with other records at the same name.** That's why the zone apex (`example.com` itself) usually can't be a CNAME to your load balancer; DNS hosts offer workarounds (`ALIAS`/`ANAME` records) precisely because of this rule.
-- **TXT records are how machines prove you own a name.** When [certificate issuance is automated](/networking/efficiency/tls/certificate_management/) with the ACME (Automatic Certificate Management Environment) DNS-01 challenge, the certificate authority verifies domain ownership through exactly these records.
+- **TXT records are how machines prove you own a name.** When [certificate issuance is automated](/networking/efficiency/tls/certificate_management/) with the ACME DNS-01 challenge, the certificate authority verifies domain ownership through exactly these records.
 
 ## TTLs: Why "Propagation" Is a Myth
 
@@ -134,7 +134,7 @@ The cluster DNS your Pods use (CoreDNS) answers authoritatively for the cluster-
 
 ## Common Scenarios
 
-Each of these is one of the four questions in disguise:
+Each of these comes back to one of the four questions:
 
 ::::tabs
 :::tab['I changed the record, users see the old IP']
@@ -198,7 +198,7 @@ Alice and Bob use **different recursive resolvers** (different offices, virtual 
 | **Negative caching** | NXDOMAIN answers are cached too; create records before querying them |
 | **Registrar vs DNS host** | Registrar owns the delegation (and the DNSSEC DS record); the DNS host's zone owns your records |
 
-DNS stops being spooky the moment you see it as a tree of delegations with caches at every layer. Records don't propagate; caches expire, and TTLs tell you exactly when. Four questions: *who answers, with what, for how long, controlled by whom*. Every DNS mystery you'll meet, from a stale record at 2am to a brand-new domain that won't resolve, is one of them in disguise.
+DNS is a tree of delegations with caches at every layer. Records don't propagate; caches expire, and TTLs tell you exactly when. Four questions: *who answers, with what, for how long, controlled by whom*. Every DNS mystery you'll meet, from a stale record at 2am to a brand-new domain that won't resolve, comes down to one of them.
 
 ## What's Next
 
@@ -208,12 +208,12 @@ DNS got you a machine's address. **[Load Balancer Basics](/networking/essentials
 
 ### Related Networking Articles
 
-- **[From URL to Endpoint: How an API Gets Exposed](/networking/essentials/http/from_url_to_endpoint/)** — where DNS fits in the full journey from address bar to handler.
-- **[HTTPS for APIs: Where the Connection Gets Secured](/networking/essentials/tls/https_for_apis/)** — what happens right after the name resolves.
+- **[From URL to Endpoint: How an API Gets Exposed](/networking/essentials/http/from_url_to_endpoint/)**: where DNS fits in the full journey from address bar to handler.
+- **[HTTPS for APIs: Where the Connection Gets Secured](/networking/essentials/tls/https_for_apis/)**: what happens right after the name resolves.
 
 ### External Resources
 
-- [Cloudflare: What is DNS?](https://www.cloudflare.com/learning/dns/what-is-dns/) — a well-illustrated walk through resolution.
-- [RFC 1034](https://datatracker.ietf.org/doc/html/rfc1034) — the original concepts-and-facilities spec; the tree model comes straight from here.
-- [root-servers.org](https://root-servers.org/) — who operates the 13 root server identities, and where the instances physically are.
-- [Mess with DNS](https://messwithdns.net/) — a live sandbox: create records on a real domain and watch resolution happen.
+- [Cloudflare: What is DNS?](https://www.cloudflare.com/learning/dns/what-is-dns/): a well-illustrated walk through resolution.
+- [RFC 1034](https://datatracker.ietf.org/doc/html/rfc1034): the original concepts-and-facilities spec; the tree model comes straight from here.
+- [root-servers.org](https://root-servers.org/): who operates the 13 root server identities, and where the instances physically are.
+- [Mess with DNS](https://messwithdns.net/): a live sandbox: create records on a real domain and watch resolution happen.

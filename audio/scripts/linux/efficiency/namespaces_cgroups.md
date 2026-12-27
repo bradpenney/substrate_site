@@ -6,11 +6,11 @@ Substrate. Linux, Processes and Isolation. Namespaces and cgroups.
 
 [pause 1]
 
-Put two processes on the same machine. The first runs ps aux and sees every other process on the box, every mounted filesystem, every network interface. The second runs the same command and sees four processes, one filesystem, and a network interface it doesn't recognize. Same kernel, same hardware, no virtual machine anywhere.
+Put two processes on the same machine. The first runs ps aux and sees every other process on the box, every mounted filesystem, every network interface. The second runs the same command and sees four processes, one filesystem, and a network interface it doesn't recognize. Both run on the same kernel, and there's no virtual machine involved.
 
-The difference is two kernel features that most container users rely on without naming them: namespaces and cgroups, usually met secondhand through Podman, Docker or systemd. Meeting them only through those tools is where the idea that a container is a lightweight VM comes from, and it's wrong for a specific reason: there's no second kernel, only these two features applied to ordinary processes.
+The difference is two kernel features that most container users rely on without naming them: namespaces and cgroups, usually met secondhand through Podman, Docker or systemd. People often describe a container as a lightweight VM, but a VM has its own kernel. A container is ordinary processes with these two features applied to them.
 
-Isolation on Linux is two independent questions, answered by two different mechanisms:
+Each one answers a different question:
 
 What can this process see? Namespaces. How much can this process consume? cgroups.
 
@@ -26,21 +26,21 @@ A namespace wraps one global system resource, such as the process list or the ne
 
 Linux has eight namespace types, each covering one category of what you can see:
 
-mount (mnt): What it isolates, The set of mounted filesystems; The illusion it creates, Its own root filesystem and mount table.
+mount (mnt): what it isolates, The set of mounted filesystems; the illusion it creates, Its own root filesystem and mount table.
 
-PID: What it isolates, Process IDs; The illusion it creates, Its own PID 1 and process tree.
+PID: what it isolates, Process IDs; the illusion it creates, Its own PID 1 and process tree.
 
-network (net): What it isolates, Interfaces, routes, firewall rules, ports; The illusion it creates, Its own network stack.
+network (net): what it isolates, Interfaces, routes, firewall rules, ports; the illusion it creates, Its own network stack.
 
-UTS: What it isolates, Hostname and domain name; The illusion it creates, Its own hostname.
+UTS: what it isolates, Hostname and domain name; the illusion it creates, Its own hostname.
 
-IPC: What it isolates, Shared memory, semaphores, message queues; The illusion it creates, Its own IPC objects.
+IPC: what it isolates, Shared memory, semaphores, message queues; the illusion it creates, Its own IPC objects.
 
-user: What it isolates, User and group ID mappings; The illusion it creates, Root inside, unprivileged outside.
+user: what it isolates, User and group ID mappings; the illusion it creates, Root inside, unprivileged outside.
 
-cgroup: What it isolates, The cgroup hierarchy root; The illusion it creates, Its own view of the resource tree.
+cgroup: what it isolates, The cgroup hierarchy root; the illusion it creates, Its own view of the resource tree.
 
-time: What it isolates, The boot and monotonic clocks; The illusion it creates, Its own uptime offset.
+time: what it isolates, The boot and monotonic clocks; the illusion it creates, Its own uptime offset.
 
 Every process is in a namespace of each type. On a normal system they're all in the same namespaces, the host's, which is why everything can see everything. Create a new namespace and move a process into it, and that process's view narrows to whatever that namespace contains.
 
@@ -86,9 +86,9 @@ Cat slash sys slash fs slash cgroup slash cgroup dot controllers. Output: the av
 
 The controllers you'll reach for most:
 
-memory, cap the group's memory with memory dot max. When the group reaches it, the kernel reclaims memory from the group, including by swapping it out, and if that isn't enough, the OOM (out-of-memory) killer kills a process inside the group. Swap has its own limit, memory dot swap dot max.
+memory: cap the group's memory with memory dot max. When the group reaches it, the kernel reclaims memory from the group, including by swapping it out, and if that isn't enough, the OOM (out-of-memory) killer kills a process inside the group. Swap has its own limit, memory dot swap dot max.
 
-cpu, set a ceiling with cpu dot max (a quota-per-period pair) or a relative share with cpu dot weight. pids, cap the number of processes with pids dot max, which stops a fork bomb from taking down the host. io, throttle disk bandwidth and operations per group with io dot max, or share it by weight with io dot weight.
+cpu: set a ceiling with cpu dot max (a quota-per-period pair) or a relative share with cpu dot weight. pids: cap the number of processes with pids dot max, which stops a fork bomb from taking down the host. io: throttle disk bandwidth and operations per group with io dot max, or share it by weight with io dot weight.
 
 ## systemd is already doing this.
 
@@ -118,7 +118,7 @@ Now the two questions have two answers, and they compose cleanly:
 
 In the figure: Three separate controls on one process. Namespaces decide what it can see: its own PID tree, filesystem, network and hostname. cgroups decide how much it can use: capped CPU, memory, process count and I slash O. Capabilities decide what it may do: least privilege instead of all-or-nothing root. Containers are these three, configured together.
 
-Take an ordinary process. Give it its own namespaces, so it sees a private filesystem, process tree and network. Put it in a cgroup, so it can't starve its neighbors. Strip it down to only the privileges it needs. That, feature by feature, is a container. The kernel has no container object; the word is shorthand for processes set up with this combination. Real runtimes add two more layers, a seccomp filter that limits which system calls the process may make and an SELinux or AppArmor policy, but the core is what you just did by hand. Podman and Docker automate it in one command. What Is a Container, Really? on Exploring Containers picks up from here, from the tooling side.
+Take an ordinary process. Give it its own namespaces, so it sees a private filesystem, process tree and network. Put it in a cgroup, so it can't starve its neighbors. Strip it down to only the privileges it needs. That, feature by feature, is a container. The kernel has no container object; the word is shorthand for processes set up with this combination. Real runtimes add two more layers, a seccomp filter that limits which system calls the process may make and an SELinux or AppArmor policy, but the core is what you just did by hand. Podman and Docker automate it in one command. What Is a Container, Really? picks up from here, from the tooling side.
 
 Seen this way, a few common beliefs fall away. A container isn't a lightweight VM: there's no second kernel and no emulated hardware, only a filtered view and a resource limit. A program that works on the host but not in its container is usually seeing something different through a namespace: other files, another network. And a container that ate all the RAM had no cgroup memory limit.
 

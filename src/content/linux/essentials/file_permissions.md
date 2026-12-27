@@ -106,11 +106,11 @@ chmod 700 ~/.ssh/           # (4)!
 chmod 775 /var/www/html/    # (5)!
 ```
 
-1. `rw-r--r--` — owner read/write, group read, other read.
-2. `rwxr-xr-x` — owner full, group and other read/execute.
-3. `rw-------` — owner read/write, nobody else.
-4. `rwx------` — owner full, nobody else.
-5. `rwxrwxr-x` — owner and group full, other read/execute.
+1. `rw-r--r--`: owner read/write, group read, other read.
+2. `rwxr-xr-x`: owner full, group and other read/execute.
+3. `rw-------`: owner read/write, nobody else.
+4. `rwx------`: owner full, nobody else.
+5. `rwxrwxr-x`: owner and group full, other read/execute.
 
 **Calculating octal:** add the values for each set of three.
 
@@ -227,10 +227,10 @@ The mask *removes* bits; it doesn't subtract numbers. For the usual values the t
 
 | umask | File Default | Directory Default | Use Case |
 |-------|-------------|-------------------|----------|
-| `022` | 644 | 755 | Standard — others can read, not write |
-| `027` | 640 | 750 | Secure — group can read, others nothing |
-| `077` | 600 | 700 | Very private — owner only |
-| `002` | 664 | 775 | Collaborative — group can write too |
+| `022` | 644 | 755 | Standard: others can read, not write |
+| `027` | 640 | 750 | Secure: group can read, others nothing |
+| `077` | 600 | 700 | Very private: owner only |
+| `002` | 664 | 775 | Collaborative: group can write too |
 
 Setting the mask changes it for the current shell and everything started from it; a line in a startup file makes it stick:
 
@@ -314,7 +314,7 @@ chmod 2775 /opt/project      # (2)!
 ```
 
 1. Symbolic.
-2. Octal — the `2` prefix sets SGID.
+2. Octal: the `2` prefix sets SGID.
 
 **When to use SGID on directories:** any directory where several people create files that all of them need to use. Without it, each file gets its creator's primary group, and the rest of the team can't change it. New subdirectories inherit the SGID bit too, so the whole tree stays consistent.
 
@@ -523,12 +523,12 @@ For files to be group-*writable* as well as group-owned, team members need a uma
 
 ## Quick Recap
 
-- **`chmod`** — change permissions; symbolic (`u+x`) to change particular bits, octal (`755`) to set them all; capital `X` for "directories only"
-- **`chown`** — change owner and/or group: `chown user:group file`; only root can change the owner
-- **`umask`** — removes bits from new files' permissions: `022` gives files 644, directories 755; systemd services use `UMask=`
-- **SUID** (`u+s` / `4xxx`) — program runs as its owner; audit the list, never add it to your own programs
-- **SGID** (`g+s` / `2xxx`) — program runs with its group; on directories, new files get the directory's group
-- **Sticky bit** (`+t` / `1xxx`) — on directories, only a file's owner can delete or rename it
+- **`chmod`:** change permissions; symbolic (`u+x`) to change particular bits, octal (`755`) to set them all; capital `X` for "directories only"
+- **`chown`:** change owner and/or group: `chown user:group file`; only root can change the owner
+- **`umask`:** removes bits from new files' permissions: `022` gives files 644, directories 755; systemd services use `UMask=`
+- **SUID** (`u+s` / `4xxx`): program runs as its owner; audit the list, never add it to your own programs
+- **SGID** (`g+s` / `2xxx`): program runs with its group; on directories, new files get the directory's group
+- **Sticky bit** (`+t` / `1xxx`): on directories, only a file's owner can delete or rename it
 - **Service content pattern:** the deploying account owns the files, the service's group can read them (`chown -R deploy:nginx`, `chmod -R u=rwX,g=rX,o=`); never let a service own what it serves
 
 ## What's Next?
@@ -539,22 +539,22 @@ For files to be group-*writable* as well as group-owned, team members need a uma
 
 ### Command References
 
-- `man chmod` — complete chmod documentation including special bits
-- `man chown` — ownership change options
-- `man chgrp` — group change command
-- `help umask` — the Bash builtin that sets the mask
-- `man systemd.exec` — `UMask=` and the other settings a service runs with
-- `man namei` — follow a pathname and show permissions at each level
-- `man getfacl` — Access Control Lists (when standard permissions aren't enough)
-- `man setfacl` — set fine-grained ACL permissions
+- `man chmod`: complete chmod documentation including special bits
+- `man chown`: ownership change options
+- `man chgrp`: group change command
+- `help umask`: the Bash builtin that sets the mask
+- `man systemd.exec`: `UMask=` and the other settings a service runs with
+- `man namei`: follow a pathname and show permissions at each level
+- `man getfacl`: Access Control Lists (when standard permissions aren't enough)
+- `man setfacl`: set fine-grained ACL permissions
 
 ### Deep Dives
 
-- [Red Hat: Linux file permissions explained](https://www.redhat.com/en/blog/linux-file-permissions-explained) — an overview with worked examples
-- [Linux File Permissions and Attributes](https://wiki.archlinux.org/title/File_permissions_and_attributes) — Arch Wiki deep dive on permissions and ACLs
-- [Red Hat: Linux permissions: SUID, SGID, and sticky bit](https://www.redhat.com/en/blog/suid-sgid-sticky-bit) — the special bits in more depth
+- [Red Hat: Linux file permissions explained](https://www.redhat.com/en/blog/linux-file-permissions-explained): an overview with worked examples
+- [Linux File Permissions and Attributes](https://wiki.archlinux.org/title/File_permissions_and_attributes): Arch Wiki deep dive on permissions and ACLs
+- [Red Hat: Linux permissions: SUID, SGID, and sticky bit](https://www.redhat.com/en/blog/suid-sgid-sticky-bit): the special bits in more depth
 
 ### Official Documentation
 
-- [GNU Coreutils: chmod](https://www.gnu.org/software/coreutils/manual/html_node/chmod-invocation.html) — authoritative chmod reference
-- [CIS Benchmarks](https://www.cisecurity.org/cis-benchmarks) — published security baselines for each distribution, including the permission and `umask` settings auditors check
+- [GNU Coreutils: chmod](https://www.gnu.org/software/coreutils/manual/html_node/chmod-invocation.html): authoritative chmod reference
+- [CIS Benchmarks](https://www.cisecurity.org/cis-benchmarks): published security baselines for each distribution, including the permission and `umask` settings auditors check

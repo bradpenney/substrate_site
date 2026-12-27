@@ -122,11 +122,11 @@ Change it from *pulling* data with direct queries to *reacting* to events: the o
 
 ### Deep Dives
 
-- [Martin Fowler: MonolithFirst](https://martinfowler.com/bliki/MonolithFirst.html) — why starting with a monolith and splitting deliberately usually beats designing microservices from scratch
-- [Martin Fowler: Bounded Context](https://martinfowler.com/bliki/BoundedContext.html) — the domain-driven-design idea underneath "data ownership" as a signal
-- [Sam Newman: *Monolith to Microservices*](https://samnewman.io/books/monolith-to-microservices/) — a book of patterns for this decision, including the distributed monolith; the four signals here are a starting point
+- [Martin Fowler: MonolithFirst](https://martinfowler.com/bliki/MonolithFirst.html): why starting with a monolith and splitting deliberately usually beats designing microservices from scratch
+- [Martin Fowler: Bounded Context](https://martinfowler.com/bliki/BoundedContext.html): the domain-driven-design idea underneath "data ownership" as a signal
+- [Sam Newman: *Monolith to Microservices*](https://samnewman.io/books/monolith-to-microservices/): a book of patterns for this decision, including the distributed monolith; the four signals here are a starting point
 
 ### Related Articles
 
-- [Why the Monolith Has to Move](/containers/day_one/monolith/why_it_has_to_move/) — why containerizing the whole thing first is a legitimate checkpoint before this decision
-- [Day One Overview](/containers/basics/) — see both Day One pathways
+- [Why the Monolith Has to Move](/containers/day_one/monolith/why_it_has_to_move/): why containerizing the whole thing first is a legitimate checkpoint before this decision
+- [Day One Overview](/containers/basics/): see both Day One pathways

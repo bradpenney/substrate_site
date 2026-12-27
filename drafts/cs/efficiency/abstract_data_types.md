@@ -542,7 +542,7 @@ Fix: add `size()` and `keys()` to the ADT contract if those operations are neede
 
 ## Further Reading
 
-**On This Site**
+**Related Articles**
 
 - [Type Systems Basics](/cs/essentials/type_systems_basics/) — types as sets of values; ADTs are types with operations attached
 - [Lists as Recursive Structures](/cs/efficiency/lists_recursive_structure/) — the cons-list ADT in detail

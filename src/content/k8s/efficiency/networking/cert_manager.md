@@ -7,12 +7,12 @@ level: Efficiency
 ---
 
 :::tip[Prerequisites]
-It assumes the [Gateway API front door](/k8s/efficiency/networking/gateway_api/), and the Automatic Certificate Management Environment ([ACME](/networking/efficiency/tls/certificate_management/)), the protocol by which a machine proves it controls a domain and gets a certificate for it, as Exploring Networking explains it.
+It assumes the [Gateway API front door](/k8s/efficiency/networking/gateway_api/), and the Automatic Certificate Management Environment ([ACME](/networking/efficiency/tls/certificate_management/)), the protocol by which a machine proves it controls a domain and gets a certificate for it.
 :::
 
-The [Gateway article](/k8s/efficiency/networking/gateway_api/) ends with a promise: its HTTPS listener references a Secret called `example-com-tls`, and something has to put a valid certificate in it and keep replacing it before it expires, for as long as the site runs. Done by hand, that's the calendar-driven outage the ACME protocol exists to end, and it gets more frequent every year: public certificate lifetimes are shrinking from 90 days toward 45.
+The [Gateway article](/k8s/efficiency/networking/gateway_api/) leaves one job undone. Its HTTPS listener references a Secret called `example-com-tls`, and something has to put a valid certificate in it and keep replacing it before it expires, for as long as the site runs. If a person has to remember to do that, sooner or later someone forgets and the site goes down. The job also comes around more often each year, because public certificate lifetimes are shrinking from 90 days toward 45.
 
-**cert-manager** is how a cluster keeps that promise. It applies the move Kubernetes applies to everything: a certificate stops being a file someone fetches and becomes **desired state** (a resource declaring *which names, issued by whom, stored where*), with a controller reconciling reality to match through every issuance and renewal. This article wires it up: the two resources that model issuance, the one Gateway annotation that automates the whole front door, and the debug chain for the day a certificate won't issue.
+**cert-manager** does the job for you. You declare the certificate you want as a Kubernetes resource (which names, issued by whom, stored where), and a controller gets it and renews it. This article covers the two resources involved, the Gateway annotation that creates certificates automatically, and what to check when one won't issue.
 
 :::info[What You'll Learn]
 - **The two-resource model:** Issuers as platform policy, Certificates as requests
@@ -20,7 +20,7 @@ The [Gateway article](/k8s/efficiency/networking/gateway_api/) ends with a promi
 - **The debug chain:** `Certificate → CertificateRequest → Order → Challenge`, and where failures actually live
 - **Staging discipline in cluster terms:** two ClusterIssuers, and which environments may touch production
 - **What still needs watching:** renewal timing that survives shorter lifetimes, expiry alerts, and the reach of DNS credentials
-- **Internal PKI:** the same resources with your own certificate authority as the signer
+- **Internal public key infrastructure (PKI):** the same resources with your own certificate authority as the signer
 :::
 
 <figure>
@@ -122,7 +122,7 @@ spec:
 2. cert-manager reads each listener's `hostname` to know which names the certificate must cover.
 3. cert-manager creates a `Certificate` for this Secret name, runs the ACME exchange, and fills it: the Secret the Gateway article left unexplained now creates *and renews* itself. It must be in the Gateway's own namespace; cert-manager skips listeners that reference a Secret elsewhere. The platform annotates once, and every future listener on this Gateway gets the same treatment.
 
-That's the end state worth naming: **renewal stops being a chore on anyone's calendar.** What's left is making sure a *failed* renewal is loud.
+**Nobody has to remember renewals any more.** You still need an alert for a renewal that *fails*.
 
 :::warning[Two ClusterIssuers, one discipline]
 Let's Encrypt's production endpoint has [rate limits that can lock a domain out for days](/networking/efficiency/tls/certificate_management/). In cluster terms the discipline is structural: the platform config carries **both** a `letsencrypt-staging` and a `letsencrypt-prod` ClusterIssuer, ephemeral and test environments annotate their Gateways with **staging** (untrusted certificates, far higher limits), and only long-lived environments reference **prod**. The annotation *is* the control point.
@@ -178,7 +178,7 @@ That walk is every "cert won't issue" incident: outermost resource in, until a `
 
 ## Internal Names: The CA Issuer
 
-ACME with a public CA assumes the CA can reach the domain, but names under a private domain like `internal.example.com`, and service-to-service certificates, will never be public. cert-manager handles them with other **issuer types**: a `CA` issuer signs with a [private CA](/networking/essentials/tls/tls_basics/) key pair stored in a Secret, and the Vault and Venafi issuers delegate to an enterprise public key infrastructure (PKI). Same `Certificate` resources, same Secrets, same renewal loop; only the signer changes. That key pair is now the most sensitive Secret in the cluster, since it can sign for any name its clients trust, so many teams keep the root offline and give cert-manager only an intermediate. On-prem platforms get the familiar lesson: the machinery doesn't change, only who fulfills the request.
+ACME with a public CA assumes the CA can reach the domain, but names under a private domain like `internal.example.com`, and service-to-service certificates, will never be public. cert-manager handles them with other **issuer types**: a `CA` issuer signs with a [private CA](/networking/essentials/tls/tls_basics/) key pair stored in a Secret, and the Vault and Venafi issuers delegate to an enterprise PKI. Same `Certificate` resources, same Secrets, same renewal loop; only the signer changes. That key pair is now the most sensitive Secret in the cluster, since it can sign for any name its clients trust, so many teams keep the root offline and give cert-manager only an intermediate. On-prem platforms get the familiar lesson: the machinery doesn't change, only who fulfills the request.
 
 ## Common Pitfalls
 
@@ -227,7 +227,7 @@ A platform runs one Gateway with the `cert-manager.io/cluster-issuer` annotation
 
 :::tip[Solution]{collapsed}
 
-**Already exists (platform):** cert-manager itself, both ClusterIssuers, and the annotated Gateway with a listener whose hostname covers `pay.example.com`. **Application team creates:** exactly what the [Gateway article](/k8s/efficiency/networking/gateway_api/) teaches, an HTTPRoute in their namespace (plus their Service). **cert-manager creates on its own:** the `Certificate`, the `CertificateRequest`/`Order`/`Challenge` chain, and the filled `kubernetes.io/tls` Secret the listener references; no human writes any of them. The platform change trigger: a hostname *outside* every existing listener's coverage (say `pay.example.io`): new listener, new certificate coverage, and that's a platform-owned edit to the Gateway, exactly where the ownership line belongs.
+**Already exists (platform):** cert-manager itself, both ClusterIssuers, and the annotated Gateway with a listener whose hostname covers `pay.example.com`. **Application team creates:** exactly what the [Gateway article](/k8s/efficiency/networking/gateway_api/) teaches, an HTTPRoute in their namespace (plus their Service). **cert-manager creates on its own:** the `Certificate`, the `CertificateRequest`/`Order`/`Challenge` chain, and the filled `kubernetes.io/tls` Secret the listener references; no human writes any of them. The platform change trigger: a hostname *outside* every existing listener's coverage (say `pay.example.io`): new listener, new certificate coverage, all in the Gateway, which the platform team owns.
 :::
 
 ::::
@@ -248,7 +248,7 @@ A platform runs one Gateway with the `cert-manager.io/cluster-issuer` annotation
 
 ## What's Next?
 
-The front door now keeps its own certificates current. One hand-made piece remains between users and the application: the DNS record pointing the domain at the Gateway, which the walk above shows going missing.
+The Gateway now keeps its own certificates current. One hand-made piece remains between users and the application: the DNS record pointing the domain at the Gateway, which the walk above shows going missing.
 
 **Next:** [external-dns](/k8s/efficiency/networking/external_dns/): the same reconcile-loop move, applied to DNS records.
 

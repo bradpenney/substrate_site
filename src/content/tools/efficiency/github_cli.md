@@ -115,7 +115,7 @@ Three command groups cover nearly everything above:
 
 - **PR Management (`gh pr`)**
 
-  **Why it matters:** Pull requests can be created, listed, viewed and merged without a mouse.
+  Pull requests can be created, listed, viewed and merged without a mouse.
 
   ```bash title="Check a PR's Status and Diff"
   gh pr status        # (1)!
@@ -127,7 +127,7 @@ Three command groups cover nearly everything above:
 
 - **Actions Workflow (`gh run`)**
 
-  **Why it matters:** It watches, reads and re-runs GitHub Actions runs (`gh workflow run` starts a new one), which makes failing pipelines quick to debug.
+  It watches, reads and re-runs GitHub Actions runs (`gh workflow run` starts a new one), which makes failing pipelines quick to debug.
 
   ```bash title="Find and Read a Failed Run's Logs"
   gh run list --limit 5            # (1)!
@@ -139,7 +139,7 @@ Three command groups cover nearly everything above:
 
 - **API Access (`gh api`)**
 
-  **Why it matters:** It reaches the full GitHub REST API (and GraphQL) for anything the built-in commands don't cover, already authenticated with the `gh` token.
+  It reaches the full GitHub REST API (and GraphQL) for anything the built-in commands don't cover, already authenticated with the `gh` token.
 
   ```bash title="Check Your Own Rate Limit"
   gh api rate_limit
@@ -194,8 +194,8 @@ gh run view <run-id> --log-failed
 
 ## What's Next
 
-- **[Seeing API Traffic: curl -v and the Network Tab](/tools/essentials/web/inspecting_http_traffic/)** — the HTTP requests `gh api` makes for you, read on the wire with `curl -v`.
-- **[FZF Mastery: The Interactive Glue](/tools/efficiency/fzf_advanced/)** — piping `gh pr list` or `gh run list` into an interactive picker.
+- **[Seeing API Traffic: curl -v and the Network Tab](/tools/essentials/web/inspecting_http_traffic/)**: the HTTP requests `gh api` makes for you, read on the wire with `curl -v`.
+- **[FZF Mastery: The Interactive Glue](/tools/efficiency/fzf_advanced/)**: piping `gh pr list` or `gh run list` into an interactive picker.
 
 ## Further Reading
 

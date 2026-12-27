@@ -126,13 +126,13 @@ This is the setup in one table:
 
 With a clean environment in place, the next question is when to use it at all:
 
-- **[Why Python (Not Just Bash)](/python/day_one/why_python/)** — the decision framework for platform engineers.
+- **[Why Python (Not Just Bash)](/python/day_one/why_python/)**: the decision framework for platform engineers.
 
 ## Further Reading
 
 ### Official Documentation
 
-- [`venv`: creation of virtual environments](https://docs.python.org/3/library/venv.html) — what a virtual environment contains and how activation works.
-- [Python Packaging User Guide: installing packages](https://packaging.python.org/en/latest/tutorials/installing-packages/) — `pip`, virtual environments, and requirements files.
-- [PEP 668: externally managed environments](https://peps.python.org/pep-0668/) — why distributions now refuse system-wide `pip install`.
-- [Status of Python versions](https://devguide.python.org/versions/) — which versions still get security fixes.
+- [`venv`: creation of virtual environments](https://docs.python.org/3/library/venv.html): what a virtual environment contains and how activation works.
+- [Python Packaging User Guide: installing packages](https://packaging.python.org/en/latest/tutorials/installing-packages/): `pip`, virtual environments, and requirements files.
+- [PEP 668: externally managed environments](https://peps.python.org/pep-0668/): why distributions now refuse system-wide `pip install`.
+- [Status of Python versions](https://devguide.python.org/versions/): which versions still get security fixes.

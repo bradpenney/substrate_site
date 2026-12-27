@@ -30,19 +30,19 @@ In Normal Mode, letter keys move the cursor and edit text instead of typing it:
 
 Basic Navigation.
 
-Why it matters: These keys work in every vi, including the minimal builds where arrow keys misbehave.
+These keys work in every vi, including the minimal builds where arrow keys misbehave.
 
 h (left), j (down), k (up), l (right). w: Move forward one word. b: Move back one word.
 
 Jumping Around.
 
-Why it matters: They cross a large config file or long log in one keystroke.
+They cross a large config file or long log in one keystroke.
 
 gg: Go to the top of the file. G: Go to the bottom of the file. 0: Go to start of line. dollar sign: Go to end of line.
 
 Quick Edits.
 
-Why it matters: They fix mistakes without entering Insert Mode.
+They fix mistakes without entering Insert Mode.
 
 x: Delete a single character. dd: Delete the entire line. u: Undo the last change.
 
@@ -54,7 +54,9 @@ Platform work happens on headless servers (no graphical interface) reached over 
 
 Three tasks cover most survival-mode use:
 
-Hotfix in Production.
+There are three to cover here.
+
+First: Hotfix in Production.
 
 A reverse proxy returns 502 Bad Gateway because its proxy pass line points at port 8081 while the app listens on 8080, and the fix is one character:
 
@@ -62,19 +64,21 @@ sudo vi slash etc slash nginx slash conf dot d slash app dot conf. slash proxy p
 
 This ends the immediate outage; it isn't the fix of record. Make the identical edit in the Git-tracked source, commit it, and let the pipeline apply it. If configuration management runs first, it overwrites the hand edit, which is the point: a break-glass edit shouldn't become permanent, undocumented drift.
 
-Searching Logs.
+Next: Searching Logs.
 
 In a large file, search instead of scrolling:
 
 slash pattern: Search forward for pattern. pattern: Search backward. n: Go to the next match. N: Go to the previous match.
 
-Copy or Paste (Vim Style).
+Last: Copy or Paste (Vim Style).
 
 Vim calls copying yanking and pasting putting:
 
 yy: Yank (copy) a line. p: Put (paste) after the cursor. P: Put (paste) before the cursor.
 
 ## Key Takeaways.
+
+Here are eight keys and, for each one, the action.
 
 i: Enter Insert Mode.
 

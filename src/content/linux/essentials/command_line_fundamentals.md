@@ -7,16 +7,16 @@ level: Essentials
 ---
 
 :::tip[Prerequisites]
-Assumes basic CLI familiarity — you've opened a terminal, run commands before, and know what a path is.
+You've opened a terminal and run commands before, and you know what a path is.
 :::
 
-Every command shell works the same way at heart: type a command, get output. On Linux the shell is usually Bash, and most of its value lies in features that sit around the commands themselves: completion that finishes names for you, a searchable history of everything you've run, and operators that join commands into small programs.
+On Linux the shell is usually Bash. It can finish names for you, search everything you've run before, and join commands so that one runs only if the last one worked. People who look fast at a Linux prompt are mostly using about a dozen of these features.
 
-Engineers who move quickly at a Linux prompt aren't faster typists; they lean on about a dozen of those features. This article starts with how a command line is put together, then covers the features in the order they pay off: completion, history, line editing, and chaining.
+This article starts with the parts of a command line, then covers completion, history, line editing, and chaining, with the ones that save the most typing first.
 
 ## Anatomy of a Command
 
-Before you can get fast, you need to understand what you're actually typing. Most Linux commands follow this structure:
+Most Linux commands have the same three parts:
 
 <figure>
 <img src="/images/linux/command_line_fundamentals/anatomy.svg" alt="The command line ls -l -h /var/log split into its three parts: the command, ls, is what to run; the options, -l -h, are how to run it, here long format with human-readable sizes; the argument, /var/log, is what to run it on. Together they produce the output. Options usually start with a dash; arguments usually name a thing." loading="lazy">
@@ -44,9 +44,9 @@ grep --recursive 'error' /var/log   # (4)!
 ```
 
 1. Short form.
-2. Long form — same result.
+2. Long form: same result.
 3. Short form.
-4. Long form — same result.
+4. Long form: same result.
 
 **Short options can be combined.** Long options cannot.
 
@@ -56,12 +56,12 @@ ls -lht             # (2)!
 ```
 
 1. Works, but verbose.
-2. Same thing — combined short options.
+2. Same thing: combined short options.
 
 **When to use which:**
 
-- **Short options** in commands you type interactively — faster
-- **Long options** in scripts — self-documenting, much easier to read months later
+- **Short options** in commands you type interactively, because they're faster
+- **Long options** in scripts, because they're easier to read months later
 
 ### Arguments: What the Command Acts On
 
@@ -73,9 +73,9 @@ ls /etc         # (2)!
 ls /etc /var    # (3)!
 ```
 
-1. Lists the current directory — no argument means default.
-2. Lists `/etc` — an explicit argument.
-3. Multiple arguments — lists both.
+1. Lists the current directory: no argument means default.
+2. Lists `/etc`: an explicit argument.
+3. Multiple arguments: lists both.
 
 :::warning[Order Matters]
 Options typically come before arguments. Some commands are strict about this. When in doubt, follow the pattern `command [options] [arguments]`.
@@ -91,13 +91,13 @@ The chaining operators `&&` and `||` mean the same in a Windows `cmd.exe` batch 
 
 ## The Shell's Productivity Superpowers
 
-Four features do most of the work of saving keystrokes. All four are built into Bash on every Linux system, with nothing to install:
+These four features save the most typing. All of them are built into Bash:
 
 :::grid
 
 - **Tab Completion**
 
-  **Why it matters:** completion saves more typing than any other feature. It prevents typos, finishes paths you half remember, and shows what's available.
+  Completion saves more typing than any other feature. It prevents typos, finishes paths you half remember, and shows what's available.
 
   ```bash title="Tab Completion in Action"
   ls /var/log/ng<TAB>
@@ -107,7 +107,7 @@ Four features do most of the work of saving keystrokes. All four are built into 
   # expands to: systemctl status nginx.service
   ```
 
-  **Key insight:** if nothing happens when you press Tab, there's either no match or more than one. Press Tab **twice** to list the possibilities.
+  If nothing happens when you press Tab, there's either no match or more than one. Press Tab **twice** to list the possibilities.
 
   ```bash title="Double Tab: See All Options"
   ls /etc/sys<TAB><TAB>
@@ -120,7 +120,7 @@ Four features do most of the work of saving keystrokes. All four are built into 
 
 - **History Search (Ctrl+R)**
 
-  **Why it matters:** the long commands are the ones worth not retyping. `Ctrl+R` finds any command you've run before from a few of its characters, without scrolling through history line by line.
+  The long commands are the ones worth not retyping. `Ctrl+R` finds any command you've run before from a few of its characters, without scrolling through history line by line.
 
   ```bash title="Reverse History Search"
   # Press Ctrl+R, then start typing
@@ -129,11 +129,11 @@ Four features do most of the work of saving keystrokes. All four are built into 
   # Press Enter to run, or Right arrow to edit first
   ```
 
-  **Key insight:** type a few characters that only the command you want contains: a hostname, a service name, an unusual flag.
+  Type a few characters that only the command you want contains: a hostname, a service name, an unusual flag.
 
 - **History Expansion**
 
-  **Why it matters:** often you want to re-run the last command with a small change, or reuse one of its arguments. History expansion does that in two or three keystrokes.
+  Often you want to re-run the last command with a small change, or reuse one of its arguments. History expansion does that in two or three keystrokes.
 
   ```bash title="History Expansion Shortcuts"
   cat /etc/sudoers
@@ -153,11 +153,11 @@ Four features do most of the work of saving keystrokes. All four are built into 
   2. `!$` is the last argument of the previous command.
   3. `!^` is the first argument of the previous command.
 
-  **Key insight:** `sudo !!` is the quickest fix for "Permission denied", and it runs the previous command as root the moment you press Enter. Bash prints the expanded command, but only as it runs it. Add `shopt -s histverify` to your `~/.bashrc` and Bash puts the expanded command back on the prompt for you to check, and press Enter again, first.
+  `sudo !!` is the quickest fix for "Permission denied", and it runs the previous command as root the moment you press Enter. Bash prints the expanded command, but only as it runs it. Add `shopt -s histverify` to your `~/.bashrc` and Bash puts the expanded command back on the prompt for you to check, and press Enter again, first.
 
 - **Cursor Shortcuts**
 
-  **Why it matters:** fixing a mistake in the middle of a long command shouldn't mean retyping it. These shortcuts move and edit within the line from the keyboard:
+  Fixing a mistake in the middle of a long command shouldn't mean retyping it. These shortcuts move and edit within the line from the keyboard:
 
   ```bash title="Cursor Shortcuts"
   Ctrl+A    # (1)!
@@ -180,13 +180,13 @@ Four features do most of the work of saving keystrokes. All four are built into 
   7. Delete from the cursor back to the start of the line.
   8. Clear the screen (same as `clear`).
 
-  **Key insight:** `Ctrl+W` deletes back to the previous space, so it removes a whole path or argument in one keystroke. (On macOS terminals, the `Alt` shortcuts may need the Option key set to act as Meta in the terminal's settings.)
+  `Ctrl+W` deletes back to the previous space, so it removes a whole path or argument in one keystroke. (On macOS terminals, the `Alt` shortcuts may need the Option key set to act as Meta in the terminal's settings.)
 
 :::
 
 ## Navigating History Without Ctrl+R
 
-`Ctrl+R` covers most needs; the arrow keys, the numbered list and `grep` cover the rest:
+When you don't remember any of the command's text, use the arrow keys, the numbered list, or `grep`:
 
 ```bash title="History Navigation"
 ↑                       # (1)!
@@ -206,7 +206,7 @@ history | grep nginx    # (5)!
 # 1003  sudo systemctl restart nginx
 ```
 
-1. Previous command — the arrow keys scroll through history one command at a time.
+1. Previous command: the arrow keys scroll through history one command at a time.
 2. Next command.
 3. View your full command history.
 4. Re-run a specific command from history by its number.
@@ -255,12 +255,12 @@ echo $?
 # 2   → failure, directory not found
 ```
 
-You don't usually check `$?` directly in interactive sessions — but it's what the chaining operators use behind the scenes.
+You'll rarely check `$?` by hand at a prompt, but the chaining operators below all depend on it.
 
 ### The Three Chaining Operators
 
 ::::tabs
-:::tab[; — Always Run Both]
+:::tab[;: Always Run Both]
 
 **Runs the second command regardless of whether the first succeeded.**
 
@@ -270,9 +270,9 @@ date ; uptime   # (1)!
 
 1. Prints the date, then the uptime; the second runs whatever happened to the first.
 
-Use it only when the second command doesn't depend on the first. When it does, a `;` is a bug waiting to happen: the second step runs on top of a failed first one.
+Use it only when the second command doesn't depend on the first. When it does, use `&&`, or the second step will run even after the first has failed.
 :::
-:::tab[&& — Run Only on Success]
+:::tab[&&: Run Only on Success]
 
 **Runs the second command only if the first succeeded (exit code 0).**
 
@@ -284,9 +284,9 @@ sudo nginx -t && sudo systemctl reload nginx       # (2)!
 1. `cd` only if `mkdir` succeeded, so you never end up working in the wrong directory.
 2. Reload nginx only if its new configuration passes the test; a broken configuration never reaches the running server.
 
-This is the pattern you'll see most in production scripts. It's defensive: if something fails early, the rest doesn't run.
+You'll see this one most in production scripts, because a failure early on stops everything after it.
 :::
-:::tab[|| — Run Only on Failure]
+:::tab[||: Run Only on Failure]
 
 **Runs the second command only if the first failed.**
 
@@ -304,7 +304,7 @@ Use for fallbacks, error messages, or default behavior.
 
 ### Combining Chains
 
-These operators compose naturally:
+You can use several in one line:
 
 ```bash title="Combining Chains in Practice"
 mkdir ~/myproject && cd ~/myproject && git init                                   # (1)!
@@ -315,7 +315,7 @@ sudo cp -p /etc/nginx/nginx.conf ~/nginx.conf.bak && sudoedit /etc/nginx/nginx.c
 2. Back up a config file, then edit it with `sudoedit`; the edit only starts if the backup succeeded. The [Day One safety guide](/linux/day_one/safety_guide/) explains why the backup goes in your home directory.
 
 :::tip[Chain or Script?]
-If you find yourself writing the same chain more than twice, turn it into a shell script. But start with chains — they're fast to prototype and easy to reason about.
+When you've typed the same chain three times, put it in a shell script.
 :::
 
 ## Common Scenarios
@@ -354,7 +354,7 @@ You ran a complex `find` command last week and want to run it again.
 
 **Pattern:** Press `Ctrl+R`, type something distinctive from the command (like the directory or a flag), hit Enter.
 :::
-:::tab[Permission Denied — Need Sudo]
+:::tab[Permission Denied: Need Sudo]
 
 **Use !! to avoid retyping.**
 
@@ -429,7 +429,7 @@ tail -f /var/lgo/nginx/access.log   # (1)!
 ::::question[Exercise 1: Tab Completion Practice]{collapsed}
 Without using your arrow keys or retyping, navigate to `/var/log/` and list the contents using only Tab completion.
 
-Then try: complete `systemctl stat<TAB>` — what does it expand to?
+Then try: complete `systemctl stat<TAB>`. What does it expand to?
 
 :::tip[Solution]{collapsed}
 ```bash title="Tab Completion Navigation"
@@ -514,13 +514,13 @@ sudo !!
 
 The fundamentals from this article:
 
-- **Command anatomy:** `COMMAND [OPTIONS] [ARGUMENTS]` — short options combine (`-lht`), long options self-document (`--human-readable`)
+- **Command anatomy:** `COMMAND [OPTIONS] [ARGUMENTS]`: short options combine (`-lht`), long options self-document (`--human-readable`)
 - **Tab completion:** one Tab to complete, two Tabs to list every possibility
 - **Ctrl+R:** find any previous command by typing a few characters
 - **History expansion:** `sudo !!` (repeat last command), `cd !$` (last argument), `!1003` (by number); `histverify` shows the expansion before it runs
 - **History hygiene:** `history -a` in `PROMPT_COMMAND` saves every command at once; never type secrets on a command line
 - **Cursor shortcuts:** `Ctrl+A/E` to navigate, `Ctrl+W` to delete back to a space, `Ctrl+L` to clear
-- **Chaining:** `;` (always), `&&` (on success), `||` (on failure) — the backbone of shell automation
+- **Chaining:** `;` (always), `&&` (on success), `||` (on failure)
 
 ## What's Next?
 
@@ -530,16 +530,16 @@ The fundamentals from this article:
 
 ### Command References
 
-- `man bash` — the complete Bash reference manual (long, but comprehensive)
-- `help history` — the `history` builtin (Bash's own commands are documented with `help`, not `man`)
-- `bash --version` — which version of Bash you're running
+- `man bash`: the complete Bash reference manual (long, but comprehensive)
+- `help history`: the `history` builtin (Bash's own commands are documented with `help`, not `man`)
+- `bash --version`: which version of Bash you're running
 
 ### Deep Dives
 
-- [Bash Guide for Beginners](https://tldp.org/LDP/Bash-Beginners-Guide/html/) — The Linux Documentation Project's thorough Bash guide
-- [The Art of Command Line](https://github.com/jlevy/the-art-of-command-line) — a long, community-maintained collection of command line tips
-- [Bash Hackers Wiki (archive)](https://bash-hackers.gabe565.com/) — a detailed reference for Bash scripting and interactive use; the original site is offline, and this is a community-hosted copy
+- [Bash Guide for Beginners](https://tldp.org/LDP/Bash-Beginners-Guide/html/): The Linux Documentation Project's thorough Bash guide
+- [The Art of Command Line](https://github.com/jlevy/the-art-of-command-line): a long, community-maintained collection of command line tips
+- [Bash Hackers Wiki (archive)](https://bash-hackers.gabe565.com/): a detailed reference for Bash scripting and interactive use; the original site is offline, and this is a community-hosted copy
 
 ### Official Documentation
 
-- [GNU Bash Manual](https://www.gnu.org/software/bash/manual/) — the authoritative Bash reference, including the history and line-editing chapters
+- [GNU Bash Manual](https://www.gnu.org/software/bash/manual/): the authoritative Bash reference, including the history and line-editing chapters

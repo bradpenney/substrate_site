@@ -10,7 +10,7 @@ Every time you call `json.loads()`, `yaml.safe_load()`, or `JSON.parse()`, a par
 
 **Parsers are everywhere in a production stack, and every tool built on one is easier to use once the parser is understood.**
 
-Parsing is the process of analyzing text according to a formal grammar. It's how Python knows that `print("hello")` is valid but `print("hello` isn't, how browsers turn HTML into a DOM (Document Object Model) tree, and how config files become data structures. This page follows text through the two stages, lexing and parsing, builds a working recursive descent parser, and then looks at ambiguity, parsing strategies, and the parsers in everyday tools.
+Parsing is the process of analyzing text according to a formal grammar. It's how Python knows that `print("hello")` is valid but `print("hello` isn't, how browsers turn HTML into a Document Object Model (DOM) tree, and how config files become data structures. This page follows text through the two stages, lexing and parsing, builds a working recursive descent parser, and then looks at ambiguity, parsing strategies, and the parsers in everyday tools.
 
 :::info[Learning Objectives]
 
@@ -404,7 +404,7 @@ An ambiguous grammar is more than a theoretical flaw:
 - **Different parsers might choose differently**: Without explicit rules, two implementations could parse the same code differently
 - **Grammar design is crucial**: Good language design avoids ambiguity through careful grammar construction
 
-**Key insight:** Ambiguity is a property of the **grammar**, not the parser. A well-designed grammar eliminates ambiguity before parsing begins.
+Ambiguity is a property of the **grammar**, not the parser. A well-designed grammar eliminates ambiguity before parsing begins.
 
 ## Parsing Strategies
 
@@ -809,18 +809,18 @@ SyntaxError: invalid syntax
 
 ## What's Next
 
-- **[Compilers vs. Interpreters](/cs/efficiency/compilers_vs_interpreters/)** — the third stage: what happens to the AST once the parser has built it.
-- **[jq: Parsing JSON](/tools/essentials/jq_parsing_json/)** — the practical side of the same tree structure: `jq` parses a JSON response, then walks its tree with filters.
+- **[Compilers vs. Interpreters](/cs/efficiency/compilers_vs_interpreters/)**: the third stage: what happens to the AST once the parser has built it.
+- **[jq: Parsing JSON](/tools/essentials/jq_parsing_json/)**: the practical side of the same tree structure: `jq` parses a JSON response, then walks its tree with filters.
 
 ## Further Reading
 
-**On This Site**
+**Related Articles**
 
-- [Trees](/cs/essentials/trees_basics/) — tree structures and hierarchical data
-- [Finite State Machines](/cs/efficiency/finite_state_machines/) — the foundation for lexers
+- [Trees](/cs/essentials/trees_basics/): tree structures and hierarchical data
+- [Finite State Machines](/cs/efficiency/finite_state_machines/): the foundation for lexers
 
 **External**
 
-- [**Crafting Interpreters**](https://craftinginterpreters.com/) by Robert Nystrom — free online book that builds two complete interpreters, recursive descent parser included
+- [**Crafting Interpreters**](https://craftinginterpreters.com/) by Robert Nystrom: free online book that builds two complete interpreters, recursive descent parser included
 
 Parsing bridges the gap between human-readable text and computer-manipulable structure. It's where formal grammar theory meets production code: BNF rules become the error messages you read, the config formats you write, and the query languages you depend on. Every tool that reads structured text runs a parser. Knowing how parsers work turns those tools from black boxes into understandable systems you can reason about, debug, and extend.

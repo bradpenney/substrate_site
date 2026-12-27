@@ -6,9 +6,9 @@ date: "2026-06-21 12:00"
 level: Efficiency
 ---
 
-[Exposing an endpoint](/networking/essentials/http/from_url_to_endpoint/) and [securing it with HTTPS](/networking/essentials/tls/https_for_apis/) are the first two pieces. But in production, clients almost never connect to an application directly. A piece of infrastructure stands in front of it: the thing that actually owns the public address, terminates TLS (Transport Layer Security), and decides which requests even reach the code behind it. When someone says "the endpoint is behind the gateway," *this* is what they mean, and without it the picture of how an application programming interface (API) is exposed and secured has a hole in the middle.
+[Exposing an endpoint](/networking/essentials/http/from_url_to_endpoint/) and [securing it with HTTPS](/networking/essentials/tls/https_for_apis/) are the first two steps. In production, though, clients almost never connect to an application programming interface (API) directly. Another server sits in front of it. That server owns the public address, terminates Transport Layer Security (TLS), and decides which requests reach the code behind it. It's what people mean when they say "the endpoint is behind the gateway".
 
-This article walks that front door in order: what a reverse proxy does, where an API gateway goes further, what a production configuration looks like, and where authentication and authorization belong.
+This article covers what a reverse proxy does, where an API gateway goes further, what a production configuration looks like, and where authentication and authorization belong.
 
 ## The Core Idea: A Front Door for Your Services
 
@@ -19,7 +19,7 @@ A **reverse proxy** is a server that sits between clients and your backend servi
 <figcaption>Clients see one address; the services behind it stay private.</figcaption>
 </figure>
 
-This flips the exposure model from the [direct-binding picture](/networking/essentials/http/from_url_to_endpoint/): your services bind to a *private* address, unreachable from the internet, and only the proxy is bound to the public port. The proxy becomes your single, defensible front door, which is exactly why production systems are built this way.
+This flips the exposure model from the [direct-binding picture](/networking/essentials/http/from_url_to_endpoint/): your services bind to a *private* address, unreachable from the internet, and only the proxy is bound to the public port. The proxy becomes the single entrance you have to defend, which is why production systems are built this way.
 
 :::tip[Forward proxy vs reverse proxy]
 
@@ -34,25 +34,25 @@ Putting a proxy in front lets you handle cross-cutting concerns *once*, at the e
 
 - __TLS Termination__
 
-  **Why it matters:** one certificate at the edge instead of one per service.
+  One certificate at the edge instead of one per service.
 
   The proxy [terminates TLS](/networking/essentials/tls/https_for_apis/), so backends don't each manage certs. The most common reason a front door exists.
 
 - __Routing__
 
-  **Why it matters:** many services behind one address.
+  Many services behind one address.
 
   `/orders` goes to the orders service, `/users` to users: path- or host-based rules map one public endpoint onto many private ones.
 
 - __Load Balancing__
 
-  **Why it matters:** spread traffic, survive a dead instance.
+  Spread traffic, survive a dead instance.
 
   The proxy distributes requests across healthy backends and stops sending to ones that fail health checks.
 
 - __Auth & Rate Limiting__
 
-  **Why it matters:** reject bad traffic before it costs you.
+  Reject bad traffic before it costs you.
 
   Validate tokens and limit request rates at the edge so invalid or abusive requests never reach your code.
 
@@ -69,7 +69,7 @@ These terms overlap, and people use them loosely. The useful distinction is *how
 | **Typical features** | TLS, routing, load balancing, caching, rate limits per client address or route | All that **plus** token and key authentication, quotas per consumer, request/response transformation, usage analytics |
 | **Examples** | Traefik, HAProxy, Envoy, NGINX | Kong, Traefik Hub, AWS API Gateway, Apigee, Envoy + control plane |
 
-The short version: **an API gateway is a reverse proxy that understands your API's consumers**. A plain reverse proxy moves requests to the right backend, and can already rate-limit by client address or route (Traefik's `RateLimit` middleware, HAProxy stick tables). A gateway additionally knows who each *consumer* is (an API key, a token's subject), so it can enforce a quota per customer rather than per IP address. Many tools (Envoy and Traefik especially) can be either, depending on configuration.
+**An API gateway is a reverse proxy that understands your API's consumers**. A plain reverse proxy moves requests to the right backend, and can already rate-limit by client address or route (Traefik's `RateLimit` middleware, HAProxy stick tables). A gateway additionally knows who each *consumer* is (an API key, a token's subject), so it can enforce a quota per customer rather than per IP address. Many tools (Envoy and Traefik especially) can be either, depending on configuration.
 
 Reach for a gateway when you need to centralize *consumer-level policy* (authentication, per-consumer quotas, key management) rather than bake it into every service.
 
@@ -140,7 +140,7 @@ But a gateway generally **cannot authorize** your business rules, because it doe
 One useful refinement: *coarse* authorization can live at the edge too. "Is the caller in an allowed group?" is a membership check a proxy can make; it's *business-rule* authorization ("does user 42 own order 88?") that it can't. A sidecar auth proxy like [forevd](https://github.com/firestoned/forevd) sits exactly here: it externalizes authentication (mTLS or OpenID Connect (OIDC)) *and* coarse authorization (Lightweight Directory Access Protocol (LDAP) group or user allow-lists) out of your application code, leaving the fine-grained, data-dependent checks to the service. It's one of several tools (alongside full gateways and service meshes) in this space.
 
 :::info[Disclosure]
-I contribute to forevd and I recommend it — I have no financial stake in it, so the recommendation isn't a paid placement, just a genuine one.
+I contribute to forevd and I recommend it. I have no financial stake in it.
 :::
 
 Assuming the gateway did *both* is a classic way over-permissive APIs ship. The full reasoning lives in the CS-side [authentication vs authorization](/cs/efficiency/web/authentication_vs_authorization/) article; the networking takeaway is simply: **the front door checks identity; the service checks permission.**
@@ -149,7 +149,7 @@ Assuming the gateway did *both* is a classic way over-permissive APIs ship. The 
 
 The front door concentrates configuration, exposure, and error reporting in one place:
 
-- **It's where most production API config actually lives.** Routing, TLS, rate limits, and the public DNS record point at the gateway. When an endpoint misbehaves, the gateway is the first place to look — often before the application.
+- **It's where most production API config actually lives.** Routing, TLS, rate limits, and the public DNS record point at the gateway. When an endpoint misbehaves, the gateway is the first place to look, often before the application.
 - **It shrinks your attack surface to one defensible door.** Backends bind privately; only the gateway is exposed. You harden, monitor, and patch one front door instead of a dozen services.
 - **It explains a whole family of 5xx errors.** [`502`/`503`/`504`](/cs/efficiency/web/anatomy_of_request_response/) usually originate at the proxy when it can't reach a backend, has none in rotation, or doesn't get a timely response. The app may be the cause, but the *messenger* is the gateway, and reading its logs is how you tell them apart.
 
@@ -219,7 +219,7 @@ Nothing breaks *immediately*, which is what makes it dangerous. The gateway hand
 | **Authentication vs authorization** | Gateway authenticates (identity); service authorizes (permission) |
 | **5xx attribution** | `502` = backend unreachable or bad response; `503` = none in rotation; `504` = backend too slow |
 
-The front door is the part of "how an API is exposed and secured" that's invisible from the client and central to the design. Once backends hide on a private network while a single proxy owns the public address (terminating TLS, routing paths, balancing load, and authenticating callers), the production picture closes. The endpoint isn't exposed to the world; the *gateway* is, and it decides what gets through.
+Clients never see the proxy, but most decisions about how an API is exposed and secured are made there. Once backends hide on a private network while a single proxy owns the public address (terminating TLS, routing paths, balancing load, and authenticating callers), the production picture closes. The endpoint isn't exposed to the world; the *gateway* is, and it decides what gets through.
 
 ## What's Next
 
@@ -229,18 +229,18 @@ The front door is the part of "how an API is exposed and secured" that's invisib
 
 ### Related Networking Articles
 
-- **[From URL to Endpoint](/networking/essentials/http/from_url_to_endpoint/)** — the direct-exposure model the gateway replaces.
-- **[HTTPS for APIs: Where the Connection Gets Secured](/networking/essentials/tls/https_for_apis/)** — TLS termination, which the gateway usually performs.
-- **[Load Balancer Basics](/networking/essentials/load_balancers/load_balancer_basics/)** — health checks and distribution, a core gateway job.
+- **[From URL to Endpoint](/networking/essentials/http/from_url_to_endpoint/)**: the direct-exposure model the gateway replaces.
+- **[HTTPS for APIs: Where the Connection Gets Secured](/networking/essentials/tls/https_for_apis/)**: TLS termination, which the gateway usually performs.
+- **[Load Balancer Basics](/networking/essentials/load_balancers/load_balancer_basics/)**: health checks and distribution, a core gateway job.
 
 ### Computer Science Fundamentals
 
-- **[Authentication vs Authorization (Computer Science)](/cs/efficiency/web/authentication_vs_authorization/)** — why the gateway can authenticate but not authorize.
-- **[Anatomy of an HTTP Request and Response (Computer Science)](/cs/efficiency/web/anatomy_of_request_response/)** — the `5xx` status codes gateways return.
+- **[Authentication vs Authorization (Computer Science)](/cs/efficiency/web/authentication_vs_authorization/)**: why the gateway can authenticate but not authorize.
+- **[Anatomy of an HTTP Request and Response (Computer Science)](/cs/efficiency/web/anatomy_of_request_response/)**: the `5xx` status codes gateways return.
 
 ### External Resources
 
-- [Traefik Proxy documentation](https://doc.traefik.io/traefik/) — the reverse proxy used in this article's example.
-- [F5/NGINX: What is a reverse proxy?](https://www.f5.com/glossary/reverse-proxy) — the concept explained by F5, the company behind NGINX.
-- [Cloudflare: API gateway](https://www.cloudflare.com/learning/security/api/what-is-an-api-gateway/) — gateway-specific capabilities.
-- [Kong Gateway documentation](https://developer.konghq.com/gateway/) — a widely-used open-source API gateway.
+- [Traefik Proxy documentation](https://doc.traefik.io/traefik/): the reverse proxy used in this article's example.
+- [F5/NGINX: What is a reverse proxy?](https://www.f5.com/glossary/reverse-proxy): the concept explained by F5, the company behind NGINX.
+- [Cloudflare: API gateway](https://www.cloudflare.com/learning/security/api/what-is-an-api-gateway/): gateway-specific capabilities.
+- [Kong Gateway documentation](https://developer.konghq.com/gateway/): a widely-used open-source API gateway.

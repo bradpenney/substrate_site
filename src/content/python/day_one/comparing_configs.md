@@ -135,7 +135,7 @@ python compare_json.py expected.json actual.json
 #   MISSING:    feature_flags.new_checkout  (expected: True)
 ```
 
-The second one, a feature flag gone missing, is exactly the kind of thing `diff` buries in formatting noise. (`True` is how Python prints JSON's `true`.)
+The second one, a feature flag gone missing, is easy to miss in `diff` output full of formatting changes. (`True` is how Python prints JSON's `true`.)
 
 ## Comparing YAML Files
 
@@ -212,7 +212,7 @@ def find_differences(expected, actual, path=""):
 
 1. Set subtraction removes the ignored keys from comparison. To add another field to ignore, edit the set.
 
-Once you're comparing data instead of text, finding drift stops being a needle-in-a-haystack problem and becomes a script you run on a schedule.
+Because it compares data instead of text, you can run it on a schedule and trust what it reports.
 
 ## Practice Exercises
 
@@ -280,20 +280,20 @@ except json.JSONDecodeError as e:
 
 ## What's Next
 
-- **[Run This Everywhere](/python/day_one/run_everywhere/)** — When the config is right but you need to verify the same thing across your whole fleet
+- **[Run This Everywhere](/python/day_one/run_everywhere/)**: When the config is right but you need to verify the same thing across your whole fleet
 
 ## Further Reading
 
 ### Official Documentation
 
-- [`json` module](https://docs.python.org/3/library/json.html) — `json.load()`, `json.loads()`, `json.dump()`
-- [`pyyaml` documentation](https://pyyaml.org/wiki/PyYAMLDocumentation) — `safe_load()` and why to use it
+- [`json` module](https://docs.python.org/3/library/json.html): `json.load()`, `json.loads()`, `json.dump()`
+- [`pyyaml` documentation](https://pyyaml.org/wiki/PyYAMLDocumentation): `safe_load()` and why to use it
 
 ### Deep Dives
 
-- [`deepdiff` library](https://pypi.org/project/deepdiff/) — A more complete solution for production config comparison tools, with type-aware comparison and configurable ignore rules
+- [`deepdiff` library](https://pypi.org/project/deepdiff/): A more complete solution for production config comparison tools, with type-aware comparison and configurable ignore rules
 
-### Exploring Kubernetes
+### Kubernetes
 
-- [kubectl Commands](/k8s/day_one/kubectl/commands/) — Extracting live config with `kubectl get configmap -o json` and `kubectl get deployment -o yaml`, which feed directly into the comparison scripts here
-- [Understanding kubectl](/k8s/day_one/kubectl/understanding/) — What kubectl is actually doing when it talks to the API server
+- [kubectl Commands](/k8s/day_one/kubectl/commands/): Extracting live config with `kubectl get configmap -o json` and `kubectl get deployment -o yaml`, which feed directly into the comparison scripts here
+- [Understanding kubectl](/k8s/day_one/kubectl/understanding/): What kubectl is actually doing when it talks to the API server

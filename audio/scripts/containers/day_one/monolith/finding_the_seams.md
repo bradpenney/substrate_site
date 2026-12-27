@@ -78,10 +78,12 @@ A piece that passes data ownership and at least one other signal is a strong can
 
 ## Quick Recap.
 
-Data ownership: Question, Can it own its own data?; Red Flag, Needs direct queries into another module's tables.
+Here are four signals and, for each one, the question and the red flag.
 
-Change ownership: Question, Different team, different cadence?; Red Flag, Always modified in the same PRs as other modules.
+Data ownership: question, Can it own its own data?; red flag, Needs direct queries into another module's tables.
 
-Failure isolation: Question, Does its failure stay contained?; Red Flag, A crash here has already taken down something unrelated.
+Change ownership: question, Different team, different cadence?; red flag, Always modified in the same PRs as other modules.
 
-Load shape: Question, Different scaling needs?; Red Flag, Scales identically to the rest of the app, always.
+Failure isolation: question, Does its failure stay contained?; red flag, A crash here has already taken down something unrelated.
+
+Load shape: question, Different scaling needs?; red flag, Scales identically to the rest of the app, always.

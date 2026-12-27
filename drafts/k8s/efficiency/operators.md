@@ -1403,7 +1403,7 @@ You've completed the Production Operations section! You now understand:
 - **Multi-cluster Management** - Tools like Rancher and OpenShift use operators extensively
 - **Advanced Operator Development** - Build your own operators with Operator SDK
 
-**Congratulations on reaching the end of the Exploring Kubernetes journey!** You've gone from deploying your first pod to understanding production operations at scale.
+**Congratulations on reaching the end of the Kubernetes section!** You've gone from deploying your first pod to understanding production operations at scale.
 
 **You are now equipped to operate Kubernetes in production.**
 

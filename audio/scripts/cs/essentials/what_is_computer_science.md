@@ -6,11 +6,9 @@ Substrate. Computer Science, Foundations. What is Computer Science?
 
 [pause 1]
 
-Shipping production code, profiling slow database queries, arguing about architecture in code review, reading stack traces during an incident: that is a normal week of engineering. Ask what computer science actually is, not a language, framework, or deployment tool, and the answer usually goes vague fast.
+You can ship production code, tune slow database queries, and read stack traces for years without being asked what computer science is.
 
-This is the theory you were missing.
-
-Computer science is about something deeper than computers, the same way astronomy is about more than telescopes, or biology about more than microscopes: computation, the systematic study of what can be computed, how efficiently, and what it means to solve problems algorithmically.
+It's the study of computation: what can be computed, how efficiently, and how to describe a solution as a series of exact steps. Computers are the tool, as telescopes are for astronomers.
 
 Learning Objectives.
 
@@ -26,7 +24,7 @@ A Python dict or a JavaScript curly braces: a hash table, a fundamental data str
 
 A linter that can't catch every possible bug: a mathematical limit, not a tool limitation; Rice's theorem, a consequence of the Halting Problem, proves that no algorithm can decide every interesting property of every program. Reaching for a binary search instead of a linear scan: algorithmic thinking, applied without the formal definition.
 
-The theory is already in the codebase. This site supplies the vocabulary to name it. This page maps the field: its classic definitions, the questions it asks, its subfields, and how it differs from programming and IT.
+The theory is already in the codebase. This section supplies the vocabulary to name it. This page maps the field: its classic definitions, the questions it asks, its subfields, and how it differs from programming and IT.
 
 ## The Classic Definitions.
 
@@ -72,17 +70,19 @@ This encompasses software engineering, security, and distributed systems: the en
 
 CS theory pays off in three concrete ways:
 
-Writing Code That Scales.
+There are three to cover here: Writing Code That Scales, Debugging Smarter, and Making Better Design Decisions.
+
+First: Writing Code That Scales.
 
 Complexity theory explains why your code works fine in testing but times out in production. When you understand that hash table lookups are O of 1 while nested loops are O of n squared, you stop writing code that accidentally scales quadratically.
 
 That difference decides whether a system that handles 10,000 users can handle 10 million.
 
-Debugging Smarter.
+Next: Debugging Smarter.
 
 Understanding the theory behind your tools helps you debug them. When a regex engine is backtracking catastrophically, knowing that some patterns cause exponential behavior tells you exactly what to fix. When a recursive function blows the call stack, knowing how stacks work tells you why.
 
-Making Better Design Decisions.
+Last: Making Better Design Decisions.
 
 Knowing what's computationally hard versus easy changes how you design systems. Some problems have no known efficient general solution; knowing this upfront means you can design around them (approximate, cap the input size, or precompute) rather than discovering it when the system is down.
 
@@ -162,25 +162,27 @@ Fairness: Are our algorithms biased?
 
 The field's ideas are older than its machines, as the timeline shows:
 
-Before Computers (–1940s).
+There are five to cover here.
+
+First: Before Computers (–1940s).
 
 Computer science ideas predate computers:
 
 9th century: Al-Khwarizmi develops algebra and systematic problem-solving (his name gives us algorithm). 1843: Ada Lovelace publishes a procedure for Babbage's Analytical Engine, often called the first algorithm written for a machine. 1936: Alan Turing defines computation mathematically; Alonzo Church develops lambda calculus.
 
-Pioneer Era (1940s–1960s).
+Next: Pioneer Era (1940s–1960s).
 
 First electronic computers (ENIAC, UNIVAC). First programming languages (FORTRAN, LISP, COBOL). Dijkstra, Knuth, McCarthy lay theoretical foundations. The word software first appears in print in its modern sense (John Tukey, 1958).
 
-Structured Era (1970s–1980s).
+Next: Structured Era (1970s–1980s).
 
 Unix and C language. Relational databases. Personal computers arrive. Object-oriented programming emerges. The internet (ARPANET) grows.
 
-Networked Era (1990s–2000s).
+Next: Networked Era (1990s–2000s).
 
 World Wide Web. Java, Python, JavaScript. Open source movement. Google, Amazon, Facebook scale to billions.
 
-Modern Era (2010s, Present).
+Last: Modern Era (2010s, Present).
 
 Cloud computing becomes dominant. Machine learning renaissance (deep learning). Mobile-first world. Growing concerns about ethics, privacy, AI safety.
 
@@ -188,17 +190,17 @@ Cloud computing becomes dominant. Machine learning renaissance (deep learning). 
 
 These terms are often confused; the table separates them by focus:
 
-Computer Science: Focus, Theory and foundations; Typical Questions, Is this problem solvable? How efficiently?
+Computer Science: focus, Theory and foundations; typical questions, Is this problem solvable? How efficiently?
 
-Software Engineering: Focus, Building systems; Typical Questions, How do we build this reliably at scale?
+Software Engineering: focus, Building systems; typical questions, How do we build this reliably at scale?
 
-Programming: Focus, Writing code; Typical Questions, How do I implement this feature?
+Programming: focus, Writing code; typical questions, How do I implement this feature?
 
-Information Technology: Focus, Managing infrastructure; Typical Questions, How do we deploy and maintain this?
+Information Technology: focus, Managing infrastructure; typical questions, How do we deploy and maintain this?
 
 A computer scientist might study whether a problem is solvable in polynomial time. A programmer implements a solution. An IT professional deploys it. These overlap, but they're distinct skill sets.
 
-You can be an excellent programmer without knowing complexity theory. You can understand theory without being able to ship production code. The most powerful combination is both.
+You can be an excellent programmer without knowing complexity theory. You can understand theory without being able to ship production code. You need both.
 
 ## The Philosophical Angle.
 
@@ -233,6 +235,8 @@ Specialized Domains: Natural language processing interprets what the user meant,
 One search, four subfields.
 
 ## Key Takeaways.
+
+Here are five concepts and, for each one, what it means.
 
 Computation: The systematic transformation of information.
 

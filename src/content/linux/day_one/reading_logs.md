@@ -236,7 +236,7 @@ tail -n 20 /var/log/nginx/error.log
 tail -n 100 /var/log/nginx/error.log
 ```
 
-**Key insight:** the number after `-n` controls how many lines you see. Start with 20 to 50 for a quick look; go up to 500 if the problem started a while ago.
+The number after `-n` controls how many lines you see. Start with 20 to 50 for a quick look; go up to 500 if the problem started a while ago.
 :::
 :::tab[Watch Live]
 
@@ -256,7 +256,7 @@ Trigger the problem (refresh the page, make an API call) and watch the entries a
 tail -f /var/log/nginx/access.log /var/log/nginx/error.log
 ```
 
-**Key insight:** following two logs at once lets you match requests to errors as they happen, and see which request triggered which error.
+Following two logs at once lets you match requests to errors as they happen, and see which request triggered which error.
 :::
 :::tab[Browse Large Files]
 
@@ -279,7 +279,7 @@ less /var/log/nginx/error.log
 | `N` | Previous search match |
 | `q` | Quit |
 
-**Key insight:** press `G` as soon as a large log opens, to jump to the most recent entries; you almost never want to start at the beginning.
+Press `G` as soon as a large log opens, to jump to the most recent entries; you almost never want to start at the beginning.
 :::
 :::tab[Check the Start]
 
@@ -289,7 +289,7 @@ less /var/log/nginx/error.log
 head -n 20 /var/log/nginx/error.log
 ```
 
-**Key insight:** `head` is most useful for confirming the timestamp format a log uses before you `grep` for a time window, since formats vary between applications.
+`head` is most useful for confirming the timestamp format a log uses before you `grep` for a time window, since formats vary between applications.
 :::
 ::::
 
@@ -316,7 +316,7 @@ head -n 20 /var/log/nginx/error.log
 grep -i "error" /var/log/nginx/error.log
 ```
 
-**Key insight:** use `-i` unless you're deliberately matching one capitalization; logs are inconsistent (`error`, `Error` and `ERROR` all appear).
+Use `-i` unless you're deliberately matching one capitalization; logs are inconsistent (`error`, `Error` and `ERROR` all appear).
 
 ### Find Errors with Context
 
@@ -334,7 +334,7 @@ Use `-B` and `-A` separately when you need more on one side than the other:
 grep -i -B 5 -A 1 "error" /var/log/nginx/error.log
 ```
 
-**Key insight:** the lines *before* an error are often more informative than the error line itself, because they show what the system was doing when it failed.
+The lines *before* an error are often more informative than the error line itself, because they show what the system was doing when it failed.
 
 ### Recent Errors Only
 
@@ -344,7 +344,7 @@ grep -i -B 5 -A 1 "error" /var/log/nginx/error.log
 tail -n 500 /var/log/nginx/error.log | grep -i "error"
 ```
 
-**Key insight:** `tail` cuts the data down before `grep` even runs. Adjust the number to match how far back you need: `-n 100` for a quick check, `-n 2000` on a busy server where the problem started an hour ago.
+`tail` cuts the data down before `grep` even runs. Adjust the number to match how far back you need: `-n 100` for a quick check, `-n 2000` on a busy server where the problem started an hour ago.
 
 ### Find by Timestamp
 
@@ -363,7 +363,7 @@ Then search for entries in that window:
 grep "2024/01/15 14:" /var/log/nginx/error.log
 ```
 
-**Key insight:** be as specific as the format allows. `grep "14:"` is far too broad; `"2024/01/15 14:3"` narrows to a 10-minute window. For anything in the journal, `--since` and `--until` (above) are easier.
+Be as specific as the format allows. `grep "14:"` is far too broad; `"2024/01/15 14:3"` narrows to a 10-minute window. For anything in the journal, `--since` and `--until` (above) are easier.
 
 ### Search Multiple Files
 
@@ -379,7 +379,7 @@ For something the kernel reports, such as the system running out of memory, sear
 journalctl -k | grep -i "out of memory"
 ```
 
-**Key insight:** `-r` prefixes every match with its filename, which shows you *which* log file is actually capturing the errors you're hunting.
+`-r` prefixes every match with its filename, which shows you *which* log file is actually capturing the errors you're hunting.
 
 ### Count Occurrences
 
@@ -390,7 +390,7 @@ grep -c "connection refused" /var/log/nginx/error.log
 # 47
 ```
 
-**Key insight:** start with `-c` to judge how big the problem is. Three matches might be noise; 47 is worth a closer look, and whether they're recent is the next question. Once you know the scale, drop the `-c` to read the actual lines.
+Start with `-c` to judge how big the problem is. Three matches might be noise; 47 is worth a closer look, and whether they're recent is the next question. Once you know the scale, drop the `-c` to read the actual lines.
 
 ## Log Analysis Patterns
 
@@ -411,7 +411,7 @@ Or search a log file directly, once you know its format:
 grep "2024/01/15 14:[23]" /var/log/nginx/error.log | less
 ```
 
-`14:[23]` matches 14:20 to 14:39. **Key insight:** check the log's format first (with `head`) so you know what timestamp pattern to search for.
+`14:[23]` matches 14:20 to 14:39. Check the log's format first (with `head`) so you know what timestamp pattern to search for.
 :::
 :::tab[The App Keeps Crashing]
 
@@ -638,21 +638,21 @@ Logs show what a server did; [Finding Documentation](/linux/day_one/finding_docs
 
 ### Command References
 
-- `man journalctl` — the full reference, including the `-o` output formats (`-o cat`, `-o json`) and every filter
-- `man tail` — every option; `-F` follows a log by name, so it picks up the new file after rotation, where `-f` keeps reading the old, renamed one
-- `man grep` — every option; `-C` for context lines, `-E` for extended patterns
-- `man systemd-journald` — how the journal is stored, and who may read it
+- `man journalctl`: the full reference, including the `-o` output formats (`-o cat`, `-o json`) and every filter
+- `man tail`: every option; `-F` follows a log by name, so it picks up the new file after rotation, where `-f` keeps reading the old, renamed one
+- `man grep`: every option; `-C` for context lines, `-E` for extended patterns
+- `man systemd-journald`: how the journal is stored, and who may read it
 
 ### Deep Dives
 
-- [Brendan Gregg - Linux Performance](https://www.brendangregg.com/linuxperf.html) — when logs point to a performance problem, the next place to look
+- [Brendan Gregg - Linux Performance](https://www.brendangregg.com/linuxperf.html): when logs point to a performance problem, the next place to look
 
 ### Official Documentation
 
-- [systemd journalctl](https://www.freedesktop.org/software/systemd/man/latest/journalctl.html) — the reference from the systemd project
-- [Red Hat: Viewing and Managing Log Files](https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/9/html/configuring_basic_system_settings/assembly_viewing-and-managing-log-files_configuring-basic-system-settings) — RHEL's guide to `rsyslog` and the journal
+- [systemd journalctl](https://www.freedesktop.org/software/systemd/man/latest/journalctl.html): the reference from the systemd project
+- [Red Hat: Viewing and Managing Log Files](https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/9/html/configuring_basic_system_settings/assembly_viewing-and-managing-log-files_configuring-basic-system-settings): RHEL's guide to `rsyslog` and the journal
 
 ### Related Articles
 
-- [Orientation](/linux/day_one/orientation/) — `hostname` and system identification, for when you're not sure which server's logs you're reading
-- [Safe Exploration](/linux/day_one/safe_exploration/) — finding where application logs are stored on an unfamiliar server
+- [Orientation](/linux/day_one/orientation/): `hostname` and system identification, for when you're not sure which server's logs you're reading
+- [Safe Exploration](/linux/day_one/safe_exploration/): finding where application logs are stored on an unfamiliar server

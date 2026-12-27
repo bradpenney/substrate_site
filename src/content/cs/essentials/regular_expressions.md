@@ -379,7 +379,7 @@ Four patterns come up again and again; each tab breaks one down and names its li
 | `[a-zA-Z0-9._%+-]+` | Local part |
 | `@` | Literal @ |
 | `[a-zA-Z0-9.-]+` | Domain name |
-| `\.[a-zA-Z]{2,}` | Dot + TLD (2+ letters) |
+| `\.[a-zA-Z]{2,}` | Dot + top-level domain, or TLD (2+ letters) |
 
 :::warning[Email Validation Reality]{collapsed}
 
@@ -590,7 +590,7 @@ Write a regex that matches HTTP/HTTPS URLs:
 
 - `^https?`: "http" or "https" (`s` is optional)
 - `://`: literal
-- `[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}`: domain and top-level domain (TLD)
+- `[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}`: domain and TLD
 - `(/[^\s]*)?`: optional path (any non-whitespace after `/`)
 - `$`: end of string
 :::
@@ -652,19 +652,19 @@ Note: This uses a backreference, which steps outside the regular language model,
 
 ## What's Next
 
-- **[Finite State Machines (FSMs)](/cs/efficiency/finite_state_machines/)** — the formal model that explains why regex engines, lexers, and network protocols all work the way they do.
+- **[Finite State Machines (FSMs)](/cs/efficiency/finite_state_machines/)**: the formal model that explains why regex engines, lexers, and network protocols all work the way they do.
 
 ## Further Reading
 
-**On This Site**
+**Related Articles**
 
-- [Regular Expressions: The Formal Model](/cs/efficiency/regular_expressions/) — How regex engines compile patterns to automata, why backtracking causes ReDoS, and what regex fundamentally cannot match
-- [Finite State Machines](/cs/efficiency/finite_state_machines/) — The automaton theory underlying regex engines
-- [How Parsers Work](/cs/efficiency/how_parsers_work/) — When regex isn't powerful enough
+- [Regular Expressions: The Formal Model](/cs/efficiency/regular_expressions/): How regex engines compile patterns to automata, why backtracking causes ReDoS, and what regex fundamentally cannot match
+- [Finite State Machines](/cs/efficiency/finite_state_machines/): The automaton theory underlying regex engines
+- [How Parsers Work](/cs/efficiency/how_parsers_work/): When regex isn't powerful enough
 
 **External**
 
-- [Regex101](https://regex101.com/) — Interactive regex tester with explanation, NFA visualizer, and step debugger
-- [RFC 5322](https://www.rfc-editor.org/rfc/rfc5322.html) — The full email address specification (a useful reminder of when not to use regex)
+- [Regex101](https://regex101.com/): Interactive regex tester with explanation, NFA visualizer, and step debugger
+- [RFC 5322](https://www.rfc-editor.org/rfc/rfc5322.html): The full email address specification (a useful reminder of when not to use regex)
 
 Regular expressions look like line noise until suddenly they don't, and then they become a constant tool. Build patterns piece by piece, test at [Regex101](https://regex101.com/), and resist the urge to write everything in one inscrutable expression. Understanding the syntax is the first step; understanding the engine is what separates regex that works from regex that causes incidents.

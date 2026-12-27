@@ -298,7 +298,7 @@ Sooner or later, a command stops with this error:
 cat: /etc/sudoers: Permission denied
 ```
 
-**This isn't a bug; it's Linux protecting the system.**
+**Linux is protecting the system.**
 
 The file permissions from earlier explain it. Check them:
 
@@ -313,7 +313,7 @@ Reading the permission string, `-r--r-----`:
 - **Group (root):** read only (`r--`)
 - **Others (you):** no access (`---`)
 
-You're not root and not in the root group, so Linux checked the permissions and blocked you. (`/etc/sudoers` is the file that defines who may use `sudo`, which is exactly why ordinary accounts can't read it.)
+You're not root and not in the root group, so Linux checked the permissions and blocked you. (`/etc/sudoers` is the file that defines who may use `sudo`, so ordinary accounts can't read it.)
 
 ### The Directory Execute Bit — A Common Gotcha
 

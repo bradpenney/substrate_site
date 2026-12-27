@@ -22,11 +22,11 @@ The middle step isn't a separate kind of account. You're always logged in as eit
 
 The same three levels, with what each can do and who usually has it:
 
-Regular User: What You Can Do, Only your own files, limited system access; Typical Users, Developers, on most company servers.
+Regular User: what you can do, Only your own files, limited system access; typical users, Developers, on most company servers.
 
-Sudo User: What You Can Do, Run individual commands as root; Typical Users, Administrators, and developers who own a service.
+Sudo User: what you can do, Run individual commands as root; typical users, Administrators, and developers who own a service.
 
-Root: What You Can Do, Everything. No limits.; Typical Users, Administrators only, and rarely logged in directly.
+Root: what you can do, Everything. No limits; typical users, Administrators only, and rarely logged in directly.
 
 Which one you are depends on how Linux controls access to files, so that comes first.
 
@@ -42,13 +42,21 @@ Why you can read some files but not others. Why cd slash root fails but cd slash
 
 Three system locations show the idea. The output differs slightly between the two distribution families, so pick yours:
 
-The page has versions of this for RHEL or Fedora and Debian or Ubuntu. This is the one for RHEL or Fedora.
+The page covers this for RHEL or Fedora and Debian or Ubuntu.
+
+Now, for RHEL or Fedora.
 
 Ls dash L D slash root. dash D lists the directory entry itself rather than its contents. Without it, ls would try to read what's inside slash root, which fails with Permission denied for a regular user and tells you nothing about why.
 
 Ls dash L slash etc slash shadow. slash etc slash shadow holds every account's password hash. On the RHEL family it has no permissions at all, for anyone: only root can read it, because root ignores file permissions entirely.
 
 The dot after each permission string means the file also carries an SELinux label. SELinux (Security-Enhanced Linux) is a second layer of access control that RHEL-family systems enable by default; for reading permissions, you can ignore the dot.
+
+Now, for Debian or Ubuntu.
+
+Ls dash L D slash root. dash D lists the directory entry itself rather than its contents. Without it, ls would try to read what's inside slash root, which fails with Permission denied for a regular user and tells you nothing about why.
+
+Ls dash L slash etc slash shadow. slash etc slash shadow holds every account's password hash. Debian and Ubuntu let the shadow group read it, so that a few system tools can check passwords without running as root. Nobody else can.
 
 In both families, only root can look inside slash root; anyone can list slash home, but only root can create new directories in it; and ordinary accounts can't read password hashes.
 
@@ -58,7 +66,9 @@ For Day One: you don't need every detail below. What matters is that those lette
 
 Four short tabs cover the format, the three permission types, the patterns you'll see most, and the order Linux checks them in:
 
-The Basics.
+There are four to cover here: The Basics, Permission Types, Common Patterns, and How Linux Checks.
+
+First: The Basics.
 
 Every file has three pieces of permission information:
 
@@ -66,23 +76,19 @@ Owner: the user who owns the file. Group: the group that owns the file. Permissi
 
 ls dash L shows all three:
 
-Decoded, position by position:
+The command is on the page.
 
-Permission Types.
+Next: Permission Types.
 
 Each position holds one of three permissions, or a dash for none, and they mean slightly different things for files and directories:
 
-The page has a table here, comparing permission, symbol, for Files, and for Directories.
+The page has a table here of four permissions. For each one, it gives the symbol, what it does for files, and what it does for directories.
 
 Permissions are shown in groups of three: owner, group, others.
 
-Common Patterns.
+Next: Common Patterns.
 
 A handful of combinations cover most of what you'll see. The number in brackets is the same permission written in octal, the form you'll see in documentation and in commands like chmod 644.
-
-Files:
-
-Directories:
 
 A warning: Avoid 777 Permissions in Enterprise.
 
@@ -94,13 +100,11 @@ Security scanning tools flag 777 files. Compliance audits require them to be fix
 
 Never set 777 permissions on production systems. If you see them, treat them as a misconfiguration to report, not a pattern to copy.
 
-How Linux Checks.
+Last: How Linux Checks.
 
 Critical concept: Linux checks in order and stops at the first match.
 
 Are you root? to Access allowed; root bypasses ordinary file permissions. Are you the owner? then Use owner permissions (stop checking). Are you in the file's group? then Use group permissions (stop checking). Else to Use others permissions.
-
-Example:
 
 alice (owner): can read and write (rw-). bob (in the developers group): can only read (r--). charlie (not owner, not in group): no access (---).
 
@@ -118,25 +122,27 @@ The file's permissions didn't change. You borrowed root's identity for one comma
 
 With file permissions in hand, the next question is which level your own account has. Two tabs cover the two checks, your groups and your sudo rules:
 
-Check Your Groups.
+There are two to cover here: Check Your Groups and Check Sudo Access.
+
+First: Check Your Groups.
 
 Your group memberships determine a lot about what you can do:
 
-Or with more detail:
+The command is on the page.
 
 Key groups to look for (several have different names in the two families):
 
-wheel: Debian or Ubuntu, sudo; What It Means, You can run commands as root with sudo.
+wheel: debian or ubuntu, sudo; what it means, You can run commands as root with sudo.
 
-docker: Debian or Ubuntu, docker; What It Means, You can run Docker commands without sudo, which is equivalent to root (see the warning below).
+docker: debian or ubuntu, docker; what it means, You can run Docker commands without sudo, which is equivalent to root (see the warning below).
 
-apache or nginx: Debian or Ubuntu, www-data; What It Means, The web server's own group: access to its files.
+apache or nginx: debian or ubuntu, www-data; what it means, The web server's own group: access to its files.
 
-adm: Debian or Ubuntu, adm; What It Means, On Debian and Ubuntu, read access to most files under slash var slash log; on the RHEL family, those files stay root-only.
+adm: debian or ubuntu, adm; what it means, On Debian and Ubuntu, read access to most files under slash var slash log; on the RHEL family, those files stay root-only.
 
-systemd-journal: Debian or Ubuntu, systemd-journal; What It Means, Can read the full system journal with journalctl.
+systemd-journal: debian or ubuntu, systemd-journal; what it means, Can read the full system journal with journalctl.
 
-Custom groups: Debian or Ubuntu, Custom groups; What It Means, Team-specific access (ask your team what they mean).
+Custom groups: debian or ubuntu, Custom groups; what it means, Team-specific access (ask your team what they mean).
 
 Danger: The docker group is root access.
 
@@ -144,21 +150,15 @@ Anyone in the docker group can start a container that mounts the server's whole 
 
 If you don't see wheel or sudo in your groups, you're a regular user without root access. That's normal for many developer accounts; it's a security control, not a judgement of your skills.
 
-Check Sudo Access.
+Second: Check Sudo Access.
 
 Being in the admin group usually means you can run anything as root, but sudo can also be limited to specific commands. sudo dash L lists exactly what your account is allowed:
 
 Sudo dash L.
 
-You might see:
-
 This means you can run any command as root. Full power, and full responsibility.
 
-Or something more restrictive:
-
 This means you can restart or reload nginx (a web server) as root, and nothing else.
-
-Or you might see:
 
 No sudo for you. You're working with regular user permissions only.
 
@@ -166,15 +166,19 @@ No sudo for you. You're working with regular user permissions only.
 
 Sooner or later, a command stops with this error:
 
-This isn't a bug; it's Linux protecting the system.
+The page shows it.
+
+Linux is protecting the system.
 
 The file permissions from earlier explain it. Check them:
+
+The command is on the page.
 
 Reading the permission string, -r--r-----:
 
 Owner (root): read only (r--), and root ignores the limit anyway. Group (root): read only (r--). Others (you): no access (---).
 
-You're not root and not in the root group, so Linux checked the permissions and blocked you. (slash etc slash sudoers is the file that defines who may use sudo, which is exactly why ordinary accounts can't read it.)
+You're not root and not in the root group, so Linux checked the permissions and blocked you. (slash etc slash sudoers is the file that defines who may use sudo, so ordinary accounts can't read it.)
 
 ## The Directory Execute Bit, A Common Gotcha.
 
@@ -216,7 +220,9 @@ That gets a faster yes than I need root access.
 
 In larger organizations, and in regulated industries especially, elevated access follows a formal process. What to expect differs by environment:
 
-Standard Environments.
+There are three to cover here: Standard Environments, Production Environments, and Example Workflow.
+
+First: Standard Environments.
 
 Typical sudo access for development and staging servers:
 
@@ -230,7 +236,7 @@ Auditing: Every sudo command logged and reviewable.
 
 Bottom line: reasonable access, but controlled and monitored.
 
-Production Environments.
+Next: Production Environments.
 
 Stricter controls for production systems:
 
@@ -246,7 +252,7 @@ Auto-Revocation: Access is removed automatically when the time runs out.
 
 Bottom line: production access is heavily restricted. Plan ahead.
 
-Example Workflow.
+Last: Example Workflow.
 
 Typical enterprise access request:
 
@@ -262,28 +268,30 @@ Don't wait until you urgently need access. Request it early in your project time
 
 The checks from this article, by task:
 
-Read a file: Check With, ls dash L filename; What You Need, Read (r) permission, or sudo.
+Read a file: check with, ls dash L filename; what you need, Read (r) permission, or sudo.
 
-Edit a file: Check With, ls dash L filename; What You Need, Write (w) permission, or sudo.
+Edit a file: check with, ls dash L filename; what you need, Write (w) permission, or sudo.
 
-Run a script: Check With, ls dash L script dot sh; What You Need, Execute (x) permission.
+Run a script: check with, ls dash L script dot sh; what you need, Execute (x) permission.
 
-Enter a directory: Check With, ls dash L D dirname; What You Need, Execute (x) on the directory.
+Enter a directory: check with, ls dash L D dirname; what you need, Execute (x) on the directory.
 
-Find which directory blocks you: Check With, namei dash L slash path slash to slash file; What You Need, Execute (x) on every directory in the path.
+Find which directory blocks you: check with, namei dash L slash path slash to slash file; what you need, Execute (x) on every directory in the path.
 
-Restart a service: Check With, sudo dash L; What You Need, A sudo rule for that service.
+Restart a service: check with, sudo dash L; what you need, A sudo rule for that service.
 
-Read protected logs: Check With, id, then sudo dash L; What You Need, Membership of systemd-journal (or adm on Debian or Ubuntu), or sudo.
+Read protected logs: check with, id, then sudo dash L; what you need, Membership of systemd-journal (or adm on Debian or Ubuntu), or sudo.
 
 ## Quick Recap.
 
-First time on server: What to Do, Find your access level; Commands, groups: what groups am I in?sudo dash L: what can I sudo?id: full identity information.
+Here are five scenarios and, for each one, what to do and the commands.
 
-Permission denied error: What to Do, Investigate why; Commands, ls dash L filename: check ownershipnamei dash L path: find a blocking directoryAsk for access if needed.
+First time on server: what to do, Find your access level; commands, groups: what groups am I in?sudo dash L: what can I sudo?id: full identity information.
 
-Using sudo: What to Do, Use carefully; Commands, Run the minimum command neededDouble-check before EnterNever run commands you don't understand.
+Permission denied error: what to do, Investigate why; commands, ls dash L filename: check ownershipnamei dash L path: find a blocking directoryAsk for access if needed.
 
-In the docker group: What to Do, Treat it as root; Commands, Same care as sudo.
+Using sudo: what to do, Use carefully; commands, Run the minimum command neededDouble-check before EnterNever run commands you don't understand.
 
-Need more access: What to Do, Follow the process; Commands, Explain what you need it forRequest the minimum required.
+In the docker group: what to do, Treat it as root; commands, Same care as sudo.
+
+Need more access: what to do, Follow the process; commands, Explain what you need it forRequest the minimum required.

@@ -8,7 +8,7 @@ Substrate. Containers, What a Container Is. What Is a Container, Really?
 
 A tip: Choose Your Path.
 
-Read this before Writing Your First Dockerfile or Why the Monolith Has to Move, both pathways build on it.
+Read this before Writing Your First Dockerfile or Why the Monolith Has to Move. Both build on it.
 
 The most common explanation of a container is a lightweight virtual machine. It's close enough to get started, and wrong in ways that surface later: when the host can see a container's processes in its own process list, or when two isolated containers slow each other down because neither had a memory limit.
 
@@ -28,7 +28,7 @@ What contains it is a set of kernel features that give the process its own view 
 
 Namespaces give the process a private view of the filesystem, network interfaces, process list and hostname, instead of the host's. Control groups (cgroups) limit how much CPU, memory and disk input or output the process can use, so one container can't starve the others.
 
-Day One needs only the shape of the idea: the kernel shows the process a narrower world; there's no hardware boundary keeping it in. Namespaces and cgroups on Exploring Linux shows both at work with ordinary commands.
+Day One needs only the shape of the idea: the kernel shows the process a narrower world; there's no hardware boundary keeping it in. Namespaces and cgroups shows both at work with ordinary commands.
 
 A warning: Why This Distinction Matters Later.
 
@@ -38,7 +38,7 @@ Because a container shares the host's kernel, a Linux image needs a Linux kernel
 
 The other early confusion is treating image and container as the same thing. They're related the way a blueprint is related to a building.
 
-Image, a read-only package of everything the app needs to run: its code, a language runtime if it needs one, system libraries, and the command that starts it. It sits on disk or in a registry and does nothing by itself. Container, what a runtime makes from an image: a running process, plus a writable layer on top where the container can create and change files. None of that changes the image underneath.
+Image: a read-only package of everything the app needs to run: its code, a language runtime if it needs one, system libraries, and the command that starts it. It sits on disk or in a registry and does nothing by itself. Container: what a runtime makes from an image: a running process, plus a writable layer on top where the container can create and change files. None of that changes the image underneath.
 
 In the figure: An image is a stack of read-only layers on disk: base layer, dependencies and app code. docker run hands it to the runtime, which can start any number of containers from it, each a running process with its own writable layer. Delete a container and its writable layer goes with it; the image is untouched.
 
@@ -52,12 +52,14 @@ Expecting a container to boot. A container that takes more than a second or two 
 
 ## Quick Recap.
 
+Here are five concepts and, for each one, what it means.
+
 Virtual machine: Virtualizes hardware; own kernel, own OS, boots like a computer.
 
 Container: A process on the host's kernel, isolated by kernel features, starts like a process.
 
 Image: Read-only, packaged bundle of code plus dependencies plus start instructions.
 
-Container (running): An image, executed, a process plus a writable layer on top.
+Container (running): An image, executed: a process plus a writable layer on top.
 
 Disposability: Containers are replaced, not patched; the image is the source of truth.

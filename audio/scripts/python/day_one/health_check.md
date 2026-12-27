@@ -8,11 +8,13 @@ Substrate. Python, Useful First Scripts. Is It Still Up?
 
 Mid-deploy, traffic has cut over to the new pods and the old ones are terminating. The next step of the pipeline should wait until the application programming interface (API) is healthy again, and no longer. The options are to sit there hitting refresh, write a curl loop in bash, or write a poller that reports what it saw.
 
-This is where Python earns its place. curl can poll; what it can't easily do is tell the pipeline log why each check failed. This page builds that poller, runs it, teaches it to read a JSON body, and wires it into a deploy script.
+curl can poll, but it can't easily tell the pipeline log why each check failed. Python can. This article builds the poller, runs it, teaches it to read a JSON body, and wires it into a deploy script.
 
 ## The Bash Version and Its Problem.
 
 The usual starting point is a four-line loop:
+
+The code is on the page.
 
 This works for interactive use. In a deployment pipeline, it has problems:
 
@@ -42,11 +44,15 @@ Note five. sys dot exit 1 signals failure to whatever called this script: your c
 
 Run against a service that's restarting, the script narrates the restart:
 
+The code is on the page.
+
 The output tells you what the server was doing during the wait. In a CI log, that's useful information. It spent 10 seconds failing to connect, then 10 seconds returning 503s before coming healthy is a different story than it came up immediately.
 
 ## Checking a JSON Field, Not Just Status Code.
 
 A slash health endpoint can return 200 with a JSON (JavaScript Object Notation) body that reports partial readiness:
+
+The code is on the page.
 
 A status-code-only check would pass this. Look at the body itself:
 
@@ -54,15 +60,19 @@ A proxy's HTML error page or a half-started app can answer 200 with a body that 
 
 This snippet replaces the if resp dot status code double equals 200 block inside the wait for health loop, so a degraded or unparseable answer is just one more failed attempt.
 
-This is where Python clearly beats a curl loop: parsing JSON inline without calling jq or juggling subshells.
+Python can parse the JSON itself, where a curl loop would need jq and a subshell.
 
 ## Making It Reusable Across a Deploy Script.
 
 A health check that lives in a function can be called from a larger deployment script:
 
+The code is on the page.
+
 Bash functions exist, but sharing logic across files and integrating cleanly with exit codes gets awkward fast. Once a health check has to live inside a deploy pipeline rather than a terminal, the curl loop has been outgrown. (The if name double equals main guard in health check dot py is what makes the import safe: the polling only runs when the file is executed directly.)
 
 ## Quick Recap.
+
+Here are eight concepts and, for each one, what it does.
 
 requests dot get url timeout equals 3: HTTP GET with per-request timeout.
 

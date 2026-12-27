@@ -32,7 +32,9 @@ Lisp-family code: in Scheme and Clojure, the program itself is written as nested
 
 The recursive definition pays off in four practical places:
 
-Why List Operations Have the Costs They Do.
+There are four to cover here.
+
+First: Why List Operations Have the Costs They Do.
 
 Once the recursive structure is clear, the performance characteristics of list operations follow from it instead of needing to be memorized.
 
@@ -42,19 +44,19 @@ An operation that only touches the front (prepend, head) is O of 1 because it on
 
 Reasoning at the structural level works for unfamiliar list operations too, without looking up their complexity. Ask: does this operation need to visit every element? Then it's O of n. Does it only touch the head? Then it's O of 1.
 
-Immutable List Patterns.
+Next: Immutable List Patterns.
 
 Immutable data structures in functional languages (Clojure, Haskell, Erlang) use cons-style prepending with true structural sharing: prepending creates a new head node that points to the existing list, so the new list and the old list share the same tail in memory. This makes prepend O of 1 in both time and space.
 
 Python list and JavaScript Array are dynamic arrays, not linked cons lists. new item plus existing list in Python copies all elements into a new array, which is O of n, and so does JavaScript's spread syntax new Item, existing List. Functional-style code that builds lists by prepending and reversing follows the pattern from cons-list theory, but in Python and JavaScript, the reversal at the end is the cheaper part; it's the intermediate prepends that can add up.
 
-Recursive Data Processing.
+Next: Recursive Data Processing.
 
 When data is recursively structured (nested JSON, file trees, ASTs, DOM nodes), recursive functions are the natural fit. The structure of the code mirrors the structure of the data: the base case handles the leaf values, the recursive case processes each nested level.
 
 List recursion generalizes to trees and other recursive structures: the pattern (the expression on the page) is the same, with one recursive call per child instead of one per tail.
 
-The fold or reduce Family.
+Last: The fold or reduce Family.
 
 The list-accumulate pattern from CS theory is the general form of every reduce, fold, aggregate, and inject in modern languages. SQL's SUM, COUNT, MAX are all specializations of fold. Understanding the recursive structure makes the family of operations clear:
 
@@ -72,19 +74,23 @@ null (the empty list), or. A pair consisting of a value followed by a List.
 
 A list is defined in terms of itself: a recursive definition. Reading it symbolically:
 
+The page shows it.
+
 This mirrors the grammar rules in How Parsers Work, written in Backus, Naur Form: a recursive rule, plus a base case that stops the recursion.
 
 From this definition, every list is built the same way:
+
+The page shows it.
 
 ## The Three List Primitives.
 
 Every list-based language provides three fundamental operations, named after their Lisp origins:
 
-cons: Type, Value times List to List; What it does, Creates a new list by prepending a value to an existing list.
+cons: type, Value times List to List; what it does, Creates a new list by prepending a value to an existing list.
 
-car (head or first): Type, List to Value; What it does, Returns the first element of a non-empty list.
+car (head or first): type, List to Value; what it does, Returns the first element of a non-empty list.
 
-cdr (tail or rest): Type, List to List; What it does, Returns the list with its first element removed.
+cdr (tail or rest): type, List to List; what it does, Returns the list with its first element removed.
 
 The names car and cdr are artifacts of the IBM 704, the machine the first Lisp ran on in the late 1950s: contents of the address part of register and contents of the decrement part of register, two fields of a 36-bit memory word. Modern languages use friendlier names: head or tail in Haskell and Erlang, first or rest in Clojure, and 0/open bracket 1 colon close bracket in Python slicing.
 
@@ -96,7 +102,7 @@ The highlighted node is the head (car). The rest is the tail (cdr). car of the w
 
 Each language spells the three primitives differently, but every one of them has head, tail, and prepend:
 
-The page has versions of this for Python, JavaScript, Go, Rust, Java, and C plus plus. This is the one for Python.
+The page has this in Python, JavaScript, Go, Rust, Java, and C plus plus. Here is the Python version.
 
 Note one. lst 0 is the car (head) of the list.
 
@@ -110,13 +116,17 @@ Note four. The null check: is this the empty list?
 
 With the recursive definition in hand, recursive procedures are the natural fit. The template is always the same:
 
+The page shows it.
+
 The template follows from the definition: if a list is either null or (cons head tail), a function on lists has to handle exactly those two cases, and a function that handles both, recursing on the tail, works for every list.
 
 ## Length.
 
 The simplest case counts the elements:
 
-The page has versions of this for Python, JavaScript, Go, Rust, Java, and C plus plus. This is the one for Python.
+The page shows it.
+
+The page has this in Python, JavaScript, Go, Rust, Java, and C plus plus. Here is the Python version.
 
 Note one. Empty list is the base case; length is 0.
 
@@ -128,19 +138,21 @@ These versions show the shape of list recursion, not production code. Where the 
 
 Most recursive list operations share the same structure: apply a combining function to the head and the result of processing the tail. This pattern is called fold (or reduce):
 
+The page shows it.
+
 From this single pattern, all the standard list operations are just specializations:
 
-sum lst: Combining function f, the expression on the page; Base value, 0.
+sum lst: combining function f, the expression on the page; base value, 0.
 
-product lst: Combining function f, the expression on the page; Base value, 1.
+product lst: combining function f, the expression on the page; base value, 1.
 
-length lst: Combining function f, the expression on the page; Base value, 0.
+length lst: combining function f, the expression on the page; base value, 0.
 
-max lst: Combining function f, the expression on the page.
+max lst: combining function f, the expression on the page.
 
-any predicate lst: Combining function f, the expression on the page; Base value, false.
+any predicate lst: combining function f, the expression on the page; base value, false.
 
-all predicate lst: Combining function f, the expression on the page; Base value, true.
+all predicate lst: combining function f, the expression on the page; base value, true.
 
 map and filter are folds that produce a new list instead of a single value: all of them derive from the same recursive structure.
 
@@ -160,7 +172,7 @@ In the figure: The list ((1, 2, 3), (4, 5, 6), (7, 8, 9)) as pairs. The outer li
 
 A common operation takes a nested list, to any depth, and produces a single flat list.
 
-Python.
+The page has this in Python, JavaScript, Go, Rust, Java, and C plus plus. Here is the Python version.
 
 Note one. Base case: empty outer list to empty result.
 
@@ -170,61 +182,9 @@ Note three. If the head is itself a list, recursively flatten it.
 
 Note four. If the head is a scalar value, include it directly.
 
-JavaScript.
-
-Note one. Empty array: nothing to flatten.
-
-Note two. Flatten the tail first.
-
-Note three. If head is an array, recursively flatten it.
-
-Note four. If head is a scalar, include it directly.
-
-Go.
-
-Note one. Empty slice: base case.
-
-Note two. Recurse on the tail.
-
-Note three. Type switch: if head is a slice, flatten it.
-
-Note four. If head is an int, prepend it to the result.
-
-Rust.
-
-Note one. Rust requires explicit recursive enum for nested lists.
-
-Note two. Empty slice: base case.
-
-Note three. Recurse on the tail.
-
-Note four. If head is a nested list, flatten it recursively.
-
-Note five. If head is a value, prepend it to the result.
-
-Java.
-
-Note one. Empty list: base case.
-
-Note two. Flatten the tail.
-
-Note three. If head is a List, recursively flatten it.
-
-Note four. If head is a scalar, prepend it.
-
-C plus plus.
-
-Note one. A recursive type: each element is an int or a vector of further elements (a vector of an incomplete type is allowed since C plus plus17).
-
-Note two. Index past the end: base case.
-
-Note three. Recurse on the tail by index, with no copying.
-
-Note four. If the head is a nested list, flatten it recursively.
-
-Note five. If the head is a value, include it, then append the flattened tail.
-
 ## Key Takeaways.
+
+Here are nine concepts and, for each one, what to remember.
 
 Recursive definition: A list is null OR (cons value list): two cases, nothing else.
 

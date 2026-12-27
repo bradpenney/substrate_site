@@ -34,19 +34,29 @@ Multiple environments: dev, staging, prod clusters. Multiple teams: frontend-dev
 
 A developer with access to three environments and a side project might see:
 
+The code is on the page.
+
 The star marks your current context: the cluster, identity and namespace every kubectl command will use.
 
 ## Switching Contexts.
 
 kubectl config get-contexts lists them, as above. use-context switches, and current-context confirms where you are:
 
+The code is on the page.
+
 The kubectx tool shortens this, and its companion kubens does the same for namespaces:
+
+The code is on the page.
 
 ## Contexts versus Authentication.
 
 A context only names a cluster and a user; the details live in their own sections of the same file:
 
+The code is on the page.
+
 The user entry is where the authentication method lives. For EKS it's a command for kubectl to run:
+
+The code is on the page.
 
 When you switch contexts, you're changing:
 
@@ -56,11 +66,9 @@ Switching contexts doesn't log you in again; each context's user entry still hol
 
 ## Context Safety.
 
-Switching contexts is quick, which is exactly what makes it risky.
+Switching contexts is quick, and that makes it easy to run a command on the wrong cluster.
 
 The classic accident is running a command against production while believing you're in dev. Every habit below exists to make that mistake visible before it happens.
-
-Check before destructive commands:
 
 Name your contexts clearly:
 
@@ -72,31 +80,41 @@ Good: eks-dev-team-frontend, eks-prod-team-frontend. Makes it obvious at a glanc
 
 Show the current context in your shell prompt with kube-ps1, so it's in front of you on every command:
 
+The code is on the page.
+
 Keep production in a separate kubeconfig file. The KUBECONFIG environment variable tells kubectl which file to read, so a production terminal can use a different file from your everyday ones. In your everyday terminals:
+
+The command is on the page.
 
 And only in a terminal opened for production work:
 
+The command is on the page.
+
 On Windows PowerShell the same idea is the expression on the page in everyday windows and the expression on the page in the production one.
 
-To put the production entry in its own file, run its setup command with the file named: aws eks update-kubeconfig dot dot dot dash dash kubeconfig home slash.kube slash config-prod or az aks get-credentials dot dot dot dash dash file home slash.kube slash config-prod. gcloud container clusters get-credentials writes to whichever file KUBECONFIG names, so run it in the production terminal.
+To put the production entry in its own file, run its setup command with the file named: aws eks update-kubeconfig dot dot dot dash dash kubeconfig home slash dot kube slash config-prod or az aks get-credentials dot dot dot dash dash file home slash dot kube slash config-prod. gcloud container clusters get-credentials writes to whichever file KUBECONFIG names, so run it in the production terminal.
 
 ## When Logins Expire.
 
 Every credential expires eventually, each kind on its own clock. Two layers are worth telling apart: the short token kubectl sends with each request, and the longer session (your cloud or company login) that produces new tokens. Tokens renew themselves; sessions are what send you back to a login prompt.
 
-The page has a table here, comparing auth Method, typical Lifespan, what Happens When Expired, and how to Refresh.
+The page has a table here of six auth methods. For each one, it gives the typical lifespan, what happens when expired, and how to refresh.
 
 What does 'refreshed automatically' mean?
 
 For cloud provider auth, your kubeconfig doesn't hold a token at all. It holds a command, such as aws eks get-token, and kubectl runs it to get a current token (some plugins keep a short cache of their own). As long as your cloud CLI session is valid, the command succeeds and you never see the token change.
 
-OIDC plugins cache the token on disk (oidc-login uses home slash.kube slash cache slash oidc-login) and reuse it until it expires. Certificates have nothing to renew them; the expiry date is written into the certificate itself.
+OIDC plugins cache the token on disk (oidc-login uses home slash dot kube slash cache slash oidc-login) and reuse it until it expires. Certificates have nothing to renew them; the expiry date is written into the certificate itself.
 
 ## Common Scenarios.
 
 Three questions come up in the first week with almost every method:
 
+The page has them.
+
 ## Quick Recap.
+
+Here are five tasks and, for each one, the command.
 
 See every context: kubectl config get-contexts.
 

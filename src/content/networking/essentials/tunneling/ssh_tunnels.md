@@ -6,9 +6,9 @@ date: "2026-08-06 12:00"
 level: Essentials
 ---
 
-A database is listening on `localhost` inside a private subnet, and the one approved way in is SSH to a jump host in that subnet. Opening the database to the network would widen its exposure for one engineer's afternoon of debugging. **This is what a tunnel is for:** reaching the database through the access you already hold, without opening anything new.
+A database is listening on `localhost` inside a private subnet, and the one approved way in is Secure Shell (SSH) to a jump host in that subnet. Opening the database to the network would widen its exposure for one engineer's afternoon of debugging. **This is what a tunnel is for:** reaching the database through the access you already hold, without opening anything new.
 
-The word "tunnel" gets used loosely (a VPN tunnel, an SSH tunnel, a `ProxyJump` tunnel), as if each were a different kind of connection. Here, it means one thing. This article starts from the one idea underneath, applies it through four SSH (Secure Shell) flags, then covers where each forwarded port listens and how to use tunnels without creating the exposure they were meant to avoid.
+The word "tunnel" gets used loosely (a VPN tunnel, an SSH tunnel, a `ProxyJump` tunnel), as if each were a different kind of connection. Here, it means one thing. This article starts from the one idea underneath, applies it through four SSH flags, then covers where each forwarded port listens and how to use tunnels without creating the exposure they were meant to avoid.
 
 ## The One Idea
 
@@ -29,7 +29,7 @@ SSH exposes that one idea through four flags, each solving a different shape of 
 
 - **Local Forwarding (`-L`)**
 
-  **Why it matters:** A remote service, made to answer on your own machine as if it were local.
+  A remote service, made to answer on your own machine as if it were local.
 
   ```bash title="Reach a Remote-Only Database Locally"
   ssh -L 5432:localhost:5432 db-host
@@ -39,7 +39,7 @@ SSH exposes that one idea through four flags, each solving a different shape of 
 
 - **Remote Forwarding (`-R`)**
 
-  **Why it matters:** The reverse: a service running on *your* machine, made reachable from the remote server.
+  The reverse: a service running on *your* machine, made reachable from the remote server.
 
   ```bash title="Expose a Local Dev Server Remotely"
   ssh -R 8080:localhost:3000 remote-host
@@ -49,7 +49,7 @@ SSH exposes that one idea through four flags, each solving a different shape of 
 
 - **Dynamic Forwarding (`-D`)**
 
-  **Why it matters:** Turns the tunnel into a full SOCKS proxy (the Socket Secure protocol) instead of one fixed port: each connection names its own destination, and the remote side makes it.
+  Turns the tunnel into a full SOCKS proxy (the Socket Secure protocol) instead of one fixed port: each connection names its own destination, and the remote side makes it.
 
   ```bash title="Open a SOCKS Proxy Through a Host"
   ssh -D 1080 remote-host
@@ -59,7 +59,7 @@ SSH exposes that one idea through four flags, each solving a different shape of 
 
 - **ProxyJump (`-J`)**
 
-  **Why it matters:** The traffic riding inside the tunnel is a *second SSH connection*, relayed through the first to reach a host that isn't directly reachable.
+  The traffic riding inside the tunnel is a *second SSH connection*, relayed through the first to reach a host that isn't directly reachable.
 
   ```bash title="Chain Through an Intermediary Host"
   ssh -J user@jump-host user@10.0.4.122
@@ -155,7 +155,7 @@ You need to connect a local graphical database client to a PostgreSQL instance t
 
 :::tip[Solution]{collapsed}
 
-`-L` (local forwarding). The service exists on the *remote* side and you want it to answer locally, which is exactly what `-L` does: `ssh -L 5432:localhost:5432 remote-host` makes `localhost:5432` on your machine reach PostgreSQL on the remote box. The middle `localhost` is resolved on `remote-host`, so it means the remote machine's own loopback.
+`-L` (local forwarding). The service exists on the *remote* side and you want it to answer locally, which is what `-L` does: `ssh -L 5432:localhost:5432 remote-host` makes `localhost:5432` on your machine reach PostgreSQL on the remote box. The middle `localhost` is resolved on `remote-host`, so it means the remote machine's own loopback.
 :::
 
 ::::
@@ -191,7 +191,7 @@ You run `ssh -R 9000:localhost:3000 shared-host` and tell a teammate to open `ht
 | `-D` | Dynamic, via SOCKS | Your loopback | Anything a SOCKS-aware client sends |
 | `-J` | Chains to a further host | No port; relays a connection | A second SSH connection |
 
-Four flags, one idea: an SSH connection is a channel, and a channel can carry more than the shell session it was opened for. Once that clicks, `-L`, `-R`, `-D`, and `-J` stop being four things to memorize and become one trick, aimed at whichever direction the problem points, with the database from the opening reached through access you already held.
+Four flags, one idea: an SSH connection is a channel, and a channel can carry more than the shell session it was opened for. `-L`, `-R`, `-D`, and `-J` all do the same job in different directions, and you can reach the database from the opening with the access you already had.
 
 ## What's Next
 
@@ -201,14 +201,14 @@ For the config-file side of this (turning `ProxyJump` and forwards into named, r
 
 ### Official Documentation
 
-- [`ssh_config` manual](https://man.openbsd.org/ssh_config) — `LocalForward`, `RemoteForward`, `DynamicForward`, `ProxyJump`, and `ExitOnForwardFailure` directives in full.
-- [`ssh` manual](https://man.openbsd.org/ssh) — the `-L`, `-R`, `-D`, `-J`, `-N`, and `-f` flag reference.
-- [`sshd_config` manual](https://man.openbsd.org/sshd_config) — `GatewayPorts`, `AllowTcpForwarding`, and the server-side controls on forwarding.
+- [`ssh_config` manual](https://man.openbsd.org/ssh_config): `LocalForward`, `RemoteForward`, `DynamicForward`, `ProxyJump`, and `ExitOnForwardFailure` directives in full.
+- [`ssh` manual](https://man.openbsd.org/ssh): the `-L`, `-R`, `-D`, `-J`, `-N`, and `-f` flag reference.
+- [`sshd_config` manual](https://man.openbsd.org/sshd_config): `GatewayPorts`, `AllowTcpForwarding`, and the server-side controls on forwarding.
 
 ### Related Tools & Concepts
 
-- [RFC 1928: SOCKS Protocol Version 5](https://www.rfc-editor.org/rfc/rfc1928) — what a SOCKS proxy actually does with the traffic you send it.
+- [RFC 1928: SOCKS Protocol Version 5](https://www.rfc-editor.org/rfc/rfc1928): what a SOCKS proxy actually does with the traffic you send it.
 
 ### Deep Dives
 
-- [SSH Mastery](/tools/efficiency/ssh_mastery/) — `~/.ssh/config` aliases, jump hosts, and key-based auth in practice.
+- [SSH Mastery](/tools/efficiency/ssh_mastery/): `~/.ssh/config` aliases, jump hosts, and key-based auth in practice.

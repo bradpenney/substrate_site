@@ -14,6 +14,8 @@ Each of those is a different kind of fix: the permission bits, the ownership, th
 
 NTFS permissions on Windows (Read, Write, Read and Execute, Modify, Full Control) cover the same ground with more parts. A standard Linux permission set has three entries instead of a list of access control entries (ACL entries), and ls dash L shows all of it as one string instead of behind a Security tab. Linux has full ACLs too, through getfacl and setfacl, for when three entries aren't enough.
 
+Here are some things you may know from Windows, and the Linux equivalent of each.
+
 Read (R): r (read).
 
 Write (W): w (write).
@@ -46,6 +48,8 @@ chmod (change file mode) has two notations: symbolic, for adding or removing par
 
 Symbolic notation describes what to change: who, what operation, and which permissions.
 
+Here is each one, and its meaning.
+
 u: User (owner).
 
 g: Group.
@@ -53,6 +57,8 @@ g: Group.
 o: Other.
 
 eh: All (user plus group plus other).
+
+Here are three operators and, for each one, the meaning.
 
 plus: Add permission.
 
@@ -88,15 +94,15 @@ None (dash): 0.
 
 Three digits cover owner, group, and other:
 
-Chmod 644 config dot conf. rw-r--r--, owner read write, group read, other read.
+Chmod 644 config dot conf. rw-r--r--: owner read write, group read, other read.
 
-Chmod 755 deploy dot sh. rwxr-xr-x, owner full, group and other read execute.
+Chmod 755 deploy dot sh. rwxr-xr-x: owner full, group and other read execute.
 
-Chmod 600 home slash .ssh slash id ed25519. rw-------, owner read write, nobody else.
+Chmod 600 home slash dot ssh slash id ed25519. rw-------: owner read write, nobody else.
 
-Chmod 700 home slash .ssh. rwx------, owner full, nobody else.
+Chmod 700 home slash dot ssh. rwx------: owner full, nobody else.
 
-Chmod 775 slash var slash www slash html. rwxrwxr-x, owner and group full, other read execute.
+Chmod 775 slash var slash www slash html. rwxrwxr-x: owner and group full, other read execute.
 
 Calculating octal: add the values for each set of three.
 
@@ -108,7 +114,7 @@ When to use octal: when you know the complete result you want. It's the usual fo
 
 A handful of combinations cover most real files and directories:
 
-The page has a table here, comparing pattern, octal, who It's For, and typical Use.
+The page has a table here of six patterns. For each one, it gives the octal, who it's for, and the typical use.
 
 ## Recursive chmod.
 
@@ -172,13 +178,13 @@ The mask removes bits; it doesn't subtract numbers. For the usual values the two
 
 Common umask values:
 
-The page has a table here, comparing umask, file Default, directory Default, and use Case.
+The page has a table here of four umasks. For each one, it gives the file default, the directory default, and the use case.
 
 Setting the mask changes it for the current shell and everything started from it; a line in a startup file makes it stick:
 
 Umask 027. This shell only, from now on.
 
-Every new interactive shell. home slash.profile (or home slash.bash profile) covers login shells that don't read home slash.bashrc.
+Every new interactive shell. home slash dot profile (or home slash dot bash profile) covers login shells that don't read home slash dot bashrc.
 
 A tip: umask in Production.
 
@@ -204,6 +210,8 @@ Danger: Don't add SUID to your own programs.
 
 A root-owned SUID program runs with full root privileges for whoever starts it, so any flaw in it is a way for any user to become root. Linux ignores the bit on scripts (files that start with shebang), so it doesn't even work for those. To let users run one privileged task, a narrow sudo rule is the right tool, and Linux Capabilities shows how to grant a program one specific privilege instead of all of root. Auditing the SUID programs already on a system is routine hardening:
 
+The command is on the page.
+
 The list should be short and made of known system tools (passwd, sudo, su, mount and a few more). Anything else deserves a look.
 
 ## SGID, Set Group ID.
@@ -218,7 +226,7 @@ Touch slash opt slash project slash README dot md. Create a file to prove it. Th
 
 Chmod g s slash opt slash project. Symbolic.
 
-Chmod 2775 slash opt slash project. Octal, the 2 prefix sets SGID.
+Chmod 2775 slash opt slash project. Octal: the 2 prefix sets SGID.
 
 When to use SGID on directories: any directory where several people create files that all of them need to use. Without it, each file gets its creator's primary group, and the rest of the team can't change it. New subdirectories inherit the SGID bit too, so the whole tree stays consistent.
 
@@ -240,7 +248,9 @@ When to use the sticky bit: any directory where several users write files and sh
 
 ## Common Scenarios.
 
-Fix a Broken Deployment.
+There are four to cover here.
+
+First: Fix a Broken Deployment.
 
 A new application was deployed, and the web server can't read the files. They're owned by deploy deploy with mode 700; the web server runs as nginx (RHEL family) or www-data (Debian or Ubuntu).
 
@@ -254,7 +264,7 @@ A tip: Still 403 on the RHEL family? Check SELinux.
 
 On the RHEL family, SELinux adds a second check on top of the permission bits: the web server may read only files labeled as web content. Files moved into slash var slash www with mv keep the label from where they came from, so the bits look right and nginx still gets Permission denied. ls dash capital Z shows the labels, and sudo restorecon dash R V slash var slash www slash myapp resets them to the defaults for that location.
 
-Set Up a Shared Team Directory.
+Next: Set Up a Shared Team Directory.
 
 Several developers need to write to slash opt slash project, and new files should automatically be usable by the whole team.
 
@@ -266,17 +276,17 @@ Ls dash L D slash opt slash project. Verify: the s in the group's execute positi
 
 Team members also need a umask of 0002 while working there, or their new files will be group-readable but not group-writable.
 
-Secure Sensitive Files.
+Next: Secure Sensitive Files.
 
 Private keys, credentials, and sensitive configuration need restrictive permissions to pass security audits.
 
-Chmod 600 home slash .ssh slash id ed25519. SSH private key: the owner can read and write it, nobody else can do anything. ssh refuses to use a private key that others can read.
+Chmod 600 home slash dot ssh slash id ed25519. SSH private key: the owner can read and write it, nobody else can do anything. ssh refuses to use a private key that others can read.
 
 Application secrets: root owns the file and the application's group can read it, so the application can use the secrets but not change them.
 
 Lists any file under slash etc slash myapp that everyone can read. dash perm slash o equals r matches if that bit is set; any output needs a look.
 
-Audit Permissions.
+Last: Audit Permissions.
 
 Something is behaving unexpectedly and you suspect permissions. Work from the specific file outward:
 
@@ -292,8 +302,8 @@ Sudo find slash opt -nouser. Files whose owner account no longer exists.
 
 ## Quick Recap.
 
-chmod, change permissions; symbolic (u x) to change particular bits, octal (755) to set them all; capital X for directories only. chown, change owner and or group: chown user group file; only root can change the owner. umask, removes bits from new files' permissions: 022 gives files 644, directories 755; systemd services use U Mask equals.
+chmod: change permissions; symbolic (u x) to change particular bits, octal (755) to set them all; capital X for directories only. chown: change owner and or group: chown user group file; only root can change the owner. umask: removes bits from new files' permissions: 022 gives files 644, directories 755; systemd services use U Mask equals.
 
-SUID (u s / 4xxx), program runs as its owner; audit the list, never add it to your own programs. SGID (g s / 2xxx), program runs with its group; on directories, new files get the directory's group. Sticky bit (t / 1xxx), on directories, only a file's owner can delete or rename it.
+SUID (u s / 4xxx): program runs as its owner; audit the list, never add it to your own programs. SGID (g s / 2xxx): program runs with its group; on directories, new files get the directory's group. Sticky bit (t / 1xxx): on directories, only a file's owner can delete or rename it.
 
 Service content pattern: the deploying account owns the files, the service's group can read them (chown dash capital R deploy nginx, chmod dash capital R u equals rw Xg equals r Xo equals); never let a service own what it serves.

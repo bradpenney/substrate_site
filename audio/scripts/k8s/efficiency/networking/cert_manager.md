@@ -6,15 +6,15 @@ Substrate. Kubernetes, Getting Traffic In. cert-manager: Certificates as Cluster
 
 [pause 1]
 
-The Gateway article ends with a promise: its HTTPS listener references a Secret called example-com-tls, and something has to put a valid certificate in it and keep replacing it before it expires, for as long as the site runs. Done by hand, that's the calendar-driven outage the ACME protocol exists to end, and it gets more frequent every year: public certificate lifetimes are shrinking from 90 days toward 45.
+The Gateway article leaves one job undone. Its HTTPS listener references a Secret called example-com-tls, and something has to put a valid certificate in it and keep replacing it before it expires, for as long as the site runs. If a person has to remember to do that, sooner or later someone forgets and the site goes down. The job also comes around more often each year, because public certificate lifetimes are shrinking from 90 days toward 45.
 
-cert-manager is how a cluster keeps that promise. It applies the move Kubernetes applies to everything: a certificate stops being a file someone fetches and becomes desired state (a resource declaring which names, issued by whom, stored where), with a controller reconciling reality to match through every issuance and renewal. This article wires it up: the two resources that model issuance, the one Gateway annotation that automates the whole front door, and the debug chain for the day a certificate won't issue.
+cert-manager does the job for you. You declare the certificate you want as a Kubernetes resource (which names, issued by whom, stored where), and a controller gets it and renews it. This article covers the two resources involved, the Gateway annotation that creates certificates automatically, and what to check when one won't issue.
 
 What You'll Learn.
 
 The two-resource model: Issuers as platform policy, Certificates as requests. The Gateway integration: one annotation, and listener Secrets fill and renew themselves. The debug chain: Certificate to Certificate Request, then Order, then Challenge, and where failures actually live.
 
-Staging discipline in cluster terms: two ClusterIssuers, and which environments may touch production. What still needs watching: renewal timing that survives shorter lifetimes, expiry alerts, and the reach of DNS credentials. Internal PKI: the same resources with your own certificate authority as the signer.
+Staging discipline in cluster terms: two ClusterIssuers, and which environments may touch production. What still needs watching: renewal timing that survives shorter lifetimes, expiry alerts, and the reach of DNS credentials. Internal public key infrastructure (PKI): the same resources with your own certificate authority as the signer.
 
 In the figure: A Gateway listener references the Secret example-com-tls and carries the cert-manager annotation. cert-manager watches it, reads how to issue from the Cluster Issuer letsencrypt-prod, which is platform policy, and proves control of the name to Let's Encrypt over ACME to receive a certificate. It writes the certificate into the kubernetes dot io slash tls Secret, and refills it at every renewal. The listener serves whatever is in the Secret, so renewals need no one.
 
@@ -54,7 +54,7 @@ Note two. cert-manager reads each listener's hostname to know which names the ce
 
 Note three. cert-manager creates a Certificate for this Secret name, runs the ACME exchange, and fills it: the Secret the Gateway article left unexplained now creates and renews itself. It must be in the Gateway's own namespace; cert-manager skips listeners that reference a Secret elsewhere. The platform annotates once, and every future listener on this Gateway gets the same treatment.
 
-That's the end state worth naming: renewal stops being a chore on anyone's calendar. What's left is making sure a failed renewal is loud.
+Nobody has to remember renewals any more. You still need an alert for a renewal that fails.
 
 A warning: Two ClusterIssuers, one discipline.
 
@@ -76,9 +76,15 @@ cert-manager breaks every issuance into a chain of resources (Certificate to Cer
 
 09:14, the report. stats dot example dot com is serving Traefik's default certificate. Start at the outermost resource:
 
+The code is on the page.
+
 09:15, one link down. Twelve minutes is too long. kubectl describe certificate points at a Certificate Request, which is waiting on an ACME Order:
 
+The code is on the page.
+
 09:16, the Challenge names it. The innermost resource holds the real story, as it almost always does:
+
+The code is on the page.
 
 09:18, the actual cause. no such host: the listener shipped, but nobody created the DNS record, and the CA can't fetch a token from a name that doesn't resolve. The fix isn't in cert-manager at all: it's a missing record (or, as the next article argues, a missing controller that would have created it).
 
@@ -88,23 +94,27 @@ That walk is every cert won't issue incident: outermost resource in, until a Rea
 
 ## Internal Names: The CA Issuer.
 
-ACME with a public CA assumes the CA can reach the domain, but names under a private domain like internal dot example dot com, and service-to-service certificates, will never be public. cert-manager handles them with other issuer types: a CA issuer signs with a private CA key pair stored in a Secret, and the Vault and Venafi issuers delegate to an enterprise public key infrastructure (PKI). Same Certificate resources, same Secrets, same renewal loop; only the signer changes. That key pair is now the most sensitive Secret in the cluster, since it can sign for any name its clients trust, so many teams keep the root offline and give cert-manager only an intermediate. On-prem platforms get the familiar lesson: the machinery doesn't change, only who fulfills the request.
+ACME with a public CA assumes the CA can reach the domain, but names under a private domain like internal dot example dot com, and service-to-service certificates, will never be public. cert-manager handles them with other issuer types: a CA issuer signs with a private CA key pair stored in a Secret, and the Vault and Venafi issuers delegate to an enterprise PKI. Same Certificate resources, same Secrets, same renewal loop; only the signer changes. That key pair is now the most sensitive Secret in the cluster, since it can sign for any name its clients trust, so many teams keep the root offline and give cert-manager only an intermediate. On-prem platforms get the familiar lesson: the machinery doesn't change, only who fulfills the request.
 
 ## Common Pitfalls.
 
-The Challenge is stuck on DNS-01.
+There are three to cover here.
+
+First: The Challenge is stuck on DNS-01.
 
 The Challenge sits pending with TXT-record errors. Check, in order: the DNS provider credentials Secret the solver references (a wrong key, or a token scoped too narrowly, shows as Forbidden in the challenge's events); split-horizon DNS, where the record landed in an internal zone but the public zone the CA queries never saw it; or propagation lag to a slow secondary server. The Challenge's describe output says which.
 
-Renewed, but clients still get the old cert.
+Next: Renewed, but clients still get the old cert.
 
 The Secret holds a fresh certificate, but openssl s client against the live endpoint shows the old one. Something isn't reloading: Traefik watches Secret changes, but a content delivery network (CDN) or external load balancer in front may hold its own copy that isn't cert-manager's to update. Compare what's served with what's in the Secret, then find the layer holding the stale copy. Also check for two Certificates writing one Secret: contents that keep flipping are the tell.
 
-READY True but the Gateway serves a default cert.
+Last: READY True but the Gateway serves a default cert.
 
 The Certificate issued fine, into a Secret the listener isn't referencing. Compare the listener's certificate Refs name with the Certificate's secret Name character by character, and namespace by namespace. Traefik serving its built-in default certificate is the classic symptom of a reference mismatch, not an issuance failure.
 
 ## Quick Recap.
+
+Here are nine concepts and, for each one, what to know.
 
 Desired state: A Certificate declares names, issuer and Secret; the controller reconciles issuance and every renewal.
 

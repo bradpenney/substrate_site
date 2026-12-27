@@ -84,6 +84,8 @@ You interact with Kubernetes using the kubectl command-line tool.
 
 Here's what checking on your app looks like:
 
+The code is on the page.
+
 One command shows what's running: three copies of the app, all ready. The READY column counts ready containers out of the total in each Pod.
 
 If this looks foreign, that's expected. The next articles walk through these commands one at a time.
@@ -108,7 +110,7 @@ Container images are the standardized boxes (their format is an open standard fr
 
 Run Anywhere.
 
-Why it matters: Less vendor lock-in, and the same skills everywhere.
+Less vendor lock-in, and the same skills everywhere.
 
 The same Kubernetes API runs on:
 
@@ -118,7 +120,7 @@ Benefit: Your Deployments, Services and other manifests move between providers l
 
 Self-Healing.
 
-Why it matters: Fewer middle-of-the-night alerts, because common failures recover without a person.
+Fewer middle-of-the-night alerts, because common failures recover without a person.
 
 Kubernetes handles these failures on its own:
 
@@ -128,7 +130,7 @@ Benefit: The routine failures stop needing a human.
 
 Declarative Configuration.
 
-Why it matters: Infrastructure as Code (configuration kept in files and version control, not typed by hand).
+Infrastructure as Code (configuration kept in files and version control, not typed by hand).
 
 Traditional approach: Imperative scripts.
 
@@ -140,7 +142,7 @@ Benefit: Git tracks every change, a rollback is a revert, and there's no step or
 
 Rolling Updates.
 
-Why it matters: Deploy at any time, with no maintenance window (a scheduled period of planned downtime).
+Deploy at any time, with no maintenance window (a scheduled period of planned downtime).
 
 Update your app from v1 to v2 without downtime:
 
@@ -216,13 +218,17 @@ We'll cover each of these in Day One, Essentials, and Efficiency.
 
 A tip: Is Your Company Using GitOps?
 
-Many production Kubernetes environments use a GitOps controller such as Flux, which watches a Git repository and applies it to the cluster. There you deploy by merging a pull request, not by running kubectl apply. If that's your situation, Exploring GitOps explains the paradigm.
+Many production Kubernetes environments use a GitOps controller such as Flux, which watches a Git repository and applies it to the cluster. There you deploy by merging a pull request, not by running kubectl apply. If that's your situation, What Is GitOps? explains the paradigm.
 
 ## Reflection Questions.
 
 These aren't hands-on exercises (those start in the next article), but they connect what you've read to your own workplace:
 
+The page has them.
+
 ## Quick Recap.
+
+Here are four questions and, for each one, the answer.
 
 What is Kubernetes?: Container orchestration platform.
 

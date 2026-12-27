@@ -14,7 +14,7 @@ The question matters more than trivia. It explains why Go programs start instant
 
 By the end of this article, you'll be able to:
 
-- Describe the compilation pipeline: source code → tokens → AST → IR → machine code
+- Describe the compilation pipeline: source code → tokens → abstract syntax tree (AST) → intermediate representation (IR) → machine code
 - Distinguish compilers, interpreters, bytecode VMs, and JIT compilers. And give real examples of each
 - Explain why compiled and interpreted languages report errors at different times
 - Connect build times, deployment artifacts, and stack trace formats to the compile/interpret choice
@@ -86,7 +86,7 @@ The compilation pipeline has distinct phases:
 </figure>
 
 1. **Lexing (tokenizing):** the source text is split into tokens: keywords (`func`, `if`), identifiers (`userName`), operators (`+`, `:=`), literals (`42`, `"hello"`)
-2. **Parsing:** tokens are arranged into an Abstract Syntax Tree (AST) that represents the grammatical structure of the program (see [How Parsers Work](/cs/efficiency/how_parsers_work/))
+2. **Parsing:** tokens are arranged into an AST that represents the grammatical structure of the program (see [How Parsers Work](/cs/efficiency/how_parsers_work/))
 3. **Semantic analysis:** type checking, name resolution, scope analysis; this is where `undefined variable` and type mismatch errors come from
 4. **Code generation:** the verified AST is translated into machine instructions or an intermediate representation
 
@@ -365,19 +365,19 @@ d. **Neither:** no compiler or interpreter can detect infinite loops in general 
 
 ## What's Next
 
-- **[The Stack, the Heap, and Virtual Memory](/cs/essentials/stack_heap_virtual_memory/)** — where compiled instructions and their data live while they run, and why a process can trust that its memory is its own.
+- **[The Stack, the Heap, and Virtual Memory](/cs/essentials/stack_heap_virtual_memory/)**: where compiled instructions and their data live while they run, and why a process can trust that its memory is its own.
 
 ## Further Reading
 
-**On This Site**
+**Related Articles**
 
-- [How Parsers Work](/cs/efficiency/how_parsers_work/) — the lexing and parsing phases that both compilers and interpreters share
-- [Finite State Machines](/cs/efficiency/finite_state_machines/) — the theory behind lexers; how source text is tokenized
-- [Regular Expressions](/cs/efficiency/regular_expressions/) — the pattern matching that drives tokenization
+- [How Parsers Work](/cs/efficiency/how_parsers_work/): the lexing and parsing phases that both compilers and interpreters share
+- [Finite State Machines](/cs/efficiency/finite_state_machines/): the theory behind lexers; how source text is tokenized
+- [Regular Expressions](/cs/efficiency/regular_expressions/): the pattern matching that drives tokenization
 
 **External**
 
-- [*Introduction to Computing*](https://computingbook.org/) by David Evans, Chapter 3 — the motivation for formal languages over natural languages, and Scheme as an example of a language designed for interpretation
-- [*Crafting Interpreters*](https://craftinginterpreters.com/) by Robert Nystrom — a complete walk-through of building both a tree-walking interpreter and a bytecode VM
+- [*Introduction to Computing*](https://computingbook.org/) by David Evans, Chapter 3: the motivation for formal languages over natural languages, and Scheme as an example of a language designed for interpretation
+- [*Crafting Interpreters*](https://craftinginterpreters.com/) by Robert Nystrom: a complete walk-through of building both a tree-walking interpreter and a bytecode VM
 
 "Python is slow" and "Go is fast" are statements about when translation work happens and what it costs at runtime. Neither approach is universally better; they're different trade-offs for different problems.

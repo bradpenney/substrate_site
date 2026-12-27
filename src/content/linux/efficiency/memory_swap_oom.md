@@ -175,7 +175,7 @@ A teammate sets `vm.swappiness=0` on every server "to make things faster," reaso
 
 ## What's Next
 
-[What Is a Container, Really?](/containers/day_one/what_is_a_container/), on Exploring Containers, shows namespaces, cgroups and capabilities combined into the containers Podman and Docker run.
+[What Is a Container, Really?](/containers/day_one/what_is_a_container/) shows namespaces, cgroups and capabilities combined into the containers Podman and Docker run.
 
 ## Further Reading
 

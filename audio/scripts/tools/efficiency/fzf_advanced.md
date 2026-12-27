@@ -14,7 +14,19 @@ fzf reads lines on standard input, narrows them as you type, and prints the sele
 
 Install the binary, then enable its shell integration, which provides the Ctrl r (history), Ctrl t (file) and Alt c (directory) key bindings:
 
+The page covers this for Linux, macOS, and Windows.
+
+For Linux, the commands are on the page.
+
+Now, for macOS.
+
+Brew install fzf.
+
+For Windows, the commands are on the page.
+
 Then add one line to the shell's startup file (fzf 0.48 and later):
+
+The command is on the page.
 
 Older distribution packages lack these flags (Ubuntu 24.04 ships fzf 0.44); apt show fzf names the key-bindings script to source instead, under slash usr slash share slash doc slash fzf slash examples. The examples below also use fd and bat, which Debian and Ubuntu install as fdfind and batcat.
 
@@ -42,19 +54,27 @@ Platform work means acting on resources with long, generated names (pods, contai
 
 The same shape works for clusters, containers and data:
 
-Interactive Pod Logs.
+There are three to cover here: Interactive Pod Logs, Cleaning Up Containers, and Searching JSON with fzf.
+
+First: Interactive Pod Logs.
 
 Pick a pod from the current namespace and follow its logs:
 
-Cleaning Up Containers.
+The code is on the page.
+
+Next: Cleaning Up Containers.
 
 Select several stopped containers and remove them in one go (the command is identical with podman):
 
+The code is on the page.
+
 Listing only exited containers, and using docker rm without dash F, means a running container can't be removed by a stray Tab.
 
-Searching JSON with fzf.
+Last: Searching JSON with fzf.
 
 Pick a top-level key from a large JSON file and print its value (requires jq):
+
+The code is on the page.
 
 jk config dot json previews each key's value as you move through the list. Passing the key with dash dash arg keeps names like log-level, which jq would read as subtraction in dot log-level, working.
 
@@ -64,30 +84,32 @@ Three flags turn a basic selector into a real interface:
 
 The Preview Window.
 
-Why it matters: It shows the contents of a file or the details of a resource before selection, instead of guessing from the name alone.
+It shows the contents of a file or the details of a resource before selection, instead of guessing from the name alone.
 
 Multi-Select (dash M).
 
-Why it matters: Tab marks several items, and Enter returns all of them, for bulk operations on a batch of files or services.
+Tab marks several items, and Enter returns all of them, for bulk operations on a batch of files or services.
 
 dash dash print0 and xargs -0 separate the selections with null bytes, so file names containing spaces arrive intact; dash dash stops a name starting with dash being read as an option.
 
 Custom Bindings.
 
-Why it matters: Keys bound inside fzf act on the highlighted item without leaving the selector.
+Keys bound inside fzf act on the highlighted item without leaving the selector.
 
 ## Key Takeaways.
 
-Multi-select: Flag, dash M or dash dash multi; Purpose, Select multiple items with Tab.
+Here are seven features and, for each one, the flag and the purpose.
 
-Preview: Flag, dash dash preview cmd; Purpose, Run a command on the current item.
+Multi-select: flag, dash M or dash dash multi; purpose, Select multiple items with Tab.
 
-Prompt: Flag, dash dash prompt text; Purpose, Change the input prompt.
+Preview: flag, dash dash preview cmd; purpose, Run a command on the current item.
 
-Header: Flag, dash dash header text; Purpose, Add a static header at the top.
+Prompt: flag, dash dash prompt text; purpose, Change the input prompt.
 
-Exact Match: Flag, dash E; Purpose, Use exact matching instead of fuzzy.
+Header: flag, dash dash header text; purpose, Add a static header at the top.
 
-Header lines: Flag, dash dash header lines N; Purpose, Pin the first N input lines (column headers).
+Exact Match: flag, dash E; purpose, Use exact matching instead of fuzzy.
 
-Safe hand-off: Flag, xargs dash R, dash dash print0; Purpose, Do nothing on cancel; keep names with spaces intact.
+Header lines: flag, dash dash header lines N; purpose, Pin the first N input lines (column headers).
+
+Safe hand-off: flag, xargs dash R, dash dash print0; purpose, Do nothing on cancel; keep names with spaces intact.

@@ -26,11 +26,19 @@ Plain log files in slash var slash log are written by applications that manage t
 
 The system's own log files differ by distribution family:
 
-The page has versions of this for RHEL or Fedora and Debian or Ubuntu. This is the one for RHEL or Fedora.
+The page covers this for RHEL or Fedora and Debian or Ubuntu.
+
+Now, for RHEL or Fedora.
 
 RHEL, Rocky Linux and AlmaLinux install rsyslog, a service that copies journal messages into text files: general messages go to slash var slash log slash messages and authentication events to slash var slash log slash secure. Both are readable only by root. If they're missing on your server, it logs to the journal alone.
 
+Now, for Debian or Ubuntu.
+
+Ubuntu installs rsyslog, which writes general messages to slash var slash log slash syslog and authentication events to slash var slash log slash auth dot log, readable by root and the adm group. Debian 12 and later no longer install rsyslog by default, so on a newer Debian server those files may not exist; the same messages are in the journal.
+
 Either way, the journal has everything, which is why this article starts with it. The SSH service is a good example of the family differences: it's called sshd on the RHEL family and ssh on Debian and Ubuntu.
+
+Here is where to start, depending on what you are investigating.
 
 A system service (nginx, SSH, your app): journalctl dash U servicename.
 
@@ -66,9 +74,15 @@ Journalctl dash U myapp.
 
 The SSH service is one of the places the two families differ:
 
-The page has versions of this for RHEL or Fedora and Debian or Ubuntu. This is the one for RHEL or Fedora.
+The page covers this for RHEL or Fedora and Debian or Ubuntu.
+
+Now, for RHEL or Fedora.
 
 Journalctl dash U sshd.
+
+Now, for Debian or Ubuntu.
+
+Journalctl dash U ssh.
 
 A wrong unit name isn't an error: journalctl just prints dash dash No entries dash dash. If a service seems to have logged nothing, check its exact name with systemctl list-units dash dash type service.
 
@@ -110,15 +124,23 @@ How far back you can go depends on where the journal is stored. Many servers kee
 
 The filters combine, which is usually the right first command for a service problem:
 
+The command is on the page.
+
 One command narrows by service, time and severity at once.
 
 ## Reading Common Log Formats.
 
 Before reaching for tail or grep, it helps to know what you're looking at. Log formats vary by application; these are the three you'll meet most:
 
-Syslog Format.
+There are three to cover here: Syslog Format, Nginx Access Log, and Nginx Error Log.
+
+First: Syslog Format.
 
 General system events follow this format, both in the rsyslog files and in journalctl's default output:
+
+The page shows it.
+
+Here are four parts and, for each one, the meaning.
 
 Jan 15 14 port 23 port 45: Timestamp.
 
@@ -128,9 +150,13 @@ nginx 1234: Service name and process ID.
 
 Everything after colon: The actual message.
 
-Nginx Access Log.
+Next: Nginx Access Log.
 
 Every HTTP request to your server leaves a line here:
+
+The page shows it.
+
+Here are five parts and, for each one, the meaning.
 
 192 dot 168 dot 1 dot 50: Client IP address.
 
@@ -148,9 +174,11 @@ What to look for:
 
 Grep 500 single quote slash var slash log slash nginx slash access dot log.
 
-Nginx Error Log.
+Last: Nginx Error Log.
 
 When something goes wrong on the server side, it ends up here:
+
+The page shows it.
 
 Unlike access logs, error logs describe the problem: the error level and the message say directly what went wrong. Here, nginx couldn't reach its upstream, the application it forwards requests to, which usually means that application is down or listening somewhere else. Look for words like failed, refused, timeout and upstream.
 
@@ -158,7 +186,9 @@ Unlike access logs, error logs describe the problem: the error level and the mes
 
 Applications that write their own files, such as nginx's access and error logs, are read with the same small set of tools. Each tab covers one job:
 
-View Recent Entries.
+There are four to cover here: View Recent Entries, Watch Live, Browse Large Files, and Check the Start.
+
+First: View Recent Entries.
 
 When to use: something just broke and you want to see the last few dozen log lines.
 
@@ -168,9 +198,9 @@ Tail dash N 20 slash var slash log slash nginx slash error dot log.
 
 Tail dash N 100 slash var slash log slash nginx slash error dot log.
 
-Key insight: the number after dash N controls how many lines you see. Start with 20 to 50 for a quick look; go up to 500 if the problem started a while ago.
+The number after dash N controls how many lines you see. Start with 20 to 50 for a quick look; go up to 500 if the problem started a while ago.
 
-Watch Live.
+Next: Watch Live.
 
 When to use: you want to reproduce the problem and watch errors appear in real time.
 
@@ -182,9 +212,11 @@ Trigger the problem (refresh the page, make an API call) and watch the entries a
 
 Follow multiple logs at once:
 
-Key insight: following two logs at once lets you match requests to errors as they happen, and see which request triggered which error.
+The command is on the page.
 
-Browse Large Files.
+Following two logs at once lets you match requests to errors as they happen, and see which request triggered which error.
+
+Next: Browse Large Files.
 
 When to use: the log file is large and you need to scroll around, search, or read it like a document.
 
@@ -208,15 +240,15 @@ N: Previous search match.
 
 q: Quit.
 
-Key insight: press G as soon as a large log opens, to jump to the most recent entries; you almost never want to start at the beginning.
+Press G as soon as a large log opens, to jump to the most recent entries; you almost never want to start at the beginning.
 
-Check the Start.
+Last: Check the Start.
 
 When to use: you want to see the oldest entries in the file, or check the log's format before searching it.
 
 Head dash N 20 slash var slash log slash nginx slash error dot log.
 
-Key insight: head is most useful for confirming the timestamp format a log uses before you grep for a time window, since formats vary between applications.
+head is most useful for confirming the timestamp format a log uses before you grep for a time window, since formats vary between applications.
 
 ## Searching Logs with grep.
 
@@ -244,7 +276,7 @@ When to use: you want to see every line in a log file that mentions an error.
 
 Grep dash I error slash var slash log slash nginx slash error dot log.
 
-Key insight: use dash I unless you're deliberately matching one capitalization; logs are inconsistent (error, Error and ERROR all appear).
+Use dash I unless you're deliberately matching one capitalization; logs are inconsistent (error, Error and ERROR all appear).
 
 ## Find Errors with Context.
 
@@ -254,13 +286,15 @@ dash capital C 3 shows 3 lines of Context before AND after each match.
 
 Use dash capital B and dash capital eh separately when you need more on one side than the other:
 
-Key insight: the lines before an error are often more informative than the error line itself, because they show what the system was doing when it failed.
+The command is on the page.
+
+The lines before an error are often more informative than the error line itself, because they show what the system was doing when it failed.
 
 ## Recent Errors Only.
 
 When to use: the log file covers weeks and you only care about recent activity. Searching a multi-gigabyte log is slow, and buries current errors in old ones.
 
-Key insight: tail cuts the data down before grep even runs. Adjust the number to match how far back you need: dash N 100 for a quick check, dash N 2000 on a busy server where the problem started an hour ago.
+tail cuts the data down before grep even runs. Adjust the number to match how far back you need: dash N 100 for a quick check, dash N 2000 on a busy server where the problem started an hour ago.
 
 ## Find by Timestamp.
 
@@ -268,9 +302,13 @@ When to use: you know roughly when something happened and want to narrow the sea
 
 First, check the timestamp format in your log. It varies between applications, and this is where checking the format with head pays off:
 
+The command is on the page.
+
 Then search for entries in that window:
 
-Key insight: be as specific as the format allows. grep 14 colon is far too broad; 2024 slash 01 slash 15 14 port 3 narrows to a 10-minute window. For anything in the journal, dash dash since and dash dash until (above) are easier.
+The command is on the page.
+
+Be as specific as the format allows. grep 14 colon is far too broad; 2024 slash 01 slash 15 14 port 3 narrows to a 10-minute window. For anything in the journal, dash dash since and dash dash until (above) are easier.
 
 ## Search Multiple Files.
 
@@ -278,27 +316,33 @@ When to use: you're not sure which log file contains the error, or you want to s
 
 For something the kernel reports, such as the system running out of memory, search the kernel's messages in the journal instead:
 
-Key insight: dash R prefixes every match with its filename, which shows you which log file is actually capturing the errors you're hunting.
+The command is on the page.
+
+dash R prefixes every match with its filename, which shows you which log file is actually capturing the errors you're hunting.
 
 ## Count Occurrences.
 
 When to use: you want to gauge the scale of a problem before reading the details.
 
-Key insight: start with dash C to judge how big the problem is. Three matches might be noise; 47 is worth a closer look, and whether they're recent is the next question. Once you know the scale, drop the dash C to read the actual lines.
+Start with dash C to judge how big the problem is. Three matches might be noise; 47 is worth a closer look, and whether they're recent is the next question. Once you know the scale, drop the dash C to read the actual lines.
 
 ## Log Analysis Patterns.
 
 The commands above combine into a few standard investigations. Pick the one that matches your situation:
 
-Something Broke at 2:30pm.
+There are four to cover here.
+
+First: Something Broke at 2:30pm.
 
 Goal: find out what was happening on the server around a specific time.
 
 Or search a log file directly, once you know its format:
 
-14 colon open bracket 23 close bracket matches 14:20 to 14:39. Key insight: check the log's format first (with head) so you know what timestamp pattern to search for.
+The command is on the page.
 
-The App Keeps Crashing.
+14 colon open bracket 23 close bracket matches 14:20 to 14:39. Check the log's format first (with head) so you know what timestamp pattern to search for.
+
+Next: The App Keeps Crashing.
 
 Goal: find which error is happening most often, so you know where to start.
 
@@ -312,7 +356,7 @@ cut dash D single quote single quote dash F 6- keeps everything from the sixth s
 
 What this does: sort puts identical lines next to each other, uniq dash C counts each run of identical lines, and sort dash R N puts the most frequent first. Start investigating from the top.
 
-When Did This Start?
+Next: When Did This Start?
 
 Goal: find the first occurrence of an error, to start a timeline.
 
@@ -320,7 +364,7 @@ dash M 1 stops after the first match, so even on a log with hundreds of occurren
 
 Logs are usually rotated: renamed to error dot log dot 1, then compressed to error dot log dot 2 dot gz and so on, so they don't grow forever. If the first match is near the top of the current file, the problem may have started earlier, in a rotated file; zgrep searches the compressed ones. Once you have a timestamp, compare it with deployments, configuration changes, or traffic spikes.
 
-Is It Still Happening?
+Last: Is It Still Happening?
 
 Goal: watch live to see whether errors are still occurring right now.
 
@@ -330,6 +374,8 @@ Journalctl dash U myapp dash F.
 
 For log files, filter the live stream with grep:
 
+The command is on the page.
+
 If you add another command after grep (to save the matches with tee, for example), add dash dash line buffered to grep. When its output goes into another pipe rather than to your screen, grep collects matches in a buffer, and they can take minutes to appear.
 
 Trigger the problem and watch. If no new lines appear at all, you may be watching the wrong log.
@@ -338,9 +384,15 @@ Trigger the problem and watch. If no new lines appear at all, you may be watchin
 
 Some logs belong to root or a restricted group, and reading them directly returns Permission denied. If your account has sudo, it reads them as root:
 
-The page has versions of this for RHEL or Fedora and Debian or Ubuntu. This is the one for RHEL or Fedora.
+The page covers this for RHEL or Fedora and Debian or Ubuntu.
+
+Now, for RHEL or Fedora.
 
 Sudo tail dash N 100 slash var slash log slash secure. Sudo journalctl dash U sshd.
+
+Now, for Debian or Ubuntu.
+
+Sudo tail dash N 100 slash var slash log slash auth dot log. Sudo journalctl dash U ssh.
 
 Without sudo, group membership is the usual route. The systemd-journal group reads the whole journal on every distribution. On Debian and Ubuntu, the adm group also reads most files in slash var slash log; on the RHEL family, those files stay root-only. Check your groups with id, and ask your team for the narrowest one that covers what you need. Understanding Your Permissions explains how groups and file access fit together.
 

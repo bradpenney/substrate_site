@@ -6,11 +6,11 @@ date: "2025-08-13 21:28"
 level: Essentials
 ---
 
-Inherit a new server. SSH in. Where's the config file? Where are the logs? Where did the team install that custom application?
+You log in to a server you've never seen and need the config file, the logs, and whatever application the team installed there.
 
-On Linux, the answers are mostly settled before you log in, because the directory layout is standardized: configuration goes in one place, logs in another, installed software in a third. The vendor and the installer decide much less than they would on Windows. Learn the map once and it holds on nearly every Linux server and distribution you'll meet.
+On Linux, the answers are mostly settled before you log in, because the directory layout is standardized: configuration goes in one place, logs in another, installed software in a third. The vendor and the installer decide much less than they would on Windows. What you learn on one server applies to nearly every other.
 
-This article builds that map: the principle behind the layout, the directories you'll use most, the virtual ones the kernel generates, and where to look for each kind of file.
+This article covers the principle behind the layout, the directories you'll use most, the virtual ones the kernel generates, and where to look for each kind of file.
 
 ## Where You Might Have Seen This
 
@@ -64,9 +64,9 @@ Each card says why the directory matters, then what you'll find in it:
 
 :::grid
 
-- **/etc — System Configuration**
+- **/etc: System Configuration**
 
-  **Why it matters:** This is where you make changes. Every service's configuration file lives here. Edit something in `/etc/` and it survives reboots — this is persistent, on-disk configuration.
+  This is where you make changes. Every service's configuration file lives here. It's stored on disk, so your edits survive a reboot.
 
   ```bash title="What Lives in /etc"
   ls /etc/nginx/         # (1)!
@@ -82,11 +82,11 @@ Each card says why the directory matters, then what you'll find in it:
   4. filesystem mount configuration.
   5. distribution identity.
 
-  **Key insight:** when something isn't working, `/etc/` is where you look for misconfiguration, and where behavior is changed. On servers managed by a configuration tool such as Ansible, that tool writes these files, and a hand edit is overwritten on its next run: change the tool's source, not the server.
+  When something isn't working, `/etc/` is where you look for misconfiguration, and where behavior is changed. On servers managed by a configuration tool such as Ansible, that tool writes these files, and a hand edit is overwritten on its next run: change the tool's source, not the server.
 
-- **/var — Variable Data**
+- **/var: Variable Data**
 
-  **Why it matters:** Anything that changes during normal operation lives here. Logs, application state, package manager databases, mail spools. It's designed to grow over time.
+  Anything that changes during normal operation lives here. Logs, application state, package manager databases, mail spools. It's designed to grow over time.
 
   ```bash title="What Lives in /var"
   ls /var/log/           # (1)!
@@ -100,11 +100,11 @@ Each card says why the directory matters, then what you'll find in it:
   3. cached package data.
   4. queued jobs (mail, print, cron).
 
-  **Key insight:** `/var/log/` is your first stop when diagnosing problems, and `/var` is the usual suspect when a disk fills up: logs, caches and application data all grow there.
+  `/var/log/` is your first stop when diagnosing problems, and `/var` is the usual suspect when a disk fills up: logs, caches and application data all grow there.
 
-- **/usr — Installed Software**
+- **/usr: Installed Software**
 
-  **Why it matters:** almost every executable, library and documentation file that packages install lives here. It's meant to be read-only during normal operation: the package manager writes it, everything else only reads it.
+  Almost every executable, library and documentation file that packages install lives here. It's meant to be read-only during normal operation: the package manager writes it, everything else only reads it.
 
   ```bash title="What Lives in /usr"
   ls /usr/bin/           # (1)!
@@ -120,11 +120,11 @@ Each card says why the directory matters, then what you'll find in it:
   4. locally installed executables (your scripts, custom tools).
   5. architecture-independent data, man pages.
 
-  **Key insight:** If you install a tool from the package manager, its binary goes in `/usr/bin/`. If you compile something yourself or install it manually, put it in `/usr/local/bin/` — that directory won't be touched by system updates.
+  If you install a tool from the package manager, its binary goes in `/usr/bin/`. If you compile something yourself or install it manually, put it in `/usr/local/bin/`, which system updates leave alone.
 
-- **/home and /root — User Directories**
+- **/home and /root: User Directories**
 
-  **Why it matters:** Every user gets a home directory. It's where personal files, shell configuration (`.bashrc`, `.ssh/`), and user-specific data live.
+  Every user gets a home directory. It's where personal files, shell configuration (`.bashrc`, `.ssh/`), and user-specific data live.
 
   ```bash title="User Home Directories"
   ls /home/              # (1)!
@@ -141,15 +141,15 @@ Each card says why the directory matters, then what you'll find in it:
   4. your home directory.
   5. shortcut to go home.
 
-  **Key insight:** `/root` is the root user's home, not `/home/root`, so that root can still log in when `/home` is on a separate disk that hasn't mounted. Each user's `~/.ssh/authorized_keys` lists the public keys allowed to log in as that user, which is the first file to check when key-based login fails.
+  `/root` is the root user's home, not `/home/root`, so that root can still log in when `/home` is on a separate disk that hasn't mounted. Each user's `~/.ssh/authorized_keys` lists the public keys allowed to log in as that user, which is the first file to check when key-based login fails.
 
 :::
 
 :::grid
 
-- **/opt — Third-Party Applications**
+- **/opt: Third-Party Applications**
 
-  **Why it matters:** Applications that don't follow the FHS layout — vendor software, self-contained apps, things not installed via the package manager — typically land here.
+  Applications that don't follow the FHS layout usually go here: vendor software, self-contained apps, and anything not installed by the package manager.
 
   ```bash title="What Lives in /opt"
   ls /opt/               # (1)!
@@ -158,11 +158,11 @@ Each card says why the directory matters, then what you'll find in it:
 
   1. list installed third-party apps.
 
-  **Key insight:** `/opt` is self-contained. Each application gets its own subdirectory with everything it needs. This makes it easy to install, upgrade, and remove without touching the rest of the system.
+  `/opt` is self-contained. Each application gets its own subdirectory with everything it needs. This makes it easy to install, upgrade, and remove without touching the rest of the system.
 
-- **/boot — Boot Loader and Kernel**
+- **/boot: Boot Loader and Kernel**
 
-  **Why it matters:** The kernel image, initial RAM disk, and boot loader configuration live here. You rarely touch it directly, but you need to know it exists.
+  The kernel image, initial RAM disk, and boot loader configuration live here. You rarely touch it directly, but you need to know it exists.
 
   ```bash title="What Lives in /boot"
   ls /boot/
@@ -172,11 +172,11 @@ Each card says why the directory matters, then what you'll find in it:
   # vmlinuz-5.14.0-427.13.1.el9_4.x86_64
   ```
 
-  **Key insight:** `/boot` is often a small separate partition, and it fills up when many kernel versions pile up. `rpm -q kernel` (RHEL family) or `dpkg --list 'linux-image*'` (Debian/Ubuntu) shows what's installed. `dnf` keeps three kernels by default and removes the oldest on each update; on Debian and Ubuntu, `apt autoremove` removes ones no longer needed.
+  `/boot` is often a small separate partition, and it fills up when many kernel versions pile up. `rpm -q kernel` (RHEL family) or `dpkg --list 'linux-image*'` (Debian/Ubuntu) shows what's installed. `dnf` keeps three kernels by default and removes the oldest on each update; on Debian and Ubuntu, `apt autoremove` removes ones no longer needed.
 
-- **/srv — Service Data**
+- **/srv: Service Data**
 
-  **Why it matters:** the FHS intends it for data the system serves to others, such as web or file-transfer content. Few distributions use it by default, so it's often empty, but some teams put their sites here.
+  The FHS intends it for data the system serves to others, such as web or file-transfer content. Few distributions use it by default, so it's often empty, but some teams put their sites here.
 
   ```bash title="What Lives in /srv"
   ls /srv/               # (1)!
@@ -184,11 +184,11 @@ Each card says why the directory matters, then what you'll find in it:
 
   1. often: `http/`, `ftp/`, or empty.
 
-  **Key insight:** web servers usually default elsewhere: `/var/www/html/` for Apache on both families and nginx on Debian and Ubuntu, `/usr/share/nginx/html/` for nginx on the RHEL family. The `root` setting in the web server's config in `/etc/` says where the document root actually is.
+  Web servers usually default elsewhere: `/var/www/html/` for Apache on both families and nginx on Debian and Ubuntu, `/usr/share/nginx/html/` for nginx on the RHEL family. The `root` setting in the web server's config in `/etc/` says where the document root actually is.
 
-- **/mnt and /media — Mount Points**
+- **/mnt and /media: Mount Points**
 
-  **Why it matters:** Temporary and removable filesystems get mounted here. `/mnt` is for manually mounted filesystems (NFS shares, extra disks). `/media` is typically for auto-mounted removable media.
+  Temporary and removable filesystems get mounted here. `/mnt` is for manually mounted filesystems (NFS shares, extra disks). `/media` is typically for auto-mounted removable media.
 
   ```bash title="Checking Mounted Filesystems"
   df -hT -x tmpfs -x devtmpfs   # (1)!
@@ -210,10 +210,10 @@ Writing to `/proc` or `/sys` can change kernel behavior immediately: some change
 
 | Directory | Type | What It Is |
 |-----------|------|------------|
-| `/proc` | Virtual (procfs) | Running processes, kernel state, hardware info — everything as files |
+| `/proc` | Virtual (procfs) | Running processes, kernel state, hardware info: everything as files |
 | `/sys` | Virtual (sysfs) | Kernel's view of hardware devices and drivers |
-| `/run` | Virtual (tmpfs) | Runtime data: PID files, sockets, lock files — reset at boot |
-| `/dev` | Virtual (devtmpfs) | Device files — your disks, terminals, random number generators |
+| `/run` | Virtual (tmpfs) | Runtime data: PID files, sockets, lock files: reset at boot |
+| `/dev` | Virtual (devtmpfs) | Device files: your disks, terminals, random number generators |
 | `/tmp` | Depends on the distribution | Temporary files. In memory (tmpfs) on Fedora and Debian 13 and later, so emptied at every reboot. On disk on RHEL and Ubuntu, where `systemd-tmpfiles` deletes old files (after 10 days, on RHEL); `/usr/lib/tmpfiles.d/tmp.conf` holds the rule. Never rely on it either way |
 
 ```bash title="Reading from Virtual Filesystems (Safe)"
@@ -256,7 +256,7 @@ ls -la / | grep "\->"
 
 `/bin`, `/sbin`, `/lib`, and `/lib64` are now symlinks pointing into `/usr/`. This is called **UsrMerge**: a consolidation that simplifies package management and makes systems easier to snapshot and maintain.
 
-**What this means practically:** `/bin/bash` and `/usr/bin/bash` point to the same file. You'll see both paths in documentation — they're interchangeable on modern systems.
+**What this means practically:** `/bin/bash` and `/usr/bin/bash` point to the same file. You'll see both paths in documentation; they're interchangeable on modern systems.
 
 ## "Where Do I Find...?" Scenarios
 
@@ -486,12 +486,12 @@ If `df` says the disk is full but `du` can't account for the space, a deleted fi
 
 The Linux filesystem is organized by purpose, not by application:
 
-- **/etc** — configuration (persistent, edit here to change behavior)
-- **/var** — variable data (logs in `/var/log`, state in `/var/lib`)
-- **/usr** — installed software (`/usr/bin` for packages, `/usr/local/bin` for custom)
-- **/opt** — self-contained third-party applications
-- **/proc**, **/sys**, **/run** — virtual filesystems (kernel-generated, ephemeral)
-- **/tmp** — temporary files, cleared at reboot or on a schedule depending on the distribution
+- **/etc:** configuration (persistent, edit here to change behavior)
+- **/var:** variable data (logs in `/var/log`, state in `/var/lib`)
+- **/usr:** installed software (`/usr/bin` for packages, `/usr/local/bin` for custom)
+- **/opt:** self-contained third-party applications
+- **/proc**, **/sys**, **/run**: virtual filesystems (kernel-generated, ephemeral)
+- **/tmp:** temporary files, cleared at reboot or on a schedule depending on the distribution
 
 When something isn't working: check `/etc/` for misconfiguration, `/var/log/` for error messages. When you can't find a binary: `which` it or check `/usr/bin/`, `/usr/sbin/`, `/usr/local/bin/`, and `/opt/`. When the disk is full: `sudo du -xsh /var/*` is your first move.
 
@@ -503,20 +503,20 @@ When something isn't working: check `/etc/` for misconfiguration, `/var/log/` fo
 
 ### Command References
 
-- `man hier` — the filesystem hierarchy manual page
-- `man file-hierarchy` — systemd's description of the modern layout, including `/run` and the merged `/usr`
-- `man find` — finding files by path, name, size, and modification time
-- `man df` — disk space reporting
-- `man du` — directory size reporting
+- `man hier`: the filesystem hierarchy manual page
+- `man file-hierarchy`: systemd's description of the modern layout, including `/run` and the merged `/usr`
+- `man find`: finding files by path, name, size, and modification time
+- `man df`: disk space reporting
+- `man du`: directory size reporting
 
 ### Deep Dives
 
-- [Filesystem Hierarchy Standard 3.0](https://refspecs.linuxfoundation.org/FHS_3.0/fhs/index.html) — the official specification
-- [The Linux Documentation Project: Filesystem](https://tldp.org/LDP/Linux-Filesystem-Hierarchy/html/) — detailed explanations of every directory (written in 2004, so it predates the merged `/usr`)
-- [UsrMerge on Fedora Wiki](https://fedoraproject.org/wiki/Features/UsrMove) — background on why `/bin` → `/usr/bin` happened
+- [Filesystem Hierarchy Standard 3.0](https://refspecs.linuxfoundation.org/FHS_3.0/fhs/index.html): the official specification
+- [The Linux Documentation Project: Filesystem](https://tldp.org/LDP/Linux-Filesystem-Hierarchy/html/): detailed explanations of every directory (written in 2004, so it predates the merged `/usr`)
+- [UsrMerge on Fedora Wiki](https://fedoraproject.org/wiki/Features/UsrMove): background on why `/bin` → `/usr/bin` happened
 
 ### Official Documentation
 
-- [systemd file-hierarchy](https://www.freedesktop.org/software/systemd/man/latest/file-hierarchy.html) — the systemd project's layout reference
-- [Debian Policy Manual: Filesystem](https://www.debian.org/doc/debian-policy/ch-opersys.html) — Debian's filesystem conventions
-- [The Linux Documentation Project](https://tldp.org/) — HOWTOs and guides
+- [systemd file-hierarchy](https://www.freedesktop.org/software/systemd/man/latest/file-hierarchy.html): the systemd project's layout reference
+- [Debian Policy Manual: Filesystem](https://www.debian.org/doc/debian-policy/ch-opersys.html): Debian's filesystem conventions
+- [The Linux Documentation Project](https://tldp.org/): HOWTOs and guides

@@ -262,22 +262,22 @@ whoami-full            # (1)!
 
 ### Command References
 
-- `man bash` — the full Bash reference; the "INVOCATION" section covers how scripts are started
-- `man chmod` — file permission bit reference
-- `man install` — copying files and setting mode and owner in one step
-- `man file-hierarchy` — systemd's description of the file system layout, including `~/.local/bin`
+- `man bash`: the full Bash reference; the "INVOCATION" section covers how scripts are started
+- `man chmod`: file permission bit reference
+- `man install`: copying files and setting mode and owner in one step
+- `man file-hierarchy`: systemd's description of the file system layout, including `~/.local/bin`
 
 ### Deep Dives
 
-- [Google Shell Style Guide](https://google.github.io/styleguide/shellguide.html) — a widely used style guide for Bash scripts, including when *not* to write one
-- [ShellCheck wiki](https://www.shellcheck.net/wiki/) — one page per warning, each explaining the bug and the fix
-- [The Art of Command Line](https://github.com/jlevy/the-art-of-command-line) — a dense collection of command-line and scripting practice
+- [Google Shell Style Guide](https://google.github.io/styleguide/shellguide.html): a widely used style guide for Bash scripts, including when *not* to write one
+- [ShellCheck wiki](https://www.shellcheck.net/wiki/): one page per warning, each explaining the bug and the fix
+- [The Art of Command Line](https://github.com/jlevy/the-art-of-command-line): a dense collection of command-line and scripting practice
 
 ### Official Documentation
 
-- [GNU Bash Manual](https://www.gnu.org/software/bash/manual/bash.html) — the authoritative Bash reference
-- [Filesystem Hierarchy Standard](https://refspecs.linuxfoundation.org/FHS_3.0/fhs/index.html) — the specification behind `/usr/local` and `/opt`
+- [GNU Bash Manual](https://www.gnu.org/software/bash/manual/bash.html): the authoritative Bash reference
+- [Filesystem Hierarchy Standard](https://refspecs.linuxfoundation.org/FHS_3.0/fhs/index.html): the specification behind `/usr/local` and `/opt`
 
-### Exploring Python
+### Python
 
-- [Why Python (Not Just Bash)](/python/day_one/why_python/) — the signs that a script has outgrown Bash
+- [Why Python (Not Just Bash)](/python/day_one/why_python/): the signs that a script has outgrown Bash

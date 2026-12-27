@@ -6,9 +6,9 @@ date: "2026-07-09 12:00"
 level: Essentials
 ---
 
-One request in three fails. Refresh — fine. Refresh — fine. Refresh — error page. Your app runs on three servers behind a load balancer, one of them is quietly broken, and the load balancer is still cheerfully sending it every third request. Nothing in *your* logs explains it, because the failing server isn't writing logs at all.
+You refresh a page and it works. You refresh again and it works. The third time you get an error page. Your app runs on three servers behind a load balancer. One of the servers is broken, and the load balancer is still sending it every third request. Your logs don't explain it, because the broken server isn't writing any.
 
-This article is about the machine in front of your machines, and it's organized around the one idea that makes every load balancer legible: **a load balancer is two decisions, repeated forever: *who's healthy*, and *who's next*.** We'll establish what the machine is and which of two very different kinds you're looking at, then take each decision apart. Hold onto the broken-server incident above; by the end, you'll know exactly which decision failed and why.
+**A load balancer makes two decisions over and over: which servers are healthy, and which one gets the next request.** This article explains what a load balancer is and the two main kinds, then takes each decision in turn. It also explains which of the two went wrong in the example above.
 
 ## One Address, Many Servers
 
@@ -25,7 +25,7 @@ A **load balancer** is the machine that owns that public address. Clients connec
 </figure>
 
 :::tip[Why not just put every server's IP in DNS?]
-You can: it's called DNS round-robin, and resolvers will rotate through the answers. But remember [how DNS caching works](/networking/essentials/dns/how_dns_works/): once a client caches a dead server's IP, it keeps using it until the TTL expires. There's no health checking and no fast failover; a removed record lingers in caches for minutes or hours. A load balancer reacts to a dead backend in seconds, behind an address that never changes. DNS gets clients to the front door; the load balancer handles everything after it.
+You can: it's called DNS round-robin, and resolvers will rotate through the answers. But remember [how DNS caching works](/networking/essentials/dns/how_dns_works/): once a client caches a dead server's IP, it keeps using it until the time to live (TTL) expires. There's no health checking and no fast failover; a removed record lingers in caches for minutes or hours. A load balancer reacts to a dead backend in seconds, behind an address that never changes. DNS gets clients to the front door; the load balancer handles everything after it.
 :::
 
 In practice you rarely rack-mount this machine yourself. It's a managed cloud load balancer (Amazon Web Services' Elastic Load Balancing, Google Cloud Load Balancing), a software proxy you run (HAProxy, Traefik, NGINX), or something an orchestrator like Kubernetes provisions for you. But before you can reason about any of them (or make sense of a cloud pricing page), you have to know which of two very different machines is wearing the name.
@@ -96,9 +96,9 @@ Round robin's weakness is that it counts *requests*, not *work*: if one backend 
 
 ### Sticky Sessions: Convenient, and a Trap
 
-One application habit quietly sabotages the who's-next decision: keeping session state in server memory. Log in on backend 2, and only backend 2 knows you, so now the balancer *can't* freely pick, and **sticky sessions** (session affinity) formalize the constraint: send each client back to "their" backend, via a cookie (L7) or IP hash (L4).
+Keeping session state in server memory interferes with the who's-next decision. Log in on backend 2, and only backend 2 knows you, so now the balancer *can't* freely pick, and **sticky sessions** (session affinity) formalize the constraint: send each client back to "their" backend, via a cookie (L7) or IP hash (L4).
 
-It works, but you pay twice. Load skews: a handful of heavy clients pinned to one backend can drive it to 90% while its neighbors idle, and the balancer *can't* rebalance them, because that's the whole point of stickiness. And failover hurts: when a backend dies, every session pinned to it evaporates. The durable fix is [statelessness](/cs/efficiency/web/http_statelessness/), not better stickiness: keep session state out of server memory (in a shared store), and any backend can serve any request. Stateless backends are also exactly what lets an orchestrator treat your app's replicas as interchangeable.
+It works, but you pay twice. Load skews: a handful of heavy clients pinned to one backend can drive it to 90% while its neighbors idle, and the balancer *can't* rebalance them, because stickiness forbids it. And failover hurts: when a backend dies, every session pinned to it evaporates. The durable fix is [statelessness](/cs/efficiency/web/http_statelessness/), not better stickiness: keep session state out of server memory (in a shared store), and any backend can serve any request. Stateless backends are also exactly what lets an orchestrator treat your app's replicas as interchangeable.
 
 ## Why This Matters for Platform Work
 
@@ -157,7 +157,7 @@ Before adopting a load balancer, your team ran two servers with both IPs in a DN
 
 :::tip[Solution]{collapsed}
 
-Resolvers worldwide cached the two-IP answer and are allowed to serve it for the full time to live (TTL): 3600 seconds. Removing the record changes the authoritative answer, but caches don't re-ask until their copy expires, so roughly half of cached lookups kept steering users to the dead IP for up to an hour. A load balancer moves failover *behind* a stable address: DNS always points at the balancer's IP (nothing to change, nothing to expire), and health checks pull the dead backend from rotation in seconds. Failure handling moves from a caching system you don't control to one you do.
+Resolvers worldwide cached the two-IP answer and are allowed to serve it for the full TTL: 3600 seconds. Removing the record changes the authoritative answer, but caches don't re-ask until their copy expires, so roughly half of cached lookups kept steering users to the dead IP for up to an hour. A load balancer moves failover *behind* a stable address: DNS always points at the balancer's IP (nothing to change, nothing to expire), and health checks pull the dead backend from rotation in seconds. Failure handling moves from a caching system you don't control to one you do.
 :::
 
 ::::
@@ -186,16 +186,16 @@ The load balancer gets you to a healthy server. Proving that server can be trust
 
 ### Related Networking Articles
 
-- **[How DNS Actually Works](/networking/essentials/dns/how_dns_works/)** — how clients find the balancer's address, and why DNS caching makes it a poor substitute for one.
-- **[Reverse Proxies and API Gateways, Demystified](/networking/efficiency/api_gateways/reverse_proxies_and_gateways/)** — the L7 front door's other jobs: TLS termination, routing, auth, and reading `502`/`504`.
-- **[From URL to Endpoint](/networking/essentials/http/from_url_to_endpoint/)** — the full journey a request takes before the balancer ever sees it.
+- **[How DNS Actually Works](/networking/essentials/dns/how_dns_works/)**: how clients find the balancer's address, and why DNS caching makes it a poor substitute for one.
+- **[Reverse Proxies and API Gateways, Demystified](/networking/efficiency/api_gateways/reverse_proxies_and_gateways/)**: the L7 front door's other jobs: TLS termination, routing, auth, and reading `502`/`504`.
+- **[From URL to Endpoint](/networking/essentials/http/from_url_to_endpoint/)**: the full journey a request takes before the balancer ever sees it.
 
 ### Computer Science Fundamentals
 
-- **[Why HTTP APIs Forget You: Statelessness (Computer Science)](/cs/efficiency/web/http_statelessness/)** — the property that makes backends interchangeable and sticky sessions unnecessary.
+- **[Why HTTP APIs Forget You: Statelessness (Computer Science)](/cs/efficiency/web/http_statelessness/)**: the property that makes backends interchangeable and sticky sessions unnecessary.
 
 ### External Resources
 
-- [HAProxy documentation](https://www.haproxy.org/#docs) — the classic software load balancer; its docs are a free education in the field.
-- [Cloudflare: What is load balancing?](https://www.cloudflare.com/learning/performance/what-is-load-balancing/) — a clear illustrated overview.
-- [AWS Elastic Load Balancing documentation](https://docs.aws.amazon.com/elasticloadbalancing/) — how the L4/L7 split shows up in a real cloud (NLB vs ALB).
+- [HAProxy documentation](https://www.haproxy.org/#docs): the classic software load balancer; its docs are a free education in the field.
+- [Cloudflare: What is load balancing?](https://www.cloudflare.com/learning/performance/what-is-load-balancing/): a clear illustrated overview.
+- [AWS Elastic Load Balancing documentation](https://docs.aws.amazon.com/elasticloadbalancing/): how the L4/L7 split shows up in a real cloud (NLB vs ALB).

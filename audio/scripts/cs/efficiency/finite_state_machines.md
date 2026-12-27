@@ -6,11 +6,9 @@ Substrate. Computer Science, Languages and Parsing. Finite State Machines (FSMs)
 
 [pause 1]
 
-Authentication flows move users through states: unauthenticated to logging in, then authenticated, then session expired. TCP connections report their status in exactly the same shape, right in debugging output: LISTEN, SYN SENT, ESTABLISHED, CLOSE WAIT. Form validation that changes behavior based on whether input is empty, invalid, or valid is the same pattern again. All three are implementations of the same theoretical model.
+A login flow moves users through states: unauthenticated to logging in, then authenticated, then session expired. A TCP connection does the same, and shows you its state when you debug it: LISTEN, SYN SENT, ESTABLISHED, CLOSE WAIT. A form that is empty, invalid, or valid is a third example.
 
-This is that model.
-
-A finite state machine (FSM) is a formal model of computation that describes any system which moves through a fixed set of states based on inputs. The formal version gives a precise vocabulary for designing state-dependent systems, and explains why regex engines, lexers, and network protocols work the way they do. This page builds the model from a light switch to its formal definition, then marks the boundary of what it can recognize, and ends with code.
+All three are finite state machines (FSMs): systems with a fixed set of states that move from one to another depending on the input. Regex engines, lexers, and network protocols are built on the same model. This article starts with a light switch, works up to the formal definition, shows what an FSM can't recognize, and ends with code.
 
 Understanding FSMs requires computational thinking: decomposing systems into states, recognizing patterns in transitions, abstracting away implementation details, and designing algorithms to process inputs.
 
@@ -88,11 +86,11 @@ Formal Definition of this FSM:
 
 Q equals S0, S1, S2. Sigma equals 0, 1. q 0 equals S0. F equals S0. delta is defined by the following table:
 
-S0: Input '0', S0; Input '1', S1.
+S0: input '0', S0; input '1', S1.
 
-S1: Input '0', S2; Input '1', S0.
+S1: input '0', S2; input '1', S0.
 
-S2: Input '0', S1; Input '1', S2.
+S2: input '0', S1; input '1', S2.
 
 States represent remainders when dividing by 3:
 
@@ -110,7 +108,7 @@ What about 1001 (binary for 9)?
 
 ## Deterministic versus Non-Deterministic.
 
-FSMs come in two flavors, which turn out to be equally powerful.
+FSMs come in two flavors, which can recognize exactly the same languages.
 
 ## Deterministic FSM (DFA).
 
@@ -202,13 +200,15 @@ Languages that need this kind of counting or nesting (like balanced parentheses)
 
 Four FSMs from outside the classroom:
 
-Traffic Light Controller.
+There are four to cover here: Traffic Light Controller, Video Game AI, TCP Connection, and Lexical Analysis.
+
+First: Traffic Light Controller.
 
 A cycle with one input: the timer decides, nothing else.
 
 Real traffic lights are more complex (handling multiple directions, pedestrian buttons, sensors), but the core is an FSM.
 
-Video Game AI.
+Next: Video Game AI.
 
 Enemy behavior in many games:
 
@@ -216,7 +216,7 @@ Each state is a behavior; each event is a reason to switch.
 
 This creates believable behavior from simple rules, and every behavior can be traced to a state and an event.
 
-TCP Connection.
+Next: TCP Connection.
 
 Network protocols are often specified as FSMs:
 
@@ -224,7 +224,7 @@ TCP is specified as a state machine, and the kernel implements it as one.
 
 (Simplified: the full diagram in RFC 9293 has eleven states.)
 
-Lexical Analysis.
+Last: Lexical Analysis.
 
 When a compiler reads source code, the first step is tokenizing: breaking the code into meaningful chunks called tokens.
 
@@ -276,15 +276,17 @@ Lexers are FSMs. The first stage of most compilers, tokenization, uses FSMs to s
 
 FSMs hit a fundamental limitation: they can't count without bound or handle nested structures. More powerful models extend FSMs by adding memory. A pushdown automaton (PDA) adds a stack and recognizes the context-free languages, which include balanced parentheses and most programming-language syntax; a Turing machine adds an unbounded tape and can compute anything computable.
 
-Memory: FSM, Current state only; Extended Models (PDA, Turing machine), State plus stack or tape.
+Here is how FSM and Extended Models (PDA, Turing machine) compare, point by point.
 
-Power: FSM, Regular languages; Extended Models (PDA, Turing machine), Context-free and beyond.
+Memory: for FSM, Current state only; for Extended Models (PDA, Turing machine), State plus stack or tape.
 
-Recursion: FSM, No; Extended Models (PDA, Turing machine), Yes.
+Power: for FSM, Regular languages; for Extended Models (PDA, Turing machine), Context-free and beyond.
 
-Nesting: FSM, Can't handle; Extended Models (PDA, Turing machine), Handles naturally.
+Recursion: for FSM, No; for Extended Models (PDA, Turing machine), Yes.
 
-Simplicity: FSM, Simpler; Extended Models (PDA, Turing machine), More powerful.
+Nesting: for FSM, Can't handle; for Extended Models (PDA, Turing machine), Handles naturally.
+
+Simplicity: for FSM, Simpler; for Extended Models (PDA, Turing machine), More powerful.
 
 A parser is, in effect, a pushdown automaton: the stack is what lets it match each closing bracket to its opening one (How Parsers Work).
 
@@ -292,7 +294,7 @@ A parser is, in effect, a pushdown automaton: the stack is what lets it match ea
 
 FSMs translate directly into code. Here's the turnstile again:
 
-The page has versions of this for Python, Class-Based, JavaScript, Class-Based, Go, Class-Based, Rust, Class-Based, Java, Class-Based, and C plus plus, Class-Based. This is the one for Python, Class-Based.
+The page has this in Python, JavaScript, Go, Rust, Java, and C plus plus. Here is the Python version.
 
 Note one. Initial state, turnstile starts locked.
 
@@ -307,6 +309,8 @@ Note five. Transition from unlocked to locked when pushed.
 For FSMs with many states, a transition table (a dictionary or map keyed on state input) scales better than nested conditionals, because the logic stays data rather than code.
 
 ## Key Takeaways.
+
+Here are eight concepts and, for each one, the meaning.
 
 State: A configuration the machine can be in.
 

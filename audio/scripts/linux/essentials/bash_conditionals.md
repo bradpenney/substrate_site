@@ -30,7 +30,9 @@ fi (if backwards) closes every if. then has to start a new command, so it goes e
 
 double square brackets is Bash's test command. It evaluates the expression inside it and exits 0 if it's true or 1 if it's false, so it works anywhere an exit code does: if, while, and double ampersand or double pipe chains. The spaces inside the brackets are required. It can test four kinds of thing:
 
-File Existence.
+There are four to cover here: File Existence, Permissions, Strings, and Numeric.
+
+First: File Existence.
 
 Before using a path, confirm it exists and is the kind of thing you expect. dash F and dash D are the tests you'll use most:
 
@@ -46,7 +48,7 @@ Exists and is larger than zero bytes.
 
 The other tests follow symbolic links: dash D is true for a link that points to a directory, and dash E is false for a link whose target is missing. Use dash capital L when the link itself is what matters.
 
-Permissions.
+Next: Permissions.
 
 Check that the script has the access it needs before it starts. A permission error halfway through is harder to diagnose than a clear message at the start. File Permissions explains the bits these tests read:
 
@@ -58,7 +60,7 @@ Executable by that user; for a directory, it means the user can enter it.
 
 Under sudo these answer for root, who can read and write almost anything, so they're true in cases where the same script run as a normal user would fail.
 
-Strings.
+Next: Strings.
 
 String tests check variables before they're used, above all for the empty value that turned rm dash R F dir slash star into rm dash R F slash star in Variables and Quoting:
 
@@ -74,7 +76,7 @@ Contains error. On the right of double equals, an unquoted star or question mark
 
 Matches a regular expression, here digits only. The pattern must be unquoted: caret open bracket 0 dash 9 close bracket plus dollar sign in quotes is matched as literal text. Long patterns are easier to keep in a variable, as in the expression on the page.
 
-Numeric.
+Last: Numeric.
 
 Numbers need numeric operators. double equals, less than and greater than compare text, character by character, so open bracket open bracket 10 greater than 9 close bracket close bracket is false: 1 sorts before 9. Use dash E Q, dash L T, dash G T and the rest:
 
@@ -106,15 +108,15 @@ exclamation mark inverts the test: the body runs when the directory doesn't exis
 
 Older scripts use square brackets (also called test), which is an ordinary command that every POSIX shell has. double square brackets is part of Bash's own syntax, which is what lets it skip splitting and globbing:
 
-Word splitting and globbing on variables: double square brackets, No; square brackets, Yes, so every variable must be quoted.
+Word splitting and globbing on variables: for double square brackets, No; for square brackets, Yes, so every variable must be quoted.
 
-Pattern matching with double equals: double square brackets, Glob patterns; square brackets, No.
+Pattern matching with double equals: for double square brackets, Glob patterns; for square brackets, No.
 
-Regex with equals tilde: double square brackets, Yes; square brackets, No.
+Regex with equals tilde: for double square brackets, Yes; for square brackets, No.
 
-double ampersand and inside the test: double square brackets, Yes; square brackets, No.
+double ampersand and inside the test: for double square brackets, Yes; for square brackets, No.
 
-Portability: double square brackets, Bash only; square brackets, POSIX sh compatible.
+Portability: for double square brackets, Bash only; for square brackets, POSIX sh compatible.
 
 Use double square brackets in Bash scripts, and square brackets only in scripts that must run under slash bin slash sh. In square brackets, combine tests with separate brackets, the expression on the page; the dash eh and dash O operators some old scripts use inside one square brackets are obsolete.
 
@@ -134,7 +136,9 @@ The checks in these patterns all go at the top of the script, so any failure sto
 
 In the figure: Guard clauses in a script: three checks up front. Are the required variables set? Are the tools installed? Does the connection work? Any no exits with status 1 before anything has changed; only when all three pass does the main work run.
 
-File System Checks.
+There are three to cover here: File System Checks, String Comparisons, and Preflight Checks.
+
+First: File System Checks.
 
 A script that reads a configuration file or writes to a directory should check those paths before doing any work, and fail with a clear message instead of partway through:
 
@@ -142,7 +146,7 @@ A missing file.
 
 A permission problem, checked separately so the message says exactly what's wrong.
 
-String Comparisons.
+Next: String Comparisons.
 
 Check an argument's value as soon as the script receives it, before anything depends on it. A bad value caught at the start gives a clear error; caught later, it produces confusing behavior:
 
@@ -150,7 +154,7 @@ Missing argument: a usage error, exit 2.
 
 An allowlist: anything not explicitly permitted is rejected. For longer lists, a case statement is easier to read; help case shows its form.
 
-Preflight Checks.
+Last: Preflight Checks.
 
 A preflight block gathers everything that must be true before the main work starts, in the order of the figure above:
 
@@ -162,8 +166,8 @@ The connection itself: the slowest check, so it comes last. dash F makes curl ex
 
 ## Quick Recap.
 
-Guard clauses: check what can go wrong at the top and exit early, before anything changes. the expression on the page, fi closes every if. Use double square brackets rather than square brackets in Bash scripts: no word splitting or globbing, and it supports patterns and regular expressions.
+Guard clauses: check what can go wrong at the top and exit early, before anything changes. the expression on the page: fi closes every if. Use double square brackets rather than square brackets in Bash scripts: no word splitting or globbing, and it supports patterns and regular expressions.
 
 File tests: dash F (regular file), dash D (directory), dash E (exists), dash capital L (symbolic link), -r slash -w slash -x (permissions), dash S (non-empty). String tests: dash Z (empty), dash N (non-empty), double equals, not equal, equals tilde (regex, unquoted), double equals with an unquoted star (wildcard).
 
-Numeric tests: dash E Q, dash N E, dash L T, dash G T, dash L E, dash G E, or open paren open paren close paren close paren; never less than or greater than inside double square brackets, which compare text. Any command works as a condition, its exit code is the test. double ampersand and double pipe combine conditions; exclamation mark inverts them.
+Numeric tests: dash E Q, dash N E, dash L T, dash G T, dash L E, dash G E, or open paren open paren close paren close paren; never less than or greater than inside double square brackets, which compare text. Any command works as a condition: its exit code is the test. double ampersand and double pipe combine conditions; exclamation mark inverts them.

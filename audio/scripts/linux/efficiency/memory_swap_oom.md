@@ -8,6 +8,8 @@ Substrate. Linux, Processes and Isolation. Swap and the OOM Killer.
 
 A service that disappears with no stack trace, no exception and no core dump, its log ending mid-line, has usually been killed by the kernel for lack of memory. The kernel logs every such kill, so checking takes one command:
 
+The command is on the page.
+
 dmesg reads the kernel's log buffer, which most distributions restrict to root (the kernel dot dmesg restrict setting), hence sudo. The line records a deliberate decision: the system ran out of memory, and the kernel chose this process to kill so that the allocations of everything else could succeed. The process gets SIGKILL, so it has no chance to log anything first.
 
 In the figure: When a process needs more RAM, the kernel escalates, cheapest first. 1, drop clean page cache, which can be re-read from disk later, nearly free. If that is not enough, 2, swap out anonymous pages, slower, with the eagerness set by vm dot swappiness. If that is still not enough, 3, the OOM killer kills the process with the highest oom score. The kill is a decision, not a crash.
@@ -44,6 +46,8 @@ Swap runs out too. When RAM and swap are both exhausted, or there's no swap, the
 
 The choice isn't random. Each process has an oom score, computed when it's read, mostly from how much memory the process uses (its resident memory, swap and page tables) as a share of the total. A process using 4 gigabytes is a far likelier target than one using 40 megabytes. The score can be read directly:
 
+The command is on the page.
+
 It can also be shifted, without changing how much memory the process uses, through oom score adj, from -1000 to 1000. choom (from util-linux) reads and sets it:
 
 -1000 exempts the process: the OOM killer never chooses it. Lowering the value needs privilege, hence sudo.
@@ -68,7 +72,9 @@ Running without swap removes a buffer, not only a slowdown. Without swap, a spik
 
 Three situations come up often enough to have a standard response:
 
-Diagnosing a Mystery Restart.
+There are three to cover here.
+
+First: Diagnosing a Mystery Restart.
 
 A process keeps restarting with no application error. Check for an OOM kill before assuming an application bug:
 
@@ -78,13 +84,13 @@ The kernel's messages from the previous boot, kept by the journal when it's pers
 
 Journalctl dash U systemd-oomd dash dash since today. Kills by systemd-oomd, which never appear in the kernel log.
 
-Protecting a Critical Process.
+Next: Protecting a Critical Process.
 
 A monitoring agent should be among the last things killed, so you can still see what's happening. Set it in the service's unit, so it holds across restarts:
 
 Sudo systemctl edit node exporter. Opens an editor for a drop-in file; add the two lines shown. The Prometheus node exporter is used here; its unit is node exporter on Fedora and prometheus-node-exporter on Debian and Ubuntu. -900 makes the agent a very unlikely victim without exempting it completely, so a runaway agent can still be stopped. sshd already protects itself: its listening process sets its own value to -1000.
 
-Sizing Swap on a New Server.
+Last: Sizing Swap on a New Server.
 
 Red Hat's guidance for RHEL is a reasonable starting point: twice the RAM below 2 gigabytes, equal to the RAM from 2 to 8 gigabytes, and at least 4 gigabytes beyond that (more if the machine hibernates). That's enough to absorb a brief spike without hiding a memory leak for hours. Fedora instead creates a zram device by default, sized to the RAM up to 8 gigabytes, so swapon dash dash show there lists slash dev slash zram0 rather than a disk. Latency-critical hosts often go smaller, or to none, choosing predictable performance over the buffer.
 

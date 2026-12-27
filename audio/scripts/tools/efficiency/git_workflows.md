@@ -32,7 +32,9 @@ A bad workflow in application development might delay a feature. In platform eng
 
 Three practices come up on every infrastructure team:
 
-Resolving YAML Conflicts.
+There are three to cover here: Resolving YAML Conflicts, Linear History with Rebasing, and Atomic Infrastructure Commits.
+
+First: Resolving YAML Conflicts.
 
 YAML is indentation-sensitive. When Git shows a conflict, it can be hard to see where the indentation broke, and a resolution can be valid YAML that means something different.
 
@@ -40,13 +42,13 @@ Use a visual merge tool or an editor's conflict resolution view. git diff dash d
 
 For Kubernetes manifests, a schema validator such as kubeconform catches a field indented under the wrong parent, which parses fine but isn't a valid resource. Then read the resolved section in the diff: the checks prove it's well-formed, not that it's the intended change.
 
-Linear History with Rebasing.
+Next: Linear History with Rebasing.
 
 Many platform teams prefer rebase over merge for updating feature branches. It keeps the history linear, which makes it easier to see when a specific infrastructure change was introduced.
 
 git fetch origin double ampersand git rebase origin slash main replays the branch's commits on top of the latest main (rebasing onto a local main that hasn't been pulled uses a stale base). It avoids Merge branch 'main' into feature commits in the log. Rebase only branches you own: rebasing rewrites commits, and a teammate building on the old ones has to recover by hand.
 
-Atomic Infrastructure Commits.
+Last: Atomic Infrastructure Commits.
 
 Each commit should represent a single, logical change to the infrastructure.
 
@@ -58,13 +60,13 @@ Three habits separate a workflow that scales to a team from one that only works 
 
 Pull Request (PR) Culture.
 
-Why it matters: For infrastructure, the PR reviews the effect as well as the code. Including the terraform plan or kustomize build output shows reviewers what will change in production, not just the text diff.
+For infrastructure, the PR reviews the effect as well as the code. Including the terraform plan or kustomize build output shows reviewers what will change in production, not just the text diff.
 
 Read the plan before posting it: Terraform redacts only values marked sensitive, so a plan can contain passwords, keys or internal addresses, and anyone who can read the PR can read them. Many teams have CI post the plan instead, with output masking configured. GitHub CLI (gh) covers gh pr create in more depth.
 
 Protected Branches.
 
-Why it matters: The workflow only holds if main can't be changed outside it. Branch protection is a repository setting, off by default, that blocks direct pushes and requires approvals and passing CI before a merge; it can also require signed commits, so every change on main is cryptographically tied to its author (git config commit dot gpgsign true, with a GPG or SSH signing key).
+The workflow only holds if main can't be changed outside it. Branch protection is a repository setting, off by default, that blocks direct pushes and requires approvals and passing CI before a merge; it can also require signed commits, so every change on main is cryptographically tied to its author (git config commit dot gpgsign true, with a GPG or SSH signing key).
 
 Classic branch protection. A 404 (Branch not protected) means none is configured; reading it needs admin access to the repository.
 
@@ -72,13 +74,15 @@ Repository rulesets, the newer mechanism. An empty list square brackets means no
 
 Revert Strategy.
 
-Why it matters: If an infrastructure change causes an incident, the fastest way back is often git revert, not a hand-rolled fix. Practice it before it's needed under pressure.
+If an infrastructure change causes an incident, the fastest way back is often git revert, not a hand-rolled fix. Practice it before it's needed under pressure.
 
 The revert goes through a pull request like any other change; branch protection usually allows a fast-tracked review, and the CI checks still run.
 
 revert creates a new commit that undoes the change; the bad commit stays in history, which is what an incident review needs.
 
 ## Key Takeaways.
+
+Here are seven actions and, for each one, the command or strategy.
 
 Syncing main: git switch main double ampersand git pull dash dash ff only.
 

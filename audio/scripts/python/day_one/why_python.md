@@ -6,9 +6,9 @@ Substrate. Python, Getting Started. Why Python (Not Just Bash).
 
 [pause 1]
 
-A monitoring script that logs Health check failed and exits 1 has thrown away the one thing on-call needs: why. Was it a refused connection, an HTTP 500, or a timeout? The information existed when the check ran; the script reduced it to one bit.
+A monitoring script that logs Health check failed and exits 1 doesn't tell the person on call why. It could have been a refused connection, an HTTP 500, or a timeout. The script knew when it ran the check, and it didn't say.
 
-That loss is the flip-over point this page is about. It isn't an argument against bash. It's a decision framework: what bash does best, where it starts to cost you, the signals that say switch, and what the switch buys in practice.
+You can fix that in bash, but it's about the point where Python becomes easier. This article covers what bash does best, where it starts to cost you, the signs that it's time to switch, and what you get when you do.
 
 ## What Bash Is Good At.
 
@@ -28,11 +28,15 @@ The trouble starts when your script needs to do something with the data instead 
 
 Counting is where bash is still comfortable:
 
+The command is on the page.
+
 That tells you how many. It doesn't tell you which component is producing them, whether the count is rising, or what the first one was. To get that in bash, you're writing awk or accumulating into associative arrays, and under pressure that usually means squinting at raw grep output instead.
 
 ## Handling failures per item.
 
 A loop over servers runs the same command everywhere:
+
+The code is on the page.
 
 When one server fails, what happens? The loop continues. How do you collect which ones failed? You're grepping stderr, writing to temp files, or using subshell tricks. It works, but it gets ugly.
 
@@ -40,7 +44,9 @@ When one server fails, what happens? The loop continues. How do you collect whic
 
 For JSON (JavaScript Object Notation), jq handles a single query well:
 
-jq is powerful, but it's its own language. Nested conditions and multi-step transformations become hard to read and nearly impossible to test.
+The command is on the page.
+
+jq can do it, but it's a language of its own. Nested conditions and multi-step transformations become hard to read and nearly impossible to test.
 
 ## The Flip-Over Point.
 
@@ -62,11 +68,19 @@ The output needs to be structured: Python writes JSON with one call to json dot 
 
 ## The Real Difference in Practice.
 
-The difference isn't syntax. It's how much of a failure survives into the code that has to react to it. Both versions below make the same check:
+The difference is how much your code knows about a failure when it has to react to it. Both versions below make the same check:
 
-The page has versions of this for Bash approach and Python approach. This is the one for Bash approach.
+There are two to cover here: Bash approach and Python approach.
+
+First: Bash approach.
 
 curl does know what went wrong, and says so in its exit status: 7 for a refused connection, 28 for a timeout, 22 for an HTTP error (with dash F). But the HTTP status itself is gone (dash W percent open brace http underscore code close brace can recover it), and the if exclamation mark collapses all three into failed. Branching on them means a case dollar sign question mark block whose numbers every reader has to look up.
+
+Second: Python approach.
+
+Order matters. A timeout while connecting raises Connect Timeout, which is a subclass of both Timeout and Connection Error; Python runs the first except that matches, so Timeout goes first or connect timeouts get reported as not reachable.
+
+Each failure arrives as a named exception carrying the details, so you can handle each case differently: log it, retry selectively, or notify on specific error types. (This version doesn't retry; the health check adds a polling loop.)
 
 The bash version is faster to write. The Python version is faster to read when it fails.
 
@@ -84,16 +98,16 @@ Writing functions to compensate for missing data structures. Parsing awk output 
 
 The decision in one table:
 
-Running commands, piping output: Stay in bash, yes.
+Running commands, piping output: for Stay in bash, yes.
 
-One-liners and quick operations: Stay in bash, yes.
+One-liners and quick operations: for Stay in bash, yes.
 
-Counting, grouping, summarizing results: Switch to Python, yes.
+Counting, grouping, summarizing results: for Switch to Python, yes.
 
-Handling failures per item in a loop: Switch to Python, yes.
+Handling failures per item in a loop: for Switch to Python, yes.
 
-Parsing structured JSON or YAML: Switch to Python, yes.
+Parsing structured JSON or YAML: for Switch to Python, yes.
 
-Script needs to be testable: Switch to Python, yes.
+Script needs to be testable: for Switch to Python, yes.
 
-Someone else needs to maintain it: Switch to Python, yes.
+Someone else needs to maintain it: for Switch to Python, yes.

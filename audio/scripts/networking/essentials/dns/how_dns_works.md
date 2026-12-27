@@ -6,23 +6,23 @@ Substrate. Networking, Reaching a Server. How DNS Actually Works: Resolution, Re
 
 [pause 1]
 
-It's migration day. You've moved the API to new infrastructure, updated the A record to the new IP, and confirmed it with dig. An hour later, monitoring shows half your traffic still arriving at the old server. Nothing is broken. This is the Domain Name System (DNS) working exactly as designed, and it will keep misbehaving until the machinery underneath makes sense.
+You've moved an API to new servers, updated its A record to the new IP address, and checked it with dig. An hour later, half your traffic is still arriving at the old server. Nothing is broken. The Domain Name System (DNS) is designed to work this way.
 
-In From URL to Endpoint we treated DNS as a single step: a name goes in, an IP comes out. This article opens that box. Everything inside it hangs on four questions about that answer: who gives it, what it contains, how long it lives, and who controls it. Walk those four in order, and waiting for DNS to propagate turns out to be a myth with a precise replacement, and the migration-day mystery above gets an exact explanation and a fix.
+In From URL to Endpoint DNS was a single step: a name goes in and an IP address comes out. This article looks at that step in detail with four questions: who gives the answer, what it contains, how long it lasts, and who controls it. By the end you'll know why half the traffic went to the old server and how to avoid it next time.
 
 ## A Name Is a Path Through a Tree.
 
-DNS is not a lookup table on some central server. It's a distributed, hierarchical database: a tree of zones, where each level only knows who to ask about the level below it.
+DNS is a distributed, hierarchical database: a tree of zones, where each level only knows who to ask about the level below it.
 
 Read api dot example dot com. right to left (that trailing dot is real; it's the root of the tree):
 
-dot (root): Who runs it, 13 root server identities (eh to m), operated by 12 organizations, each served by many machines worldwide; What it knows, Which servers handle each top-level domain (TLD: com, org, io, and so on,).
+dot (root): who runs it, 13 root server identities (eh to m), operated by 12 organizations, each served by many machines worldwide; what it knows, Which servers handle each top-level domain (TLD: com, org, io, and so on,).
 
-com: Who runs it, The TLD registry (Verisign for com); What it knows, Which nameservers are authoritative for example dot com.
+com: who runs it, The TLD registry (Verisign for com); what it knows, Which nameservers are authoritative for example dot com.
 
-example dot com: Who runs it, Whoever the domain owner delegates to; What it knows, Every record in the zone: api, www, mail settings, and so on.
+example dot com: who runs it, Whoever the domain owner delegates to; what it knows, Every record in the zone: api, www, mail settings, and so on.
 
-Each arrow down the tree is a delegation, expressed as name server (NS) records: I don't know api dot example dot com, but these servers do; go ask them. No single machine holds the whole database, which is exactly why DNS has survived at internet scale since the 1980s.
+Each arrow down the tree is a delegation, expressed as name server (NS) records: I don't know api dot example dot com, but these servers do; go ask them. No single machine holds the whole database, which is why DNS has worked at internet scale since the 1980s.
 
 That's the map. The first of our four questions, who actually gives you an answer, is about the actors who walk it.
 
@@ -48,25 +48,25 @@ Reading the trimmed output top to bottom, you're watching the tree from the prev
 
 So much for who answers. Question two, what the answer contains, is the zone itself: a collection of records, and these are the types that matter for putting a service on the internet:
 
-A: Maps, name to IPv4 address; You'll touch it when, Pointing a domain at a server or load balancer.
+A: maps, name to IPv4 address; you'll touch it when, Pointing a domain at a server or load balancer.
 
-AAAA: Maps, name to IPv6 address; You'll touch it when, Same, for IPv6.
+AAAA: maps, name to IPv6 address; you'll touch it when, Same, for IPv6.
 
-CNAME (canonical name): Maps, name to another name; You'll touch it when, Aliasing www dot example dot com to example dot com, or a name to a cloud load balancer's hostname.
+CNAME (canonical name): maps, name to another name; you'll touch it when, Aliasing www dot example dot com to example dot com, or a name to a cloud load balancer's hostname.
 
-NS: Maps, zone to its authoritative servers; You'll touch it when, Delegating a domain (or subdomain) to a DNS host.
+NS: maps, zone to its authoritative servers; you'll touch it when, Delegating a domain (or subdomain) to a DNS host.
 
-SOA (start of authority): Maps, zone to its metadata; You'll touch it when, Rarely by hand, but its serial number and negative-cache TTL affect you (more below).
+SOA (start of authority): maps, zone to its metadata; you'll touch it when, Rarely by hand, but its serial number and negative-cache TTL affect you (more below).
 
-TXT: Maps, name to arbitrary text; You'll touch it when, Proving domain ownership: ACME certificate challenges, SPF (Sender Policy Framework) and DKIM (DomainKeys Identified Mail) for mail.
+TXT: maps, name to arbitrary text; you'll touch it when, Proving domain ownership: Automatic Certificate Management Environment (ACME) certificate challenges, Sender Policy Framework (SPF) and DomainKeys Identified Mail (DKIM) for mail.
 
-MX (mail exchanger): Maps, domain to mail servers; You'll touch it when, Setting up email, never your app traffic.
+MX (mail exchanger): maps, domain to mail servers; you'll touch it when, Setting up email, never your app traffic.
 
-CAA (Certification Authority Authorization): Maps, domain to CAs allowed to issue; You'll touch it when, Limiting which certificate authorities may issue for your names.
+Certification Authority Authorization (CAA): maps, domain to CAs allowed to issue; you'll touch it when, Limiting which certificate authorities may issue for your names.
 
 Two rules that bite people constantly:
 
-A CNAME cannot coexist with other records at the same name. That's why the zone apex (example dot com itself) usually can't be a CNAME to your load balancer; DNS hosts offer workarounds (ALIAS or ANAME records) precisely because of this rule. TXT records are how machines prove you own a name. When certificate issuance is automated with the ACME (Automatic Certificate Management Environment) DNS-01 challenge, the certificate authority verifies domain ownership through exactly these records.
+A CNAME cannot coexist with other records at the same name. That's why the zone apex (example dot com itself) usually can't be a CNAME to your load balancer; DNS hosts offer workarounds (ALIAS or ANAME records) precisely because of this rule. TXT records are how machines prove you own a name. When certificate issuance is automated with the ACME DNS-01 challenge, the certificate authority verifies domain ownership through exactly these records.
 
 ## TTLs: Why Propagation Is a Myth.
 
@@ -116,21 +116,25 @@ The cluster DNS your Pods use (CoreDNS) answers authoritatively for the cluster-
 
 ## Common Scenarios.
 
-Each of these is one of the four questions in disguise:
+Each of these comes back to one of the four questions:
 
-'I changed the record, users see the old IP'.
+There are three to cover here.
+
+First: 'I changed the record, users see the old IP'.
 
 Not broken, just cached. Check the remaining TTL your resolver holds (dig noall answer), and compare against the authoritative answer (dig trace). If authoritative is right, the rollout is just caches expiring on schedule. The lesson for next time: lower the TTL an old-TTL ahead of the change.
 
-'New subdomain works for everyone but me'.
+Next: 'New subdomain works for everyone but me'.
 
 You queried it before the record existed and your resolver cached the NXDOMAIN. Negative caching expires like any other TTL. Or sidestep it: ask a different resolver (dig 1 dot 1 dot 1 dot 1 new dot example dot com) to confirm the record is really live.
 
-'Bought a domain, nothing resolves'.
+Last: 'Bought a domain, nothing resolves'.
 
 Records live in a zone, but the tree has to reach that zone. If the registrar hasn't set your DNS host's nameservers in the NS delegation, authoritative servers full of correct records will never be asked. dig trace shows exactly where the chain dead-ends.
 
 ## Key Takeaways.
+
+Here are seven concepts and, for each one, what it means.
 
 Hierarchy: DNS is a tree of zones; each level delegates down via NS records.
 
@@ -146,4 +150,4 @@ Negative caching: NXDOMAIN answers are cached too; create records before queryin
 
 Registrar versus DNS host: Registrar owns the delegation (and the DNSSEC DS record); the DNS host's zone owns your records.
 
-DNS stops being spooky the moment you see it as a tree of delegations with caches at every layer. Records don't propagate; caches expire, and TTLs tell you exactly when. Four questions: who answers, with what, for how long, controlled by whom. Every DNS mystery you'll meet, from a stale record at 2am to a brand-new domain that won't resolve, is one of them in disguise.
+DNS is a tree of delegations with caches at every layer. Records don't propagate; caches expire, and TTLs tell you exactly when. Four questions: who answers, with what, for how long, controlled by whom. Every DNS mystery you'll meet, from a stale record at 2am to a brand-new domain that won't resolve, comes down to one of them.

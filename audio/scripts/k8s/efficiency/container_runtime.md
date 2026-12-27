@@ -10,15 +10,15 @@ When Kubernetes 1.24 removed Docker support in 2022, many teams braced for broke
 
 What You'll Learn.
 
-What the CRI specifies: the two services the kubelet calls, not a vague runtime API. Why it exists: the history of Docker built into the kubelet, and what forced the boundary. The dockershim story: how Kubernetes kept running on Docker for years, and why that shim was removed. The full path from kubectl apply to a running process: kubelet, then CRI, then runtime, then OCI runtime, then kernel.
+What the Container Runtime Interface (CRI) specifies: the two services the kubelet calls, not a vague runtime API. Why it exists: the history of Docker built into the kubelet, and what forced the boundary. The dockershim story: how Kubernetes kept running on Docker for years, and why that shim was removed.
 
-The runtimes you'll meet: containerd, CRI-O, and sandboxed runtimes like gVisor and Kata. How to inspect the runtime layer directly with crictl, and why its access is root on the node.
+The full path from kubectl apply to a running process: kubelet, then CRI, then runtime, then OCI runtime, then kernel. The runtimes you'll meet: containerd, CRI-O, and sandboxed runtimes like gVisor and Kata. How to inspect the runtime layer directly with crictl, and why its access is root on the node.
 
 In the figure: A stack of four layers, each speaking one interface to the next. The kubelet, the node agent, makes CRI g RPC calls such as Run Pod Sandbox and Create Container to the container runtime, containerd or CRI-O; Kubernetes ends there, and any CRI runtime can be swapped in. The runtime hands an OCI runtime spec, a bundle of config dot json and a root filesystem, to the OCI runtime, runc or crun. That makes system calls such as clone and cgroup writes, and the kernel takes over: Linux namespaces and cgroups isolate your container's process.
 
 ## The Interface, Not the Implementation.
 
-The Container Runtime Interface (CRI) is an API defined in gRPC (a remote procedure call framework: typed requests and responses over HTTP/2), served on a Unix socket on each node. It has two services:
+The CRI is an API defined in gRPC (a remote procedure call framework: typed requests and responses over HTTP/2), served on a Unix socket on each node. It has two services:
 
 Runtime Service: the Pod and container lifecycle: create a Pod sandbox, create, start, stop and remove containers, run exec sessions, report status. Image Service: pulling, listing and removing container images on the node.
 
@@ -52,15 +52,17 @@ Every container runtime you'll hear named (containerd, CRI-O) does steps 4 to 6:
 
 ## Runtimes You'll Actually See.
 
-containerd.
+There are three to cover here.
+
+First: containerd.
 
 The default runtime on the major managed services (Google's GKE, Amazon's EKS, Microsoft's AKS) and on most on-prem distributions, including k0s and k3s. A graduated Cloud Native Computing Foundation (CNCF) project, originally extracted from Docker itself. Without a specific reason to choose something else, it's the default to choose.
 
-CRI-O.
+Next: CRI-O.
 
 Built to implement the CRI and nothing more: no image building, no command line meant for people, just the surface Kubernetes needs. The default on OpenShift. Its scope is deliberately small, which means a smaller attack surface, and means it isn't a general-purpose container tool outside Kubernetes (that's what Podman, from the same ecosystem, is for).
 
-Sandboxed runtimes (gVisor, Kata).
+Last: Sandboxed runtimes (gVisor, Kata).
 
 For workloads that need stronger isolation than a shared kernel gives, such as untrusted code from many tenants. gVisor answers the container's system calls with its own kernel written in Go, running in user space, so the host kernel sees far fewer of them; Kata runs each Pod inside a lightweight virtual machine with its own kernel. Both plug in below containerd or CRI-O, so the kubelet drives them through the same CRI. A Pod selects one with runtime Class Name, naming a Runtime Class object, without reconfiguring the node.
 
@@ -77,6 +79,8 @@ Danger: The CRI socket is root on the node.
 Nothing guards the CRI socket except file permissions. Anyone who can reach it can start a privileged container with the host's filesystem mounted, which is full control of the node and every Pod on it, with no Kubernetes role-based access control (RBAC) or admission policy in the way. Treat node access, and any Pod that mounts the runtime socket through a host Path volume, as granting root. kubectl debug node slash name opens a shell on a node for exactly this kind of work, and its permission belongs only to the platform team.
 
 ## Quick Recap.
+
+Here are seven concepts and, for each one, what to know.
 
 CRI: The gRPC interface (Runtime Service and Image Service) the kubelet uses to talk to any runtime.
 

@@ -12,31 +12,166 @@ This is the first practical article in the [Day One: Getting Started](/linux/fir
 
 Working on Linux starts with a terminal session on a Linux machine, and there are two common ways to get one:
 
-- **Scenario A:** someone gave you credentials for an existing server, and you connect to it over the network
+- **Scenario A:** someone gave you credentials for an existing server
 - **Scenario B:** you set up a Linux machine of your own to learn on
 
-Pick your scenario below, complete the setup, then meet us at the [validation checkpoint](#validation-checkpoint).
+Pick your scenario below. Both lead to the same place: a machine you [connect to over Secure Shell (SSH)](#connecting-via-ssh), then a [validation checkpoint](#validation-checkpoint).
+
+## Get a Linux Machine
 
 ::::::::tabs
-:::::::tab[Scenario A: SSH to Existing Server]
+:::::::tab[Scenario A: An Existing Server]
 
-## Connecting via SSH
-
-Access to a server usually arrives as a hostname or IP address and a username, in an onboarding document, a ticket, or a chat message. You connect with SSH (Secure Shell), the standard way to open an encrypted terminal session on a remote Linux machine. Every command you type travels over that encrypted connection, and every line of output comes back the same way.
-
-### What You'll Need
-
-Before you connect, make sure you have:
+Access to a server usually arrives in an onboarding document, a ticket, or a chat message. Before you connect, make sure you have:
 
 - **Hostname or IP address**: for example `192.168.1.100` or `server.example.com`
 - **Username**: your account name on the server
-- **A credential**: either a password, or an SSH key that the server has been told to trust (see the next section)
+- **A credential**: either a password, or an SSH key that the server has been told to trust (see [Password or Key?](#password-or-key))
+
+If any of the three is missing, ask before you try: repeated failed logins can get your address blocked.
+:::::::
+:::::::tab[Scenario B: Your Own Machine]
+
+A machine of your own is the best place to learn, because you can try anything without consequences for anyone else. Production Linux servers have no graphical desktop, so the most useful practice machine doesn't either: install a **server** edition and work at the command line from the start. Two server distributions cover the two families this site teaches:
+
+- **Rocky Linux**: a free rebuild of Red Hat Enterprise Linux (RHEL), the family that includes Fedora and AlmaLinux
+- **Ubuntu Server**: from the Debian family
+
+Either one works for everything in Day One. If your company's servers run one of them, practice on that family. Pick the setup that matches your situation:
+
+:::::tabs
+::::tab[VirtualBox/VMware (Recommended)]
+
+**Best for:** the closest match to a real server, with snapshots to undo mistakes
+
+**How it works:** Linux runs as a virtual machine (VM), a complete computer simulated by software on your existing Windows, Mac, or Linux machine
+
+**Setup time:** 30–60 minutes
+
+**Get started:**
+
+1. Install [VirtualBox](https://www.virtualbox.org/) (free) or the VMware product for your platform
+2. Download a server image (an ISO file): [Rocky Linux](https://rockylinux.org/download) or [Ubuntu Server](https://ubuntu.com/download/server)
+3. Create a VM from the image and follow the installer: the [Rocky Linux installation guide](https://docs.rockylinux.org/guides/installation/) walks through each screen
+4. After installing, connect to the VM over SSH from your own terminal, as the [next section](#connecting-via-ssh) describes. That's how you'll reach real servers, so it's worth practicing here
+
+| Pros | Cons |
+|------|------|
+| **Snapshots:** save the VM's state before a risky step, roll back in seconds | Needs 4 GB+ of RAM on your machine |
+| Completely separate from your main operating system | Takes 20 GB+ of disk space |
+| Works on Windows, Mac, or Linux | Longest initial setup of these options |
+| Behaves like a real server, SSH included | |
+
+**Hardware requirements:**
+
+- 4 GB of RAM minimum (8 GB+ recommended)
+- 25 GB of free disk space
+- A CPU with virtualization support (almost every CPU from the last decade)
+::::
+::::tab[WSL2 (Windows Quick Start)]
+
+**Best for:** Windows users who want a Linux command line in minutes
+
+**How it works:** Windows Subsystem for Linux, version 2 (WSL2) runs a real Linux kernel inside Windows, with a full Linux terminal
+
+**Setup time:** 5–10 minutes
+
+**Get started:** follow [Microsoft's installation guide](https://learn.microsoft.com/en-us/windows/wsl/install). `wsl --install` installs Ubuntu by default; `wsl --list --online` shows the other distributions available, which include members of the RHEL family.
+
+| Pros | Cons |
+|------|------|
+| Fastest setup: one command | Windows 10/11 only |
+| No separate VM to manage | Doesn't behave exactly like a server (services and startup differ) |
+| Windows and Linux files reachable from both sides | Terminal only |
+| Good for development work | |
+
+**When to choose this:**
+
+- You're on Windows and want to start immediately
+- You mainly need the Linux command line
+- You can accept that some server behaviors, such as how services start at boot, will differ from a real server
+::::
+::::tab[Cloud Provider]
+
+**Best for:** a real server on the internet, reachable from anywhere
+
+**How it works:** a cloud provider runs a small Linux server for you; many offer a free tier with limits on size and time
+
+**Setup time:** 15–30 minutes
+
+**Get started:** create an account with a provider, launch a small instance running Rocky Linux or Ubuntu Server, and [connect over SSH](#connecting-via-ssh). Cloud servers almost always use key-based login, so you'll create a key pair as part of setup.
+
+| Pros | Cons |
+|------|------|
+| A real server environment | Requires a credit card, even for the free tier |
+| Reachable from anywhere | Costs start when the free period ends |
+| Teaches cloud basics too | Needs an internet connection |
+| No hardware requirements | Exposed to the internet from the moment it starts |
+
+**Important:** set up billing alerts before launching anything, so the end of a free period doesn't arrive as a surprise charge.
+::::
+::::tab[Physical Install]
+
+**Best for:** a spare computer you can dedicate to Linux
+
+**How it works:** Linux is installed directly on the hardware, either as the only operating system or beside an existing one (dual-boot)
+
+**Setup time:** 1–2 hours
+
+**Get started:** the same server images and installation guide as the VM tab
+
+| Pros | Cons |
+|------|------|
+| Full native performance | Dual-boot setups can go wrong: back up first |
+| Real hardware to explore | No snapshots to roll back a mistake |
+| Puts old hardware to use | Requires compatible hardware |
+
+**Best use case:** an old laptop or desktop you can dedicate to learning.
+
+:::tip[Have a Raspberry Pi?]
+A Raspberry Pi is a small, inexpensive, low-power computer that runs Linux well, which makes it a good learning machine if you already own one.
+
+- [Raspberry Pi documentation](https://www.raspberrypi.com/documentation/)
+- A Pi uses the ARM processor architecture rather than the x86 found in most servers. Day-to-day commands are the same on both, and ARM servers are increasingly common in the cloud (AWS Graviton, for example).
+:::
+
+::::
+:::::
+
+### Why We Recommend VMs
+
+A virtual machine is the closest thing to a real server you can break without consequences:
+
+- **Snapshots:** take one before trying something risky, and roll back if it goes wrong
+- **Safe experimentation:** nothing you do inside the VM affects your main machine
+- **Server behavior:** services, startup and SSH work exactly as they do in production
+- **Professional relevance:** engineers use VMs every day to test changes before they reach real servers
+
+Every option leads to the same Linux command line, though. Pick what fits your situation.
+
+### Before You Connect
+
+You need the same three things as anyone connecting to a server, and this time you're the one who knows them:
+
+- **IP address**: a cloud provider shows it on the instance's page. On a VM, log in through its own window and run `ip addr`
+- **Username and credential**: the account and password you created in the installer, or the username and key pair from your cloud provider
+- **An SSH service on the machine**: Rocky Linux runs one by default. Ubuntu Server's installer asks whether to install OpenSSH, so say yes
+
+In VirtualBox, a new VM sits on a private network (NAT) that your own machine can't open connections to. Change its network adapter to **Bridged** in the VM's settings, then check the address again.
+
+WSL2 and a physical install put you at a Linux terminal directly, with no SSH needed. Go straight to the [validation checkpoint](#validation-checkpoint), and come back to the next section when you have a server to reach.
+:::::::
+::::::::
+
+## Connecting via SSH
+
+SSH is the standard way to open an encrypted terminal session on a remote Linux machine. Every command you type travels over that encrypted connection, and every line of output comes back the same way. It works the same whether the server belongs to your company, a cloud provider, or you.
 
 ### Password or Key?
 
 SSH can prove who you are in two ways, and which one you need is the server's choice, not yours. A password works the way it does everywhere else. A key pair is two files you generate on your own machine: the **private key** never leaves it, and the **public key** is copied to the server, into a file called `~/.ssh/authorized_keys` in your account. When you connect, your machine proves it holds the private key without ever sending it.
 
-Production servers often turn password login off and accept only keys, because a key can't be guessed and isn't typed into anything that might capture it. If your team asked for "your public key", create a key pair on your own machine (this works the same in a Linux, macOS, or Windows terminal):
+Production servers often turn password login off and accept only keys, because a key can't be guessed and isn't typed into anything that might capture it. If your team asked for "your public key", or your cloud provider wants one, create a key pair on your own machine (this works the same in a Linux, macOS, or Windows terminal):
 
 ```bash title="⚠️ Caution (Creates Files): Create a Key Pair on Your Own Machine"
 ssh-keygen -t ed25519     # (1)!
@@ -44,23 +179,18 @@ cat ~/.ssh/id_ed25519.pub # (2)!
 ```
 
 1. Creates two files in your `.ssh` directory: `id_ed25519` (the private key) and `id_ed25519.pub` (the public key). `ed25519` is the modern key type. When it asks for a passphrase, set one: the passphrase encrypts the private key on disk, so a stolen laptop doesn't hand over your server access.
-2. Prints the public key, a single line beginning `ssh-ed25519`. That line is what you send to your team. Never send the file without `.pub`: the private key is the credential itself.
+2. Prints the public key, a single line beginning `ssh-ed25519`. That line is what you send to your team or paste into your cloud provider's setup page. Never send the file without `.pub`: the private key is the credential itself.
 
-Once your public key is on the server, `ssh` uses the key automatically; you'll be asked for the passphrase, not a server password. The Dev Tools site's [SSH article](/tools/efficiency/ssh_mastery/#setting-up-key-based-auth) goes further, into the key agent and a config file that saves typing.
+Once your public key is on the server, `ssh` uses the key automatically; you'll be asked for the passphrase, not a server password. The [SSH article](/tools/efficiency/ssh_mastery/#setting-up-key-based-auth) goes further, into the key agent and a config file that saves typing.
 
 <figure>
 <img src="/images/linux/getting_access/key_pair.svg" alt="Your machine holds a private key that never leaves it and a public key that is copied once into authorized_keys on the server. The server holds a host key and sends its fingerprint to your machine, to be compared with the one your team publishes." loading="lazy">
 <figcaption>Two proofs in opposite directions: your key tells the server who you are, and its host key tells you which server answered.</figcaption>
 </figure>
 
-### Choose Your Platform
+### Open the Connection
 
-The connection command is the same on every platform; only where you type it differs.
-
-::::::tabs
-:::::tab[Linux / macOS]
-
-The SSH client comes pre-installed on macOS and on most Linux distributions. Open a terminal and connect:
+The command is the same on every platform:
 
 ```bash title="✅ Safe: SSH Connection Command"
 ssh username@hostname
@@ -79,23 +209,19 @@ ssh jsmith@staging.example.com
 1. On a first connection, SSH shows the server's fingerprint and asks whether to trust it. Check it before typing `yes` ([how to check](#first-connection-the-fingerprint-warning)).
 2. Enter your password, or your key's passphrase, when prompted. Nothing appears on screen as you type; that's deliberate.
 3. You're in when the prompt changes to something like `jsmith@staging:~$`.
-:::::
-:::::tab[Windows]
 
-Windows has more than one SSH client. Pick the one that matches your setup:
+Only where you type the command differs:
 
 ::::tabs
-:::tab[Windows Terminal (Recommended)]
+:::tab[Linux / macOS]
 
-Current releases of Windows 10 and 11 include the OpenSSH client, the same one Linux and macOS use. Open Windows Terminal (or PowerShell) and use the same command:
-
-```bash title="✅ Safe: SSH from Windows Terminal"
-ssh username@hostname
-```
-
-The first-connection prompt, the silent password entry and the changed prompt all behave exactly as described in the **Linux / macOS** tab.
+Open a terminal. The SSH client comes pre-installed on macOS and on most Linux distributions.
 :::
-:::tab[PuTTY]
+:::tab[Windows]
+
+Open Windows Terminal or PowerShell. Current releases of Windows 10 and 11 include the OpenSSH client, the same one Linux and macOS use. If you have WSL2, its terminal has the standard Linux client and works too.
+:::
+:::tab[Windows with PuTTY]
 
 PuTTY is a graphical SSH client that was the usual choice on Windows before OpenSSH shipped with it. You'll still find it in older team documentation; for new setups, the built-in client in Windows Terminal does the same job from the command line.
 
@@ -112,14 +238,7 @@ PuTTY is a graphical SSH client that was the usual choice on Windows before Open
 
 PuTTY stores keys in its own format (`.ppk`); its bundled PuTTYgen tool creates and converts them.
 :::
-:::tab[WSL]
-
-Windows Subsystem for Linux (WSL) runs a real Linux environment inside Windows, so its terminal has the standard Linux SSH client. Open your WSL terminal and follow the **Linux / macOS** tab.
-:::
 ::::
-
-:::::
-::::::
 
 ### First Connection - The Fingerprint Warning
 
@@ -131,7 +250,7 @@ ED25519 key fingerprint is SHA256:abc123def456...
 Are you sure you want to continue connecting (yes/no/[fingerprint])?
 ```
 
-Every SSH server has a **host key** that identifies it, and the fingerprint is a short summary of that key. Before typing `yes`, compare it with the fingerprint your team publishes for the server; an administrator can print it on the server with `ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub`. If the two match, type `yes`. SSH saves the key in `~/.ssh/known_hosts` and checks it silently on every later connection.
+Every SSH server has a **host key** that identifies it, and the fingerprint is a short summary of that key. Before typing `yes`, compare it with the fingerprint your team publishes for the server; an administrator can print it on the server with `ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub`. On a VM of your own, you're the administrator: run that command in the VM's own window and compare the two yourself. If the two match, type `yes`. SSH saves the key in `~/.ssh/known_hosts` and checks it silently on every later connection.
 
 If nobody can give you a fingerprint, typing `yes` trusts whichever machine answered this first time. That practice is called trust on first use (TOFU). It's common, and it's weaker: an attacker positioned between you and the server on that first connection would go unnoticed. Asking for the fingerprint costs one message.
 
@@ -223,130 +342,6 @@ ssh-keygen -R 192.168.1.100
 
 Then connect again. You'll get the first-connection prompt; compare the fingerprint with the new one your team gave you before typing `yes`.
 :::
-
-:::::::
-:::::::tab[Scenario B: Set Up Your Own Environment]
-
-## Setting Up Your Own Linux Environment
-
-A machine of your own is the best place to learn, because you can try anything without consequences for anyone else. Production Linux servers have no graphical desktop, so the most useful practice machine doesn't either: install a **server** edition and work at the command line from the start. Two server distributions cover the two families this site teaches:
-
-- **Rocky Linux**: a free rebuild of Red Hat Enterprise Linux (RHEL), the family that includes Fedora and AlmaLinux
-- **Ubuntu Server**: from the Debian family
-
-Either one works for everything in Day One. If your company's servers run one of them, practice on that family. Pick the setup that matches your situation:
-
-:::::tabs
-::::tab[VirtualBox/VMware (Recommended)]
-
-**Best for:** the closest match to a real server, with snapshots to undo mistakes
-
-**How it works:** Linux runs as a virtual machine (VM), a complete computer simulated by software on your existing Windows, Mac, or Linux machine
-
-**Setup time:** 30–60 minutes
-
-**Get started:**
-
-1. Install [VirtualBox](https://www.virtualbox.org/) (free) or the VMware product for your platform
-2. Download a server image (an ISO file): [Rocky Linux](https://rockylinux.org/download) or [Ubuntu Server](https://ubuntu.com/download/server)
-3. Create a VM from the image and follow the installer: the [Rocky Linux installation guide](https://docs.rockylinux.org/guides/installation/) walks through each screen
-4. After installing, connect to the VM over SSH from your own terminal, exactly as in Scenario A. That's how you'll reach real servers, so it's worth practicing here
-
-| Pros | Cons |
-|------|------|
-| **Snapshots:** save the VM's state before a risky step, roll back in seconds | Needs 4 GB+ of RAM on your machine |
-| Completely separate from your main operating system | Takes 20 GB+ of disk space |
-| Works on Windows, Mac, or Linux | Longest initial setup of these options |
-| Behaves like a real server, SSH included | |
-
-**Hardware requirements:**
-
-- 4 GB of RAM minimum (8 GB+ recommended)
-- 25 GB of free disk space
-- A CPU with virtualization support (almost every CPU from the last decade)
-::::
-::::tab[WSL2 (Windows Quick Start)]
-
-**Best for:** Windows users who want a Linux command line in minutes
-
-**How it works:** WSL2 runs a real Linux kernel inside Windows, with a full Linux terminal
-
-**Setup time:** 5–10 minutes
-
-**Get started:** follow [Microsoft's WSL installation guide](https://learn.microsoft.com/en-us/windows/wsl/install). `wsl --install` installs Ubuntu by default; `wsl --list --online` shows the other distributions available, which include members of the RHEL family.
-
-| Pros | Cons |
-|------|------|
-| Fastest setup: one command | Windows 10/11 only |
-| No separate VM to manage | Doesn't behave exactly like a server (services and startup differ) |
-| Windows and Linux files reachable from both sides | Terminal only |
-| Good for development work | |
-
-**When to choose this:**
-
-- You're on Windows and want to start immediately
-- You mainly need the Linux command line
-- You can accept that some server behaviors, such as how services start at boot, will differ from a real server
-::::
-::::tab[Cloud Provider]
-
-**Best for:** a real server on the internet, reachable from anywhere
-
-**How it works:** a cloud provider runs a small Linux server for you; many offer a free tier with limits on size and time
-
-**Setup time:** 15–30 minutes
-
-**Get started:** create an account with a provider, launch a small instance running Rocky Linux or Ubuntu Server, and connect over SSH as in Scenario A. Cloud servers almost always use key-based login, so you'll create a key pair as part of setup.
-
-| Pros | Cons |
-|------|------|
-| A real server environment | Requires a credit card, even for the free tier |
-| Reachable from anywhere | Costs start when the free period ends |
-| Teaches cloud basics too | Needs an internet connection |
-| No hardware requirements | Exposed to the internet from the moment it starts |
-
-**Important:** set up billing alerts before launching anything, so the end of a free period doesn't arrive as a surprise charge.
-::::
-::::tab[Physical Install]
-
-**Best for:** a spare computer you can dedicate to Linux
-
-**How it works:** Linux is installed directly on the hardware, either as the only operating system or beside an existing one (dual-boot)
-
-**Setup time:** 1–2 hours
-
-**Get started:** the same server images and installation guide as the VM tab
-
-| Pros | Cons |
-|------|------|
-| Full native performance | Dual-boot setups can go wrong: back up first |
-| Real hardware to explore | No snapshots to roll back a mistake |
-| Puts old hardware to use | Requires compatible hardware |
-
-**Best use case:** an old laptop or desktop you can dedicate to learning.
-
-:::tip[Have a Raspberry Pi?]
-A Raspberry Pi is a small, inexpensive, low-power computer that runs Linux well, which makes it a good learning machine if you already own one.
-
-- [Raspberry Pi documentation](https://www.raspberrypi.com/documentation/)
-- A Pi uses the ARM processor architecture rather than the x86 found in most servers. Day-to-day commands are the same on both, and ARM servers are increasingly common in the cloud (AWS Graviton, for example).
-:::
-
-::::
-:::::
-
-### Why We Recommend VMs
-
-A virtual machine is the closest thing to a real server you can break without consequences:
-
-- **Snapshots:** take one before trying something risky, and roll back if it goes wrong
-- **Safe experimentation:** nothing you do inside the VM affects your main machine
-- **Server behavior:** services, startup and SSH work exactly as they do in production
-- **Professional relevance:** engineers use VMs every day to test changes before they reach real servers
-
-Every option leads to the same Linux command line, though. Pick what fits your situation.
-:::::::
-::::::::
 
 ## Validation Checkpoint
 

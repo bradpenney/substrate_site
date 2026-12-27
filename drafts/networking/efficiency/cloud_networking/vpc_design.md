@@ -145,7 +145,7 @@ The **NAT Gateway** (Network Address Translation). It allows outbound-initiated 
 - [Google Cloud VPC Overview](https://cloud.google.com/vpc/docs/vpc) - GCP's global VPC model.
 
 ### Related Tools
-- **[Exploring Computer Science](/cs/)** - Master the math behind the bitmasks.
+- **[Computer Science](/cs/)** - Master the math behind the bitmasks.
 - **Multi-Region Networking** *(Mastery — coming soon)* - Taking your VPC design global.
 
 ### Deep Dives

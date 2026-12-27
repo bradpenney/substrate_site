@@ -279,24 +279,24 @@ The `"a"` mode appends to the file rather than overwriting it, so successive run
 
 ## What's Next
 
-- **[My Bash Script Is Getting Out of Hand](/python/day_one/wrapping_bash/)** — When you need to run a more complex sequence of shell commands per server, not just one
+- **[My Bash Script Is Getting Out of Hand](/python/day_one/wrapping_bash/)**: When you need to run a more complex sequence of shell commands per server, not just one
 
 ## Further Reading
 
 ### Official Documentation
 
-- [`subprocess` module](https://docs.python.org/3/library/subprocess.html) — Full subprocess docs
-- [`concurrent.futures`](https://docs.python.org/3/library/concurrent.futures.html) — Thread and process pool executors
-- [OpenSSH client options](https://man.openbsd.org/ssh_config) — `BatchMode`, `ConnectTimeout`, `StrictHostKeyChecking`, and other SSH options
+- [`subprocess` module](https://docs.python.org/3/library/subprocess.html): Full subprocess docs
+- [`concurrent.futures`](https://docs.python.org/3/library/concurrent.futures.html): Thread and process pool executors
+- [OpenSSH client options](https://man.openbsd.org/ssh_config): `BatchMode`, `ConnectTimeout`, `StrictHostKeyChecking`, and other SSH options
 
 ### Deep Dives
 
-- [`fabric` library](https://www.fabfile.org/) — A higher-level library for SSH automation in Python, worth knowing once fleet operations become a regular part of your work
-- [`paramiko`](https://www.paramiko.org/) — Direct SSH from Python without calling the `ssh` binary, useful when you need more control over the connection
+- [`fabric` library](https://www.fabfile.org/): A higher-level library for SSH automation in Python, worth knowing once fleet operations become a regular part of your work
+- [`paramiko`](https://www.paramiko.org/): Direct SSH from Python without calling the `ssh` binary, useful when you need more control over the connection
 
-### Exploring Linux
+### Linux
 
-- [Processes](/linux/essentials/processes/) — `systemctl`, service states, and what your fleet checks are actually verifying at the OS level
-- [Users and Groups](/linux/essentials/users_and_groups/) — SSH access, user permissions, and why your automation might be refused on certain hosts
-- [Bash Loops](/linux/essentials/bash_loops/) — The loop-over-hosts pattern that works until you need parallelism or structured error handling
-- [Bash Functions](/linux/essentials/bash_functions/) — Structuring fleet scripts with functions: what the bash equivalent of this article looks like
+- [Processes](/linux/essentials/processes/): `systemctl`, service states, and what your fleet checks are actually verifying at the OS level
+- [Users and Groups](/linux/essentials/users_and_groups/): SSH access, user permissions, and why your automation might be refused on certain hosts
+- [Bash Loops](/linux/essentials/bash_loops/): The loop-over-hosts pattern that works until you need parallelism or structured error handling
+- [Bash Functions](/linux/essentials/bash_functions/): Structuring fleet scripts with functions: what the bash equivalent of this article looks like

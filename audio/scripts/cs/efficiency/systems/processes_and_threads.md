@@ -34,15 +34,17 @@ A thread is a separate sequence of execution within a process: its own program c
 
 That shared memory is the entire trade. It's what makes threads fast to create and fast to communicate through (no serialization, no inter-process communication (IPC), just a shared variable). It's also what makes them dangerous: two threads writing the same variable at the same time, with no coordination, produce a race condition, a bug whose entire cause is that the OS makes no promise about which thread's instructions interleave with which. Locks, mutexes, and Python's GIL all exist to put rules back on top of a mechanism that, left alone, guarantees nothing about ordering.
 
-Memory: Process, Fully isolated: separate virtual address space; Thread, Shared with every other thread in the same process.
+Here is how Process and Thread compare, point by point.
 
-Creation cost: Process, High: new address space, page tables, kernel structures; Thread, Low: reuses the existing address space.
+Memory: for Process, Fully isolated: separate virtual address space; for Thread, Shared with every other thread in the same process.
 
-Crash impact: Process, Contained to that process; Thread, Can corrupt or crash the entire process.
+Creation cost: for Process, High: new address space, page tables, kernel structures; for Thread, Low: reuses the existing address space.
 
-Communication: Process, Explicit: pipes, sockets, shared memory segments; Thread, Implicit: just read or write a shared variable.
+Crash impact: for Process, Contained to that process; for Thread, Can corrupt or crash the entire process.
 
-Failure mode: Process, Isolated crash; Thread, Race conditions, deadlocks.
+Communication: for Process, Explicit: pipes, sockets, shared memory segments; for Thread, Implicit: just read or write a shared variable.
+
+Failure mode: for Process, Isolated crash; for Thread, Race conditions, deadlocks.
 
 ## The Switch That Makes This All Look Simultaneous.
 
@@ -76,6 +78,8 @@ Container CPU limits interact directly with thread count. A CPU limit is a time 
 
 ## Key Takeaways.
 
+Here are six concepts and, for each one, what it means.
+
 Process: An isolated unit with its own virtual address space: expensive to create, safe to crash.
 
 Thread: A lightweight execution context sharing its process's memory: cheap to create, dangerous to share carelessly.
@@ -88,4 +92,4 @@ Race condition: Two threads accessing shared memory with no coordination, and no
 
 Concurrency versus parallelism: Structuring work as interleavable (possible on one core) versus actually running it at once (needs multiple cores).
 
-Which threads or processes run when isn't left to chance. It's a deliberate decision made thousands of times a second by a specific piece of kernel code with its own rules and trade-offs.
+A piece of kernel code decides which thread or process runs next, thousands of times a second.

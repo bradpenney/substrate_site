@@ -6,9 +6,9 @@ date: "2026-06-21 12:00"
 level: Essentials
 ---
 
-Curling an API, reading the JSON, checking the status code, moving on: that's the routine. But when something's wrong (a `401` that's hard to explain, a request that "works in `curl` but not the browser," a redirect that wasn't expected), the body of the response tells you almost nothing. The answer is in the parts you usually don't look at: the headers, the handshake, the redirects, the preflight.
+When an API call works, you read the JSON and the status code and move on. When something's wrong (a `401` that's hard to explain, a request that "works in `curl` but not the browser," a redirect that wasn't expected), the body often tells you very little. The answer is usually in the headers, the handshake, the redirects, or the preflight.
 
-This page assumes basic `curl` and is about learning to **see**: using `curl` and the browser's DevTools to make the hidden parts of a request visible. It covers the diagnostic flags, a verbose transcript line by line, flags for specific layers, the browser's Network tab, and the credential leaks these tools make easy.
+This article assumes basic `curl`. It shows how to use `curl` and the browser's DevTools to see those parts, and covers the diagnostic flags, a verbose transcript line by line, flags for specific layers, the browser's Network tab, and the credential leaks these tools make easy.
 
 If the *concepts* underneath (methods, headers, status families) are fuzzy, the [Anatomy of an HTTP Request and Response](/cs/efficiency/web/anatomy_of_request_response/) in the Computer Science section is the companion read. Here we make those parts observable on real traffic.
 
@@ -83,7 +83,7 @@ Different problems hide in different layers, so match the flag to the question:
 
 - __Confirm what you're sending__
 
-  **Why it matters:** a common cause of "auth doesn't work" is a header that never left, often because `$TOKEN` was empty.
+  A common cause of "auth doesn't work" is a header that never left, often because `$TOKEN` was empty.
 
   ```bash title="Send and show an auth header"
   curl -v -H "Authorization: Bearer $TOKEN" \
@@ -94,7 +94,7 @@ Different problems hide in different layers, so match the flag to the question:
 
 - __Follow redirects__
 
-  **Why it matters:** a silent `301`/`302` can drop headers, and turns a `POST` into a `GET`.
+  A silent `301`/`302` can drop headers, and turns a `POST` into a `GET`.
 
   ```bash title="Follow and trace redirects"
   curl -v -L https://example.com/api
@@ -104,7 +104,7 @@ Different problems hide in different layers, so match the flag to the question:
 
 - __Send a real POST__
 
-  **Why it matters:** reproduce a write the way the app does it.
+  Reproduce a write the way the app does it.
 
   ```bash title="POST JSON with the right content type"
   curl -v https://api.example.com/orders \
@@ -115,7 +115,7 @@ Different problems hide in different layers, so match the flag to the question:
 
 - __Measure the timing__
 
-  **Why it matters:** separate slow DNS or TLS from a slow app.
+  Separate slow DNS or TLS from a slow app.
 
   ```bash title="Break down where the time goes"
   curl -s -o /dev/null \
@@ -223,24 +223,24 @@ Speaking `curl` is the easy part; this is about listening as well as talking. Th
 
 ## What's Next
 
-- **[JQ: Parsing API Responses and Logs](/tools/essentials/jq_parsing_json/)** — slicing the JSON bodies these requests return, straight from the terminal.
-- **[Authentication vs Authorization in APIs](/cs/efficiency/web/authentication_vs_authorization/)** — what the `401` and `403` in the transcript mean, and where each check happens.
-- **[How Parsers Work](/cs/efficiency/how_parsers_work/)** — what turns a JSON response into something a tool like `jq` can query.
+- **[JQ: Parsing API Responses and Logs](/tools/essentials/jq_parsing_json/)**: slicing the JSON bodies these requests return, straight from the terminal.
+- **[Authentication vs Authorization in APIs](/cs/efficiency/web/authentication_vs_authorization/)**: what the `401` and `403` in the transcript mean, and where each check happens.
+- **[How Parsers Work](/cs/efficiency/how_parsers_work/)**: what turns a JSON response into something a tool like `jq` can query.
 
 ## Further Reading
 
 ### Computer Science Fundamentals
 
-- **[Anatomy of an HTTP Request and Response (Computer Science)](/cs/efficiency/web/anatomy_of_request_response/)** — the methods, headers, and status families you're inspecting.
-- **[Authentication vs Authorization (Computer Science)](/cs/efficiency/web/authentication_vs_authorization/)** — what `401` vs `403` in the output mean.
+- **[Anatomy of an HTTP Request and Response (Computer Science)](/cs/efficiency/web/anatomy_of_request_response/)**: the methods, headers, and status families you're inspecting.
+- **[Authentication vs Authorization (Computer Science)](/cs/efficiency/web/authentication_vs_authorization/)**: what `401` vs `403` in the output mean.
 
 ### Networking Deep Dives
 
-- **[CORS Explained (Networking)](/networking/efficiency/http/cors_explained/)** — the browser-only failures the Network tab reveals.
-- **[HTTPS for APIs (Networking)](/networking/essentials/tls/https_for_apis/)** — the TLS handshake `curl -v` shows you.
+- **[CORS Explained (Networking)](/networking/efficiency/http/cors_explained/)**: the browser-only failures the Network tab reveals.
+- **[HTTPS for APIs (Networking)](/networking/essentials/tls/https_for_apis/)**: the TLS handshake `curl -v` shows you.
 
 ### External Resources
 
-- [curl documentation](https://curl.se/docs/manpage.html) — every flag, authoritative.
-- [Everything curl (free book)](https://everything.curl.dev/) — the comprehensive guide by curl's author.
-- [Chrome DevTools: Network features](https://developer.chrome.com/docs/devtools/network) — the Network tab in depth.
+- [curl documentation](https://curl.se/docs/manpage.html): every flag, authoritative.
+- [Everything curl (free book)](https://everything.curl.dev/): the comprehensive guide by curl's author.
+- [Chrome DevTools: Network features](https://developer.chrome.com/docs/devtools/network): the Network tab in depth.

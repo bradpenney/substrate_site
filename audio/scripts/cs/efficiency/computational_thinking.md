@@ -6,13 +6,9 @@ Substrate. Computer Science, Foundations. Computational Thinking.
 
 [pause 1]
 
-Breaking a large feature into tickets. Recognizing that a new problem is basically the same as the caching issue solved last quarter. Writing a function that hides SMTP configuration from the rest of a codebase. Sketching a step-by-step plan before writing a single line of code. Engineering work is full of all four, usually without a name for any of them.
+You break a large feature into tickets. You notice that a new problem is the caching issue from last quarter again. You write a function that hides the mail server's configuration from the rest of the code, and you sketch the steps of a job before you start on it.
 
-That's computational thinking, practiced daily, minus the formal vocabulary for it.
-
-This is the CS theory behind systematic problem-solving.
-
-Computational thinking is a framework of four mental skills that underpin how computer scientists approach problems. Naming them sharpens the instincts and gives a vocabulary for why some solutions are better than others. This page defines each pillar with examples, applies all four to one feature, and then covers where each one goes wrong.
+Computer scientists call those four skills decomposition, pattern recognition, algorithm design, and abstraction, and the set of them computational thinking. Having names for them makes it easier to explain why one solution is better than another. This article defines each one with examples, applies all four to one feature, and then covers where each one goes wrong.
 
 Learning Objectives.
 
@@ -36,7 +32,9 @@ Formal CS gives these instincts precise definitions and names.
 
 Computational thinking rests on four core skills. They work as lenses rather than ordered steps, and are often applied at the same time.
 
-Decomposition.
+There are four to cover here: Decomposition, Pattern Recognition, Abstraction, and Algorithm Design.
+
+First: Decomposition.
 
 Breaking a complex problem into smaller, manageable parts.
 
@@ -64,7 +62,7 @@ When you're stuck on a programming problem, ask yourself:
 
 What are the inputs to this problem? What are the outputs I need? What are the steps between input and output? Can any of those steps be broken down further?
 
-Pattern Recognition.
+Next: Pattern Recognition.
 
 Identifying similarities, trends, and regularities.
 
@@ -90,7 +88,7 @@ Why Patterns Matter:
 
 Patterns let you reuse solutions. Recognizing a pattern means you might already know how to solve this. Patterns reveal structure you can exploit.
 
-Abstraction.
+Next: Abstraction.
 
 Focusing on essential information while ignoring irrelevant details.
 
@@ -112,7 +110,7 @@ Example: Functions in Programming.
 
 Without abstraction, sending an email means dealing with all this complexity:
 
-Python, Without Abstraction.
+The page has this in Python, JavaScript, Go, Rust, Java, and C plus plus. Here is the Python version.
 
 Note one. Connect to Gmail's SMTP server on port 587.
 
@@ -126,71 +124,9 @@ Note five. Send the constructed message through the server.
 
 Note six. Close the connection properly.
 
-JavaScript, Without Abstraction.
-
-Note one. CommonJS module import for nodemailer (Node.js email library).
-
-Note two. Create transport object with all SMTP configuration details.
-
-Note three. secure: false means use STARTTLS to upgrade connection (TLS on port 587).
-
-Note four. Authentication credentials passed as nested object.
-
-Note five. Send mail using configured transport with message details as object literal.
-
-Go, Without Abstraction.
-
-Note one. Recipients as string slice (Go's dynamic array type), SendMail accepts multiple recipients.
-
-Note two. Message as byte slice with RFC 5322 format (headers separated by r n r n from body).
-
-Note three. PlainAuth creates authentication mechanism using username and password.
-
-Note four. SendMail combines host:port, returns error for Go's explicit error handling pattern.
-
-Rust, Without Abstraction.
-
-Note one. Builder pattern, chain method calls to construct email object incrementally.
-
-Note two. parse converts string to email address type, unwrap panics if invalid.
-
-Note three. Final unwrap on builder, convert Result to Message (panic on error).
-
-Note four. to string converts and str to owned String type (Credentials requires String).
-
-Note five. relay creates SMTP transport for relaying through server (unwrap Result).
-
-Note six. send borrows email reference, unwrap panics if send fails.
-
-Java, Without Abstraction.
-
-Note one. Properties object stores SMTP configuration as key-value pairs.
-
-Note two. Anonymous inner class implements Authenticator interface inline.
-
-Note three. Override getPasswordAuthentication to provide credentials when needed.
-
-Note four. MimeMessage constructed with session (contains all SMTP settings).
-
-Note five. Static Transport.send method sends message using session configuration.
-
-C plus plus, Without Abstraction.
-
-Note one. Initialize libcurl easy interface, returns handle (NULL on failure).
-
-Note two. Check handle validity before using (C-style error handling).
-
-Note three. curl easy setopt sets options using enum constants (variadic function).
-
-Note four. curl slist is linked list structure for recipient list (manual memory management).
-
-Note five. Construct RFC 5322 message format as string with proper r n line endings.
-
-Note six. curl easy perform sends email, curl easy cleanup frees allocated memory.
-
 With abstraction, all that complexity hides behind a simple interface:
 
-The page has versions of this for Python, With Abstraction, JavaScript, With Abstraction, Go, With Abstraction, Rust, With Abstraction, Java, With Abstraction, and C plus plus, With Abstraction. This is the one for Python, With Abstraction.
+The page has this in Python, JavaScript, Go, Rust, Java, and C plus plus. Here is the Python version.
 
 All the complexity from the previous example is now hidden inside this function, caller only needs to provide recipient, subject, and message.
 
@@ -214,11 +150,11 @@ Each level abstracts the one below. You can write Python without understanding t
 
 A tip: Abstraction in Data Structures.
 
-A prime example of abstraction in computing is the Abstract Data Type (ADT), a way of defining data structures by what they do rather than how they're implemented.
+A prime example of abstraction in computing is the abstract data type (ADT), a way of defining data structures by what they do rather than how they're implemented.
 
 When you use a Stack, you call PUSH and POP without caring whether it's built with arrays or linked lists. That's abstraction hiding complexity behind a clean interface.
 
-Algorithm Design.
+Last: Algorithm Design.
 
 Creating step-by-step instructions to solve a problem.
 
@@ -250,7 +186,7 @@ Tedious? Yes. Unambiguous? Also yes. That's algorithm design.
 
 A tip: The Sandwich Exercise.
 
-This is a classic CS education exercise. Try writing instructions for making a sandwich, then have someone follow them literally. You'll quickly discover your assumptions. Spread the peanut butter, with what? On which side? How much? Computers need this level of detail.
+This is a classic CS education exercise. Try writing instructions for making a sandwich, then have someone follow them literally. You'll quickly discover your assumptions. Spread the peanut butter with what? On which side? How much? Computers need this level of detail.
 
 ## Computational Thinking in Action.
 
@@ -347,6 +283,8 @@ Good abstraction hides complexity while preserving essential behavior. Bad abstr
 Sort the list is a wish. Algorithms must be precise enough to execute mechanically.
 
 ## Key Takeaways.
+
+Here are four pillars and, for each one, the question to ask.
 
 Decomposition: How can I break this into smaller pieces?
 

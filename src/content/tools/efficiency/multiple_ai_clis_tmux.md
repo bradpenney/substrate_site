@@ -43,7 +43,7 @@ The setup is ordinary pane mechanics pointed at a new use: instead of one pane r
 <figcaption>You carry each answer between panes, so every claim gets a second reading.</figcaption>
 </figure>
 
-The trick is a discipline. Each pane is a separate process with its own context; nothing you say to Model A is visible to Model B unless you put it there yourself. That isolation is the entire point. You're not asking one assistant to double-check itself; you're asking a second, unrelated one to react to the first one's answer cold.
+Each pane is a separate process with its own context, so Model B sees nothing you said to Model A unless you paste it in. That way the second model comes to the first one's answer without having been talked into it.
 
 ## Setting Up the Panes
 
@@ -121,7 +121,7 @@ You paste your first model's diagnosis into the second pane, but instead of aski
 
 :::tip[Solution]{collapsed}
 
-You've thrown away the first model's actual reasoning and asked a generic yes/no question instead. The value of cross-examination comes from giving the second model something concrete to react to — its specific claims, its specific reasoning — not from asking the same vague question twice.
+This throws away the first model's reasoning and asks a generic yes/no question. Cross-examination works when the second model has the first one's specific claims and reasoning to respond to.
 :::
 
 ::::
@@ -141,7 +141,7 @@ The disagreement itself tells you the ambiguity is in the evidence you gave both
 
 | Concept | What It Means |
 |:--------|:---------------|
-| **Panes as isolation** | Each AI CLI pane has its own context — nothing crosses between them unless you paste it |
+| **Panes as isolation** | Each AI CLI pane has its own context; nothing crosses between them unless you paste it |
 | **Paste the answer, not a summary** | A second model needs the first one's actual claim to give a useful critique |
 | **Disagreement is signal** | Two models disagreeing points at real ambiguity, not a tie to break by guessing |
 | **Save it for real stakes** | Cross-examine before a risky fix or an unfixable decision; skip it for anything you can verify yourself in seconds |
@@ -151,8 +151,8 @@ The disagreement itself tells you the ambiguity is in the evidence you gave both
 
 ## What's Next
 
-- **[Git Workflows for Infrastructure](/tools/efficiency/git_workflows/)** — the branch-and-review path a fix takes to production, whoever proposed it.
-- **[Git Basics - Your First Repository](/tools/essentials/git/git_basics/)** — the foundations, if Git itself is still new.
+- **[Git Workflows for Infrastructure](/tools/efficiency/git_workflows/)**: the branch-and-review path a fix takes to production, whoever proposed it.
+- **[Git Basics - Your First Repository](/tools/essentials/git/git_basics/)**: the foundations, if Git itself is still new.
 
 ## Further Reading
 

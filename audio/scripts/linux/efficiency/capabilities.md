@@ -8,9 +8,7 @@ Substrate. Linux, Processes and Isolation. Linux Capabilities.
 
 A web server needs one privileged thing: to listen on port 80 or 443, below the 1024 boundary where Linux has traditionally required root. It doesn't need to read other users' files, load kernel modules or change the clock. The traditional answer was still to start it as root, bind the port, and have it switch to an unprivileged user afterward, which works only if the server gets that switch right.
 
-Capabilities make the smaller grant possible. Root was never one switch: it's UID 0 passing dozens of separate permission checks in the kernel. Linux capabilities split those checks into independent privileges, 41 on current kernels, each covering one class of operation. Instead of is this process root? the kernel asks does this process hold the capability this operation requires?
-
-The whole article turns on that shift, from one question to a better one:
+Capabilities let you grant only the part it needs. When a process runs as root (UID 0), it passes dozens of separate permission checks in the kernel. Linux capabilities split those checks into independent privileges, 41 on current kernels, each covering one class of operation. So the kernel's question changes:
 
 The old question: are you UID 0? If yes, everything is permitted. The new question: do you hold CAP NET BIND SERVICE? Then you may bind a low port, and nothing else follows from it.
 
@@ -28,7 +26,7 @@ A few are recognizable from their effects:
 
 CAP NET BIND SERVICE: Bind to ports below 1024.
 
-CAP NET RAW: Use raw sockets, what ping needs.
+CAP NET RAW: Use raw sockets: what ping needs.
 
 CAP CHOWN: Change the ownership of files.
 
@@ -40,7 +38,7 @@ CAP KILL: Send signals to processes you don't own.
 
 CAP SYS TIME: Set the system clock.
 
-CAP SYS ADMIN: A grab-bag of powerful operations, mount, and much more.
+CAP SYS ADMIN: A grab-bag of powerful operations: mount, and much more.
 
 The last one needs a warning. CAP SYS ADMIN has collected so many unrelated operations over the years that it's often called the new root: granting it narrows almost nothing. When reducing privilege, treat a need for CAP SYS ADMIN as a reason to look harder, not as the answer.
 
@@ -56,9 +54,9 @@ This particular mask is the set Docker gives a container by default: 14 capabili
 
 A process holds capabilities in five sets, which interact. The exact rules are in man 7 capabilities; what matters day to day is each set's role, because tools and documentation refer to them by name:
 
-Permitted, the capabilities a process is allowed to use. The upper bound on its power. Effective, the capabilities currently active and actually checked by the kernel. A process can hold a permitted capability but keep it inactive until needed. Inheritable, capabilities that can pass across an execve into a new program, in the older inheritance scheme.
+Permitted: the capabilities a process is allowed to use. The upper bound on its power. Effective: the capabilities currently active and actually checked by the kernel. A process can hold a permitted capability but keep it inactive until needed. Inheritable: capabilities that can pass across an execve into a new program, in the older inheritance scheme.
 
-Ambient, the modern, saner way to preserve capabilities across exec for non-root processes, which inheritable alone couldn't do cleanly. Bounding, a ceiling on what any program the process starts can gain. Dropping a capability from the bounding set is permanent for that process and all its descendants.
+Ambient: the modern, saner way to preserve capabilities across exec for non-root processes, which inheritable alone couldn't do cleanly. Bounding: a ceiling on what any program the process starts can gain. Dropping a capability from the bounding set is permanent for that process and all its descendants.
 
 Three of these five constrain each other, each one a ceiling on the next:
 

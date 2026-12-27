@@ -58,7 +58,7 @@ The second form, filtering a stream, is what lets `grep` work with everything el
   ```
 
   1. Case-insensitive (`-i`).
-  2. Invert — exclude matching lines (`-v`).
+  2. Invert: exclude matching lines (`-v`).
   3. Whole word only (`-w`): matches "fail" but not "failure".
   4. Treat the pattern as literal text, not a regular expression (`-F`).
   5. Extended regular expressions (`-E`): here, either pattern.
@@ -93,7 +93,7 @@ The second form, filtering a stream, is what lets `grep` work with everything el
   2. 3 lines **before** the match (`-B`).
   3. 3 lines on **both** sides (`-C`, context).
 
-  **Key insight:** in logs, the line that says "error" is often the least informative one. The lines before it usually show what led up to the failure, and `-B` shows them; groups of matches are separated by `--` lines.
+  In logs, the line that says "error" is often the least informative one. The lines before it usually show what led up to the failure, and `-B` shows them; groups of matches are separated by `--` lines.
 
 - **Recursive Search**
 
@@ -146,8 +146,8 @@ grep -E "colou?r" logfile   # (4)!
 
 1. `.` matches any single character.
 2. `.*` matches any sequence of characters.
-3. `\?` makes the previous character optional (BRE) — matches "color" and "colour".
-4. ERE equivalent — no backslash needed.
+3. `\?` makes the previous character optional (BRE): matches "color" and "colour".
+4. ERE equivalent: no backslash needed.
 
 ### Character Classes
 
@@ -183,7 +183,7 @@ grep -E "(ERROR|error): (disk|memory)" logfile                    # (6)!
 grep -E "^[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}" logfile  # (7)!
 ```
 
-1. Alternation — match any of these patterns.
+1. Alternation: match any of these patterns.
 2. `+` = one or more of the previous character: "err", "errr", and so on.
 3. `?` = zero or one of the previous character: "er" or "err". With no anchors, this also matches every line that merely contains "er", such as "user"; quantifiers only help when the rest of the pattern pins the match down.
 4. `{n}` = exactly n repetitions.
@@ -413,7 +413,7 @@ Count with `-c`, not by piping the first command into `wc -l`: that would also c
 ::::
 
 ::::question[Exercise 2: Config File Cleanup]{collapsed}
-Show the "effective" configuration from `/etc/ssh/sshd_config` — only lines that are actually set (no comment lines, no blank lines).
+Show the "effective" configuration from `/etc/ssh/sshd_config`: only the lines that are set, with no comments or blank lines.
 
 :::tip[Solution]{collapsed}
 ```bash title="Effective Config View"
@@ -463,10 +463,10 @@ The first `grep` lists the `.conf` files containing "ssl"; `-Z` ends each name w
 ## Quick Recap
 
 - **Default grep:** basic regular expressions, case-sensitive, prints matching lines
-- **`-E`:** extended regular expressions, so `|`, `+`, `?` and `{n}` need no backslashes — the dialect to use by default; `-P` for Perl-style features like `\d` and lookahead
+- **`-E`:** extended regular expressions, so `|`, `+`, `?` and `{n}` need no backslashes: the dialect to use by default; `-P` for Perl-style features like `\d` and lookahead
 - **`-i`:** Case-insensitive; **`-v`:** invert; **`-w`:** whole word; **`-F`:** literal string; single-quote patterns so the shell leaves `$` alone
 - **`-r`:** recursive directory search; **`-l`:** filenames only; **`-n`:** line numbers
-- **`-A/-B/-C`:** context lines — essential for log analysis
+- **`-A/-B/-C`:** context lines: essential for log analysis
 - **`-c`:** count; **`-o`:** print only matched part
 - **Config trick:** `grep -Ev '^\s*(#|$)'` removes comments and blank lines; the daemon's own dump (`sshd -T`, `nginx -T`) shows what's really in effect
 - **Process trick:** `[p]attern` in brackets stops `grep` matching itself; `pgrep -a` avoids the problem
@@ -479,18 +479,18 @@ The first `grep` lists the `.conf` files containing "ssl"; `-Z` ends each name w
 
 ### Command References
 
-- `man grep` — complete reference including all flags and regex syntax
-- `man 7 regex` — the POSIX basic and extended regular expression syntax
-- `man zgrep` — `grep` for compressed (rotated) log files
+- `man grep`: complete reference including all flags and regex syntax
+- `man 7 regex`: the POSIX basic and extended regular expression syntax
+- `man zgrep`: `grep` for compressed (rotated) log files
 
 ### Deep Dives
 
-- [Regular Expressions Info](https://www.regular-expressions.info/) — comprehensive regex tutorial and reference
-- [Regular Expressions for SREs](/tools/essentials/regex_for_sres/) — the handful of regex characters that solve most log searches, and the patterns that can stall a production system
-- [DigitalOcean: Using grep and regular expressions](https://www.digitalocean.com/community/tutorials/using-grep-regular-expressions-to-search-for-text-patterns-in-linux) — a tutorial with worked examples
+- [Regular Expressions Info](https://www.regular-expressions.info/): comprehensive regex tutorial and reference
+- [Regular Expressions for SREs](/tools/essentials/regex_for_sres/): the handful of regex characters that solve most log searches, and the patterns that can stall a production system
+- [DigitalOcean: Using grep and regular expressions](https://www.digitalocean.com/community/tutorials/using-grep-regular-expressions-to-search-for-text-patterns-in-linux): a tutorial with worked examples
 
 ### Official Documentation
 
-- [GNU grep Manual](https://www.gnu.org/software/grep/manual/grep.html) — the authoritative grep reference
-- [Red Hat: Find text in files using grep](https://www.redhat.com/en/blog/find-text-files-using-grep) — common `grep` uses, with examples
-- [Arch Wiki: grep](https://wiki.archlinux.org/title/Grep) — a concise reference with examples
+- [GNU grep Manual](https://www.gnu.org/software/grep/manual/grep.html): the authoritative grep reference
+- [Red Hat: Find text in files using grep](https://www.redhat.com/en/blog/find-text-files-using-grep): common `grep` uses, with examples
+- [Arch Wiki: grep](https://wiki.archlinux.org/title/Grep): a concise reference with examples

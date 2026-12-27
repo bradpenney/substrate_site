@@ -6,11 +6,9 @@ Substrate. Computer Science, Languages and Parsing. Regular Expressions: The For
 
 [pause 1]
 
-Regex syntax is everyday knowledge: d matches digits and. star matches anything. Two questions it can't answer are why did that regex take down the server? and why can't a regex match balanced parentheses? No syntax guide answers either.
+You can use regex for years knowing only the syntax: d matches digits,. star matches anything. Then a regex takes down a server, or someone asks why a regex can't match balanced parentheses, and the syntax doesn't tell you.
 
-This is the theory behind the tool.
-
-How regex engines work explains regular expression denial of service (ReDoS), why some engines are faster than others, why backreferences are controversial, and why a regex-based HTML parser is formally broken. This page follows a pattern from compilation to automaton, compares the two engine architectures, shows where backtracking explodes, and ends at the hard boundary where a parser takes over. It assumes regex syntax; for a refresher, start with Regular Expressions.
+The answers are in how regex engines work. That explains regular expression denial of service (ReDoS), why some engines are faster than others, why backreferences cause trouble, and why you can't parse HTML with a regex. This page follows a pattern from compilation to automaton, compares the two engine architectures, shows where backtracking explodes, and ends at the hard boundary where a parser takes over. It assumes regex syntax; for a refresher, start with Regular Expressions.
 
 Learning Objectives.
 
@@ -34,19 +32,21 @@ You can't parse HTML with regex: a formal result about what regular languages ca
 
 Three production consequences follow from the formal model:
 
-The ReDoS Mechanism.
+There are three to cover here.
+
+First: The ReDoS Mechanism.
 
 In July 2019, a new rule in Cloudflare's web application firewall (WAF) contained a regex that drove CPU usage to 100 percent on machines across its network, and traffic dropped for 27 minutes. The pattern (containing the expression on the page) backtracked excessively: its runtime grew polynomially with input length, which at Cloudflare's traffic was enough.
 
 The code running the regex had no bug; the cost came from the pattern's structure interacting with the backtracking engine. The same mechanism caused Stack Overflow's 2016 outage and is tracked as a vulnerability class (CWE-1333).
 
-Engine Choice Has Consequences.
+Next: Engine Choice Has Consequences.
 
 Installing google-re2 in Python or reaching for Rust's regex crate trades away backtracking features for a linear-time guarantee. That trade-off only makes sense with a picture of what the backtracking engine is doing, and when it becomes dangerous.
 
 High-traffic input validation (URL routing, request filtering, log parsing) benefits from automaton engines. Extraction that needs backreferences or lookaround requires a backtracking engine.
 
-The Hard Limits Are Real.
+Last: The Hard Limits Are Real.
 
 Balanced parentheses, matching XML tags at arbitrary nesting depth, a string with equal numbers of ehs and bs: none of these are regular languages. No regular expression can handle them correctly for all inputs, and knowing why says when to stop reaching for regex and start reaching for a parser.
 
@@ -56,13 +56,13 @@ the expression on the page doesn't make the engine interpret the pattern charact
 
 The compilation pipeline:
 
-1: Operation, Parse the regex; Output, Syntax tree.
+1: operation, Parse the regex; output, Syntax tree.
 
-2: Operation, Thompson's construction; Output, NFA.
+2: operation, Thompson's construction; output, NFA.
 
-3: Operation, Subset construction (optional, often lazy); Output, DFA.
+3: operation, Subset construction (optional, often lazy); output, DFA.
 
-4: Operation, Execute against input; Output, Match or No match.
+4: operation, Execute against input; output, Match or No match.
 
 Thompson's construction (Ken Thompson, 1968) converts a regex to an NFA systematically: each regex operator maps to a small NFA fragment, and the fragments compose into a larger machine:
 
@@ -92,6 +92,8 @@ DFA engines never backtrack. They either convert the NFA to a DFA (often lazily,
 
 Common DFA engines: Google's RE2, Rust's regex crate, Go's regexp package, and GNU grep for patterns without backreferences (it falls back to backtracking when a pattern uses them).
 
+Here are four properties and, for each one, the value.
+
 Time complexity: Linear in the input, always.
 
 ReDoS vulnerable: No.
@@ -106,6 +108,8 @@ Backtracking engines explore the NFA one path at a time. When the engine reaches
 
 Common NFA or backtracking engines: Python's re, JavaScript, Java, PHP (preg star), Ruby, Perl, most standard regex engines.
 
+Here are four properties and, for each one, the value.
+
 Time complexity: Usually linear in practice, exponential in the worst case.
 
 ReDoS vulnerable: Yes.
@@ -117,6 +121,8 @@ Complex lookahead or lookbehind: Supported.
 ## Choosing an Engine in Practice.
 
 The engine is a library choice, not a language choice. Here's what each major language provides by default, and how to opt into linear-time matching when it matters:
+
+The page has this in Python, JavaScript, Go, Rust, Java, and C plus plus.
 
 ## Backreferences Break the Model.
 
@@ -154,8 +160,6 @@ For n a's, there are 2 to the n minus 1 partitions to try (from the first starti
 
 A request with 40 adversarial characters can pin a server thread for hours. (Measured with Python's re, each extra eh roughly doubles the time.)
 
-Why the fix works:
-
 With a single a, there's only one way to match the a's. The engine reaches c, sees the b doesn't match, and gives up on that starting position without any partitions to revisit.
 
 The general rule: nested quantifiers over the same characters, and alternatives that can match the same text ((a aa) plus), create exponentially many ways to match. Flatten them. Overlapping quantifiers that aren't nested, like dot star equals dot star, cost polynomial time rather than exponential, which is still enough to cause an outage at scale.
@@ -166,13 +170,13 @@ Lookahead (open paren question mark equals dot dot dot close paren) and lookbehi
 
 Unlike backreferences, lookaround doesn't take a pattern outside the regular languages in theory (regular languages are closed under the operations involved). In practice it requires the engine to run a second match at the assertion point, which doesn't fit the single-pass, linear-time design, so support splits along engine lines:
 
-Positive lookahead open paren question mark equals dot dot dot close paren: DFA engines (RE2, Go, Rust regex), Not supported; Backtracking engines, Supported.
+Positive lookahead open paren question mark equals dot dot dot close paren: for DFA engines (RE2, Go, Rust regex), Not supported; for Backtracking engines, Supported.
 
-Negative lookahead open paren question mark exclamation mark dot dot dot close paren: DFA engines (RE2, Go, Rust regex), Not supported; Backtracking engines, Supported.
+Negative lookahead open paren question mark exclamation mark dot dot dot close paren: for DFA engines (RE2, Go, Rust regex), Not supported; for Backtracking engines, Supported.
 
-Fixed-length lookbehind open paren question mark less than equals abc close paren: DFA engines (RE2, Go, Rust regex), Not supported; Backtracking engines, Supported.
+Fixed-length lookbehind open paren question mark less than equals abc close paren: for DFA engines (RE2, Go, Rust regex), Not supported; for Backtracking engines, Supported.
 
-Variable-length lookbehind open paren question mark less than equals backslash W plus close paren: DFA engines (RE2, Go, Rust regex), Not supported; Backtracking engines, Engine-specific.
+Variable-length lookbehind open paren question mark less than equals backslash W plus close paren: for DFA engines (RE2, Go, Rust regex), Not supported; for Backtracking engines, Engine-specific.
 
 Variable-length lookbehind varies most. JavaScript (since ES2018) and.NET allow any lookbehind; Java allows one with a bounded maximum length; Python's built-in re requires every lookbehind to be fixed-width (even open paren question mark less than equals ab pipe C close paren is rejected: look-behind requires fixed-width pattern), while the third-party regex module allows variable width.
 
@@ -186,17 +190,19 @@ Capture groups, substitution: Either: RE2, Go, and Rust support both.
 
 Backreferences (1), lookaround: Backtracking engine only.
 
-Balanced parentheses: Parser, regex cannot do this.
+Balanced parentheses: A parser; regex cannot do this.
 
-Nested structures (HTML, XML): Parser, regex cannot do this.
+Nested structures (HTML, XML): A parser; regex cannot do this.
 
-Equal counts (aⁿbⁿ): Parser, regex cannot do this.
+Equal counts (aⁿbⁿ): A parser; regex cannot do this.
 
-Programming language syntax: Parser, regex cannot do this.
+Programming language syntax: A parser; regex cannot do this.
 
 The FSM article covers why FSMs, and therefore regular expressions, cannot handle nested or counting problems. When you hit that boundary, the tool you reach for is a parser.
 
 ## Key Takeaways.
+
+Here are seven concepts and, for each one, what to remember.
 
 Thompson's construction: Every regular expression compiles to an NFA; each operator maps to a small NFA fragment.
 

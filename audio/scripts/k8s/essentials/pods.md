@@ -46,7 +46,7 @@ Containers inside a Pod share three things:
 
 Shared Network.
 
-Why it matters: The Pod gets one IP address. Every container inside uses localhost to talk to the others.
+The Pod gets one IP address. Every container inside uses localhost to talk to the others.
 
 A web server on port 8080 and a sidecar on port 9090 can communicate on localhost port 8080 and localhost port 9090, as if they're running on the same machine, because from a network perspective they are.
 
@@ -54,17 +54,17 @@ Implication: No two containers in the same Pod can bind to the same port number.
 
 Shared Storage (Volumes).
 
-Why it matters: You can attach a volume to a Pod and all containers can read and write to it.
+You can attach a volume to a Pod and all containers can read and write to it.
 
 This is how the sidecar log pattern works: the main container writes logs to slash var slash log slash app, the sidecar container reads from the same path. One volume, both containers, same node.
 
 Shared Lifecycle.
 
-Why it matters: The Pod lives and dies as a unit.
+The Pod lives and dies as a unit.
 
 A Pod is created on one node and stays there until it's deleted; it never moves. Deleting it stops every container in it. Containers inside can restart individually (the kubelet restarts one that crashes, in place, without touching the others), but the Pod is created and removed as a whole.
 
-How this actually works under the hood.
+How this works.
 
 The shared network, and optionally shared inter-process communication (IPC), come from shared Linux namespaces: the kernel mechanism covered in Namespaces and cgroups: How Linux Isolates a Process in the Linux section. When the kubelet starts a Pod, the container runtime first creates a tiny pause container that holds the Pod's network namespace open; every application container then joins that namespace instead of creating its own. That's the mechanism behind one IP, talk over localhost: the containers are in the same network namespace. Shared volumes are mounted into each container's filesystem. Containers don't share a process namespace by default, so ps in one won't show the other's processes, unless the Pod sets share Process Namespace true.
 
@@ -88,15 +88,15 @@ Disposable Pods are also what let a shared cluster pack many teams' workloads on
 
 Every Pod is in exactly one phase, shown in its status dot phase field:
 
-Pending: Meaning, Pod accepted by cluster, but containers not yet running; What to Do, Normal during scheduling; wait and watch.
+Pending: meaning, Pod accepted by cluster, but containers not yet running; what to do, Normal during scheduling; wait and watch.
 
-Running: Meaning, Bound to a node, all containers created, at least one running (or starting, or restarting); What to Do, Expected steady state.
+Running: meaning, Bound to a node, all containers created, at least one running (or starting, or restarting); what to do, Expected steady state.
 
-Succeeded: Meaning, All containers exited successfully, and won't be restarted; What to Do, Normal for Jobs and batch tasks.
+Succeeded: meaning, All containers exited successfully, and won't be restarted; what to do, Normal for Jobs and batch tasks.
 
-Failed: Meaning, All containers have stopped, at least one in failure, and none will be restarted; What to Do, Check logs with kubectl logs dash dash previous.
+Failed: meaning, All containers have stopped, at least one in failure, and none will be restarted; what to do, Check logs with kubectl logs dash dash previous.
 
-Unknown: Meaning, The Pod's state can't be read, usually because its node isn't responding; What to Do, Possible node failure; check node status.
+Unknown: meaning, The Pod's state can't be read, usually because its node isn't responding; what to do, Possible node failure; check node status.
 
 A Pod in a crash loop is usually still Running: its container keeps restarting, so it never reaches Failed.
 
@@ -116,7 +116,7 @@ There is an imperative shortcut: kubectl run nginx dash dash image nginx port 1 
 
 Every Kubernetes manifest (a Pod, a Service, a Deployment, a Secret) is built from the same four top-level keys, so every resource you write is a variation on one skeleton:
 
-api Version: which part of the Kubernetes API you're addressing. Core objects such as Pods are in v1; others are in named groups such as apps slash v1 (Deployments) or batch slash v1 (Jobs). kind: what you're creating. metadata: the object's identity: its name, its namespace, and the labels other resources use to find it.
+api Version: which part of the Kubernetes API you're addressing. Core objects such as Pods are in v1; others are in named groups such as apps slash v1 (Deployments) or batch slash v1 (Jobs). kind: what you're creating. metadata: the object's name, its namespace, and the labels other resources use to find it.
 
 spec: the desired state. Everything specific to this kind of object goes here. (ConfigMaps and Secrets are the exception: they hold data instead.)
 
@@ -141,6 +141,8 @@ api Version, kind and metadata are generic: every Kubernetes object has them. Wh
 A Pod spec for production sets more of them. Two matter on every workload: resources, which tells the scheduler what the container needs (Resource Requests and Limits), and security Context, which sets the user the container runs as and what it's allowed to do (Configure a Security Context). This example leaves them out so the four keys stay visible.
 
 Hand it to the cluster:
+
+The code is on the page.
 
 READY 1 slash 1 means one of the Pod's one containers is ready. A two-container Pod reads 2 slash 2 when healthy; 1 slash 2 means one container is in trouble while the other carries on.
 
@@ -172,7 +174,7 @@ Note five. Mounting the volume here hides the image's own slash var slash log sl
 
 Note six. empty Dir is a temporary directory that exists for the lifetime of the Pod; both containers can read and write it.
 
-Key insight: the two containers only share a directory. The web server doesn't know the sidecar exists, and the sidecar doesn't need to understand nginx: it follows a file.
+The two containers only share a directory. The web server doesn't know the sidecar exists, and the sidecar doesn't need to understand nginx: it follows a file.
 
 When to use sidecars: log shipping, metrics collection, configuration reloading, and network proxies such as the Envoy proxies a service mesh adds to every Pod. Older manifests put sidecars in containers alongside the app; that still works, but without the start-first, stop-last ordering.
 
@@ -261,6 +263,8 @@ The containers must run on the same node (shared filesystem, inter-process commu
 Scaling means more Pods. To handle more traffic, run more copies of the Pod, not more containers inside one. A second web server container in the same Pod would share the first one's node and IP address, and couldn't even listen on the same port. Running more copies is what a Deployment's replica count is for.
 
 ## Quick Recap.
+
+Here are seven concepts and, for each one, what to know.
 
 Pod: The smallest unit Kubernetes manages; wraps one or more containers.
 

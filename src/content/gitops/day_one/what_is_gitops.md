@@ -6,7 +6,7 @@ date: "2026-06-08 22:07"
 level: Day One
 ---
 
-Joining a team that uses GitOps usually means deployments work differently overnight: someone mentions Flux, `kubectl apply` stops being the way changes reach the cluster, and the reasons often go unexplained. This article covers those reasons, which the rest of Day One builds on.
+When you join a team that uses GitOps, nobody runs `kubectl apply` to deploy. Changes go into Git, a tool called Flux puts them on the cluster, and people may not stop to explain why. This article explains why, and the rest of Day One builds on it.
 
 :::info[What You'll Learn]
 - What GitOps is, and what it doesn't cover
@@ -60,7 +60,7 @@ These commands work, but they leave the record of what's running in the cluster 
 
 GitOps rests on one idea: **the cluster's desired state is declared in version control, and the cluster continuously brings itself into line with it.**
 
-In the setup this site teaches, that happens in three steps. The desired state, as Kubernetes manifests, is written and reviewed in Git. A release packages it into a versioned artifact, an OCI (Open Container Initiative) artifact stored in a container registry beside the images. And the cluster continuously *reconciles* toward that artifact: it compares what's running with what the artifact declares and corrects the difference. To run something different, change Git and release a new version. If someone changes the cluster directly, reconciliation reverses it.
+In the setup this site teaches, that happens in three steps. The desired state, as Kubernetes manifests, is written and reviewed in Git. A release packages it into a versioned artifact, an Open Container Initiative (OCI) artifact stored in a container registry beside the images. And the cluster continuously *reconciles* toward that artifact: it compares what's running with what the artifact declares and corrects the difference. To run something different, change Git and release a new version. If someone changes the cluster directly, reconciliation reverses it.
 
 First, a change becomes a versioned artifact:
 
@@ -118,7 +118,7 @@ The agent doesn't apply the state once and stop. It keeps comparing what's runni
 [FluxCD](https://fluxcd.io/flux/) is an agent that implements these principles for Kubernetes. It runs inside the cluster as a set of controllers, watches sources (OCI artifact registries, Git repositories, Helm chart repositories), and continuously reconciles the cluster toward the declared state.
 
 :::info[FluxCD and Argo CD]
-Flux and [Argo CD](https://argo-cd.readthedocs.io/en/stable/) are the two widely used GitOps tools for Kubernetes. Both are graduated CNCF projects implementing the same principles. This site covers Flux only, because Flux is what I run and know in depth; with Argo CD, Day One's concepts still apply, though the resources, commands and workflow differ.
+Flux and [Argo CD](https://argo-cd.readthedocs.io/en/stable/) are the two widely used GitOps tools for Kubernetes. Both are graduated CNCF projects implementing the same principles. This section covers Flux only, because Flux is what I run and know in depth; with Argo CD, Day One's concepts still apply, though the resources, commands and workflow differ.
 :::
 
 <figure>
@@ -128,11 +128,11 @@ Flux and [Argo CD](https://argo-cd.readthedocs.io/en/stable/) are the two widely
 
 Flux is composed of several controllers, each responsible for a specific part of the GitOps pipeline:
 
-- **[Source Controller](https://fluxcd.io/flux/components/source/)** — watches OCI artifact registries, Git repositories, and Helm registries for changes
-- **[Kustomize Controller](https://fluxcd.io/flux/components/kustomize/)** — applies Kubernetes YAML (via Kustomize overlays or plain manifests)
-- **[Helm Controller](https://fluxcd.io/flux/components/helm/)** — manages Helm releases declaratively
-- **[Image Reflector and Image Automation Controllers](https://fluxcd.io/flux/components/image/)** — optional: one scans a registry for new image tags, the other writes the newest matching tag into Git. This site's workflow has a person choose the image version instead (see [Your Flux Workflow](/gitops/day_one/your_flux_workflow/)), but many teams use them for development environments.
-- **[Notification Controller](https://fluxcd.io/flux/components/notification/)** — sends deployment events to chat tools, Git commit statuses and webhooks, and receives webhooks that trigger an immediate check
+- **[Source Controller](https://fluxcd.io/flux/components/source/)**: watches OCI artifact registries, Git repositories, and Helm registries for changes
+- **[Kustomize Controller](https://fluxcd.io/flux/components/kustomize/)**: applies Kubernetes YAML (via Kustomize overlays or plain manifests)
+- **[Helm Controller](https://fluxcd.io/flux/components/helm/)**: manages Helm releases declaratively
+- **[Image Reflector and Image Automation Controllers](https://fluxcd.io/flux/components/image/)**: optional: one scans a registry for new image tags, the other writes the newest matching tag into Git. This site's workflow has a person choose the image version instead (see [Your Flux Workflow](/gitops/day_one/your_flux_workflow/)), but many teams use them for development environments.
+- **[Notification Controller](https://fluxcd.io/flux/components/notification/)**: sends deployment events to chat tools, Git commit statuses and webhooks, and receives webhooks that trigger an immediate check
 
 Day One doesn't need all of these. What matters is that Flux runs *inside* the cluster, polls its sources, and does the applying.
 
@@ -207,7 +207,7 @@ What should you expect to happen next, and what does this state tell you about t
 | **Declarative** | You describe *what* you want, not *how* to get there |
 | **Versioned artifact** | A semver-tagged package of the manifests, identified exactly by its digest: what the cluster reconciles against |
 | **Reconciliation** | Flux continuously compares and corrects cluster state toward its declared state |
-| **Pull-based** | The cluster pulls its desired state from the registry — you don't push to the cluster |
+| **Pull-based** | The cluster pulls its desired state from the registry; you don't push to the cluster |
 | **FluxCD** | The controller that implements GitOps for Kubernetes |
 | **Manual change** | Still works, but Flux reverts changes to declared fields at the next reconciliation |
 
@@ -219,18 +219,18 @@ What should you expect to happen next, and what does this state tell you about t
 
 ### Official Documentation
 
-- [OpenGitOps Principles](https://opengitops.dev/) — the vendor-neutral definition of GitOps
-- [FluxCD Documentation](https://fluxcd.io/flux/) — the official Flux documentation
+- [OpenGitOps Principles](https://opengitops.dev/): the vendor-neutral definition of GitOps
+- [FluxCD Documentation](https://fluxcd.io/flux/): the official Flux documentation
 
 ### The Alternative
 
-- [Argo CD Documentation](https://argo-cd.readthedocs.io/en/stable/) — the other widely used GitOps tool: the same principles, a different architecture, with a built-in web interface
+- [Argo CD Documentation](https://argo-cd.readthedocs.io/en/stable/): the other widely used GitOps tool: the same principles, a different architecture, with a built-in web interface
 
 ### Related Learning
 
-- [What Is Kubernetes?](/k8s/day_one/what_is_kubernetes/) — the place to start for anyone new to Kubernetes
-- [Essential kubectl Commands](/k8s/day_one/kubectl/commands/) — The `kubectl get`, `kubectl describe`, and `kubectl apply` commands referenced in this article
+- [What Is Kubernetes?](/k8s/day_one/what_is_kubernetes/): the place to start for anyone new to Kubernetes
+- [Essential kubectl Commands](/k8s/day_one/kubectl/commands/): The `kubectl get`, `kubectl describe`, and `kubectl apply` commands referenced in this article
 
 ### Related Articles
 
-- [Day One Overview](/gitops/flux/) — what to expect from the Day One section
+- [Day One Overview](/gitops/flux/): what to expect from the Day One section

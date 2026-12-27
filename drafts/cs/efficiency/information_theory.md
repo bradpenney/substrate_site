@@ -314,7 +314,7 @@ Additionally, log files tend to have repetitive line patterns (same timestamps, 
 
 ## Further Reading
 
-**On This Site**
+**Related Articles**
 
 - [What is Computer Science?](/cs/essentials/what_is_computer_science/) — processes, procedures, and computers; the broader context for why information theory matters
 - [Type Systems Basics](/cs/essentials/type_systems_basics/) — types as sets of values; data types are information budgets

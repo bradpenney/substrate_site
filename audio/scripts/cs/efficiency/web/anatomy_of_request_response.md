@@ -6,9 +6,9 @@ Substrate. Computer Science, Web, APIs and Security. Anatomy of an HTTP Request 
 
 [pause 1]
 
-Strip away the libraries and an HTTP request is a few lines of text in a rigid shape: a method, a path, some headers, maybe a body, answered by a status code and the same shape in reverse. Everyday API work touches every part (reading a 404, setting Content-Type, putting JSON in the body), but what each part is for usually goes unexamined, and that gap opens the moment someone defines endpoints for others to build against.
+Without the libraries, an HTTP request is a few lines of text in a fixed layout: a method, a path, some headers, and sometimes a body. The response has the same layout, with a status code at the top. You use every part in daily work with APIs, but you need to know what each one is for when you design endpoints for other people.
 
-There are only a handful of parts, each with a fixed job, and together they spell out the API contract: the contract is written, quite literally, in these slots. This page takes the request apart piece by piece, then the response and its status codes, and maps the whole thing back onto the contract.
+Together the parts write down the API contract. This article takes the request apart piece by piece, then the response and its status codes, and shows which part of the contract each one carries.
 
 This is the detailed view of each arrow in the request or response lifecycle.
 
@@ -17,6 +17,8 @@ In the figure: A raw HTTP request and response, side by side with a server. The 
 ## A Request Has Four Parts.
 
 In HTTP/1.1, a request is text with a rigid structure. Here's a real one:
+
+The code is on the page.
 
 Four parts:
 
@@ -34,15 +36,15 @@ Every request built in Postman is these four parts in a graphical interface: the
 
 The method (or verb) tells the server what kind of operation the client intends. Methods map cleanly onto the things any API does to a resource:
 
-GET: Intent, Read; must not change server state; Example, GET slash orders slash 88.
+GET: intent, Read; must not change server state; example, GET slash orders slash 88.
 
-POST: Intent, Create something new; Example, POST slash orders.
+POST: intent, Create something new; example, POST slash orders.
 
-PUT: Intent, Replace a resource wholesale; Example, PUT slash orders slash 88.
+PUT: intent, Replace a resource wholesale; example, PUT slash orders slash 88.
 
-PATCH: Intent, Modify part of a resource; Example, PATCH slash orders slash 88.
+PATCH: intent, Modify part of a resource; example, PATCH slash orders slash 88.
 
-DELETE: Intent, Remove a resource; Example, DELETE slash orders slash 88.
+DELETE: intent, Remove a resource; example, DELETE slash orders slash 88.
 
 Two properties matter enough to design around:
 
@@ -64,15 +66,15 @@ POST slash create Order works mechanically but fights the design: the verb belon
 
 Headers are key-value pairs that describe the message without being the message. They're how the request and response negotiate how to talk. The ones that come up constantly:
 
-Content-Type: Direction, both; What it does, Declares the body's format (application slash json) so the other side parses it correctly.
+Content-Type: direction, both; what it does, Declares the body's format (application slash json) so the other side parses it correctly.
 
-Authorization: Direction, request; What it does, Carries the credential proving who's asking.
+Authorization: direction, request; what it does, Carries the credential proving who's asking.
 
-Accept: Direction, request; What it does, Send me back this format.
+Accept: direction, request; what it does, Send me back this format.
 
-Cache-Control: Direction, response; What it does, How long this response may be reused.
+Cache-Control: direction, response; what it does, How long this response may be reused.
 
-Set-Cookie: Direction, response; What it does, Hands the client a cookie (for example, a session ID).
+Set-Cookie: direction, response; what it does, Hands the client a cookie (for example, a session ID).
 
 A request that sends JSON but omits Content-Type application slash json is a common cause of the server rejected my perfectly good body: it sent the data without telling the server how to read it.
 
@@ -84,21 +86,25 @@ The body is the actual data. Requests that send data (POST, PUT, PATCH) carry a 
 
 The server answers with a mirror structure, led by the part you read first:
 
+The code is on the page.
+
 Status code (201 Created): the headline, what happened. Headers (Content-Type, Content-Length, Location): metadata about the answer; Location points at the newly created resource. Body: the resulting resource, or an error.
 
 ## Status Codes Come in Families.
 
 There's no need to memorize dozens of codes: learn the five families by their first digit, then a handful of specifics.
 
-1xx: Meaning, Informational; Common codes, (rare).
+Here are five families and, for each one, the meaning and the common codes.
 
-2xx: Meaning, Success; Common codes, 200 OK, 201 Created, 204 No Content.
+1xx: meaning, Informational; common codes, (rare).
 
-3xx: Meaning, Redirection; Common codes, 301 Moved Permanently, 304 Not Modified.
+2xx: meaning, Success; common codes, 200 OK, 201 Created, 204 No Content.
 
-4xx: Meaning, Client error: the request was wrong; Common codes, 400, 401, 403, 404, 429.
+3xx: meaning, Redirection; common codes, 301 Moved Permanently, 304 Not Modified.
 
-5xx: Meaning, Server error: the server failed; Common codes, 500, 502, 503, 504.
+4xx: meaning, Client error: the request was wrong; common codes, 400, 401, 403, 404, 429.
+
+5xx: meaning, Server error: the server failed; common codes, 500, 502, 503, 504.
 
 The single most useful distinction is 4xx versus 5xx: a 4xx says fix the request (bad input, missing auth, wrong URL), while a 5xx says the server failed; a retry might succeed (safe for idempotent requests). Confusing the two, such as returning 500 when the user simply sent bad input, sends everyone debugging in the wrong direction.
 
@@ -122,9 +128,11 @@ Each part of the anatomy carries production weight:
 
 Right method, right semantics. Using GET for reads (safe, cacheable) and POST for creates matters in practice: caches, proxies, and browsers make real decisions based on the method. Honest status codes are an API's error language. Returning 200 OK with open brace error colon dot dot dot close brace in the body forces every client to parse the body to learn it failed, defeating every tool that keys off status. Return 4xx/5xx so failures are visible to monitoring, retries, and humans.
 
-Headers are where security and content negotiation live. Many why won't this request work? mysteries turn out to be a missing or wrong header (Content-Type, Authorization, Accept) rather than a broken body.
+Headers are where security and content negotiation live. Many why won't this request work? problems come down to a missing or wrong header (Content-Type, Authorization, Accept) rather than a broken body.
 
 ## Key Takeaways.
+
+Here are six concepts and, for each one, what it means.
 
 Four request parts: Method, path, headers, body.
 

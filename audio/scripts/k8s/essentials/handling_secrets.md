@@ -44,7 +44,7 @@ Nothing sensitive belongs in a Dockerfile, a build argument or the build context
 
 A build sometimes needs a credential of its own, to fetch a private dependency. A build secret makes it available to one step and keeps it out of every layer:
 
-The file exists only while this step runs. Pass it with docker build dash dash secret id equals npmrcsrc equals HOME slash.npmrc dot; podman build takes the same option.
+The file exists only while this step runs. Pass it with docker build dash dash secret id equals npmrcsrc equals HOME slash dot npmrc dot; podman build takes the same option.
 
 Build arguments (ARG) look like a way to do this and aren't: docker history shows their values.
 
@@ -105,6 +105,8 @@ Two cluster-wide settings are worth checking for yourself, because both fail sil
 Encryption at rest. Unless it's been configured, Secrets are stored readable in etcd and in every backup of it. Managed services differ. Look it up for your cluster. Unused tokens. Every Pod gets a credential for the Kubernetes API unless it opts out, including the many that never call it. automount Service Account Token false removes one more thing to leak.
 
 ## Quick Recap.
+
+Here are five stages and, for each one, what to do.
 
 Images: Nothing sensitive in the Dockerfile, arguments or context; use build secrets.
 

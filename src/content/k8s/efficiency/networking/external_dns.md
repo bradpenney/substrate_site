@@ -52,7 +52,7 @@ Configuration is a handful of flags on its Deployment: declarative manifests in 
 5. The blast-radius decision; read on before choosing. Current releases require it to be set explicitly.
 
 :::warning[The filter limits the controller, not the credential]
-`--domain-filter` stops a correctly working external-dns from touching other zones. It does nothing about the API token in its Secret: anyone who can read that Secret, or run code in the external-dns Pod, can do whatever the token allows. Scope the credential at the DNS provider too: on Cloudflare, an API token limited to DNS edit on the one zone; on Route 53, an IAM policy limited to the one hosted zone; on BIND, a TSIG key that an `update-policy` limits to the names external-dns manages. The filter and the credential scope should describe the same boundary.
+`--domain-filter` stops a correctly working external-dns from touching other zones. It does nothing about the API token in its Secret: anyone who can read that Secret, or run code in the external-dns Pod, can do whatever the token allows. Scope the credential at the DNS provider too: on Cloudflare, an API token limited to DNS edit on the one zone; on Route 53, an IAM policy limited to the one hosted zone; on BIND, a Transaction Signature (TSIG) key that an `update-policy` limits to the names external-dns manages. The filter and the credential scope should describe the same boundary.
 :::
 
 ## Ownership: Why It Won't Eat Your Zone
@@ -84,7 +84,7 @@ Everything above assumed somewhere to write records. Here the road forks, the sa
 
 **Path two, authoritative DNS you run yourself.** On-prem estates, regulated environments that can't put zone data in a third party's systems, and small self-hosted clusters end up here, often on [BIND9](https://www.isc.org/bind/), the software behind much of the internet's DNS. There are two ways to automate against it:
 
-- **external-dns with the `rfc2136` provider.** BIND9 accepts the standard dynamic-update protocol (RFC 2136), so external-dns can push records to a BIND server you already run, authenticated with a TSIG (Transaction Signature) key. Two details matter: BIND must also allow that key a zone transfer (AXFR), or external-dns can't read the zone and behaves as if the policy were `create-only`; and the BIND deployment itself stays something you manage by other means.
+- **external-dns with the `rfc2136` provider.** BIND9 accepts the standard dynamic-update protocol (RFC 2136), so external-dns can push records to a BIND server you already run, authenticated with a TSIG key. Two details matter: BIND must also allow that key a zone transfer (AXFR), or external-dns can't read the zone and behaves as if the policy were `create-only`; and the BIND deployment itself stays something you manage by other means.
 - **An operator that manages the DNS servers too**, the fully declarative shape: the servers, zones and records all become Kubernetes resources. [Bindy](https://bindy.firestoned.io/) is one example: an operator that deploys and configures BIND9 clusters through custom resources (`Bind9Cluster`, zones, and records applied over RNDC, BIND's remote control channel), extending the desired-state pattern down into the DNS layer.
 
 :::info[Disclosure]
@@ -166,9 +166,9 @@ Everything cluster-side survives: the Gateway, HTTPRoutes as the source of truth
 
 ## What's Next?
 
-The edge is now complete: from a name typed into a browser, through resolvers, load balancers and a TLS handshake, to a Gateway routing into Pods, with every layer understood and every piece maintaining itself. One question remains: how does the stack itself (Traefik, cert-manager, external-dns) reach the cluster?
+The edge is now complete: from a name typed into a browser, through resolvers, load balancers and a TLS handshake, to a Gateway routing into Pods. One question remains: how does the stack itself (Traefik, cert-manager, external-dns) reach the cluster?
 
-**Next:** [Deploying Platform Services with Flux and OCI Artifacts](/gitops/essentials/deploying_the_edge_stack/), on Exploring GitOps: the whole edge stack as one versioned artifact, with no manual commands.
+**Next:** [Deploying Platform Services with Flux and OCI Artifacts](/gitops/essentials/deploying_the_edge_stack/): the whole edge stack as one versioned artifact, with no manual commands.
 
 ## Further Reading
 

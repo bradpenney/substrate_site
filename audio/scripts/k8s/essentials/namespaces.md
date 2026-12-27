@@ -46,7 +46,7 @@ Every cluster-scoped type. For these, dash N does nothing, and a change affects 
 
 ## Why Namespaces Exist.
 
-Namespaces solve three overlapping problems:
+Namespaces solve three overlapping problems.
 
 ## Name collisions.
 
@@ -162,9 +162,15 @@ A Limit Range can also set max and min, rejecting any container that asks for mo
 
 A Service's short name only resolves within its own namespace. From another namespace, the name needs the Service's namespace added: service. namespace works, and the fully qualified form is service. namespace.svc dot cluster dot local.
 
-The page has versions of this for Same namespace and Different namespace. This is the one for Same namespace.
+There are two to cover here: Same namespace and Different namespace.
+
+First: Same namespace.
 
 The short name resolves because the caller is in the same namespace.
+
+Second: Different namespace.
+
+The fully qualified domain name (FQDN). backend-svc dot team-b works too; the full form can't be confused with anything outside the cluster.
 
 Services covers how those names are resolved. Nothing about the call needs a permission: any Pod can look up and connect to a Service in any namespace, which leads to the next section.
 
@@ -174,9 +180,9 @@ By default, a Pod in one namespace can reach Pods and Services in every other na
 
 Isolation comes from three kinds of policy, each attached to the namespace:
 
-RBAC equals who can touch the objects.
+Role-based access control (RBAC) equals who can touch the objects.
 
-Role-based access control (RBAC) decides which users and service accounts may read or change which objects in a namespace. A Role lists the allowed actions; a RoleBinding grants it to someone in that namespace. (Using RBAC Authorization).
+RBAC decides which users and service accounts may read or change which objects in a namespace. A Role lists the allowed actions; a RoleBinding grants it to someone in that namespace. (Using RBAC Authorization).
 
 NetworkPolicies equals who can talk to whom.
 
@@ -205,6 +211,8 @@ Kubectl delete namespace team-a-dev.
 A namespace that stays in Terminating is waiting on a finalizer: some controller has to finish cleaning up an object inside before the delete can complete. kubectl get namespace team-a-dev dash O yaml shows which objects are holding it up in its status dot conditions. Removing finalizers by hand to force it through skips that cleanup, and can leave cloud resources such as load balancers behind.
 
 ## Quick Recap.
+
+Here are nine concepts and, for each one, what to know.
 
 Namespace: A scope for the names of namespaced objects, and the anchor for tenant policies.
 

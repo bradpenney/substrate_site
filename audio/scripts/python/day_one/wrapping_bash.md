@@ -60,6 +60,8 @@ In bash this is kubectl get, inside an if. Fine for one level. Python scales bet
 
 Not every failed command should stop the script. Sometimes the script tries something, checks whether it worked, and handles each case:
 
+The code is on the page.
+
 In bash this is if kubectl get namespace dot dot dot 2 slash dev slash null then. Python is cleaner, and with check equals False the wrapper leaves the expected not found error for your code to handle rather than printing it. (In a declarative setup, the namespace belongs in the manifests and kubectl apply creates it; the pattern matters for the cases that can't be declared.)
 
 ## Avoiding shell equals True.
@@ -76,6 +78,8 @@ The only time you need shell equals True is for shell features that can't be res
 
 The pieces combine into one script with a proper command-line interface built on click (pip install click):
 
+The code is on the page.
+
 click dot Choice rejects anything but staging or production before a single command runs, so a typo like prod exits with a usage error (code 2) instead of applying a directory that doesn't exist.
 
 This is a scaffold for the deploy scripts that follow. Start here and add what your deploy actually needs.
@@ -87,6 +91,8 @@ A script that lives only on one laptop helps nobody:
 Keep it in a scripts directory in the project, or in your team's internal tooling repository, next to a requirements dot txt. Run it from CI CD (continuous integration and delivery) rather than by hand, so every deploy leaves a log. Use dash dash dry run to review the commands before they touch production.
 
 ## Quick Recap.
+
+Here are seven concepts and, for each one, what it does.
 
 subprocess dot run,: Run a command; returns a Completed Process.
 

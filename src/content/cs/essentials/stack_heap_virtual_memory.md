@@ -63,7 +63,7 @@ The three layers explain four recurring production surprises:
 - **"Why does this recursive function crash on large input but the iterative version doesn't?":** the iterative version uses a handful of stack frames or heap-allocated state; the recursive one adds a stack frame per call, and the stack's fixed size doesn't care how clean the solution reads.
 - **Container memory limits count physical pages, not virtual addresses.** A container's limit is enforced by a Linux control group (cgroup), which charges the container for the physical pages it actually uses (its resident memory, plus page cache for files it touched). Reserving virtual address space costs nothing against the limit; *touching* the pages does. Cross the limit and the kernel's OOM killer ends a process in the container, which is the mechanism behind [`OOMKilled` in Kubernetes](/k8s/essentials/pod_failure_states/). A JVM's `-Xmx` is a different, inner ceiling: it caps the garbage-collected heap only, so a JVM with `-Xmx` equal to its container limit still gets killed once thread stacks, metaspace, and native buffers push it over.
 - **"Large objects on the heap are slow to allocate" is specific, not vague.** Every heap allocation involves the allocator searching for a suitable free block; a tight loop that allocates on every iteration (a common Python or JavaScript performance bug) is paying that search cost repeatedly, where a stack-based or preallocated alternative wouldn't.
-- **Passing large structs by value vs. by reference is a stack-size question.** Every argument passed by value gets copied into the callee's stack frame; large value types passed deep into a call chain are quietly inflating every frame along the way.
+- **Passing large structs by value vs. by reference is a stack-size question.** Every argument passed by value gets copied into the callee's stack frame; large value types passed deep into a call chain make every frame larger along the way.
 
 ## Technical Interview Context
 
@@ -79,7 +79,7 @@ Two interview questions sit squarely on this page:
 Two unrelated Python processes both print `id(x)` for a local variable and get the exact same number. Are they looking at the same physical memory?
 
 :::tip[Solution]{collapsed}
-No, and this is the whole point of virtual memory. In CPython, `id()` returns the object's virtual address within that process's own address space. Each process's page table maps that address to a different location in physical RAM, so identical virtual addresses across two processes are a coincidence with no significance, and neither process could read the other's data through it.
+No. Virtual memory exists to prevent it. In CPython, `id()` returns the object's virtual address within that process's own address space. Each process's page table maps that address to a different location in physical RAM, so identical virtual addresses across two processes are a coincidence with no significance, and neither process could read the other's data through it.
 :::
 
 ::::

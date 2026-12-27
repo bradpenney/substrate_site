@@ -63,7 +63,7 @@ A mistake in development affects you, one in staging affects your colleagues, an
 
 ## The Dangerous Commands
 
-A handful of commands do the most damage when they're run by mistake. Each one below has a legitimate use, which is exactly why you'll be tempted to run it.
+A handful of commands do the most damage when they're run by mistake. Each one below has a legitimate use, so you will be tempted to run it.
 
 ### rm - Delete With Extreme Prejudice
 
@@ -497,20 +497,20 @@ If you needed to work safely on a Linux server, Day One is complete; for anyone 
 
 ### Command References
 
-- `man cp` — the `-p` flag preserves permissions and timestamps when making backups
-- `man diff` — compare two files to see exactly what changed
-- `man chmod` — permission notation, before you change it
-- `man 7 signal` — every signal, including `SIGTERM` and `SIGKILL`, and what each one does
-- `man sudo` — including `sudoedit` and how it chooses an editor
+- `man cp`: the `-p` flag preserves permissions and timestamps when making backups
+- `man diff`: compare two files to see exactly what changed
+- `man chmod`: permission notation, before you change it
+- `man 7 signal`: every signal, including `SIGTERM` and `SIGKILL`, and what each one does
+- `man sudo`: including `sudoedit` and how it chooses an editor
 
 ### Deep Dives
 
-- [Google SRE Book - Embracing Risk](https://sre.google/sre-book/embracing-risk/) — how production teams decide how much risk a change can carry
-- [Google SRE Book - Postmortem Culture](https://sre.google/sre-book/postmortem-culture/) — blameless incident reviews, and why they work
-- [The Art of Unix Programming](http://www.catb.org/esr/writings/taoup/) — classic Unix design philosophy, including the principle of least surprise
+- [Google SRE Book - Embracing Risk](https://sre.google/sre-book/embracing-risk/): how production teams decide how much risk a change can carry
+- [Google SRE Book - Postmortem Culture](https://sre.google/sre-book/postmortem-culture/): blameless incident reviews, and why they work
+- [The Art of Unix Programming](http://www.catb.org/esr/writings/taoup/): classic Unix design philosophy, including the principle of least surprise
 
 ### Related Articles
 
-- [Understanding Your Permissions](/linux/day_one/permissions/) — know what you're allowed to do before you do it
-- [Reading Logs](/linux/day_one/reading_logs/) — when something goes wrong, logs are how you find out what happened
-- [Day One Overview](/linux/first_day/) — the complete Day One series
+- [Understanding Your Permissions](/linux/day_one/permissions/): know what you're allowed to do before you do it
+- [Reading Logs](/linux/day_one/reading_logs/): when something goes wrong, logs are how you find out what happened
+- [Day One Overview](/linux/first_day/): the complete Day One series

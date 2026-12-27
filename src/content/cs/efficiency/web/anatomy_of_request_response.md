@@ -6,9 +6,9 @@ date: "2026-06-21 12:00"
 level: Efficiency
 ---
 
-Strip away the libraries and an HTTP request is a few lines of text in a rigid shape: a method, a path, some headers, maybe a body, answered by a status code and the same shape in reverse. Everyday API work touches every part (reading a `404`, setting `Content-Type`, putting JSON in the body), but what each part is *for* usually goes unexamined, and that gap opens the moment someone defines endpoints for others to build against.
+Without the libraries, an HTTP request is a few lines of text in a fixed layout: a method, a path, some headers, and sometimes a body. The response has the same layout, with a status code at the top. You use every part in daily work with APIs, but you need to know what each one is *for* when you design endpoints for other people.
 
-There are only a handful of parts, each with a fixed job, and together they spell out [the API contract](/cs/essentials/what_is_an_api/): the contract is written, quite literally, in these slots. This page takes the request apart piece by piece, then the response and its status codes, and maps the whole thing back onto the contract.
+Together the parts write down [the API contract](/cs/essentials/what_is_an_api/). This article takes the request apart piece by piece, then the response and its status codes, and shows which part of the contract each one carries.
 
 This is the detailed view of each arrow in [the request/response lifecycle](/cs/efficiency/web/client_server_request_response/).
 
@@ -150,7 +150,7 @@ Each part of the anatomy carries production weight:
 
 - **Right method, right semantics.** Using `GET` for reads (safe, cacheable) and `POST` for creates matters in practice: caches, proxies, and browsers make real decisions based on the method.
 - **Honest status codes are an API's error language.** Returning `200 OK` with `{"error": "..."}` in the body forces every client to parse the body to learn it failed, defeating every tool that keys off status. Return `4xx`/`5xx` so failures are visible to monitoring, retries, and humans.
-- **Headers are where security and content negotiation live.** Many "why won't this request work?" mysteries turn out to be a missing or wrong header (`Content-Type`, `Authorization`, `Accept`) rather than a broken body.
+- **Headers are where security and content negotiation live.** Many "why won't this request work?" problems come down to a missing or wrong header (`Content-Type`, `Authorization`, `Accept`) rather than a broken body.
 
 ## Technical Interview Context
 
@@ -206,19 +206,19 @@ An HTTP message is four parts with fixed jobs (an action, a target, some metadat
 
 ## What's Next
 
-- **[Authentication vs Authorization in APIs](/cs/efficiency/web/authentication_vs_authorization/)** — what goes in the `Authorization` header, and how servers decide between `401` and `403`.
-- **[Seeing API Traffic: `curl -v` and the Network Tab](/tools/essentials/web/inspecting_http_traffic/)** — every part on this page, on real, live traffic.
+- **[Authentication vs Authorization in APIs](/cs/efficiency/web/authentication_vs_authorization/)**: what goes in the `Authorization` header, and how servers decide between `401` and `403`.
+- **[Seeing API Traffic: `curl -v` and the Network Tab](/tools/essentials/web/inspecting_http_traffic/)**: every part on this page, on real, live traffic.
 
 ## Further Reading
 
 ### Related Reading
 
-- [What an API Actually Is](/cs/essentials/what_is_an_api/) — the contract these four parts spell out.
-- [Client and Server: The Request/Response Lifecycle](/cs/efficiency/web/client_server_request_response/) — the round trip each message belongs to.
-- [Authentication vs Authorization in APIs](/cs/efficiency/web/authentication_vs_authorization/) — the `401` vs `403` distinction, in depth.
+- [What an API Actually Is](/cs/essentials/what_is_an_api/): the contract these four parts spell out.
+- [Client and Server: The Request/Response Lifecycle](/cs/efficiency/web/client_server_request_response/): the round trip each message belongs to.
+- [Authentication vs Authorization in APIs](/cs/efficiency/web/authentication_vs_authorization/): the `401` vs `403` distinction, in depth.
 
 ### External Resources
 
-- [MDN: HTTP request methods](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods) — the authoritative list with semantics.
-- [MDN: HTTP response status codes](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status) — every code, grouped by family.
-- [MDN: HTTP headers](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers) — the full header reference.
+- [MDN: HTTP request methods](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods): the authoritative list with semantics.
+- [MDN: HTTP response status codes](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status): every code, grouped by family.
+- [MDN: HTTP headers](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers): the full header reference.

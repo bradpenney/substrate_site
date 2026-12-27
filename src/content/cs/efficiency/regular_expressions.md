@@ -6,11 +6,9 @@ date: "2025-11-21 22:09"
 level: Efficiency
 ---
 
-Regex syntax is everyday knowledge: `\d+` matches digits and `.*` matches anything. Two questions it can't answer are "why did that regex take down the server?" and "why can't a regex match balanced parentheses?" No syntax guide answers either.
+You can use regex for years knowing only the syntax: `\d+` matches digits, `.*` matches anything. Then a regex takes down a server, or someone asks why a regex can't match balanced parentheses, and the syntax doesn't tell you.
 
-**This is the theory behind the tool.**
-
-How regex engines work explains regular expression denial of service (ReDoS), why some engines are faster than others, why backreferences are controversial, and why a regex-based HTML parser is formally broken. This page follows a pattern from compilation to automaton, compares the two engine architectures, shows where backtracking explodes, and ends at the hard boundary where a parser takes over. It assumes regex syntax; for a refresher, start with [Regular Expressions](/cs/essentials/regular_expressions/).
+The answers are in how regex engines work. That explains regular expression denial of service (ReDoS), why some engines are faster than others, why backreferences cause trouble, and why you can't parse HTML with a regex. This page follows a pattern from compilation to automaton, compares the two engine architectures, shows where backtracking explodes, and ends at the hard boundary where a parser takes over. It assumes regex syntax; for a refresher, start with [Regular Expressions](/cs/essentials/regular_expressions/).
 
 :::info[Learning Objectives]
 
@@ -19,7 +17,7 @@ By the end of this article, you'll be able to:
 - Explain how Thompson's construction compiles a regex pattern into an NFA
 - Distinguish DFA engines (guaranteed $$O(n)$$) from NFA/backtracking engines and their practical tradeoffs
 - Identify patterns vulnerable to catastrophic backtracking and explain the mechanism (ReDoS)
-- Explain why backreferences make regex non-regular — and what that means for engine design
+- Explain why backreferences make regex non-regular, and what that means for engine design
 - Know when regex cannot solve a problem and why a parser is the correct tool instead
 :::
 
@@ -295,10 +293,10 @@ The choice of tool follows from what the pattern needs:
 | Patterns on untrusted or high-volume input | DFA engine (RE2, Rust `regex`, Go `regexp`) |
 | Capture groups, substitution | Either: RE2, Go, and Rust support both |
 | Backreferences (`\1`), lookaround | Backtracking engine only |
-| Balanced parentheses | Parser — regex cannot do this |
-| Nested structures (HTML, XML) | Parser — regex cannot do this |
-| Equal counts (`aⁿbⁿ`) | Parser — regex cannot do this |
-| Programming language syntax | Parser — regex cannot do this |
+| Balanced parentheses | A parser; regex cannot do this |
+| Nested structures (HTML, XML) | A parser; regex cannot do this |
+| Equal counts (`aⁿbⁿ`) | A parser; regex cannot do this |
+| Programming language syntax | A parser; regex cannot do this |
 
 The [FSM article](/cs/efficiency/finite_state_machines/#what-fsms-cannot-do) covers why FSMs, and therefore regular expressions, cannot handle nested or counting problems. When you hit that boundary, the tool you reach for is a [parser](/cs/efficiency/how_parsers_work/).
 
@@ -368,7 +366,7 @@ For each language, decide: regular (expressible by pure regex without backrefere
 
 a. "All strings where the number of `0`s is divisible by 3"
 
-b. "All strings of the form `ww` — a string followed by itself"
+b. "All strings of the form `ww`: a string followed by itself"
 
 c. "All valid IPv4 addresses (four octets 0–255)"
 
@@ -397,20 +395,20 @@ c. "All valid IPv4 addresses (four octets 0–255)"
 
 ## What's Next
 
-- **[How Parsers Work](/cs/efficiency/how_parsers_work/)** — the tool for everything past the regular-language boundary: grammars, the stack, and how nested structure becomes a tree.
-- **[Seeing API Traffic: curl -v and the Network Tab](/tools/essentials/web/inspecting_http_traffic/)** — back in the terminal: reading the actual request and response on the wire.
+- **[How Parsers Work](/cs/efficiency/how_parsers_work/)**: the tool for everything past the regular-language boundary: grammars, the stack, and how nested structure becomes a tree.
+- **[Seeing API Traffic: curl -v and the Network Tab](/tools/essentials/web/inspecting_http_traffic/)**: back in the terminal: reading the actual request and response on the wire.
 
 ## Further Reading
 
-**On This Site**
+**Related Articles**
 
-- [Regular Expressions](/cs/essentials/regular_expressions/) — Syntax reference: patterns, quantifiers, groups, flags, and practical patterns
-- [Finite State Machines](/cs/efficiency/finite_state_machines/) — The automaton theory this article builds on
-- [How Parsers Work](/cs/efficiency/how_parsers_work/) — The tool you reach for when regex isn't enough
+- [Regular Expressions](/cs/essentials/regular_expressions/): Syntax reference: patterns, quantifiers, groups, flags, and practical patterns
+- [Finite State Machines](/cs/efficiency/finite_state_machines/): The automaton theory this article builds on
+- [How Parsers Work](/cs/efficiency/how_parsers_work/): The tool you reach for when regex isn't enough
 
 **External**
 
-- [*Regular Expression Matching Can Be Simple And Fast*](https://swtch.com/~rsc/regexp/regexp1.html) by Russ Cox — the technical argument for automaton engines and why RE2 exists
-- [Cloudflare Outage Post-Mortem](https://blog.cloudflare.com/details-of-the-cloudflare-outage-on-july-2-2019/) — the 2019 ReDoS incident, explained in detail by Cloudflare's engineering team
+- [*Regular Expression Matching Can Be Simple And Fast*](https://swtch.com/~rsc/regexp/regexp1.html) by Russ Cox: the technical argument for automaton engines and why RE2 exists
+- [Cloudflare Outage Post-Mortem](https://blog.cloudflare.com/details-of-the-cloudflare-outage-on-july-2-2019/): the 2019 ReDoS incident, explained in detail by Cloudflare's engineering team
 
 Regular expressions look like a simple text-processing tool, and they are, until a pattern meets the backtracking engine on adversarial input, or until the job requires counting or nesting. The backtracking model makes them dangerous in one direction; the regular language boundary makes them wrong in another. Knowing which category your problem falls into is what separates engineers who reach for regex reflexively from engineers who reach for it deliberately.

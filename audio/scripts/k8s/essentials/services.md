@@ -56,9 +56,11 @@ So a Service is bookkeeping in the cluster plus kernel rules on every node. When
 
 A Service's type decides who can reach it, and how.
 
-ClusterIP (default).
+There are four to cover here: ClusterIP, NodePort, LoadBalancer, and ExternalName.
 
-Why it matters: it's the narrowest exposure. The address only works from inside the cluster: other Pods can reach it, nothing outside can.
+First: ClusterIP (default).
+
+It's the narrowest exposure. The address only works from inside the cluster: other Pods can reach it, nothing outside can.
 
 When to use it: anything that only other parts of your application need to call.
 
@@ -66,17 +68,17 @@ Gets a stable cluster-internal IP (for example, 10 dot 96 dot 45 dot 123). Reach
 
 Example: A backend API only your frontend calls. An internal cache. A worker queue processor.
 
-NodePort.
+Next: NodePort.
 
-Why it matters: it opens the same port on every node's IP address and forwards it to the Service, so anything that can reach a node can reach the Service.
+It opens the same port on every node's IP address and forwards it to the Service, so anything that can reach a node can reach the Service.
 
 When to use it: rarely on its own. It's the building block most LoadBalancer implementations use underneath, and a stopgap for testing.
 
 Port range: 30000 to 32767 by default, allocated by the cluster unless you pick one. Reachable at less than Node IP greater than colon less than Node Port greater than, on every node, including nodes running none of the Service's Pods. Callers have to know node addresses, which change as nodes are replaced, and the port is open on every node's firewall.
 
-LoadBalancer.
+Next: LoadBalancer.
 
-Why it matters: it asks the platform for a real load balancer with its own address in front of the Service.
+It asks the platform for a real load balancer with its own address in front of the Service.
 
 When to use it: exposing a Service outside the cluster, usually just the cluster's one entry point (a Gateway or Ingress controller) rather than each application.
 
@@ -84,9 +86,9 @@ In a cloud, the provider creates a network load balancer (on AWS, an NLB, or a C
 
 What gets created, and why one per application gets expensive, is covered in LoadBalancer Services.
 
-ExternalName.
+Last: ExternalName.
 
-Why it matters: it gives something outside the cluster a Service name inside it. There are no Pods and no selector; the cluster's DNS answers the Service's name with another DNS name.
+It gives something outside the cluster a Service name inside it. There are no Pods and no selector; the cluster's DNS answers the Service's name with another DNS name.
 
 When to use it: to give in-cluster callers one stable name for an external dependency (a managed database, a partner's API) that can later be repointed without touching every caller.
 
@@ -145,6 +147,8 @@ The EndpointSlices for one Service: the address of every Pod its selector matche
 When a Service exists but traffic reaches nothing, there are two usual causes. If its selector matches no Pods, the slice is empty and ENDPOINTS shows unset. If it matches Pods that aren't ready, their addresses are listed, but marked not ready, and kubectl describe endpointslice shows Ready false against each one. Exercise 3 below works through both.
 
 ## Quick Recap.
+
+Here are nine concepts and, for each one, what to know.
 
 Service: A stable virtual IP and DNS name for a changing group of Pods.
 

@@ -68,6 +68,8 @@ Two repositories means two PRs, but both are the same kind of work: edit, open a
 
 That change is usually one line in a manifest:
 
+The code is on the page.
+
 After review and merge, the config repo's release turns that diff into artifact version 1 point 2 point 4. That one line is often the whole change a developer makes.
 
 The push is also where the developer's permissions end. They hold push-only rights to the production folder: they can add a new artifact version, but can't overwrite, delete or reconfigure what's already there, and that rule is also what keeps a released tag from changing. They can't deploy it either. An SRE deploys by moving the version production's OCI Repository is pinned to; until then, production stays on its current tested tag (see Flux Resources Explained).
@@ -105,6 +107,8 @@ In this model, the on-call SRE rolls back by pinning production's OCI Repository
 The other route is rolling forward: revert the bad change in the config repo and release a new version, say version 1 point 2 point 5, whose contents match an earlier good one. Either way, kubectl rollout undo isn't used, because Flux would put the declared version straight back.
 
 ## Quick Recap.
+
+Here are six questions and, for each one, the answer.
 
 What does Flux poll?: A container registry holding OCI artifacts, never the Git forge.
 

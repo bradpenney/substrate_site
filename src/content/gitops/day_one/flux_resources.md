@@ -229,20 +229,20 @@ For a typical application, the resources connect like this:
 
 ### Official Documentation
 
-- [FluxCD: OCIRepository](https://fluxcd.io/flux/components/source/ocirepositories/) — full spec and authentication options
-- [FluxCD: Kustomization](https://fluxcd.io/flux/components/kustomize/) — reconciler configuration reference
-- [FluxCD: HelmRelease](https://fluxcd.io/flux/components/helm/) — Helm release management with Flux
-- [FluxCD: Verifying OCI Artifacts](https://fluxcd.io/flux/components/source/ocirepositories/#verification) — the `spec.verify` options
-- [FluxCD: Multi-Tenancy Lockdown](https://fluxcd.io/flux/installation/configuration/multitenancy/) — enforcing `serviceAccountName` cluster-wide
+- [FluxCD: OCIRepository](https://fluxcd.io/flux/components/source/ocirepositories/): full spec and authentication options
+- [FluxCD: Kustomization](https://fluxcd.io/flux/components/kustomize/): reconciler configuration reference
+- [FluxCD: HelmRelease](https://fluxcd.io/flux/components/helm/): Helm release management with Flux
+- [FluxCD: Verifying OCI Artifacts](https://fluxcd.io/flux/components/source/ocirepositories/#verification): the `spec.verify` options
+- [FluxCD: Multi-Tenancy Lockdown](https://fluxcd.io/flux/installation/configuration/multitenancy/): enforcing `serviceAccountName` cluster-wide
 
 ### Related Learning
 
-- [Essential kubectl Commands](/k8s/day_one/kubectl/commands/) — the `get` and `describe` commands used throughout this article
-- [Helm Commands](/k8s/day_one/helm/commands/) — Helm basics, for reading a `HelmRelease`
+- [Essential kubectl Commands](/k8s/day_one/kubectl/commands/): the `get` and `describe` commands used throughout this article
+- [Helm Commands](/k8s/day_one/helm/commands/): Helm basics, for reading a `HelmRelease`
 
 ### Related Articles
 
-- [Reading Flux Status](/gitops/day_one/reading_flux_status/) — using these resources to verify your deployment
-- [Your Flux Workflow](/gitops/day_one/your_flux_workflow/) — how changes flow from your code to these resources
-- [What Is GitOps?](/gitops/day_one/what_is_gitops/) — the paradigm behind all of this
-- [Day One Overview](/gitops/flux/) — the full Day One learning path
+- [Reading Flux Status](/gitops/day_one/reading_flux_status/): using these resources to verify your deployment
+- [Your Flux Workflow](/gitops/day_one/your_flux_workflow/): how changes flow from your code to these resources
+- [What Is GitOps?](/gitops/day_one/what_is_gitops/): the paradigm behind all of this
+- [Day One Overview](/gitops/flux/): the full Day One learning path

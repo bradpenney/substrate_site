@@ -52,7 +52,7 @@ The output of step 3 is the bridge between the two tools. `helm get manifest my-
 Nothing in it is specific to Helm. The `kind: Deployment` is the same object you would write by hand and apply with `kubectl apply`. As it sends each object, Helm adds one label and two annotations recording which release owns it (`app.kubernetes.io/managed-by: Helm`, `meta.helm.sh/release-name: my-web`, `meta.helm.sh/release-namespace`); they show on the live object with `kubectl get deployment my-web-podinfo -o yaml`, and that's the only difference.
 
 :::info[The bridge between paths]
-The kubectl path and the Helm path through Day One end in the same place: Deployments, ReplicaSets, Pods and Services, managed by Kubernetes. The kubectl path writes that YAML directly; the Helm path generates it from a chart. From Essentials on, this site works with the YAML directly, and it's the same YAML `helm get manifest` prints.
+The kubectl path and the Helm path through Day One end in the same place: Deployments, ReplicaSets, Pods and Services, managed by Kubernetes. The kubectl path writes that YAML directly; the Helm path generates it from a chart. From Essentials on, this section works with the YAML directly, and it's the same YAML `helm get manifest` prints.
 :::
 
 ## How Resources Connect: The Hierarchy

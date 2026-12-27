@@ -133,11 +133,11 @@ A fast, low-risk rollback: switch the trigger back to the monolith's original co
 
 ### Deep Dives
 
-- [Martin Fowler: StranglerFigApplication](https://martinfowler.com/bliki/StranglerFigApplication.html) — the incremental-replacement pattern this article's approach is built on
-- [Docker: Networking overview](https://docs.docker.com/engine/network/) — user-defined networks and name resolution between containers
+- [Martin Fowler: StranglerFigApplication](https://martinfowler.com/bliki/StranglerFigApplication.html): the incremental-replacement pattern this article's approach is built on
+- [Docker: Networking overview](https://docs.docker.com/engine/network/): user-defined networks and name resolution between containers
 
 ### Related Articles
 
-- [Writing Your First Dockerfile](/containers/day_one/app/first_dockerfile/) — the Dockerfile mechanics this article assumes and builds on
-- [Finding the Seams](/containers/day_one/monolith/finding_the_seams/) — how the slice extracted here was chosen
-- [Day One Overview](/containers/basics/) — see both Day One pathways
+- [Writing Your First Dockerfile](/containers/day_one/app/first_dockerfile/): the Dockerfile mechanics this article assumes and builds on
+- [Finding the Seams](/containers/day_one/monolith/finding_the_seams/): how the slice extracted here was chosen
+- [Day One Overview](/containers/basics/): see both Day One pathways

@@ -6,9 +6,9 @@ Substrate. Networking, HTTP and Gateways. Reverse Proxies and API Gateways, Demy
 
 [pause 1]
 
-Exposing an endpoint and securing it with HTTPS are the first two pieces. But in production, clients almost never connect to an application directly. A piece of infrastructure stands in front of it: the thing that actually owns the public address, terminates TLS (Transport Layer Security), and decides which requests even reach the code behind it. When someone says the endpoint is behind the gateway, this is what they mean, and without it the picture of how an application programming interface (API) is exposed and secured has a hole in the middle.
+Exposing an endpoint and securing it with HTTPS are the first two steps. In production, though, clients almost never connect to an application programming interface (API) directly. Another server sits in front of it. That server owns the public address, terminates Transport Layer Security (TLS), and decides which requests reach the code behind it. It's what people mean when they say the endpoint is behind the gateway.
 
-This article walks that front door in order: what a reverse proxy does, where an API gateway goes further, what a production configuration looks like, and where authentication and authorization belong.
+This article covers what a reverse proxy does, where an API gateway goes further, what a production configuration looks like, and where authentication and authorization belong.
 
 ## The Core Idea: A Front Door for Your Services.
 
@@ -16,7 +16,7 @@ A reverse proxy is a server that sits between clients and your backend services.
 
 In the figure: A reverse proxy or gateway as the front door. Clients connect only to it, the only public endpoint. It routes by path into a private network with no public address: slash orders to the Orders service, slash users to the Users service and slash billing to the Billing service.
 
-This flips the exposure model from the direct-binding picture: your services bind to a private address, unreachable from the internet, and only the proxy is bound to the public port. The proxy becomes your single, defensible front door, which is exactly why production systems are built this way.
+This flips the exposure model from the direct-binding picture: your services bind to a private address, unreachable from the internet, and only the proxy is bound to the public port. The proxy becomes the single entrance you have to defend, which is why production systems are built this way.
 
 A tip: Forward proxy versus reverse proxy.
 
@@ -28,25 +28,25 @@ Putting a proxy in front lets you handle cross-cutting concerns once, at the edg
 
 TLS Termination.
 
-Why it matters: one certificate at the edge instead of one per service.
+One certificate at the edge instead of one per service.
 
 The proxy terminates TLS, so backends don't each manage certs. The most common reason a front door exists.
 
 Routing.
 
-Why it matters: many services behind one address.
+Many services behind one address.
 
 slash orders goes to the orders service, slash users to users: path- or host-based rules map one public endpoint onto many private ones.
 
 Load Balancing.
 
-Why it matters: spread traffic, survive a dead instance.
+Spread traffic, survive a dead instance.
 
 The proxy distributes requests across healthy backends and stops sending to ones that fail health checks.
 
 Auth and Rate Limiting.
 
-Why it matters: reject bad traffic before it costs you.
+Reject bad traffic before it costs you.
 
 Validate tokens and limit request rates at the edge so invalid or abusive requests never reach your code.
 
@@ -54,15 +54,17 @@ Validate tokens and limit request rates at the edge so invalid or abusive reques
 
 These terms overlap, and people use them loosely. The useful distinction is how much application-awareness the front door has.
 
-Primary job: Reverse Proxy, Relay and balance traffic; API Gateway, Manage APIs as products.
+Here is how Reverse Proxy and API Gateway compare, point by point.
 
-Operates on: Reverse Proxy, Connections, hosts, paths; API Gateway, Requests, routes, identities, quotas.
+Primary job: for Reverse Proxy, Relay and balance traffic; for API Gateway, Manage APIs as products.
 
-Typical features: Reverse Proxy, TLS, routing, load balancing, caching, rate limits per client address or route; API Gateway, All that plus token and key authentication, quotas per consumer, request or response transformation, usage analytics.
+Operates on: for Reverse Proxy, Connections, hosts, paths; for API Gateway, Requests, routes, identities, quotas.
 
-Examples: Reverse Proxy, Traefik, HAProxy, Envoy, NGINX; API Gateway, Kong, Traefik Hub, AWS API Gateway, Apigee, Envoy plus control plane.
+Typical features: for Reverse Proxy, TLS, routing, load balancing, caching, rate limits per client address or route; for API Gateway, All that plus token and key authentication, quotas per consumer, request or response transformation, usage analytics.
 
-The short version: an API gateway is a reverse proxy that understands your API's consumers. A plain reverse proxy moves requests to the right backend, and can already rate-limit by client address or route (Traefik's Rate Limit middleware, HAProxy stick tables). A gateway additionally knows who each consumer is (an API key, a token's subject), so it can enforce a quota per customer rather than per IP address. Many tools (Envoy and Traefik especially) can be either, depending on configuration.
+Examples: for Reverse Proxy, Traefik, HAProxy, Envoy, NGINX; for API Gateway, Kong, Traefik Hub, AWS API Gateway, Apigee, Envoy plus control plane.
+
+An API gateway is a reverse proxy that understands your API's consumers. A plain reverse proxy moves requests to the right backend, and can already rate-limit by client address or route (Traefik's Rate Limit middleware, HAProxy stick tables). A gateway additionally knows who each consumer is (an API key, a token's subject), so it can enforce a quota per customer rather than per IP address. Many tools (Envoy and Traefik especially) can be either, depending on configuration.
 
 Reach for a gateway when you need to centralize consumer-level policy (authentication, per-consumer quotas, key management) rather than bake it into every service.
 
@@ -100,7 +102,7 @@ One useful refinement: coarse authorization can live at the edge too. Is the cal
 
 Disclosure.
 
-I contribute to forevd and I recommend it, I have no financial stake in it, so the recommendation isn't a paid placement, just a genuine one.
+I contribute to forevd and I recommend it. I have no financial stake in it.
 
 Assuming the gateway did both is a classic way over-permissive APIs ship. The full reasoning lives in the CS-side authentication versus authorization article; the networking takeaway is simply: the front door checks identity; the service checks permission.
 
@@ -116,19 +118,23 @@ It explains a whole family of 5xx errors. 502/503/504 usually originate at the p
 
 Each status code names a different failure between the gateway and the backend:
 
-502 Bad Gateway.
+There are three to cover here.
+
+First: 502 Bad Gateway.
 
 The client gets 502, but your app logs show no incoming request. The proxy tried the backend and failed: a wrong upstream address, a crashed process, a refused connection, or a TLS handshake to the backend that didn't verify. 502 literally means I'm a gateway and the server behind me gave me a bad response, or none. (If health checks have pulled every backend from rotation, proxies such as Traefik and HAProxy answer 503 instead: there's no server left to try.) Check the proxy's upstream config and the backend's health before the application logic.
 
-504 Gateway Timeout.
+Next: 504 Gateway Timeout.
 
 The backend is reachable but too slow: it didn't respond within the proxy's timeout. Either the request is genuinely slow (optimize the backend, or it's calling slow downstream services) or the proxy timeout is set too aggressively. 504 points at latency; 502 points at reachability.
 
-401 at the edge, app never sees it.
+Last: 401 at the edge, app never sees it.
 
 A request with a bad token returns 401 instantly and your service logs nothing. That's the gateway authenticating and rejecting before forwarding, working as intended. For finer-grained decisions, the gateway forwards the verified identity (a signed token, or a header the gateway sets and strips from incoming requests) so the service can still authorize, accepting that header only from the gateway.
 
 ## Key Takeaways.
+
+Here are seven concepts and, for each one, what it means.
 
 Reverse proxy: A front door that relays client traffic to private backends.
 
@@ -144,4 +150,4 @@ Authentication versus authorization: Gateway authenticates (identity); service a
 
 5xx attribution: 502 equals backend unreachable or bad response; 503 equals none in rotation; 504 equals backend too slow.
 
-The front door is the part of how an API is exposed and secured that's invisible from the client and central to the design. Once backends hide on a private network while a single proxy owns the public address (terminating TLS, routing paths, balancing load, and authenticating callers), the production picture closes. The endpoint isn't exposed to the world; the gateway is, and it decides what gets through.
+Clients never see the proxy, but most decisions about how an API is exposed and secured are made there. Once backends hide on a private network while a single proxy owns the public address (terminating TLS, routing paths, balancing load, and authenticating callers), the production picture closes. The endpoint isn't exposed to the world; the gateway is, and it decides what gets through.

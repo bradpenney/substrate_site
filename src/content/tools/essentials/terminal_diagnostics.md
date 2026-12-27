@@ -42,7 +42,7 @@ Run these in order on arrival. A command without a pass/fail signal is little us
 | 3 | Disk space | `df -h`, `df -i` | Well under 100% of space and inodes | Either at or near 100%: writes start failing |
 | 4 | Disk I/O | `iostat -xz 1` (needs `sysstat`) | Low `%util`, low `await` | `%util` near 100% and `await` climbing: I/O-bound |
 | 5 | Network | `sudo ss -tulpn` | The expected ports are listening | An expected port is missing, or an unexpected one is present |
-| 6 | Kernel logs | `sudo dmesg -T \| tail -n 50` | Nothing recent | OOM-killer messages, hardware errors, or repeated timeouts |
+| 6 | Kernel logs | `sudo dmesg -T \| tail -n 50` | Nothing recent | Out-of-memory (OOM) killer messages, hardware errors, or repeated timeouts |
 
 Steps 5 and 6 need `sudo`: without root, `ss -p` shows the owning process only for your own sockets, and most distributions restrict `dmesg` to root (`kernel.dmesg_restrict=1`; `journalctl -k` is the alternative for users in the `systemd-journal` or `adm` group).
 
@@ -61,7 +61,7 @@ Three of the six steps deserve a closer look, because each has a common misreadi
 
 - **Load Average**
 
-  **Why it matters:** It's the fastest whole-system signal, with no interactive tool to launch.
+  It's the fastest whole-system signal, with no interactive tool to launch.
 
   ```bash title="Check Load Average"
   uptime
@@ -72,11 +72,11 @@ Three of the six steps deserve a closer look, because each has a common misreadi
 
   ![Running uptime to check load average, then nproc to see the core count to compare it against](/images/tools/terminal/load_average.gif)
 
-  **Key insight:** The three numbers are 1-, 5- and 15-minute averages; compare the first to the core count from `nproc`. `8.42` on a 4-core box means work is queuing; on a 16-core box it's unremarkable. Linux counts tasks waiting on disk or NFS (uninterruptible sleep, state `D`) as well as runnable ones, so a high load with an idle CPU in `top` points at I/O, not CPU ([Brendan Gregg explains why](https://www.brendangregg.com/blog/2017-08-08/linux-load-averages.html)). `htop` or `top` then shows *which* process is responsible.
+  The three numbers are 1-, 5- and 15-minute averages; compare the first to the core count from `nproc`. `8.42` on a 4-core box means work is queuing; on a 16-core box it's unremarkable. Linux counts tasks waiting on disk or NFS (uninterruptible sleep, state `D`) as well as runnable ones, so a high load with an idle CPU in `top` points at I/O, not CPU ([Brendan Gregg explains why](https://www.brendangregg.com/blog/2017-08-08/linux-load-averages.html)). `htop` or `top` then shows *which* process is responsible.
 
 - **free -h**
 
-  **Why it matters:** It shows total, used, and available memory in human-readable units.
+  It shows total, used, and available memory in human-readable units.
 
   ```bash title="Check Memory"
   free -h
@@ -85,11 +85,11 @@ Three of the six steps deserve a closer look, because each has a common misreadi
   # Swap:          8.0Gi          0B       8.0Gi
   ```
 
-  **Key insight:** A `free` of only 100Mi is normal; `available` (11Gi) is the column that matters. Linux uses otherwise idle RAM as disk cache and reclaims it when a process needs memory.
+  A `free` of only 100Mi is normal; `available` (11Gi) is the column that matters. Linux uses otherwise idle RAM as disk cache and reclaims it when a process needs memory.
 
 - **df -h and du -sh**
 
-  **Why it matters:** `df` shows filesystem usage; `du` finds which directory is using the space.
+  `df` shows filesystem usage; `du` finds which directory is using the space.
 
   ```bash title="Find What's Filling the Disk"
   df -h /
@@ -98,7 +98,7 @@ Three of the six steps deserve a closer look, because each has a common misreadi
   sudo du -xsh /var/log/* | sort -rh | head -5
   ```
 
-  **Key insight:** A full disk often causes silent failures in databases and logging agents. `du` sorted by size finds the culprit directory in one line (`-x` stays on one filesystem; `sudo` reads directories your user can't). `df -i` checks inodes too: millions of small files can exhaust them while space remains.
+  A full disk often causes silent failures in databases and logging agents. `du` sorted by size finds the culprit directory in one line (`-x` stays on one filesystem; `sudo` reads directories your user can't). `df -i` checks inodes too: millions of small files can exhaust them while space remains.
 
 :::
 
@@ -156,7 +156,7 @@ Most of these commands have a faster or friendlier modern replacement worth know
 
 ::::question[Practice Problem 1: Identifying Memory Pressure]{collapsed}
 
-You run `free -h` and see that `free` is 100MB, but `available` is 4GB. Should you be worried about an Out-of-Memory (OOM) event?
+You run `free -h` and see that `free` is 100MB, but `available` is 4GB. Should you be worried about an OOM event?
 
 :::tip[Solution]{collapsed}
 
@@ -182,8 +182,8 @@ pgrep -af sidekiq
 
 ## What's Next
 
-- **[Pipes and Redirection (Linux)](/linux/essentials/pipes_and_redirection/)** — chaining these commands together instead of running them one at a time.
-- **[grep (Linux)](/linux/essentials/grep/)** — once the box itself is ruled out, finding what the logs say.
+- **[Pipes and Redirection (Linux)](/linux/essentials/pipes_and_redirection/)**: chaining these commands together instead of running them one at a time.
+- **[grep (Linux)](/linux/essentials/grep/)**: once the box itself is ruled out, finding what the logs say.
 
 ## Further Reading
 

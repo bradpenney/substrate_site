@@ -8,7 +8,7 @@ Substrate. Linux, Text and Pipelines. Pipes and Redirection.
 
 The most useful Linux one-liners are rarely one clever command. They're several simple ones connected: the expression on the page lists the ten addresses causing the most server errors, and each stage does one small job.
 
-That's the Unix design at work: small programs that each read text and write text, joined by the shell. This article starts with the three streams every process has, then covers redirecting them to and from files, connecting commands with pipes, and the handful of tools that do most of the work inside a pipeline.
+This article starts with the three streams every process has, then covers redirecting them to and from files, connecting commands with pipes, and the handful of tools that do most of the work inside a pipeline.
 
 ## Where You Might Have Seen This.
 
@@ -22,7 +22,7 @@ Every Linux process starts with three numbered streams, called file descriptors,
 
 In the figure: A command with its three standard streams. stdin, file descriptor 0, reads from the keyboard or a pipe and can be redirected with input dot txt. stdout, 1, goes to the screen or a pipe and can be redirected with out dot txt. stderr, 2, goes to the screen even when stdout is piped, and can be redirected with 2 err dot log. All three at once: command input dot txt out dot txt 2 err dot log.
 
-The page has a table here, comparing stream, number, default, and what Goes Here.
+The page has a table here of three streams. For each one, it gives the number, the default, and what goes here.
 
 In a terminal, standard output (stdout) and standard error (stderr) both appear on screen, mixed together. They're still separate streams, though, and redirection and pipes can send each one somewhere different. Keeping errors on their own stream is what lets a pipeline process the results while the errors still reach you.
 
@@ -32,7 +32,7 @@ Redirection changes where a stream goes: from the terminal to a file, or from a 
 
 Output Redirection.
 
-Why it matters: it captures a command's output in a file, to keep, compare later, or send to someone.
+It captures a command's output in a file, to keep, compare later, or send to someone.
 
 Create or overwrite the file.
 
@@ -42,7 +42,7 @@ greater than empties an existing file before the command even starts, with no co
 
 Bash can refuse to overwrite existing files in interactive sessions:
 
-Set dash O noclobber. Turn it on; add the line to home slash.bashrc to keep it.
+Set dash O noclobber. Turn it on; add the line to home slash dot bashrc to keep it.
 
 Now fails with cannot overwrite existing file.
 
@@ -50,7 +50,7 @@ the expression on the page overwrites anyway, deliberately.
 
 Append Redirection.
 
-Why it matters: it adds to the end of a file instead of replacing it, for logs and anything that accumulates.
+It adds to the end of a file instead of replacing it, for logs and anything that accumulates.
 
 Build a history over time.
 
@@ -58,7 +58,7 @@ Group several commands with open brace semicolon close brace and append all thei
 
 Input Redirection.
 
-Why it matters: it feeds a file to a command's standard input. Most tools also accept a file name, but a few read only from standard input, and less than is how you give them a file.
+It feeds a file to a command's standard input. Most tools also accept a file name, but a few read only from standard input, and less than is how you give them a file.
 
 tr translates characters and takes no file arguments: it reads only standard input.
 
@@ -68,7 +68,7 @@ Wc dash L access dot log. Prints the count followed by the file name, which is h
 
 stderr Redirection (2).
 
-Why it matters: greater than redirects only standard output, so errors still print to the terminal. two greater than redirects stream 2, the errors.
+greater than redirects only standard output, so errors still print to the terminal. two greater than redirects stream 2, the errors.
 
 Discard errors, keep results. slash dev slash null accepts anything written to it and throws it away.
 
@@ -95,6 +95,8 @@ The same, while also watching it live.
 ## Here Documents and Here Strings.
 
 Scripts sometimes need to write a whole file, such as a small configuration file or a systemd unit, without shipping a separate template. A chain of echo, double greater than file lines works but is painful to write and edit. A here document puts the file's text inline in the script:
+
+The code is on the page.
 
 Everything between less than less than EOF and the matching EOF, alone on its line, becomes the command's standard input. The first example writes a file you own with cat. The second writes a root-owned file through sudo tee, because sudo cat double less than EOF greater than file fails: the shell sets up the greater than redirect as you, before sudo ever runs. greater than slash dev slash null stops tee from echoing the whole file back to the screen.
 
@@ -138,9 +140,11 @@ One refinement: grep single quote 500 single quote matches 500 anywhere on the l
 
 These commands are built to work in pipelines. Several look interchangeable at first, so the table matches each job to its tool before the tabs cover each one:
 
-The page has a table here, comparing you need to, and reach for.
+The page has a table here. It gives what to reach for, depending on what you need to do.
 
-grep, Filter Lines.
+There are four to cover here.
+
+First: grep: Filter Lines.
 
 Keep only the lines that match a pattern. grep covers it in depth.
 
@@ -150,7 +154,7 @@ Grep dash V nologin slash etc slash passwd. dash V inverts the match: accounts w
 
 ps aux pipe grep nginx is a common way to find processes, but it also lists the grep command itself, because its own command line contains nginx. pgrep dash eh nginx asks the right question directly.
 
-sort, Sort Lines.
+Next: sort: Sort Lines.
 
 Sort lines alphabetically or numerically.
 
@@ -162,7 +166,7 @@ Sort dash N numbers dot txt. Numeric sort.
 
 Sort dash U file dot txt. Sort and remove duplicates.
 
-uniq, Remove Duplicates or Count.
+Next: uniq: Remove Duplicates or Count.
 
 Collapse runs of adjacent identical lines, or count them. Because it only compares neighbors, it almost always follows sort.
 
@@ -174,7 +178,7 @@ Only lines that appear more than once.
 
 uniq compares whole lines, so lines that differ only by a timestamp all count as different. Cut the varying part away first (with awk or cut) before counting.
 
-wc, Count.
+Last: wc: Count.
 
 Count lines, words, or characters.
 
@@ -186,7 +190,9 @@ How many bytes?
 
 The four tools above filter, sort, deduplicate and count. Five more reshape, rewrite or copy a stream instead of narrowing it:
 
-awk, Extract Fields.
+There are five to cover here.
+
+First: awk: Extract Fields.
 
 Pick out columns from text and, if needed, filter, calculate or reformat as it goes. By default awk splits each line on runs of spaces and tabs, which suits command output aligned in columns. Choose it over cut as soon as you need more than selecting columns.
 
@@ -196,7 +202,7 @@ Filesystems more than 80 percent full: 5 0 turns 83 into the number 83.
 
 Username and UID; -F splits on colons instead of spaces.
 
-sed, Find and Replace.
+Next: sed: Find and Replace.
 
 Rewrite text as it streams past: substitute, delete, or print particular lines.
 
@@ -208,7 +214,7 @@ Print the file without its comment lines.
 
 sed dash I edits the file in place instead, with no undo. Preview the command without dash I first, and use -i dot bak to keep a copy of the original.
 
-cut, Extract Columns.
+Next: cut: Extract Columns.
 
 Pick out fields by a single delimiter character, or characters by position. Simpler than awk when the delimiter is consistent and you only need selection. Unlike awk, it treats every delimiter as a separate field boundary, so it suits files like slash etc slash passwd and not output padded with runs of spaces.
 
@@ -218,7 +224,7 @@ Cut -d -f13 slash etc slash passwd. Username and UID.
 
 The first 10 characters of each line: the permission string.
 
-tee, Split Output.
+Next: tee: Split Output.
 
 Write the stream to a file and pass it on down the pipeline, to save an intermediate result.
 
@@ -226,7 +232,7 @@ Saves the file list and prints the count.
 
 Saves everything to output dot txt and passes it on, where grep keeps only the errors.
 
-head or tail, Limit Output.
+Last: head or tail: Limit Output.
 
 Keep only the first or last N lines; common at the end of a pipeline.
 
@@ -256,7 +262,9 @@ Discard the errors and count only the results.
 
 Each tool above does one small thing. Chained together during an incident, they answer specific questions quickly; these tabs cover four common ones:
 
-Log Analysis.
+There are four to cover here: Log Analysis, Process Investigation, Disk Space Investigation, and Config File Work.
+
+First: Log Analysis.
 
 Which clients cause the most not found responses, and how errors spread over the day:
 
@@ -264,7 +272,7 @@ The 10 addresses with the most 404 responses.
 
 Error-level journal entries per hour over the last day. dash P err selects by priority instead of searching for the word error, dash O short-iso starts each line with a timestamp like 2026-12-18 T15, and cut -c1-13 keeps only the date and hour, so uniq dash C counts per hour instead of per second.
 
-Process Investigation.
+Next: Process Investigation.
 
 Find what's using resources:
 
@@ -276,7 +284,7 @@ What's listening on port 8080. dash P shows the owning process, which needs sudo
 
 A one-line count of TCP connections by state.
 
-Disk Space Investigation.
+Next: Disk Space Investigation.
 
 Find what's using the disk:
 
@@ -288,7 +296,7 @@ Log files written to in the last day, largest first.
 
 Finding Files explains dash xdev, the size rounding rule, and why dash exec du dash H curly braces plus beats piping into xargs ls.
 
-Config File Work.
+Last: Config File Work.
 
 Read configuration files without the comments:
 
@@ -300,8 +308,8 @@ What the running configuration actually says. Current sshd config files pull in 
 
 ## Quick Recap.
 
-Three streams: stdin (0), stdout (1), stderr (2), redirect each independently. greater than overwrites; double greater than appends, the most common mistake is using greater than when you meant double greater than. 2 slash dev slash null, silence errors; ubiquitous in find and other commands that hit permission-denied directories.
+Three streams: stdin (0), stdout (1), stderr (2): redirect each independently. greater than overwrites; double greater than appends: the most common mistake is using greater than when you meant double greater than. 2 slash dev slash null: silence errors; ubiquitous in find and other commands that hit permission-denied directories.
 
-two to ampersand one, merge stderr into stdout; essential when capturing all output to a file. pipe pipes only stdout, to include stderr, add two to ampersand one before the pipe. Here documents, quote the marker (less than less than EOF) unless you want variables expanded; sudo tee file greater than slash dev slash null to write as root.
+two to ampersand one: merge stderr into stdout; essential when capturing all output to a file. pipe pipes only stdout: to include stderr, add two to ampersand one before the pipe. Here documents: quote the marker (less than less than EOF) unless you want variables expanded; sudo tee file greater than slash dev slash null to write as root.
 
-Build pipelines incrementally, add one stage at a time, verify output, then extend. Core toolkit: grep, sort, uniq dash C, wc dash L, head, tail, awk, sed, cut, tee; most of them read files directly, so cat file pipe is rarely needed.
+Build pipelines incrementally: add one stage at a time, verify output, then extend. Core toolkit: grep, sort, uniq dash C, wc dash L, head, tail, awk, sed, cut, tee; most of them read files directly, so cat file pipe is rarely needed.

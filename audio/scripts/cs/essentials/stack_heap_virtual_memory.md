@@ -44,15 +44,17 @@ The heap is the region for everything that has to outlive the function that crea
 
 Because heap allocations can be freed in any order, not just last-in-first-out, an allocator (in the C library or the language runtime) has to track what's used and what's free, using structures far more complex than a single pointer. It requests large chunks from the operating system (with mmap or brk on Linux) and carves them up. That bookkeeping is real work, which is why heap allocation is measurably slower than stack allocation, and why deciding when heap memory can be freed is an entire subfield: manual (malloc or free in C, new or delete in C plus plus), reference-counted (Python's default, Swift), or tracing garbage collection (Java, Go, JavaScript). Different languages, same underlying problem: the stack's automatic bookkeeping doesn't apply here, so something else has to.
 
-Allocation speed: Stack, Extremely fast (pointer move); Heap, Slower (find free space, track it).
+Here is how Stack and Heap compare, point by point.
 
-Lifetime: Stack, Tied to the function call; Heap, Independent, until explicitly or automatically freed.
+Allocation speed: for Stack, Extremely fast (pointer move); for Heap, Slower (find free space, track it).
 
-Size: Stack, Fixed, small (MBs), set at thread start; Heap, Large, grows as needed (up to the process's virtual address space).
+Lifetime: for Stack, Tied to the function call; for Heap, Independent, until explicitly or automatically freed.
 
-Failure mode: Stack, Stack overflow: too much recursion or local data; Heap, Out of memory: the allocator can't find or get more space.
+Size: for Stack, Fixed, small (MBs), set at thread start; for Heap, Large, grows as needed (up to the process's virtual address space).
 
-Who manages it: Stack, Compiler-generated code (the calling convention), automatically; Heap, The allocator, plus either the programmer or a garbage collector.
+Failure mode: for Stack, Stack overflow: too much recursion or local data; for Heap, Out of memory: the allocator can't find or get more space.
+
+Who manages it: for Stack, Compiler-generated code (the calling convention), automatically; for Heap, The allocator, plus either the programmer or a garbage collector.
 
 ## Why This Matters for Production Code.
 
@@ -64,9 +66,11 @@ Container memory limits count physical pages, not virtual addresses. A container
 
 Large objects on the heap are slow to allocate is specific, not vague. Every heap allocation involves the allocator searching for a suitable free block; a tight loop that allocates on every iteration (a common Python or JavaScript performance bug) is paying that search cost repeatedly, where a stack-based or preallocated alternative wouldn't.
 
-Passing large structs by value versus by reference is a stack-size question. Every argument passed by value gets copied into the callee's stack frame; large value types passed deep into a call chain are quietly inflating every frame along the way.
+Passing large structs by value versus by reference is a stack-size question. Every argument passed by value gets copied into the callee's stack frame; large value types passed deep into a call chain make every frame larger along the way.
 
 ## Key Takeaways.
+
+Here are seven concepts and, for each one, what it means.
 
 Virtual memory: Every process gets its own private address space, separate from physical addresses.
 

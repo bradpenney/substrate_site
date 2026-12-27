@@ -6,13 +6,13 @@ Substrate. Kubernetes, Getting Traffic In. Gateway API with Traefik: The Standar
 
 [pause 1]
 
-On a shared cluster, a dozen application teams typically want hostnames, paths and TLS (Transport Layer Security) behind one public address, the one that costs money or a scarce IP. If the edge configuration is a single shared object, every routing change from every team lands in the platform team's queue, because only the platform team can safely touch it.
+On a shared cluster, a dozen application teams typically want hostnames, paths and Transport Layer Security (TLS) behind one public address, the one that costs money or a scarce IP. If the edge configuration is a single shared object, every routing change from every team lands in the platform team's queue, because only the platform team can safely touch it.
 
 That bottleneck comes from one resource having to describe infrastructure and application routing at once. Gateway API, the successor to Ingress and the current Kubernetes standard for L7 traffic, is designed around that fault line: it splits the front door into resources that match who owns what. The platform team defines the door once, and application teams attach their own routes to it, declaratively, in their own namespaces. This article builds that front door with Traefik.
 
 What You'll Learn.
 
-The three-resource model (GatewayClass, Gateway, HTTPRoute) and why the split maps to teams. How to wire it up with Traefik: the CRDs, the provider flag and the GatewayClass, as declarative manifests delivered by GitOps. Listeners and TLS: where certificates live, and who may attach routes to which listener.
+The three-resource model (GatewayClass, Gateway, HTTPRoute) and why the split maps to teams. How to wire it up with Traefik: the custom resource definitions (CRDs), the provider flag and the GatewayClass, as declarative manifests delivered by GitOps. Listeners and TLS: where certificates live, and who may attach routes to which listener.
 
 Cross-namespace references: why a route can attach to another namespace's Gateway, but needs a Reference Grant to send traffic to another namespace's Service. What HTTPRoutes can express: hostname, path and header matching, traffic splits, redirects. How to debug attachment: the status conditions that say why a route isn't live.
 
@@ -22,7 +22,7 @@ In the figure: Three ownership bands. The platform team owns the cluster-scoped 
 
 Gateway API's core design decision is that exposing an application at L7 involves three jobs, done by three roles, so it uses three resources instead of Ingress's one:
 
-The page has a table here, comparing resource, scope, what it declares, and who owns it.
+The page has a table here of three resources. For each one, it gives the scope, what it declares, and who owns it.
 
 The connection between them is deliberate: an HTTPRoute names its Gateway in parent Refs, from the application team's own namespace, and the Gateway declares which namespaces may attach. That control is an allow-list: nothing from another namespace attaches by default, and there's no block the bad ones mode to get wrong. It's a zero-trust posture applied to routing. Routing changes stop flowing through the platform queue, and the platform's control moves to policy (who may attach, on which listener, for which hostnames) instead of every change.
 
@@ -36,7 +36,7 @@ Ingress standardized only the basics (host and path to Service), so every real-w
 
 Like everything else on the platform, Traefik rolls out through GitOps: a Kustomize directory of plain Kubernetes manifests, packaged as a versioned OCI artifact (an image in a container registry that carries manifests instead of an application) and reconciled into the cluster by Flux. Nobody applies it by hand. (The full pipeline of artifact, registry and reconciler is its own article; here's the directory it delivers.)
 
-Note one. The Gateway API custom resource definitions (CRDs), versioned and released separately from Kubernetes, vendored from the Standard channel's version 1 point 7 point 0 standard-install dot yaml, the version Traefik v3.8 implements. The artifact is self-contained by design: nothing is fetched from the internet at deploy time, and a spec upgrade is a reviewable diff.
+Note one. The Gateway API CRDs, versioned and released separately from Kubernetes, vendored from the Standard channel's version 1 point 7 point 0 standard-install dot yaml, the version Traefik v3.8 implements. The artifact is self-contained by design: nothing is fetched from the internet at deploy time, and a spec upgrade is a reviewable diff.
 
 Note two. Traefik itself is ordinary Kubernetes objects: a ServiceAccount with role-based access control (RBAC) permissions, a Deployment, and its own type Load Balancer Service, which is where the door gets its address.
 
@@ -52,9 +52,11 @@ The controller identifier Traefik announces. From now on, any Gateway with gatew
 
 Merge the directory into the platform's config repo, let the pipeline package and the reconciler deliver it, and verify the claim:
 
+The code is on the page.
+
 ACCEPTED True means the controller has claimed the class: the which implementation question is answered once, cluster-wide.
 
-The door's address comes from the LoadBalancer machinery: a cloud controller on a managed service, MetalLB on your own hardware. Everything from here on is identical in both worlds. The Gateway API layer doesn't know what answers for the IP in front of it, which is the payoff of a layered stack.
+The door's address comes from the LoadBalancer machinery: a cloud controller on a managed service, MetalLB on your own hardware. Everything from here on is identical in both worlds. The Gateway API layer doesn't know what answers for the IP in front of it, so you can swap that part without changing your routes.
 
 A tip: Where should the Traefik Pods themselves run?
 
@@ -108,13 +110,15 @@ Without the grant, the route stays attached but that backend is refused: its Res
 
 The features that used to live in a pile of annotations are typed rules now. Three come up first:
 
-Canary by weight.
+There are three to cover here: Canary by weight, Route on a header, and Redirect HTTP to HTTPS.
+
+First: Canary by weight.
 
 Split traffic between two versions of a backend, the primitive under progressive delivery:
 
 Weights are proportions, not percentages: 9 and 1 behave identically. Shift the ratio in Git, let it reconcile, watch the canary's error rate, repeat.
 
-Route on a header.
+Next: Route on a header.
 
 Send matching requests (a debug flag, a beta cohort) to a different backend from everyone else's:
 
@@ -122,7 +126,7 @@ Note one. Exact header match, the core type (regular-expression matching is impl
 
 Note two. A rule with no matches matches every request. Precedence is by specificity, not by order in the file, so the header rule wins for matching requests either way; listing the specific rule first just makes that easier to read.
 
-Redirect HTTP to HTTPS.
+Last: Redirect HTTP to HTTPS.
 
 The port-80 listener's only legitimate job, expressed as a filter on a route attached to it:
 
@@ -130,7 +134,7 @@ Every plaintext request is redirected to HTTPS before it reaches a backend. This
 
 ## Debugging Attachment: Read the Status.
 
-Gateway API's other quiet win is that it reports back, and that's what keeps the ownership split workable. A shared front door only works if, when a route doesn't serve, the status says whose move it is. Every Gateway and HTTPRoute carries conditions explaining what the controller decided, which turns my route isn't working into a lookup:
+Gateway API also reports back, which makes it practical to split ownership between teams. A shared front door only works if, when a route doesn't serve, the status says whose move it is. Every Gateway and HTTPRoute carries conditions explaining what the controller decided, which turns my route isn't working into a lookup:
 
 Check the route's status first, the Gateway's second (kubectl describe gateway dash N infra shows each listener's attached Routes count).
 
@@ -138,18 +142,20 @@ This reason means the listener's allowed Routes doesn't admit the route's namesp
 
 ## Common Pitfalls.
 
-Nothing recognizes kind Gateway.
+There are three to cover here.
+
+First: Nothing recognizes kind Gateway.
 
 the expression on the page: the CRDs aren't installed. They ship separately from Kubernetes and from Traefik, so the vendored CRD manifest is missing from the platform kustomization (Flux applies the CRDs in a Kustomization before the objects that use them; when the CRDs come from a different Kustomization, the one that uses them needs a depends On). If the GatewayClass exists but ACCEPTED stays Unknown, nothing has claimed it: --providers dot kubernetesgateway equals true is missing from Traefik's args, or its controller Name doesn't match.
 
-Route exists, traffic 404s.
+Next: Route exists, traffic 404s.
 
 First, is the route attached? describe it and read Accepted and Resolved Refs (above). If it's accepted and the test was curl dash K 203 dot 0 dot 113 dot 42, the 404 is the hostname: routing matches on shop dot example dot com, and the request carried the raw IP as its Host and SNI. Test the way real traffic arrives, before DNS exists: curl dash dash resolve shop dot example dot com port 443 port 203 dot 0 dot 113 dot 42 shop dot example dot com.
 
-Gateway PROGRAMMED but no ADDRESS.
+Last: Gateway PROGRAMMED but no ADDRESS.
 
 The door is configured, but nothing answers for it from outside. This is the LoadBalancer article's problem in a new place: Traefik's own LoadBalancer Service is pending. On a cloud, check the cloud controller; on bare metal, MetalLB isn't installed or its pool is exhausted. The Gateway API layer is fine; the L4 layer under it isn't.
 
 ## Quick Recap.
 
-The page has a table here, comparing concept and what to Know.
+The page has a table here of ten concepts. For each one, it gives what to know.

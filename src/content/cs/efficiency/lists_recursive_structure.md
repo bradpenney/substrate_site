@@ -594,7 +594,7 @@ In languages with cons-cell linked lists (Clojure, Haskell, Erlang), prepending 
 
 ::::question[Practice 1: List Sum]{collapsed}
 
-Write a recursive `list_sum` function that sums all numbers in a list using only the head/tail (car/cdr) pattern — no built-in `sum()`.
+Write a recursive `list_sum` function that sums all numbers in a list using only the head/tail (car/cdr) pattern, with no built-in `sum()`.
 
 What is the base case? What is the recursive case?
 
@@ -674,18 +674,18 @@ Two recursive calls: one for each inner list encountered, and one for the tail o
 
 ## What's Next
 
-- **[Trees](/cs/essentials/trees_basics/)** — the same recursive template with more than one "rest": every subtree is a tree, so traversal follows the list pattern with one call per child.
+- **[Trees](/cs/essentials/trees_basics/)**: the same recursive template with more than one "rest": every subtree is a tree, so traversal follows the list pattern with one call per child.
 
 ## Further Reading
 
-**On This Site**
+**Related Articles**
 
-- [Recursion: Solving Problems by Dividing Them](/cs/essentials/recursion/) — the general recursion pattern that list operations apply
+- [Recursion: Solving Problems by Dividing Them](/cs/essentials/recursion/): the general recursion pattern that list operations apply
 
 **External**
 
-- [*Introduction to Computing*](https://computingbook.org/) by David Evans, Chapter 5 — the Scheme-based treatment that defines lists precisely from first principles
-- [*Structure and Interpretation of Computer Programs* (SICP)](https://mitp-content-server.mit.edu/books/content/sectbyfn/books_pres_0/6515/sicp.zip/index.html), Chapter 2 — pairs and lists as the foundation of data
-- [Clojure docs on sequences](https://clojure.org/reference/sequences) — a modern language where the cons-list structure is the primary abstraction
+- [*Introduction to Computing*](https://computingbook.org/) by David Evans, Chapter 5: the Scheme-based treatment that defines lists precisely from first principles
+- [*Structure and Interpretation of Computer Programs* (SICP)](https://mitp-content-server.mit.edu/books/content/sectbyfn/books_pres_0/6515/sicp.zip/index.html), Chapter 2: pairs and lists as the foundation of data
+- [Clojure docs on sequences](https://clojure.org/reference/sequences): a modern language where the cons-list structure is the primary abstraction
 
 A chain like `.filter().map().reduce()` applies the whole recursive list-processing toolkit. The methods do the recursion (or an equivalent loop) internally; the recursive structure underneath is what makes their behavior and costs predictable.

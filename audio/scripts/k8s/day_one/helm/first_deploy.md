@@ -28,6 +28,8 @@ A warning: Check Your Namespace First.
 
 helm install deploys into your current namespace unless you pass dash N. Before running any install command, confirm you're in the right place:
 
+The command is on the page.
+
 If nothing prints, you're in the namespace called default. For a refresher, see Verifying Your Connection.
 
 Scenario 1: The CI CD Chart.
@@ -58,8 +60,6 @@ Commit values-dev dot yaml before running helm install. Every deployment should 
 
 From the directory that contains the chart:
 
-Caution (Modifies Resources):
-
 dash dash wait makes Helm wait until the new resources are ready (Pods running and passing their readiness checks) before reporting success, up to the dash dash timeout. Without it, STATUS deployed only means the cluster accepted the YAML.
 
 Scenario 2: The Vendor Chart.
@@ -71,8 +71,6 @@ What you have: a chart address from the project's installation instructions. Thi
 ## Find the Available Settings.
 
 Every chart has different settings. Export the chart's defaults to a file so you can read them, pinning the chart version you mean to install:
-
-Safe (Read-Only):
 
 podinfo-defaults dot yaml is over 400 lines, most of them comments describing each setting. It's reference material: you don't install from it.
 
@@ -90,8 +88,6 @@ A warning: Never Use --set.
 
 helm install dash dash set key equals value puts configuration on the command line, so it exists nowhere but your shell history. If the release has to be rebuilt, upgraded by a teammate, or audited, there's no record of it. Put every setting in a committed values file.
 
-Caution (Modifies Resources):
-
 The chart version, the values, and the install command are all written down, so anyone can repeat this install exactly.
 
 The NOTES come from the chart's author. Run the port-forward line they suggest and open 127 dot 0 dot 0 dot 1 port 8080: the page shows Deployed with Helm. Press Ctrl C to stop forwarding.
@@ -104,15 +100,11 @@ Check the release from both sides: Helm's record of what it installed, and Kuber
 
 helm list shows each release's revision and status:
 
-Safe (Read-Only):
-
 deployed means the last operation on the release succeeded. With dash dash wait, that includes the resources becoming ready; without it, it only means Kubernetes accepted them.
 
 ## Use kubectl to Investigate.
 
 The chart created ordinary Kubernetes objects, and kubectl shows them the same way it shows anything else. Essential kubectl Commands covers the commands in depth.
-
-Safe (Read-Only):
 
 The names start with the release name, my-web, which is how most charts keep two releases of the same chart from colliding. kubectl get all doesn't actually list every kind of object (ConfigMaps, Secrets and Ingresses are left out), so helm get manifest my-web, covered in Essential Helm Commands, is the complete list of what the release created.
 
@@ -124,27 +116,19 @@ Every change to a release goes through the same loop: edit the values file, comm
 
 Change replica Count to 3 in my-web-values dot yaml, commit it, then run the same command as the install, with upgrade in place of install:
 
-Caution (Modifies Resources):
-
 Pass the full values file every time. Helm builds each upgrade from the chart's defaults plus the values you supply on that command; what you passed last time isn't merged in. (Only an upgrade with no values at all reuses the previous ones.) An upgrade with a file containing only replica Count 3 would quietly drop your ui dot message.
 
 ## Rolling Back.
 
 If an upgrade breaks something, Helm can return the release to any earlier revision. Start with the history to find the revision you want:
 
-Safe (Read-Only):
-
 Then roll back to it:
-
-Caution (Modifies Resources):
 
 A rollback doesn't erase revision 2. It creates revision 3, a copy of revision 1, and Kubernetes applies the difference like any other change: here it scales back to two Pods; a change to the Pods themselves, such as a new image, would roll out as a rolling update. Your values file still says replica Count 3, though: change it back and commit it before the next upgrade, or that upgrade will reapply the change you just undid.
 
 ## Cleaning Up.
 
 helm uninstall removes a release and the resources it created, in one command.
-
-DANGER (Destructive):
 
 There's no undo. The release's history goes too, so helm rollback can't bring it back; reinstalling from your committed values file can. A chart can also mark individual resources to survive an uninstall (the keep resource policy), so check with kubectl get all afterwards if a chart may have done that.
 
@@ -155,6 +139,8 @@ Four problems account for most first-week Helm surprises.
 A warning: Release Already Exists.
 
 Running helm install with a release name that's already in use in the namespace fails:
+
+The page shows it.
 
 Fix: to change the existing release, use helm upgrade. To start again, helm uninstall it first.
 
@@ -182,14 +168,16 @@ Fix: helm list dash N namespace checks another namespace; helm list dash capital
 
 ## Quick Recap.
 
-Deploy: Command, the expression on the page; Why It Matters, Creates a release from a pinned chart, and waits until it's ready.
+Here are six actions and, for each one, the command and why it matters.
 
-Customize: Command, Edit and commit your values file; Why It Matters, Declarative, reproducible configuration.
+Deploy: command, the expression on the page; why it matters, Creates a release from a pinned chart, and waits until it's ready.
 
-Verify: Command, helm list, then kubectl get pods; Why It Matters, Helm's record, then what's actually running.
+Customize: command, Edit and commit your values file; why it matters, Declarative, reproducible configuration.
 
-Update: Command, the expression on the page; Why It Matters, Applies changes; always pass the full file.
+Verify: command, helm list, then kubectl get pods; why it matters, Helm's record, then what's actually running.
 
-Rollback: Command, helm rollback name revision; Why It Matters, Returns to an earlier revision as a new one.
+Update: command, the expression on the page; why it matters, Applies changes; always pass the full file.
 
-Delete: Command, helm uninstall name; Why It Matters, Removes the release, its resources and its history.
+Rollback: command, helm rollback name revision; why it matters, Returns to an earlier revision as a new one.
+
+Delete: command, helm uninstall name; why it matters, Removes the release, its resources and its history.

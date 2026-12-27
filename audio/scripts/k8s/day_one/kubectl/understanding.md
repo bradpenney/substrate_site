@@ -40,7 +40,7 @@ Your First Deployment described this as a factory: a Manager (the Deployment), a
 
 Deployment: The Manager.
 
-Why it matters: The Deployment is the object you write and change. It records what you want: which Pod template, how many copies, and how to roll out changes.
+The Deployment is the object you write and change. It records what you want: which Pod template, how many copies, and how to roll out changes.
 
 What to notice:
 
@@ -50,7 +50,7 @@ Updates, rollbacks and scaling all happen through the Deployment. kubectl rollou
 
 ReplicaSet: The Supervisor.
 
-Why it matters: The ReplicaSet keeps a fixed number of Pods from one template in existence. If one of its Pods disappears, it creates another.
+The ReplicaSet keeps a fixed number of Pods from one template in existence. If one of its Pods disappears, it creates another.
 
 What to notice:
 
@@ -60,7 +60,7 @@ You rarely touch a ReplicaSet yourself; the Deployment manages it. Old ReplicaSe
 
 Pods: The Workers.
 
-Why it matters: Pods are where your containers run. Everything else exists to manage them. Logs, exec and network problems are all about Pods.
+Pods are where your containers run. Everything else exists to manage them. Logs, exec and network problems are all about Pods.
 
 What to notice:
 
@@ -70,7 +70,7 @@ Pods are disposable. Any one of them can be replaced at any time, with a new nam
 
 Service: The Router (Separate YAML!)
 
-Why it matters: A Service gives a changing set of Pods one stable address, so other applications never need to know which Pods exist right now.
+A Service gives a changing set of Pods one stable address, so other applications never need to know which Pods exist right now.
 
 The Deployment doesn't create the Service. It came from its own file, and it finds Pods purely by label.
 
@@ -84,7 +84,9 @@ When you need one: anything that receives requests (a web server, an API, a cach
 
 kubectl describe shows the full story of one object: its settings, its current state, and the recent events that got it there. Each tab is one object from this deployment.
 
-Describe Your Deployment.
+There are three to cover here: Describe Your Deployment, Describe a Pod, and Describe a Service.
+
+First: Describe Your Deployment.
 
 Safe (Read-Only):
 
@@ -94,19 +96,17 @@ What you'll see:
 
 Selector: the labels the Deployment uses to find its Pods. Replicas: desired, updated, available and unavailable counts. Pod Template: the blueprint for every Pod (image, ports, resources). Events: what the Deployment did, such as Scaling Replica Set when it grew or shrank a ReplicaSet.
 
-Why it matters: the events are the Deployment's timeline. A rollout that's stuck shows up here first.
+The events are the Deployment's timeline. A rollout that's stuck shows up here first.
 
-Describe a Pod.
-
-Safe (Read-Only):
+Next: Describe a Pod.
 
 What you'll see:
 
 Node: which server in the cluster is running the Pod. Status: the current phase and, if something is wrong, the reason. IP: the Pod's own address inside the cluster. Containers: image, ports, resource requests and limits, and each container's state and restart count. Events: the Pod's lifecycle (scheduled, image pulled, container created and started).
 
-Why it matters: if a Pod won't start, the events say why: an image that can't be pulled, no node with room for its requests, or a container that keeps crashing.
+If a Pod won't start, the events say why: an image that can't be pulled, no node with room for its requests, or a container that keeps crashing.
 
-Describe a Service.
+Last: Describe a Service.
 
 Safe (Read-Only):
 
@@ -116,7 +116,7 @@ What you'll see:
 
 Selector: the labels the Service looks for. Type: Cluster IP, Node Port or Load Balancer. Endpoints: the addresses of the ready Pods it currently sends traffic to. Events: any problems the cluster had setting the Service up.
 
-Why it matters: an empty endpoints list means no ready Pod matches the selector, which is the first thing to check when a Service doesn't answer.
+An empty endpoints list means no ready Pod matches the selector, which is the first thing to check when a Service doesn't answer.
 
 ## How They Work Together.
 
@@ -160,7 +160,7 @@ Step 6: The Service routes traffic (separate YAML you created).
 
 The Service from nginx-service dot yaml is watched by another controller, which keeps a list of the addresses of every ready Pod matching its selector (stored in EndpointSlice objects). Traffic sent to the Service's address is spread across that list, and as Pods come and go, the list follows.
 
-Key insight: the Deployment never told the Service anything. The two are independent objects that meet only through the label app nginx.
+The Deployment never told the Service anything. The two are independent objects that meet only through the label app nginx.
 
 ## What Happens When.
 
@@ -168,11 +168,13 @@ The same controllers handle every later change. Four common ones:
 
 You scale the Deployment.
 
-Why it matters: capacity changes by editing one number.
+Capacity changes by editing one number.
 
 Caution (Modifies Resources):
 
 Edit nginx-deployment dot yaml to change replicas 3 to replicas 5, then apply:
+
+The command is on the page.
 
 The flow:
 
@@ -192,11 +194,13 @@ Result: two layers of self-healing. The kubelet restarts containers; the Replica
 
 You update the image.
 
-Why it matters: this is how every new version of your code reaches the cluster.
+This is how every new version of your code reaches the cluster.
 
 Caution (Modifies Resources):
 
 Change image nginx port 1 dot 21 to image nginx port 1 dot 22 in nginx-deployment dot yaml, then:
+
+The command is on the page.
 
 The flow:
 
@@ -206,7 +210,7 @@ Result: some Pods keep serving throughout. Whether users actually see no errors 
 
 You delete the Deployment.
 
-Why it matters: cleanup removes everything the Deployment created, but nothing it didn't.
+Cleanup removes everything the Deployment created, but nothing it didn't.
 
 DANGER (Destructive):
 
@@ -226,6 +230,8 @@ The selector and the template must agree, and the cluster checks it. A Deploymen
 
 Kubernetes adds a label of its own. Every Pod a Deployment creates also carries pod-template-hash, the same hash that's in the ReplicaSet's name:
 
+The code is on the page.
+
 Each ReplicaSet's selector includes its own hash. During a rolling update, the old and new ReplicaSets therefore each count only their own Pods, while the Service, which selects only app nginx, sends traffic to both.
 
 Selection is by label, never by ownership. Which ReplicaSet owns a Pod is recorded separately, in the Pod's metadata dot owner References. A Service has no owner relationship at all. That's why it can select Pods from two different Deployments that share a label, which is the basis of canary releases, and also why an unrelated app that happens to use the same label would receive your traffic.
@@ -238,13 +244,13 @@ If your Service has no endpoints, compare its selector with the Pods' labels: ku
 
 The four objects behind one deployment, and how often you'll deal with each directly:
 
-Deployment: Job, Holds the desired state (template, replicas, rollout); You Interact With It?, Yes, for scaling, updates, rollbacks.
+Deployment: job, Holds the desired state (template, replicas, rollout); you interact with it, Yes, for scaling, updates, rollbacks.
 
-ReplicaSet: Job, Keeps the right number of Pods from one template; You Interact With It?, Rarely, the Deployment manages it.
+ReplicaSet: job, Keeps the right number of Pods from one template; you interact with it, Rarely, the Deployment manages it.
 
-Pod: Job, Runs your container(s); You Interact With It?, Yes, for logs, debugging, troubleshooting.
+Pod: job, Runs your container(s); you interact with it, Yes, for logs, debugging, troubleshooting.
 
-Service: Job, Gives the Pods one stable address; You Interact With It?, Yes, for reaching your application.
+Service: job, Gives the Pods one stable address; you interact with it, Yes, for reaching your application.
 
 Key Insights:
 

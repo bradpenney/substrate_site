@@ -6,14 +6,14 @@ date: "2026-06-21 12:00"
 level: Efficiency
 ---
 
-Configuring auth is routine work: pasting API keys, generating bearer tokens, wiring up OAuth in a client. What stays muddy is the layer underneath: *where* in the flow each check happens, why two different things both get called "auth," and what "secure an endpoint" is actually deciding.
+You paste API keys, generate bearer tokens, and set up OAuth in a client. It's harder to say *where* in the flow each check happens, why two different things are both called "auth", and what you're deciding when you "secure an endpoint".
 
-It comes apart cleanly as **two distinct questions, asked in order, on every request**:
+Every request has to answer **two questions, in this order**:
 
 1. **Authentication:** *who is this?* (Can the caller prove an identity?)
 2. **Authorization:** *what may they do?* (Given that identity, is this request allowed?)
 
-They sound similar and get abbreviated to the same "auth," which is exactly why they blur. Kept separate, securing an API becomes a clear two-step decision. This page builds the distinction with an analogy, covers the credentials that answer the first question and the models that answer the second, shows where each check physically runs, and ends with the failure mode behind the most common API breach.
+This article explains the difference with an analogy, then covers the credentials that answer the first question and the models that answer the second, where each check runs, and the mistake behind the most common API breach.
 
 This rests on two earlier ideas: [statelessness](/cs/efficiency/web/http_statelessness/) (why identity must travel on every request) and [the request anatomy](/cs/efficiency/web/anatomy_of_request_response/) (the `Authorization` header it travels in).
 
@@ -67,7 +67,7 @@ Because HTTP is [stateless](/cs/efficiency/web/http_statelessness/), the proof o
 
 :::
 
-The session-versus-token trade-off (where the state lives, how revocation works) is the same one from [statelessness](/cs/efficiency/web/http_statelessness/); here the point is that each is, at its core, *a way to answer "who is this?"* on a stateless protocol.
+The session-versus-token trade-off (where the state lives, how revocation works) is the same one from [statelessness](/cs/efficiency/web/http_statelessness/); here, each one is *a way to answer "who is this?"* on a stateless protocol.
 
 All three are what the client presents *after* logging in. The login itself is where a human proves identity, and a password alone is the weakest form of that proof. **Multi-factor authentication** (MFA) adds a second factor, such as a one-time code or a hardware key, and **passkeys** replace the password with a public-key credential stored on the user's device: the server holds only the public key, and the private key never leaves the device, so there is nothing to phish or leak from a database. The [OWASP Authentication Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html) covers the login side in depth.
 
@@ -274,11 +274,11 @@ It authenticates but never **authorizes per object**. Any logged-in user can req
 
 ::::question[Practice Problem 3: Where Does It Belong?]{collapsed}
 
-Your platform team offers an API gateway that validates JWT signatures and rejects invalid tokens. A colleague says, "Great, the gateway handles all our auth — we don't need any checks in the service." Are they right?
+Your platform team offers an API gateway that validates JWT signatures and rejects invalid tokens. A colleague says, "Great, the gateway handles all our auth. We don't need any checks in the service." Are they right?
 
 :::tip[Solution]{collapsed}
 
-Only half right. The gateway handles **authentication**: it confirms the token is valid and tells the service *who* the caller is. It does **not** handle **authorization**, because it doesn't know your business rules (who owns what, which roles may do what). Those permission checks must still live in your service. Assuming the gateway did authorization is exactly how over-permissive APIs ship.
+Only half right. The gateway handles **authentication**: it confirms the token is valid and tells the service *who* the caller is. It does **not** handle **authorization**, because it doesn't know your business rules (who owns what, which roles may do what). Those permission checks must still live in your service. APIs become over-permissive when a service assumes the gateway already did authorization.
 :::
 
 ::::
@@ -299,14 +299,14 @@ Securing an endpoint is two questions, never one: *who is this* and *what may th
 
 ## What's Next
 
-- **[HTTPS for APIs](/networking/essentials/tls/https_for_apis/)** — identity and permission checks assume the connection carrying the credential is trustworthy; this covers where that trust is established, and where encryption stops in production.
-- **[Public-Key Cryptography](/cs/efficiency/security/public_key_cryptography/)** — the math behind signed tokens, passkeys, and TLS certificates.
+- **[HTTPS for APIs](/networking/essentials/tls/https_for_apis/)**: identity and permission checks assume the connection carrying the credential is trustworthy; this covers where that trust is established, and where encryption stops in production.
+- **[Public-Key Cryptography](/cs/efficiency/security/public_key_cryptography/)**: the math behind signed tokens, passkeys, and TLS certificates.
 
 ## Further Reading
 
 ### External Resources
 
-- [OWASP API Security Top 10](https://owasp.org/API-Security/editions/2023/en/0x11-t10/) — broken authorization tops the list for a reason.
-- [OWASP Authorization Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html) — deny by default, check on every request, and enforce per object.
-- [OWASP Authentication Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html) — passwords, MFA, and the login side of identity.
-- [FIDO Alliance: Passkeys](https://fidoalliance.org/passkeys/) — how passkeys replace passwords with device-held key pairs.
+- [OWASP API Security Top 10](https://owasp.org/API-Security/editions/2023/en/0x11-t10/): broken authorization tops the list for a reason.
+- [OWASP Authorization Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html): deny by default, check on every request, and enforce per object.
+- [OWASP Authentication Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html): passwords, MFA, and the login side of identity.
+- [FIDO Alliance: Passkeys](https://fidoalliance.org/passkeys/): how passkeys replace passwords with device-held key pairs.

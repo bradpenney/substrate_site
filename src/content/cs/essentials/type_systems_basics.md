@@ -6,9 +6,9 @@ date: "2026-02-27 08:27"
 level: Essentials
 ---
 
-`TypeError: unsupported operand type(s) for +: 'int' and 'str'` shows up in Python constantly. TypeScript refuses to compile because a `string` showed up where a `number` was expected. Go code won't build because the wrong type got passed to a function. Type hints get added to a Python codebase, and a teammate asks "why bother?"
+`TypeError: unsupported operand type(s) for +: 'int' and 'str'` is one of Python's most familiar errors. TypeScript refuses to compile because it found a `string` where it expected a `number`. You add type hints to a Python codebase, and a teammate asks "why bother?"
 
-**The "why bother" answer is CS theory.** Types are formal contracts that define what values exist and what operations are valid on those values, which makes them far more than documentation or editor niceties. Every type error is the language enforcing one of these contracts. This page defines what a type is, reads the notation computer scientists use for function types, builds composite types from simple ones, and then separates the two axes languages are judged on: when types are checked, and how strictly.
+A type says which values something can have and which operations are allowed on them. A type error is the language telling you that a rule was broken, and type hints let a tool find some of those before the code runs. This article defines what a type is, reads the notation computer scientists use for function types, builds composite types from simple ones, and then separates the two axes languages are judged on: when types are checked, and how strictly.
 
 :::info[Learning Objectives]
 
@@ -139,7 +139,7 @@ Point = Integer × Integer
 
 A `Point` is always a pair of two integers. You can't have a `Point` with only one coordinate, or with a string coordinate.
 
-**Sum types** (also called union types or variant types) represent a value that can be *one of several* alternatives. A classic example: an HTTP response is either a success with data, or an error with a message — never both at once. Rust's `enum`, TypeScript's discriminated unions, and Haskell's `Either` are all sum types. The number of values adds, which is where the name comes from: `Boolean | Null` has 2 + 1 = 3 possible values, where the product `Boolean × Boolean` has 2 × 2 = 4.
+**Sum types** (also called union types or variant types) represent a value that can be *one of several* alternatives. A classic example: an HTTP response is either a success with data, or an error with a message, never both at once. Rust's `enum`, TypeScript's discriminated unions, and Haskell's `Either` are all sum types. The number of values adds, which is where the name comes from: `Boolean | Null` has 2 + 1 = 3 possible values, where the product `Boolean × Boolean` has 2 × 2 = 4.
 
 **Function types** describe functions themselves as values, which is what makes higher-order functions possible. The type of `filter` is `(A → Boolean) × List<A> → List<A>`: a function-taking-a-function.
 
@@ -423,17 +423,17 @@ c. **Not a type error**: `Boolean` is exactly the type expected by an `if` condi
 
 ## What's Next
 
-- **[Compilers vs. Interpreters](/cs/efficiency/compilers_vs_interpreters/)** — where in the pipeline type checking actually happens, and why "compiled" and "statically typed" are different claims.
+- **[Compilers vs. Interpreters](/cs/efficiency/compilers_vs_interpreters/)**: where in the pipeline type checking actually happens, and why "compiled" and "statically typed" are different claims.
 
 ## Further Reading
 
-**On This Site**
+**Related Articles**
 
-- [Big-O Notation](/cs/essentials/big_o_notation/) — once you understand types, complexity notation uses the same formal style
+- [Big-O Notation](/cs/essentials/big_o_notation/): once you understand types, complexity notation uses the same formal style
 
 **External**
 
-- [*Introduction to Computing*](https://computingbook.org/) by David Evans, Chapter 5 — the Scheme-based treatment of types and data that inspired this article
-- [TypeScript Handbook, "Everyday Types"](https://www.typescriptlang.org/docs/handbook/2/everyday-types.html) — a practical modern introduction to a real type system
+- [*Introduction to Computing*](https://computingbook.org/) by David Evans, Chapter 5: the Scheme-based treatment of types and data that inspired this article
+- [TypeScript Handbook, "Everyday Types"](https://www.typescriptlang.org/docs/handbook/2/everyday-types.html): a practical modern introduction to a real type system
 
 Understanding type systems does more than prevent `TypeError` crashes: it gives you a vocabulary for reasoning about software correctness. When you write a function signature, you're making a formal claim about what values are valid inputs and what the caller can expect in return. The more precisely you can state those claims, the more confidently you can build on top of them.

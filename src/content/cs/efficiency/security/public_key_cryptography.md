@@ -6,18 +6,18 @@ date: "2026-07-09 12:00"
 level: Efficiency
 ---
 
-An SSH public key gets pasted into GitHub without a second thought about it being, well, *public*. `RS256` gets picked from a dropdown to sign JWTs. A TLS handshake flies by in `curl -v`, unremarked. All of it works, teams ship on top of it daily, and underneath all of it sits one question most engineers have never had to answer:
+You paste a Secure Shell (SSH) public key into GitHub. You pick `RS256` from a dropdown to sign JSON Web Tokens (JWTs). A Transport Layer Security (TLS) handshake scrolls past in `curl -v`. All three depend on the answer to one question:
 
 **How can two machines that have never met agree on a secret, while an attacker reads every packet they exchange?**
 
-That question was considered unsolvable for most of the history of cryptography. The answer, public-key (asymmetric) cryptography, is the theory this article covers, and it's less math-heavy than its reputation. You need three ideas and one worked example, and suddenly SSH keys, certificates, and token signing stop being ritual and start being obvious.
+For most of the history of cryptography, nobody thought it could be done. The answer is public-key (asymmetric) cryptography, and it needs less math than you might expect. This article explains it with three ideas and one worked example, then shows how SSH keys, certificates, and token signing use it.
 
 ## Where You Might Have Seen This
 
 In platform work, public-key cryptography is the theory in heaviest daily use and the least often examined:
 
 - **SSH keys:** `id_ed25519` and `id_ed25519.pub` are a private/public key pair; a server holding the public key can verify its owner without ever knowing a secret it could leak.
-- **The HTTPS padlock:** every TLS (Transport Layer Security) handshake uses asymmetric cryptography to establish trust and keys before a byte of application data moves.
+- **The HTTPS padlock:** every TLS handshake uses asymmetric cryptography to establish trust and keys before a byte of application data moves.
 - **JWT signing:** `RS256` means an auth service signs JSON Web Tokens with a private key and every other service verifies them with the public one.
 - **Signed commits and packages:** `git tag -s`, Sigstore, apt and rpm repositories: a signature proves *who* published and that nothing changed since.
 - **A kubeconfig:** the `client-certificate-data` blob is a certificate for a key pair; it's how the cluster knows who is calling.
@@ -46,15 +46,15 @@ A **key pair** is a matched set built on such a function: the **public key** can
 
 - __Encrypt to a public key__
 
-  **Why it matters:** anyone can *lock*; only the private key holder can *unlock*.
+  Anyone can *lock*; only the private key holder can *unlock*.
 
   Encrypt a message with someone's public key and only their private key decrypts it, with no shared secret needed beforehand. (Modern protocols rarely encrypt data this way directly; TLS 1.3 dropped RSA key transport in favor of the key exchange below.)
 
 - __Sign with a private key__
 
-  **Why it matters:** only the key holder can *produce* a signature; anyone can *check* one.
+  Only the key holder can *produce* a signature; anyone can *check* one.
 
-  A valid signature proves the holder of the private key produced this exact content — identity and integrity in one check.
+  A valid signature proves the holder of the private key produced this exact content, so one check covers both identity and integrity.
 
 :::
 
@@ -99,7 +99,7 @@ assert alice_secret == bob_secret == 2   # (4)!
 ```
 
 1. The public parameters: Eve knows these.
-2. The private exponents (Alice's `a`, Bob's `b`) are never transmitted. Everything Eve needs is exactly what neither party sends.
+2. The private exponents (Alice's `a`, Bob's `b`) are never transmitted. Neither party ever sends the one thing Eve needs.
 3. `pow(base, exp, mod)` is Python's built-in modular exponentiation, the "easy direction." Alice sends `8`, Bob sends `19`.
 4. Both sides constructed the same secret; nothing secret ever crossed the wire.
 :::
@@ -241,7 +241,7 @@ Encryption uses the public key to lock and the private key to unlock. A **digita
 
 In practice the signer doesn't sign the whole document: it hashes the content to a fixed-size digest first, then signs the digest. Verification recomputes the hash and checks the signature against it. A valid signature therefore proves two things at once: the private key holder produced it (**authenticity**), and the content hasn't changed by a single bit since (**integrity**).
 
-This is the primitive underneath the web's entire trust infrastructure: a TLS **certificate** is, at its core, a certificate authority's *signature* over the claim "this hostname is bound to this public key." Verifying a certificate chain is verifying signatures, link by link, which is why the mechanics live in [TLS Basics](/networking/essentials/tls/tls_basics/) and the theory lives here.
+This is the primitive underneath the web's entire trust infrastructure: a TLS **certificate** is a certificate authority's *signature* over the claim "this hostname is bound to this public key." Verifying a certificate chain is verifying signatures, link by link, which is why the mechanics live in [TLS Basics](/networking/essentials/tls/tls_basics/) and the theory lives here.
 
 ### SSH: Signatures as Login
 
@@ -262,7 +262,7 @@ The theory settles four recurring production decisions:
 - **The `HS256` vs `RS256` dropdown is an architecture decision.** `HS256` is *symmetric*: the same secret signs and verifies, so every service that verifies tokens can also **mint** them: one compromised service forges identity for the fleet. `RS256` (or `ES256` and `EdDSA`, its elliptic-curve equivalents) is asymmetric: services hold only the public key and can verify but never mint. With many services, that difference decides the blast radius of every breach.
 - **Hybrid systems are the norm.** Asymmetric operations are orders of magnitude slower than AES, so TLS uses them only to authenticate and establish a shared secret, then hands the actual traffic to symmetric encryption. Bulk data is never encrypted with RSA.
 - **Public keys are public; private keys are the entire secret.** Committing `id_ed25519.pub` somewhere is harmless by design. The private key, the JWT signing key, the CA key: those are the crown jewels. An attacker holding one doesn't *break* the cryptography; they *become* the key's owner inside it. That asymmetry should drive where keys live, who can read them, and how fast they can be rotated.
-- **Cert errors become legible.** "Self-signed," "unknown issuer," and "expired" are all chain verification declining, at different checks: a signature that leads to no trusted root, a missing link in the chain, or a validity period that has ended.
+- **Certificate errors make sense.** "Self-signed," "unknown issuer," and "expired" are all chain verification declining, at different checks: a signature that leads to no trusted root, a missing link in the chain, or a validity period that has ended.
 
 ## Technical Interview Context
 
@@ -325,21 +325,21 @@ A TLS handshake scrolling past in `curl -v` holds all of it: a signature check p
 
 ## What's Next
 
-- **[TLS Basics: Certificates, Handshakes, and the Chain of Trust](/networking/essentials/tls/tls_basics/)** — one-way functions, key exchange, and signatures stop being theory and become the handshake behind the browser's padlock.
+- **[TLS Basics: Certificates, Handshakes, and the Chain of Trust](/networking/essentials/tls/tls_basics/)**: how one-way functions, key exchange, and signatures work together in the handshake behind the browser's padlock.
 
 ## Further Reading
 
-### Related Articles on This Site
+### Related Articles
 
-- **[Authentication vs Authorization in APIs](/cs/efficiency/web/authentication_vs_authorization/)** — the identity layer that rides *inside* the channels this article secures.
+- **[Authentication vs Authorization in APIs](/cs/efficiency/web/authentication_vs_authorization/)**: the identity layer that rides *inside* the channels this article secures.
 
-### On the Networking Site
+### Networking
 
-- **[TLS Basics: Certificates, Handshakes, and the Chain of Trust](/networking/essentials/tls/tls_basics/)** — this theory, operating in production: the handshake and chain verification.
-- **[HTTPS for APIs: Where the Connection Gets Secured](/networking/essentials/tls/https_for_apis/)** — where encryption terminates, and mTLS: certificates in both directions.
+- **[TLS Basics: Certificates, Handshakes, and the Chain of Trust](/networking/essentials/tls/tls_basics/)**: this theory, operating in production: the handshake and chain verification.
+- **[HTTPS for APIs: Where the Connection Gets Secured](/networking/essentials/tls/https_for_apis/)**: where encryption terminates, and mTLS: certificates in both directions.
 
 ### External Resources
 
-- [Crypto 101](https://www.crypto101.io/) — a free, engineer-friendly book covering everything here with the rigor turned up.
-- [Cloudflare: A relatively easy to understand primer on elliptic curve cryptography](https://blog.cloudflare.com/a-relatively-easy-to-understand-primer-on-elliptic-curve-cryptography/) — where the field went after modular arithmetic.
-- [Diffie & Hellman, *New Directions in Cryptography* (1976)](https://ee.stanford.edu/~hellman/publications/24.pdf) — the paper that ended the couriers-with-briefcases era; the introduction is genuinely readable.
+- [Crypto 101](https://www.crypto101.io/): a free, engineer-friendly book covering everything here with the rigor turned up.
+- [Cloudflare: A relatively easy to understand primer on elliptic curve cryptography](https://blog.cloudflare.com/a-relatively-easy-to-understand-primer-on-elliptic-curve-cryptography/): where the field went after modular arithmetic.
+- [Diffie & Hellman, *New Directions in Cryptography* (1976)](https://ee.stanford.edu/~hellman/publications/24.pdf): the paper that ended the couriers-with-briefcases era; the introduction is genuinely readable.

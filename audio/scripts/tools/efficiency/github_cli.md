@@ -14,9 +14,17 @@ The GitHub CLI (gh) covers pull requests, GitHub Actions runs, and the full GitH
 
 gh is packaged for every major platform:
 
-The page has versions of this for Linux, macOS, and Windows. This is the one for Linux.
+The page covers this for Linux, macOS, and Windows.
+
+Now, for Linux.
 
 The Debian steps follow the official Linux install guide, which also covers RHEL and other distributions.
+
+Now, for macOS.
+
+Brew install gh.
+
+For Windows, the commands are on the page.
 
 Then authenticate once with gh auth login, the first step of Quick Start below. The browser flow stores the token in the system credential store (macOS Keychain, Windows Credential Manager, or a Secret Service keyring on Linux), falling back to a plain-text file when none is available; gh auth status shows which, and the scopes the token holds. For a token pasted in or used in CI, grant the least it needs: a fine-grained personal access token limited to specific repositories, passed through the GH TOKEN environment variable.
 
@@ -38,17 +46,25 @@ Platform teams often own dozens of repositories, and clicking through each one's
 
 Three routine tasks show the range:
 
-Tracking Deployments.
+There are three to cover here: Tracking Deployments, Mass PR Review, and Scripting GitHub.
+
+First: Tracking Deployments.
 
 Instead of refreshing a browser tab, follow the deployment pipeline from the terminal:
 
-Mass PR Review.
+The command is on the page.
+
+Next: Mass PR Review.
 
 Reviewing a batch of dependency updates from Dependabot:
 
-Scripting GitHub.
+The code is on the page.
+
+Last: Scripting GitHub.
 
 gh api reaches the endpoints the built-in commands don't cover, returning JSON to filter with jq:
+
+The command is on the page.
 
 The API returns 30 results per page by default; without dash dash paginate, the query silently checks only the first page. dash dash jq applies the filter to each page as it arrives (size is in kilobytes, so this lists repositories over about 100 megabytes).
 
@@ -58,7 +74,7 @@ Three command groups cover nearly everything above:
 
 PR Management (gh pr).
 
-Why it matters: Pull requests can be created, listed, viewed and merged without a mouse.
+Pull requests can be created, listed, viewed and merged without a mouse.
 
 Gh pr status. Shows PRs relevant to you: created, review-requested, or assigned.
 
@@ -66,7 +82,7 @@ Gh pr diff 123. Shows the actual code diff for PR 123, right in the terminal.
 
 Actions Workflow (gh run).
 
-Why it matters: It watches, reads and re-runs GitHub Actions runs (gh workflow run starts a new one), which makes failing pipelines quick to debug.
+It watches, reads and re-runs GitHub Actions runs (gh workflow run starts a new one), which makes failing pipelines quick to debug.
 
 Gh run list dash dash limit 5. Recent runs, with status and run IDs.
 
@@ -74,11 +90,13 @@ Only the log lines from failed steps; dash dash log prints everything. Without a
 
 API Access (gh api).
 
-Why it matters: It reaches the full GitHub REST API (and GraphQL) for anything the built-in commands don't cover, already authenticated with the gh token.
+It reaches the full GitHub REST API (and GraphQL) for anything the built-in commands don't cover, already authenticated with the gh token.
 
 Gh api rate limit.
 
 ## Key Takeaways.
+
+Here are eight commands and, for each one, the purpose.
 
 gh pr create: Open a new Pull Request.
 

@@ -10,13 +10,13 @@ level: Efficiency
 It assumes the [LoadBalancer Services](/k8s/essentials/loadbalancer_services/) picture: one external address at layer 4 (L4, TCP and UDP), and the question of what routes layer-7 (L7, HTTP) traffic behind it.
 :::
 
-On a shared cluster, a dozen application teams typically want hostnames, paths and TLS (Transport Layer Security) behind one public address, the one [that costs money or a scarce IP](/k8s/essentials/loadbalancer_services/). If the edge configuration is a single shared object, every routing change from every team lands in the platform team's queue, because only the platform team can safely touch it.
+On a shared cluster, a dozen application teams typically want hostnames, paths and Transport Layer Security (TLS) behind one public address, the one [that costs money or a scarce IP](/k8s/essentials/loadbalancer_services/). If the edge configuration is a single shared object, every routing change from every team lands in the platform team's queue, because only the platform team can safely touch it.
 
 That bottleneck comes from one resource having to describe infrastructure *and* application routing at once. **Gateway API**, the successor to Ingress and the current Kubernetes standard for L7 traffic, is designed around that fault line: it splits the front door into resources that match who owns what. The platform team defines the door once, and application teams attach their own routes to it, declaratively, in their own namespaces. This article builds that front door with Traefik.
 
 :::info[What You'll Learn]
 - **The three-resource model** (GatewayClass, Gateway, HTTPRoute) and why the split maps to teams
-- **How to wire it up with Traefik:** the CRDs, the provider flag and the GatewayClass, as declarative manifests delivered by GitOps
+- **How to wire it up with Traefik:** the custom resource definitions (CRDs), the provider flag and the GatewayClass, as declarative manifests delivered by GitOps
 - **Listeners and TLS:** where certificates live, and who may attach routes to which listener
 - **Cross-namespace references:** why a route can attach to another namespace's Gateway, but needs a `ReferenceGrant` to send traffic to another namespace's Service
 - **What HTTPRoutes can express:** hostname, path and header matching, traffic splits, redirects
@@ -62,7 +62,7 @@ resources:
   - gatewayclass.yaml
 ```
 
-1. The Gateway API custom resource definitions (CRDs), versioned and released separately from Kubernetes, vendored from the Standard channel's `v1.7.0` `standard-install.yaml`, the version Traefik v3.8 implements. The artifact is self-contained by design: nothing is fetched from the internet at deploy time, and a spec upgrade is a reviewable diff.
+1. The Gateway API CRDs, versioned and released separately from Kubernetes, vendored from the Standard channel's `v1.7.0` `standard-install.yaml`, the version Traefik v3.8 implements. The artifact is self-contained by design: nothing is fetched from the internet at deploy time, and a spec upgrade is a reviewable diff.
 2. Traefik itself is ordinary Kubernetes objects: a ServiceAccount with role-based access control (RBAC) permissions, a Deployment, and its own `type: LoadBalancer` Service, which is where the door gets its address.
 
 Two of those manifests carry the actual decisions. The Deployment's args enable the Gateway API provider:
@@ -103,7 +103,7 @@ kubectl get gatewayclass
 
 `ACCEPTED: True` means the controller has claimed the class: the "which implementation" question is answered once, cluster-wide.
 
-The door's address comes from the [LoadBalancer machinery](/k8s/essentials/loadbalancer_services/): a cloud controller on a managed service, MetalLB on your own hardware. **Everything from here on is identical in both worlds.** The Gateway API layer doesn't know what answers for the IP in front of it, which is the payoff of a layered stack.
+The door's address comes from the [LoadBalancer machinery](/k8s/essentials/loadbalancer_services/): a cloud controller on a managed service, MetalLB on your own hardware. **Everything from here on is identical in both worlds.** The Gateway API layer doesn't know what answers for the IP in front of it, so you can swap that part without changing your routes.
 
 :::tip[Where should the Traefik Pods themselves run?]
 On the general worker pool, as a small Deployment (2 or 3 replicas) with a hard [topology spread constraint](/k8s/efficiency/scheduler/#scoring-bin-packing-vs-spreading) so no two share a node. That's the right default, and the load balancer's health checks follow wherever they land. Clusters with stricter requirements move to **dedicated edge nodes**: a labeled, tainted pool that only edge traffic touches, for predictable capacity and a tighter firewall boundary. What the front door should *not* run on in production is the **control plane**: an internet-facing proxy doesn't belong on the machines running `etcd` and the API server, for isolation and for contention. (Small clusters where every node is both control plane and worker are the pragmatic exception.)
@@ -279,7 +279,7 @@ rules:
 
 ## Debugging Attachment: Read the Status
 
-Gateway API's other quiet win is that it **reports back**, and that's what keeps the ownership split workable. A shared front door only works if, when a route doesn't serve, the status says *whose move it is*. Every Gateway and HTTPRoute carries conditions explaining what the controller decided, which turns "my route isn't working" into a lookup:
+Gateway API also **reports back**, which makes it practical to split ownership between teams. A shared front door only works if, when a route doesn't serve, the status says *whose move it is*. Every Gateway and HTTPRoute carries conditions explaining what the controller decided, which turns "my route isn't working" into a lookup:
 
 ```bash title="The route tells you what's wrong"
 kubectl describe httproute shop -n team-shop  # (1)!
@@ -357,7 +357,7 @@ The route's `parentRef` and hostname are fine: the listener **refused the attach
 
 That's the standard front door: one address, TLS at the edge, and routing that application teams own without owning the edge. Existing clusters will still have [Ingress resources](/k8s/essentials/ingress/) to read and migrate. And the `example-com-tls` Secret above still has to come from somewhere.
 
-**Next:** [cert-manager](/k8s/efficiency/networking/cert_manager/): making that Secret issue and renew itself, so certificates stop being something anyone has to remember.
+**Next:** [cert-manager](/k8s/efficiency/networking/cert_manager/): issuing and renewing that certificate automatically.
 
 ## Further Reading
 

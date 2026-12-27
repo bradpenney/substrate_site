@@ -10,11 +10,11 @@ level: Efficiency
 This article goes one layer beneath [Processes](/linux/essentials/processes/), which covers listing and controlling running programs. Here the subject is what the kernel uses to decide what each of those programs can *see* and *use*: the two mechanisms that, together with capabilities, make up a container.
 :::
 
-Put two processes on the same machine. The first runs `ps aux` and sees every other process on the box, every mounted filesystem, every network interface. The second runs the same command and sees four processes, one filesystem, and a network interface it doesn't recognize. Same kernel, same hardware, no virtual machine anywhere.
+Put two processes on the same machine. The first runs `ps aux` and sees every other process on the box, every mounted filesystem, every network interface. The second runs the same command and sees four processes, one filesystem, and a network interface it doesn't recognize. Both run on the same kernel, and there's no virtual machine involved.
 
-The difference is two kernel features that most container users rely on without naming them: **namespaces** and **cgroups**, usually met secondhand through Podman, Docker or systemd. Meeting them only through those tools is where the idea that "a container is a lightweight VM" comes from, and it's wrong for a specific reason: there's no second kernel, only these two features applied to ordinary processes.
+The difference is two kernel features that most container users rely on without naming them: **namespaces** and **cgroups**, usually met secondhand through Podman, Docker or systemd. People often describe a container as a lightweight VM, but a VM has its own kernel. A container is ordinary processes with these two features applied to them.
 
-Isolation on Linux is two independent questions, answered by two different mechanisms:
+Each one answers a different question:
 
 - **What can this process see?** Namespaces.
 - **How much can this process consume?** cgroups.
@@ -108,10 +108,10 @@ cat /sys/fs/cgroup/cgroup.controllers    # (1)!
 
 The controllers you'll reach for most:
 
-- **memory** — cap the group's memory with `memory.max`. When the group reaches it, the kernel reclaims memory from the group, including by swapping it out, and if that isn't enough, the OOM (out-of-memory) killer kills a process inside the group. Swap has its own limit, `memory.swap.max`.
-- **cpu** — set a ceiling with `cpu.max` (a quota-per-period pair) or a relative share with `cpu.weight`.
-- **pids** — cap the number of processes with `pids.max`, which stops a fork bomb from taking down the host.
-- **io** — throttle disk bandwidth and operations per group with `io.max`, or share it by weight with `io.weight`.
+- **memory:** cap the group's memory with `memory.max`. When the group reaches it, the kernel reclaims memory from the group, including by swapping it out, and if that isn't enough, the OOM (out-of-memory) killer kills a process inside the group. Swap has its own limit, `memory.swap.max`.
+- **cpu:** set a ceiling with `cpu.max` (a quota-per-period pair) or a relative share with `cpu.weight`.
+- **pids:** cap the number of processes with `pids.max`, which stops a fork bomb from taking down the host.
+- **io:** throttle disk bandwidth and operations per group with `io.max`, or share it by weight with `io.weight`.
 
 ### systemd is already doing this
 
@@ -157,7 +157,7 @@ Now the two questions have two answers, and they compose cleanly:
 <figcaption>Three independent kernel features; a container is all three applied to one process tree.</figcaption>
 </figure>
 
-Take an ordinary process. Give it its own namespaces, so it sees a private filesystem, process tree and network. Put it in a cgroup, so it can't starve its neighbors. Strip it down to only the privileges it needs. That, feature by feature, is a **container**. The kernel has no "container" object; the word is shorthand for processes set up with this combination. Real runtimes add two more layers, a seccomp filter that limits which system calls the process may make and an SELinux or AppArmor policy, but the core is what you just did by hand. Podman and Docker automate it in one command. [What Is a Container, Really?](/containers/day_one/what_is_a_container/) on Exploring Containers picks up from here, from the tooling side.
+Take an ordinary process. Give it its own namespaces, so it sees a private filesystem, process tree and network. Put it in a cgroup, so it can't starve its neighbors. Strip it down to only the privileges it needs. That, feature by feature, is a **container**. The kernel has no "container" object; the word is shorthand for processes set up with this combination. Real runtimes add two more layers, a seccomp filter that limits which system calls the process may make and an SELinux or AppArmor policy, but the core is what you just did by hand. Podman and Docker automate it in one command. [What Is a Container, Really?](/containers/day_one/what_is_a_container/) picks up from here, from the tooling side.
 
 Seen this way, a few common beliefs fall away. A container isn't a lightweight VM: there's no second kernel and no emulated hardware, only a filtered view and a resource limit. A program that works on the host but not in its container is usually seeing something different through a namespace: other files, another network. And a container that "ate all the RAM" had no cgroup memory limit.
 
@@ -236,16 +236,16 @@ journalctl --user -n 5                                          # (3)!
 
 ### Command References
 
-- `man 7 namespaces` — every namespace type, and the system calls that create and join them
-- `man 1 unshare` and `man 1 lsns` — creating and inspecting namespaces
-- `man 5 systemd.resource-control` — every cgroup property systemd exposes (`MemoryMax`, `CPUQuota`, `TasksMax`, and more)
+- `man 7 namespaces`: every namespace type, and the system calls that create and join them
+- `man 1 unshare` and `man 1 lsns`: creating and inspecting namespaces
+- `man 5 systemd.resource-control`: every cgroup property systemd exposes (`MemoryMax`, `CPUQuota`, `TasksMax`, and more)
 
 ### Deep Dives
 
-- [Processes](/linux/essentials/processes/) — the PID, parent/child tree, and signals these namespaces isolate
-- [Linux Capabilities: Breaking Up Root](/linux/efficiency/capabilities/) — the privilege dimension of process isolation
+- [Processes](/linux/essentials/processes/): the PID, parent/child tree, and signals these namespaces isolate
+- [Linux Capabilities: Breaking Up Root](/linux/efficiency/capabilities/): the privilege dimension of process isolation
 
 ### Official Documentation
 
-- [The Linux Kernel: cgroup v2](https://docs.kernel.org/admin-guide/cgroup-v2.html) — the kernel's reference for the unified hierarchy and every controller
-- [man7.org: namespaces(7)](https://man7.org/linux/man-pages/man7/namespaces.7.html) — the namespaces manual page online
+- [The Linux Kernel: cgroup v2](https://docs.kernel.org/admin-guide/cgroup-v2.html): the kernel's reference for the unified hierarchy and every controller
+- [man7.org: namespaces(7)](https://man7.org/linux/man-pages/man7/namespaces.7.html): the namespaces manual page online

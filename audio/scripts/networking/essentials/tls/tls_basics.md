@@ -6,13 +6,13 @@ Substrate. Networking, TLS and Certificates. TLS Basics: Certificates, Handshake
 
 [pause 1]
 
-The site works in the Chrome browser. The same URL (uniform resource locator) in your deploy script throws SSL CERTIFICATE VERIFY FAILED, and a teammate's curl agrees with the script. Same server, same certificate, same everything, except one client trusts it and the others don't. Nothing about that sentence makes sense until you know what actually happens in the first hundred milliseconds of an HTTPS (HTTP Secure) connection.
+The site works in the Chrome browser. The same URL (uniform resource locator) in your deploy script throws SSL CERTIFICATE VERIFY FAILED, and a teammate's curl agrees with the script. The server and the certificate are the same each time, but one client trusts them and the others don't. The reason is in the first hundred milliseconds of an HTTPS (HTTP Secure) connection.
 
-That's this article: the TLS handshake, what a certificate really asserts, and the chain of trust that decides, independently on every client, whether to believe it. Once you can see those three pieces, every TLS error message turns from scary to specific: each one is a single, nameable verification step failing.
+This article covers the Transport Layer Security (TLS) handshake, what a certificate says, and the chain of trust each client uses to decide whether to believe it. Each TLS error message names one step of that check that failed, so once you know the steps you can tell what to fix.
 
 ## The Handshake: Agreeing to Speak in Secret.
 
-TLS (Transport Layer Security, the protocol behind the s in https) has one job at connection time: let two machines that have never met agree on encryption keys, over a network where anyone might be listening. Everything below happens before the first byte of your actual request:
+TLS, the protocol behind the s in https, has one job at connection time: let two machines that have never met agree on encryption keys, over a network where anyone might be listening. Everything below happens before the first byte of your actual request:
 
 In the figure: The TLS handshake between a client and a server. The client sends Client Hello with the TLS versions and ciphers it supports. The server replies with Server Hello, what they will use, and its certificate. The client verifies the certificate: trusted issuer, hostname match, valid dates. A key exchange establishes a shared secret, and both sides derive the same symmetric session keys. Each side sends an encrypted Finished, and everything after that uses fast symmetric encryption. TLS 1.3 sends the key shares inside the two Hello messages, so it completes in one round trip.
 
@@ -32,13 +32,13 @@ The handshake's middle step, verify the certificate, is where the rest of this a
 
 A certificate is a structured document binding a name to a public key, signed by someone whose job is to have checked the binding. Four fields do almost all the work:
 
-Subject or SAN: What it says, The hostnames this cert is valid for; Where it bites, Hostname verification checks the SAN (Subject Alternative Name) list; modern browsers ignore the legacy Common Name (CN) field, and the libraries that still fall back to it do so only when a certificate has no SAN hostnames.
+Subject or SAN: what it says, The hostnames this cert is valid for; where it bites, Hostname verification checks the Subject Alternative Name (SAN) list; modern browsers ignore the legacy Common Name (CN) field, and the libraries that still fall back to it do so only when a certificate has no SAN hostnames.
 
-Issuer: What it says, The Certificate Authority (CA) that signed it; Where it bites, This is the link into the chain of trust below.
+Issuer: what it says, The Certificate Authority (CA) that signed it; where it bites, This is the link into the chain of trust below.
 
-Validity: What it says, Not-before and not-after dates; Where it bites, Expiry is the most common TLS outage; clients also reject certs from the future. Public certificates have been capped at 200 days since March 2026, falling to 47 days by 2029.
+Validity: what it says, Not-before and not-after dates; where it bites, Expiry is the most common TLS outage; clients also reject certs from the future. Public certificates have been capped at 200 days since March 2026, falling to 47 days by 2029.
 
-Public key: What it says, The key the handshake will use; Where it bites, The server must hold the matching private key, the cert alone is public information.
+Public key: what it says, The key the handshake will use; where it bites, The server must hold the matching private key; the cert alone is public information.
 
 Two SAN details worth knowing before you buy or issue anything:
 
@@ -54,11 +54,11 @@ Every client ships a trust store: a bundle of more than a hundred root CA certif
 
 During the handshake, the client verifies each signature up the chain until it reaches a root in its own trust store. Reach one: trusted. Run out of links: rejected.
 
-The operational catch: the server is responsible for sending the intermediates. The client only holds roots, so a server that sends just its leaf certificate leaves a gap in the chain. This is exactly the works in the Chrome browser, fails in curl mystery from the opening, browsers cache intermediates from other sites and can even fetch missing ones, while curl, Python, and most libraries verify strictly with what they're given. Same certificate, different verifiers, different verdicts. The fix is always configuration: serve the full chain (the fullchain dot pem that Let's Encrypt tooling generates, never just cert dot pem).
+The operational catch: the server is responsible for sending the intermediates. The client only holds roots, so a server that sends just its leaf certificate leaves a gap in the chain. This is the works in the Chrome browser, fails in curl problem from the opening. Browsers cache intermediates from other sites and can even fetch missing ones, while curl, Python, and most libraries verify strictly with what they're given. Same certificate, different verifiers, different verdicts. The fix is always configuration: serve the full chain (the fullchain dot pem that Let's Encrypt tooling generates, never just cert dot pem).
 
 A warning: Different clients, different trust stores.
 
-Trust isn't a property of the certificate, it's a property of each client's trust store. A minimal container image with no ca-certificates package trusts nothing and fails every TLS connection; an old base image may be missing newer roots. When one environment rejects a cert that others accept, compare trust stores before blaming the server.
+Whether a certificate is trusted depends on each client's trust store. A minimal container image with no ca-certificates package trusts nothing and fails every TLS connection; an old base image may be missing newer roots. When one environment rejects a cert that others accept, compare trust stores before blaming the server.
 
 ## Self-Signed Certificates: Trust Without a Chain.
 
@@ -104,19 +104,23 @@ Certificates are public; private keys are the secret. The handshake only proves 
 
 Three failures account for most TLS tickets, and each has a one-command diagnosis:
 
-Works in the browser, fails in curl.
+There are three to cover here.
+
+First: Works in the browser, fails in curl.
 
 The server is sending only its leaf certificate. Browsers paper over the missing intermediate (cached or fetched on the fly); strict clients verify only what arrives and fail with unable to get local issuer certificate (openssl adds unable to verify the first certificate). Confirm with openssl s client -showcerts (the chain stops short), and configure the server to serve the full chain.
 
-Hostname mismatch on a healthy cert.
+Next: Hostname mismatch on a healthy cert.
 
 SSL no alternative certificate subject name matches means the name the client used isn't in the SAN list, often a wildcard surprise (star.example dot com doesn't cover the apex or a second level) or a client reaching the server by an alias or IP the cert never claimed. Fix the SAN list or the name the client uses; nothing is broken.
 
-Valid cert rejected on one machine only.
+Last: Valid cert rejected on one machine only.
 
 One host reports certificate is not yet valid or expired while everyone else connects fine. Check that machine's clock: certificate validity is compared against local time, and a drifted virtual machine (VM), container, or embedded device rejects perfectly good certs. A freshly issued certificate is only minutes old, so a clock running behind rejects it as not yet valid, and short lifetimes mean fresh certificates arrive more often.
 
 ## Key Takeaways.
+
+Here are seven concepts and, for each one, what it means.
 
 Handshake: Negotiate, then present certificate, then verify, then exchange keys, then switch to fast symmetric encryption.
 
@@ -132,4 +136,4 @@ Wildcard SANs: star.example dot com covers one label: not the apex, not deeper s
 
 dash K or verify equals False: Disables the impostor check entirely; a bug in anything bound for production.
 
-The handshake earns encryption; the chain of trust earns belief. Every TLS failure is one of a half-dozen verification steps saying no, and each one has a name, a command that reveals it, and a fix that isn't dash K. That's the opening puzzle solved: the browser held an intermediate the script never received.
+The handshake earns encryption; the chain of trust earns belief. Every TLS failure is one of about half a dozen checks failing. Each has a name, a command that shows it, and a fix that isn't dash K. In the opening example, the browser held an intermediate the script never received.

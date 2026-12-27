@@ -16,6 +16,20 @@ In the figure: hello dot c goes into gcc with -std equals c23 dash Wall -Wextra 
 
 C source has to be compiled before it runs, so a compiler comes first. The examples use gcc; clang accepts the same flags. C23 support (-std equals c23) needs GCC 14 or Clang 18 or later; older compilers spell it -std equals c2x.
 
+The page covers this for Linux, macOS, and Windows.
+
+For Linux, the commands are on the page.
+
+Now, for macOS.
+
+Xcode-select dash dash install.
+
+This installs Apple's Command Line Tools. On macOS, gcc runs Apple's clang, which accepts the same commands.
+
+Now, for Windows.
+
+Install a Linux distribution under Windows Subsystem for Linux (WSL), then follow the Debian or Ubuntu instructions inside it.
+
 Check the installed version with gcc dash dash version.
 
 ## The Program.
@@ -42,6 +56,8 @@ Dot slash hello. Runs the program. The dot slash is needed because the current d
 
 The program prints one line:
 
+The page shows it.
+
 ## The Exit Status.
 
 The value main returns doesn't print anywhere, but the shell keeps it. Right after a command, dollar question mark holds its exit status:
@@ -51,6 +67,8 @@ Dot slash hello. Echo dollar question mark.
 Shell scripts, make and CI systems all decide whether a step succeeded from this number: 0 means success, anything from 1 to 255 means some kind of failure. Conditionals in the Linux section shows how a Bash if branches on it.
 
 ## Key Takeaways.
+
+Here are six concepts and, for each one, what it means.
 
 include stdio dot h: Declares printf and the rest of standard I O; required before use.
 

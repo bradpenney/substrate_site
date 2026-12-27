@@ -62,7 +62,7 @@ Container runtime is what actually starts and stops containers on the node, usua
 
 Why the runtime is a separate, swappable piece.
 
-The kubelet doesn't call containerd or CRI-O directly. It talks to both through one standard interface, the CRI (Container Runtime Interface), which is why one cluster can run containerd and another CRI-O with no change to the kubelet. The interface, the history behind it, and how a request to start a Pod travels from the kubelet to a running process are covered in The CRI: How kubelet Talks to Container Runtimes.
+The kubelet doesn't call containerd or CRI-O directly. It talks to both through one standard interface, the Container Runtime Interface (CRI), which is why one cluster can run containerd and another CRI-O with no change to the kubelet. The interface, the history behind it, and how a request to start a Pod travels from the kubelet to a running process are covered in The CRI: How kubelet Talks to Container Runtimes.
 
 ## The Reconcile Loop: Desired versus Actual.
 
@@ -76,18 +76,20 @@ A change is never a one-off command that runs and is forgotten: it's a new desir
 
 ## Quick Recap.
 
-API server: Lives On, Control plane; Job, The only way in; authenticates, authorizes, admits, validates and stores every request.
+Here are eight components and, for each one, where it lives and its job.
 
-Scheduler: Lives On, Control plane; Job, Picks a node for each new Pod, by requests and placement rules.
+API server: lives on, Control plane; job, The only way in; authenticates, authorizes, admits, validates and stores every request.
 
-Controllers: Lives On, Control plane; Job, Reconcile loops that keep actual state matching desired state.
+Scheduler: lives on, Control plane; job, Picks a node for each new Pod, by requests and placement rules.
 
-etcd: Lives On, Control plane; Job, Stores the cluster's state.
+Controllers: lives on, Control plane; job, Reconcile loops that keep actual state matching desired state.
 
-Cloud controller manager: Lives On, Control plane (clouds only); Job, Talks to the cloud provider: nodes, load balancers.
+etcd: lives on, Control plane; job, Stores the cluster's state.
 
-kubelet: Lives On, Node; Job, Starts, restarts and stops containers to match its node's Pods.
+Cloud controller manager: lives on, Control plane (clouds only); job, Talks to the cloud provider: nodes, load balancers.
 
-kube-proxy: Lives On, Node (unless the network plugin replaces it); Job, Programs Service routing on the node.
+kubelet: lives on, Node; job, Starts, restarts and stops containers to match its node's Pods.
 
-Container runtime: Lives On, Node; Job, Runs the containers, via the CRI.
+kube-proxy: lives on, Node (unless the network plugin replaces it); job, Programs Service routing on the node.
+
+Container runtime: lives on, Node; job, Runs the containers, via the CRI.

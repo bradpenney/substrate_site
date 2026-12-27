@@ -8,7 +8,7 @@ level: Essentials
 
 Platform work runs on YAML (YAML Ain't Markup Language): Kubernetes manifests, Kustomize overlays, Ansible playbooks, Compose files. Editing them by hand is fine for one-offs. For bulk changes, generating manifests from data, or comparing configs across environments, Python does it reliably.
 
-This page goes from reading a manifest to writing it back, then deals with what bites in practice: lost comments, multi-document files, generated manifests, missing keys, and values that YAML quietly turns into booleans.
+This page goes from reading a manifest to writing it back, then deals with the common problems: lost comments, multi-document files, generated manifests, missing keys, and values that YAML turns into booleans.
 
 ## Where You Might Have Seen This
 
@@ -340,29 +340,29 @@ for doc in documents:
 
 ## What's Next
 
-- **[`yq`: Wrangling YAML Configs](/tools/essentials/yq_wrangling_yaml/)** in the Dev Tools section — the command-line equivalent of everything above: reading, editing, and merging YAML without writing a Python script.
-- **[Is This Whole Stack Healthy?](/python/efficiency/stack_health/)** — the next step up on this site: checking many services at once, in parallel.
+- **[`yq`: Wrangling YAML Configs](/tools/essentials/yq_wrangling_yaml/)** in the Dev Tools section: the command-line equivalent of everything above: reading, editing, and merging YAML without writing a Python script.
+- **[Is This Whole Stack Healthy?](/python/efficiency/stack_health/)**: the next step up: checking many services at once, in parallel.
 
 ## Further Reading
 
 ### Official Documentation
 
-- [PyYAML documentation](https://pyyaml.org/wiki/PyYAMLDocumentation) — `safe_load`, `dump`, `safe_load_all`
-- [`yaml.safe_load` vs `yaml.load`](https://github.com/yaml/pyyaml/wiki/PyYAML-yaml.load(input)-Deprecation) — Why `safe_load` is mandatory
+- [PyYAML documentation](https://pyyaml.org/wiki/PyYAMLDocumentation): `safe_load`, `dump`, `safe_load_all`
+- [`yaml.safe_load` vs `yaml.load`](https://github.com/yaml/pyyaml/wiki/PyYAML-yaml.load(input)-Deprecation): Why `safe_load` is mandatory
 
 ### Libraries
 
-- [`ruamel.yaml`](https://pypi.org/project/ruamel.yaml/) — Comment-preserving YAML for files humans also edit
-- [`PyYAML`](https://pypi.org/project/PyYAML/) — the most widely used YAML library for Python
+- [`ruamel.yaml`](https://pypi.org/project/ruamel.yaml/): Comment-preserving YAML for files humans also edit
+- [`PyYAML`](https://pypi.org/project/PyYAML/): the most widely used YAML library for Python
 
 ### Deep Dives
 
-- [YAML specification](https://yaml.org/spec/1.2.2/) — YAML 1.2, which `ruamel.yaml` follows; it dropped the 1.1 rules behind the Norway problem
+- [YAML specification](https://yaml.org/spec/1.2.2/): YAML 1.2, which `ruamel.yaml` follows; it dropped the 1.1 rules behind the Norway problem
 
-### Exploring Kubernetes
+### Kubernetes
 
-- [kubectl First Deploy](/k8s/day_one/kubectl/first_deploy/) — Applying the manifests you're building and modifying here with `kubectl apply -f`
+- [kubectl First Deploy](/k8s/day_one/kubectl/first_deploy/): Applying the manifests you're building and modifying here with `kubectl apply -f`
 
-### Exploring Computer Science
+### Computer Science
 
-- [How Parsers Work](/cs/efficiency/how_parsers_work/) — What `yaml.safe_load()` is actually doing under the hood when it converts text into Python data structures
+- [How Parsers Work](/cs/efficiency/how_parsers_work/): What `yaml.safe_load()` does when it converts text into Python data structures

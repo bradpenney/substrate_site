@@ -85,7 +85,7 @@ The split exists because of the `ClusterIssuer`s. Applying one requires more tha
 Two more decisions in the layout carry the rule:
 
 - **Everything upstream is vendored.** The Gateway API CRDs and cert-manager's manifests are copied into the repo at a pinned version, never fetched from the internet at build or deploy time. The artifact is then **self-contained**: it deploys the same way with or without internet access from the cluster, this year or next. Upgrading a dependency is a PR that changes vendored files, so it's visible, reviewable and revertible.
-- **No secrets in the artifact.** The Cloudflare token external-dns needs and the ACME (Automatic Certificate Management Environment) account key that cert-manager uses never go in it. Secrets reach the cluster through their own channel (External Secrets Operator, syncing from a secret manager); the artifact refers to Secrets by *name*, so it stays safe to store, copy and audit.
+- **No secrets in the artifact.** The Cloudflare token external-dns needs and the Automatic Certificate Management Environment (ACME) account key that cert-manager uses never go in it. Secrets reach the cluster through their own channel (External Secrets Operator, syncing from a secret manager); the artifact refers to Secrets by *name*, so it stays safe to store, copy and audit.
 
 ## Packaging: A Version Number for Your Platform
 
@@ -290,7 +290,7 @@ The [Flux Kustomization reference](https://fluxcd.io/flux/components/kustomize/k
 - [Flux Resources Explained](/gitops/day_one/flux_resources/) - The anatomy of the resources this article writes
 - [Reading Flux Status](/gitops/day_one/reading_flux_status/) - The diagnosis chain when reconciliation goes sideways
 
-### On the Kubernetes Site
+### Kubernetes
 
 - [Gateway API with Traefik (Kubernetes)](/k8s/efficiency/networking/gateway_api/) - The `platform/traefik` directory this artifact delivers
 - [Pointing Your Domain at the Cluster (Kubernetes)](/k8s/efficiency/networking/external_dns/) - The external-dns flags declared in `platform/external-dns`

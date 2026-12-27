@@ -32,21 +32,23 @@ Log parsing: extracting timestamps, log levels, and messages from structured log
 
 Regex earns its place in four kinds of production work, and the fourth is a way it causes outages:
 
-Log Analysis.
+There are four to cover here: Log Analysis, Input Validation, Data Transformation, and ReDoS Vulnerabilities.
+
+First: Log Analysis.
 
 Most incident investigations involve searching logs. The pattern the expression on the page replaces 50 lines of string splitting and loop logic. Log shipping pipelines like Logstash and Fluentd use regex-based pattern matching to extract structured fields from unstructured log lines.
 
-Input Validation.
+Next: Input Validation.
 
 Email addresses, phone numbers, postal codes: every input your API accepts needs format validation. Regex encodes such rules declaratively: the expression on the page expresses a whole composition rule in one pattern. (It's a syntax example, not a recommendation: current guidance, NIST SP 800-63B, favors a minimum length and a check against breached passwords over composition rules.)
 
 Use regex for format validation (does this look like an email?), not semantic validation (is this email address real?). Send a confirmation email for that.
 
-Data Transformation.
+Next: Data Transformation.
 
 Extract-transform-load (ETL) pipelines, data migrations, and API normalization involve transforming text. Capturing groups extract structured data from unstructured input: timestamps from log entries, reformatted phone numbers, normalized addresses from multiple source formats.
 
-ReDoS Vulnerabilities.
+Last: ReDoS Vulnerabilities.
 
 Patterns with nested quantifiers like open paren eh plus close paren plus can trigger catastrophic backtracking: exponential runtime against adversarial input, the basis of regular expression denial of service (ReDoS). Backtracking regexes have caused real outages, including Stack Overflow in 2016 and Cloudflare in 2019.
 
@@ -76,35 +78,35 @@ hello: hello.
 
 Some characters have special meaning:
 
-The page has a table here, comparing character, meaning, example, and matches.
+The page has a table here of four characters. For each one, it gives the meaning, the example, and what it matches.
 
 ## Character Classes.
 
 Match one character from a set:
 
-aeiou: Meaning, Any vowel; Matches, a, e, i, o, u.
+aeiou: meaning, Any vowel; matches, a, e, i, o, u.
 
-0-9: Meaning, Any digit; Matches, 0 through 9.
+0-9: meaning, Any digit; matches, 0 through 9.
 
-a-z A-Z: Meaning, Any letter; Matches, a, z, A, Z.
+a-z A-Z: meaning, Any letter; matches, a, z, A, Z.
 
-open bracket caret 0 dash 9 close bracket: Meaning, NOT a digit; Matches, anything except 0, 9.
+open bracket caret 0 dash 9 close bracket: meaning, NOT a digit; matches, anything except 0, 9.
 
 ## Shorthand Classes.
 
 Common patterns have shortcuts:
 
-d: Equivalent, 0-9; Meaning, Digit.
+d: equivalent, 0-9; meaning, Digit.
 
-D: Equivalent, open bracket caret 0 dash 9 close bracket; Meaning, Not a digit.
+D: equivalent, open bracket caret 0 dash 9 close bracket; meaning, Not a digit.
 
-w: Equivalent, a-z A-Z0-9; Meaning, Word character.
+w: equivalent, a-z A-Z0-9; meaning, Word character.
 
-W: Equivalent, a-z A-Z0-9; Meaning, Not a word character.
+W: equivalent, a-z A-Z0-9; meaning, Not a word character.
 
-s: Equivalent, the expression on the page; Meaning, Whitespace.
+s: equivalent, the expression on the page; meaning, Whitespace.
 
-S: Equivalent, the expression on the page; Meaning, Not whitespace.
+S: equivalent, the expression on the page; meaning, Not whitespace.
 
 The Equivalent column is the ASCII meaning. Engines differ once Unicode is involved, which the warning below covers.
 
@@ -120,7 +122,7 @@ Java: Pattern dot UNICODE CHARACTER CLASS makes w and d Unicode-aware.
 
 A quantifier follows a character or group and says how many times it may repeat:
 
-The page has a table here, comparing quantifier, meaning, example, and matches.
+The page has a table here of six quantifiers. For each one, it gives the meaning, the example, and what it matches.
 
 ## Greedy versus Lazy.
 
@@ -128,13 +130,11 @@ By default, quantifiers are greedy: they match as much as possible.
 
 Add question mark for lazy matching, which matches as little as possible:
 
+The page shows it.
+
 ## Grouping and Alternatives.
 
 Parentheses and the pipe let a pattern treat several characters as one unit, or accept one of several options.
-
-## Groups: open parenthesis close parenthesis.
-
-Parentheses group patterns together:
 
 ## Capturing Groups.
 
@@ -154,13 +154,15 @@ Practical use: reformatting phone numbers.
 
 When you need grouping but don't need to capture:
 
+The page shows it.
+
 ## Backreferences.
 
 Match the same text again that was captured by an earlier group:
 
-1 matches exactly the text captured by Group 1. If Group 1 captured the, then 1 only matches the at that position, not any other word.
+The page shows it.
 
-Matching paired HTML tags:
+1 matches exactly the text captured by Group 1. If Group 1 captured the, then 1 only matches the at that position, not any other word.
 
 A tip: Backreferences and the Formal Model.
 
@@ -180,17 +182,19 @@ B: Not a word boundary.
 
 Word boundaries prevent partial matches:
 
+The page shows it.
+
 ## Lookahead and Lookbehind.
 
 Lookaround assertions also match a position without consuming characters:
 
-open paren question mark equals dot dot dot close paren: Name, Positive lookahead; Meaning, Followed by.
+open paren question mark equals dot dot dot close paren: name, Positive lookahead; meaning, Followed by.
 
-open paren question mark exclamation mark dot dot dot close paren: Name, Negative lookahead; Meaning, NOT followed by.
+open paren question mark exclamation mark dot dot dot close paren: name, Negative lookahead; meaning, NOT followed by.
 
-open paren question mark less than equals dot dot dot close paren: Name, Positive lookbehind; Meaning, Preceded by.
+open paren question mark less than equals dot dot dot close paren: name, Positive lookbehind; meaning, Preceded by.
 
-open paren question mark less than exclamation mark dot dot dot close paren: Name, Negative lookbehind; Meaning, NOT preceded by.
+open paren question mark less than exclamation mark dot dot dot close paren: name, Negative lookbehind; meaning, NOT preceded by.
 
 Example: a password that must contain a digit and a letter.
 
@@ -202,19 +206,25 @@ Go's regexp and Rust's regex crate reject lookaround entirely (regexp dot Compil
 
 Flags change how the engine interprets your pattern:
 
-i: Name, Case insensitive; What It Does, Match both uppercase and lowercase.
+i: name, Case insensitive; what it does, Match both uppercase and lowercase.
 
-g: Name, Global; What It Does, Find all matches (not just first).
+g: name, Global; what it does, Find all matches (not just first).
 
-m: Name, Multiline; What It Does, caret and dollar sign match line starts or ends.
+m: name, Multiline; what it does, caret and dollar sign match line starts or ends.
 
-s: Name, Dotall; What It Does, dot matches newlines too.
+s: name, Dotall; what it does, dot matches newlines too.
+
+The page has this in Python, JavaScript, Go, Rust, Java, and C plus plus.
 
 ## Practical Patterns.
 
 Four patterns come up again and again; each tab breaks one down and names its limits.
 
-The page has versions of this for Email Address, Phone Numbers, IP Address, and Log Parsing. This is the one for Email Address.
+There are four to cover here: Email Address, Phone Numbers, IP Address, and Log Parsing.
+
+First: Email Address.
+
+Here are four parts and, for each one, the meaning.
 
 the expression on the page: Local part.
 
@@ -222,27 +232,39 @@ at sign: Literal @.
 
 a-z A-Z0-9.-: Domain name.
 
-the expression on the page: Dot plus TLD (2 or more letters).
+the expression on the page: Dot plus top-level domain, or TLD (2 or more letters).
 
 A warning: Email Validation Reality.
 
 This is a simplification. The actual specification (RFC 5322) allows far more, including quoted local parts and comments. In practice: check for an at sign, and send a confirmation email.
 
+Next: Phone Numbers.
+
+Matches 5551234567, 555-123-4567, 555 123-4567, 555 point 123 point 4567.
+
+A warning: Mismatched Parentheses.
+
+This allows 555-123-4567 (open paren, no close). Stricter version:
+
+The page shows it.
+
+Next: IP Address.
+
+A warning: Not Fully Validated.
+
+This matches 999 dot 999 dot 999 dot 999. For true validation, parse the octets and check 0 to 255 in code.
+
+Last: Log Parsing.
+
+For the expression on the page:
+
+Group 1: 2024-03-15 14 port 30 port 45. Group 2: ERROR. Group 3: Something went wrong.
+
 ## Regex in Your Language.
 
 The same three operations (first match, all matches, replace) in each language:
 
-Python.
-
-JavaScript.
-
-Go.
-
-Rust.
-
-Command Line.
-
-grep dash capital E uses POSIX extended regex, which has no d. GNU grep treats d as a plain d (with a stray before d warning), so a pattern written with d silently matches the wrong thing. Use 0-9, or grep dash capital P for Perl-compatible syntax where GNU grep supports it.
+The page has this in Python, JavaScript, Go, Rust, and Command Line.
 
 ## Common Pitfalls.
 
@@ -252,6 +274,8 @@ Three mistakes account for most regex bugs in production code.
 
 Patterns with nested quantifiers can cause exponential runtime against crafted input:
 
+The page shows it.
+
 In Python, each extra eh roughly doubles the time: 18 characters take about 0.01 seconds, 22 take about 0.2, and 40 would take hours. This has caused real outages (Stack Overflow 2016, Cloudflare 2019). The fix: flatten to a single quantifier.
 
 For the theory of why this happens, see Regular Expressions: The Formal Model.
@@ -260,12 +284,16 @@ For the theory of why this happens, see Regular Expressions: The Formal Model.
 
 the expression on the page matches 555-1234 anywhere in a string, including inside longer text. Add anchors when you need a full-string match:
 
+The page shows it.
+
 ## Escaping Special Characters.
 
 To match literal special characters, escape them with backslash:
+
+The page shows it.
 
 Inside a character class, most special characters are literal: open bracket dot star plus question mark close bracket matches dot, star, plus, or question mark.
 
 ## Key Takeaways.
 
-The page has a table here, comparing concept, syntax, and example.
+The page has a table here of twelve concepts. For each one, it gives the syntax and the example.

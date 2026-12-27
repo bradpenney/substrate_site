@@ -6,15 +6,15 @@ Substrate. Computer Science, Recursion and Data Structures. Recursion: Solving P
 
 [pause 1]
 
-A function raises a Recursion Error or a stack overflow, and the stack trace shows the same function name repeated hundreds of times. Recursive functions for tree traversal or directory walking read cleanly, right up until someone asks why recursion instead of a loop, and the answer doesn't come easily.
+A function raises a Recursion Error or a stack overflow, and the stack trace shows the same function name repeated hundreds of times. In a review, someone asks why the function is recursive when a loop would do.
 
-The why is divide-and-conquer. Recursion is the natural computational strategy for problems with self-similar structure, not a syntax trick. Seen from the CS theory side, it becomes clear which problems suit recursion and which are just loops in disguise. This page covers the two parts every recursive procedure has, traces execution with the substitution model, works through three classic algorithms, and ends at the call stack, where recursion's limits come from.
+Recursion suits problems made of smaller copies of themselves, such as a directory full of directories. For a plain list of items, a loop is usually better. This article covers the two parts every recursive procedure has, traces execution with the substitution model, works through three classic algorithms, and ends with the call stack, which sets recursion's limits.
 
 Learning Objectives.
 
 By the end of this article, you'll be able to:
 
-Identify the base case and recursive step in any recursive function. Trace recursive execution using the substitution model. Apply the divide-and-conquer pattern to self-similar problems. Recognize which problems call for recursion and which are iteration in disguise. Reason about call stack depth and explain what causes a stack overflow.
+Identify the base case and recursive step in any recursive function. Trace recursive execution using the substitution model. Apply the divide-and-conquer pattern to self-similar problems. Recognize which problems call for recursion and which are better written as loops. Reason about call stack depth and explain what causes a stack overflow.
 
 ## Where You Might Have Seen This.
 
@@ -22,7 +22,7 @@ Recursive structure appears in the code you work with every day:
 
 Stack traces: the same function repeated in a stack trace is recursion consuming the call stack; the number of repeats is the recursion depth. File system traversal: find, os dot walk, and filepath dot Walk Dir descend into subdirectories of unknown depth, either by recursing or by managing an explicit stack (Python 3.12's os dot walk switched to an explicit stack).
 
-JSON or XML parsing: nested objects inside arrays inside objects; recursive descent parsers handle arbitrary nesting naturally. Dependency resolution: npm, pip, and cargo resolve packages by expanding dependencies of dependencies. DOM (Document Object Model) traversal: query Selector All walks a recursive tree structure; every React component renders child components.
+JSON or XML parsing: nested objects inside arrays inside objects; recursive descent parsers handle arbitrary nesting naturally. Dependency resolution: npm, pip, and cargo resolve packages by expanding dependencies of dependencies. Document Object Model (DOM) traversal: query Selector All walks a recursive tree structure; every React component renders child components.
 
 Database queries: recursive common table expressions (CTEs, WITH RECURSIVE) express hierarchical queries the same way recursive procedures express hierarchical computation.
 
@@ -30,7 +30,9 @@ Database queries: recursive common table expressions (CTEs, WITH RECURSIVE) expr
 
 Recursion shows up in four production decisions: choosing it over a loop, surviving deep inputs, arguing correctness, and querying hierarchical data.
 
-When to Choose Recursion Over Loops.
+There are four to cover here.
+
+First: When to Choose Recursion Over Loops.
 
 The rule of thumb: use recursion when the data structure or problem is recursive.
 
@@ -38,7 +40,7 @@ If you're processing a list of known size, a loop is fine. If you're processing 
 
 Iterative tree traversal with an explicit stack (simulating what the call stack does in recursion) is more code and harder to read, because it manually reimplements what recursion gives for free. It's still the right call when the input can be deeper than the call stack allows, as the next tab explains.
 
-Stack Overflow and Tail Recursion.
+Next: Stack Overflow and Tail Recursion.
 
 Every recursive call adds a frame to the call stack, which consumes memory. Deep recursion (thousands of levels) can exhaust the stack and crash with Recursion Error (Python), Stack Overflow Error (Java Virtual Machine), or a segmentation fault (C or C plus plus).
 
@@ -46,7 +48,7 @@ Tail recursion is a specific recursive form where the recursive call is the last
 
 When Python hits its recursion limit, sys dot setrecursionlimit buys headroom, but only up to the real size of the underlying C stack; past that, the interpreter crashes outright instead of raising a catchable error. For input whose depth you don't control, convert to an iterative loop with an explicit stack. Knowing why the limit exists (call stack memory) tells you which fix fits.
 
-Reasoning About Correctness.
+Next: Reasoning About Correctness.
 
 The substitution model makes recursive correctness arguments remarkably clean. To prove a recursive function is correct, you only need to show two things:
 
@@ -54,7 +56,7 @@ Base case is correct: the trivial case produces the right answer directly. Recur
 
 This is mathematical induction. If both conditions hold, and every call moves toward the base case, the function is correct for all inputs. That's why recursive algorithms are proved correct by induction: it's the natural tool for this structure.
 
-Recursive SQL and Data Processing.
+Last: Recursive SQL and Data Processing.
 
 Recursive CTEs (WITH RECURSIVE) solve hierarchical queries (org charts, category trees, bills of materials) whose depth isn't known in advance, which a fixed number of joins can't express. They follow the same pattern: a base case (the root rows) and a recursive case (rows connected to the previous level).
 
@@ -82,11 +84,9 @@ The factorial of n (n factorial) is the product of all integers from 1 to n. It'
 
 the formula on the page.
 
-Tracing factorial 4:
-
 The recursion descends to the base case, then unwinds, combining results at each level. The call stack holds 5 frames at peak depth (for factorial 4).
 
-The page has versions of this for Python, JavaScript, Go, Rust, Java, and C plus plus. This is the one for Python.
+The page has this in Python, JavaScript, Go, Rust, Java, and C plus plus. Here is the Python version.
 
 Note one. Base case: 0! equals 1 by definition.
 
@@ -100,7 +100,7 @@ To find the maximum of a list:
 
 Base case: a list of one element; that element is the maximum. Recursive case: the maximum is whichever is larger between the first element and the maximum of the rest.
 
-The page has versions of this for Python, JavaScript, Go, Rust, Java, and C plus plus. This is the one for Python.
+The page has this in Python, JavaScript, Go, Rust, Java, and C plus plus. Here is the Python version.
 
 Note one. Base case: single element is the maximum.
 
@@ -120,9 +120,9 @@ The greatest common divisor (GCD) of two numbers is the largest number that divi
 
 the formula on the page.
 
-The key insight: the GCD of eh and b equals the GCD of b and a mod b. The recursive case shrinks the numbers rapidly, not just by 1 each step: the number of steps grows only with the number of digits, O(log (a, b)), which is why it's still the standard algorithm.
+The GCD of eh and b equals the GCD of b and a mod b. The recursive case shrinks the numbers rapidly, not just by 1 each step: the number of steps grows only with the number of digits, O(log (a, b)), which is why it's still the standard algorithm.
 
-The page has versions of this for Python, JavaScript, Go, Rust, Java, and C plus plus. This is the one for Python.
+The page has this in Python, JavaScript, Go, Rust, Java, and C plus plus. Here is the Python version.
 
 Note one. Base case: GCD(a, 0) equals a, because a divides itself and 0.
 
@@ -142,6 +142,8 @@ When you see a stack trace that shows factorial repeated 100 times, that's this 
 
 ## Key Takeaways.
 
+Here are seven concepts and, for each one, what to remember.
+
 Divide-and-conquer: Break the problem into smaller instances of the same problem.
 
 Base case: The trivial input that can be answered directly, with no recursion.
@@ -150,7 +152,7 @@ Recursive case: Define the answer using the same function on smaller input.
 
 Call stack: Each recursive call adds a frame; base case triggers the unwind.
 
-Stack overflow: Too many frames, hit when input is too large or base case is missing.
+Stack overflow: Too many frames: hit when input is too large or base case is missing.
 
 Tail recursion: Recursive call is the last operation; enables stack-space optimization where the language provides it.
 

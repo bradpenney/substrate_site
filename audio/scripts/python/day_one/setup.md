@@ -28,6 +28,8 @@ Use a supported version. The examples on this site run on any Python from 3.11 u
 
 A virtual environment is just a folder with a link back to the Python interpreter and its own site-packages folder, where libraries are installed. Creating one takes three commands:
 
+The code is on the page.
+
 Once activated, your prompt usually changes to show.venv. Now python runs the interpreter through that folder, and pip install requests saves the library into dot venv, not your system folders. Deleting dot venv removes everything you installed.
 
 A tip: Faster tooling built on the same idea: uv and pipx.

@@ -60,7 +60,7 @@ DESCRIPTION
 | `N` | Previous match |
 | `q` | Quit |
 
-**Key insight:** jump straight to a section by searching for its heading. Type `/^OPTIONS` (the `^` means "at the start of a line") and press Enter, instead of reading from the top.
+Jump straight to a section by searching for its heading. Type `/^OPTIONS` (the `^` means "at the start of a line") and press Enter, instead of reading from the top.
 
 ### Man Page Sections — The Hidden Power
 
@@ -86,7 +86,7 @@ man 5 sudoers         # (4)!
 3. The filesystem table, `/etc/fstab`: which disks are mounted where at boot.
 4. The `sudo` rules file covered in [Understanding Your Permissions](/linux/day_one/permissions/).
 
-**Key insight:** when you meet a config file you don't understand, try `man 5` followed by the file's name. When it exists, it explains every option the file can contain.
+When you meet a config file you don't understand, try `man 5` followed by the file's name. When it exists, it explains every option the file can contain.
 
 :::tip[What if there's no man page?]{collapsed}
 Some software doesn't ship a section-5 page, and minimal installs and containers often leave man pages out entirely. nginx, for example, has only `nginx(8)`, for the command; its configuration is documented online. When `man` prints "No manual entry", try:
@@ -131,7 +131,7 @@ Options:
   -s signal     : send signal to a master process: stop, quit, reopen, reload
 ```
 
-**Key insight:** `--help` is faster than `man` for looking up a flag. Use `man` when you need to understand *how* an option behaves.
+`--help` is faster than `man` for looking up a flag. Use `man` when you need to understand *how* an option behaves.
 
 ### info — Extended Documentation
 
@@ -232,7 +232,7 @@ From this one file you know the application's binary is `/opt/orders-api/bin/ord
 `EnvironmentFile=` names a file of settings passed to the application at startup, and it's a common place for passwords and API keys. `systemctl cat` shows only its path, which is safe. If you can read the file itself, don't copy its contents into a chat, a ticket or a terminal recording.
 :::
 
-**Key insight:** `systemctl cat` is often the best single command for learning how an application is actually deployed on *this* server, whatever its generic documentation says.
+`systemctl cat` is often the best single command for learning how an application is actually deployed on *this* server, whatever its generic documentation says.
 
 ## Application Documentation
 
@@ -301,7 +301,7 @@ rpm -q --changelog nginx | head -20 # (2)!
 ```
 
 1. Lists every documentation file the `nginx` package installed.
-2. The distribution's changelog for the package, newest entry first: version updates, patches, and the CVE (Common Vulnerabilities and Exposures) numbers of security fixes.
+2. The distribution's changelog for the package, newest entry first: version updates, patches, and the Common Vulnerabilities and Exposures (CVE) numbers of security fixes.
 :::
 :::tab[Debian / Ubuntu]
 
@@ -315,7 +315,7 @@ zless /usr/share/doc/nginx/changelog.Debian.gz     # (2)!
 :::
 ::::
 
-**Key insight:** distribution packages don't always behave like the upstream project's documentation describes. Distributions change default paths, split configuration into extra files, and backport security fixes without changing the version number, so a server running "nginx 1.20" may well have fixes from much later. The package's own documentation and changelog explain the differences.
+Distribution packages don't always behave like the upstream project's documentation describes. Distributions change default paths, split configuration into extra files, and backport security fixes without changing the version number, so a server running "nginx 1.20" may well have fixes from much later. The package's own documentation and changelog explain the differences.
 
 ## Git History on the Server
 
@@ -371,7 +371,7 @@ b891de4 (Bob Johnson   2024-01-08 09:15:44) provider_timeout: 30
 d523ef2 (Jane Smith    2024-01-05 16:30:02) provider_url: https://api.provider.example
 ```
 
-**Key insight:** the authors in the history are the people who know this code. Their names tell you who to ask; the commit messages tell you which questions are worth asking.
+The authors in the history are the people who know this code. Their names tell you who to ask; the commit messages tell you which questions are worth asking.
 
 ## Config Files as Documentation
 
@@ -539,20 +539,20 @@ Before making any change, read [The "Don't Do This" Guide](/linux/day_one/safety
 
 ### Command References
 
-- `man man` — sections, searching, and choosing between pages that share a name
-- `man find` — every `find` option; `-maxdepth` limits the depth, `-type f` restricts it to files
-- `man systemd.unit` and `man systemd.service` — every setting a unit file can contain
-- `man git-log` — history options including `--since`, `--author`, `--follow`, and output formats
-- `man git-blame` — who last changed each line; `-L` limits it to a range of lines
+- `man man`: sections, searching, and choosing between pages that share a name
+- `man find`: every `find` option; `-maxdepth` limits the depth, `-type f` restricts it to files
+- `man systemd.unit` and `man systemd.service`: every setting a unit file can contain
+- `man git-log`: history options including `--since`, `--author`, `--follow`, and output formats
+- `man git-blame`: who last changed each line; `-L` limits it to a range of lines
 
 ### Official Documentation
 
-- [The Linux Documentation Project](https://tldp.org/) — long-standing guides and HOWTOs; check the date on any page before relying on it
-- [GNU Coreutils Manual](https://www.gnu.org/software/coreutils/manual/) — the core file and text commands, in more depth than their man pages
-- [systemd Documentation](https://systemd.io/) — the systemd project's own documentation
-- [nginx documentation](https://nginx.org/en/docs/) — every directive, for the configuration examples above
+- [The Linux Documentation Project](https://tldp.org/): long-standing guides and HOWTOs; check the date on any page before relying on it
+- [GNU Coreutils Manual](https://www.gnu.org/software/coreutils/manual/): the core file and text commands, in more depth than their man pages
+- [systemd Documentation](https://systemd.io/): the systemd project's own documentation
+- [nginx documentation](https://nginx.org/en/docs/): every directive, for the configuration examples above
 
 ### Related Articles
 
-- [Orientation](/linux/day_one/orientation/) — identifying what's running and what resources the server has
-- [Reading Logs](/linux/day_one/reading_logs/) — once you understand what's running, logs tell you how it's behaving
+- [Orientation](/linux/day_one/orientation/): identifying what's running and what resources the server has
+- [Reading Logs](/linux/day_one/reading_logs/): once you understand what's running, logs tell you how it's behaving

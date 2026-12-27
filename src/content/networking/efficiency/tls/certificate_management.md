@@ -6,9 +6,9 @@ date: "2026-07-09 12:00"
 level: Efficiency
 ---
 
-"The site is down. `SEC_ERROR_EXPIRED_CERTIFICATE`." The incident review finds the same story it usually does: exactly one certificate lifetime since someone last renewed by hand, and that person changed teams months ago.
+"The site is down. `SEC_ERROR_EXPIRED_CERTIFICATE`." The incident review finds that someone used to renew the certificate by hand, and that person changed teams months ago.
 
-Certificate expiry is one of the most preventable outages in production, because the problem has been solved *at the protocol level*: **ACME** (Automatic Certificate Management Environment), a protocol that lets machines prove domain control and get certificates issued with no human in the loop, and **Let's Encrypt**, the free certificate authority (CA) built around it. This article follows that machinery in order: the tools that run it, how the proof works, when to renew as certificate lifetimes shrink, and the discipline that keeps you inside the CA's rate limits. Understand the protocol once, and every ACME client, from a systemd timer to a cluster controller, becomes the same story with different packaging.
+This outage is easy to prevent. **Automatic Certificate Management Environment (ACME)** is a protocol that lets a machine prove it controls a domain and get a certificate without a person involved. **Let's Encrypt** is the free certificate authority (CA) built around it. This article covers the tools that run ACME, how the proof works, when to renew as certificate lifetimes shrink, and how to stay inside the CA's rate limits. The same steps apply to every ACME client, whether it's a systemd timer or a cluster controller.
 
 ## Pick Your Level of Automation
 
@@ -18,7 +18,7 @@ The same ACME protocol drives three tiers of tooling; match the tool to what you
 
 - **`certbot`: one server**
 
-  **Why it matters:** the original ACME client, right for a single virtual machine (VM) running a web server.
+  The original ACME client, right for a single virtual machine (VM) running a web server.
 
   A systemd timer (or cron job) renews and reloads. Fine at small scale; humans still own *which machines* run it.
 
@@ -26,7 +26,7 @@ The same ACME protocol drives three tiers of tooling; match the tool to what you
 
 - **Traefik's built-in ACME: one proxy**
 
-  **Why it matters:** the [reverse proxy](/networking/efficiency/api_gateways/reverse_proxies_and_gateways/) that terminates TLS can fetch its own certificates.
+  The [reverse proxy](/networking/efficiency/api_gateways/reverse_proxies_and_gateways/) that terminates TLS can fetch its own certificates.
 
   Point Traefik at an ACME resolver and every route it serves gets issued and renewed in-process. Great until certificates need to outlive one proxy's storage.
 
@@ -34,7 +34,7 @@ The same ACME protocol drives three tiers of tooling; match the tool to what you
 
 - **cert-manager: a fleet**
 
-  **Why it matters:** the Kubernetes-native answer: certificates become declarative cluster resources, reconciled continuously.
+  The Kubernetes-native answer: certificates become declarative cluster resources, reconciled continuously.
 
   The protocol below is exactly what it runs; the cluster machinery has its own article.
 
@@ -100,7 +100,7 @@ ACME with a public CA assumes the CA can see your domain in public DNS, and ever
 
 Automated issuance changes three things a platform team plans around:
 
-- **Expiry stops being an event.** The goal isn't an earlier reminder; the date disappears from the calendar. The only certificate dates a platform team should ever discuss are the ones on systems not yet automated.
+- **Nobody tracks the expiry date.** Renewal happens without a reminder. The only certificate dates a platform team should ever discuss are the ones on systems not yet automated.
 - **The challenge type is an architecture decision.** HTTP-01 binds you to public port-80 reachability; DNS-01 binds you to DNS-provider credentials. Wildcards and internal services force DNS-01; know which constraint you're accepting before the design review.
 - **Rate limits are a production dependency.** The CA is an external service with quotas; treat issuance like any other rate-limited API: staging for tests, production issuance only from long-lived environments.
 
@@ -170,17 +170,17 @@ Back to the outage that opened this article: nobody forgot anything, because the
 
 ### Related Networking Articles
 
-- **[TLS Basics: Certificates, Handshakes, and the Chain of Trust](/networking/essentials/tls/tls_basics/)** — what these certificates *are*, the chain the automation keeps intact, and revocation and CT.
-- **[How DNS Actually Works](/networking/essentials/dns/how_dns_works/)** — TXT records and TTLs, the machinery DNS-01 rides on.
-- **[Reverse Proxies and API Gateways, Demystified](/networking/efficiency/api_gateways/reverse_proxies_and_gateways/)** — the termination point these certificates get mounted at.
+- **[TLS Basics: Certificates, Handshakes, and the Chain of Trust](/networking/essentials/tls/tls_basics/)**: what these certificates *are*, the chain the automation keeps intact, and revocation and CT.
+- **[How DNS Actually Works](/networking/essentials/dns/how_dns_works/)**: TXT records and TTLs, the machinery DNS-01 rides on.
+- **[Reverse Proxies and API Gateways, Demystified](/networking/efficiency/api_gateways/reverse_proxies_and_gateways/)**: the termination point these certificates get mounted at.
 
-### On the Kubernetes Site
+### Kubernetes
 
-- **[cert-manager: Certificates as Cluster Resources (Kubernetes)](/k8s/efficiency/networking/cert_manager/)** — this protocol, run by a cluster controller: Issuers, Certificates, and the Gateway integration.
+- **[cert-manager: Certificates as Cluster Resources (Kubernetes)](/k8s/efficiency/networking/cert_manager/)**: this protocol, run by a cluster controller: Issuers, Certificates, and the Gateway integration.
 
 ### External Resources
 
-- [RFC 8555: ACME](https://datatracker.ietf.org/doc/html/rfc8555) — the protocol itself; Section 8 covers the challenges.
-- [Let's Encrypt: Rate Limits](https://letsencrypt.org/docs/rate-limits/) — the exact limits your staging discipline protects you from.
-- [Let's Encrypt: Decreasing Certificate Lifetimes to 45 Days](https://letsencrypt.org/2025/12/02/from-90-to-45/) — the schedule, and why fixed renewal intervals stop working.
-- [Let's Encrypt: Staging Environment](https://letsencrypt.org/docs/staging-environment/) — the endpoint to test against, and its limits.
+- [RFC 8555: ACME](https://datatracker.ietf.org/doc/html/rfc8555): the protocol itself; Section 8 covers the challenges.
+- [Let's Encrypt: Rate Limits](https://letsencrypt.org/docs/rate-limits/): the exact limits your staging discipline protects you from.
+- [Let's Encrypt: Decreasing Certificate Lifetimes to 45 Days](https://letsencrypt.org/2025/12/02/from-90-to-45/): the schedule, and why fixed renewal intervals stop working.
+- [Let's Encrypt: Staging Environment](https://letsencrypt.org/docs/staging-environment/): the endpoint to test against, and its limits.

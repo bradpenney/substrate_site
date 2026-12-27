@@ -6,7 +6,7 @@ date: "2026-08-05 10:30"
 level: Efficiency
 ---
 
-When an SSH connection drops during a long-running database migration, the shell it was running in usually goes with it, and the migration may be killed partway through. Inside `tmux`, the migration keeps running, and reconnecting picks up the same terminal mid-command. **That's why risky operations belong inside a multiplexer.**
+When an SSH connection drops during a long-running database migration, the shell it was running in usually goes with it, and the migration may be killed partway through. Inside `tmux`, the migration keeps running, and reconnecting picks up the same terminal mid-command. **Run anything risky or slow inside a multiplexer.**
 
 `tmux` (terminal multiplexer) runs terminal sessions inside a server process on the remote machine, so they survive the connection that started them, and divides one terminal into windows and panes. This page covers installation, the three commands that matter most, how sessions, windows and panes nest, the prefix-key shortcuts, and three working scenarios.
 
@@ -66,7 +66,7 @@ Most `tmux` shortcuts start with a **prefix**, `Ctrl+b` by default: press the pr
 
 - **Window Management**
 
-  **Why it matters:** Different tasks (logs, editing, monitoring) get separate "tabs" within one SSH session.
+  Different tasks (logs, editing, monitoring) get separate "tabs" within one SSH session.
 
   - `Prefix` + `c`: Create a new window
   - `Prefix` + `n` / `p`: Next/Previous window
@@ -74,7 +74,7 @@ Most `tmux` shortcuts start with a **prefix**, `Ctrl+b` by default: press the pr
 
 - **Pane Management**
 
-  **Why it matters:** Logs and a working shell sit side by side in the same view.
+  Logs and a working shell sit side by side in the same view.
 
   - `Prefix` + `%`: Split side by side (left and right; `split-window -h`)
   - `Prefix` + `"`: Split stacked (top and bottom; `split-window -v`)
@@ -83,7 +83,7 @@ Most `tmux` shortcuts start with a **prefix**, `Ctrl+b` by default: press the pr
 
 - **Session Management**
 
-  **Why it matters:** Work persists across dropped connections and closed laptops (not server reboots: the `tmux` server dies with the machine).
+  Work persists across dropped connections and closed laptops (not server reboots: the `tmux` server dies with the machine).
 
   - `tmux ls`: List running sessions
   - `tmux attach`: Reconnect to the last session
@@ -183,8 +183,8 @@ Press `Prefix` + `w`. This opens an interactive tree of sessions and windows, wi
 
 ## What's Next
 
-- **[FZF Mastery: The Interactive Glue](/tools/efficiency/fzf_advanced/)** — picking pods, branches and files to act on without typing exact names.
-- **[Multiple AI CLIs, One tmux Session](/tools/efficiency/multiple_ai_clis_tmux/)** — the same pane mechanics, applied to cross-checking AI assistants.
+- **[FZF Mastery: The Interactive Glue](/tools/efficiency/fzf_advanced/)**: picking pods, branches and files to act on without typing exact names.
+- **[Multiple AI CLIs, One tmux Session](/tools/efficiency/multiple_ai_clis_tmux/)**: the same pane mechanics, applied to cross-checking AI assistants.
 
 ## Further Reading
 

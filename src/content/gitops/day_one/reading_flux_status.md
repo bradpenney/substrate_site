@@ -51,7 +51,7 @@ Everything below uses `kubectl`, because it's always available. Two other tools 
 
 - **OCIRepository Status**
 
-  **Why it matters:** everything downstream reads from this source. If Flux can't reach the registry, or no version matches what it's told to track, nothing new gets applied.
+  Everything downstream reads from this source. If Flux can't reach the registry, or no version matches what it's told to track, nothing new gets applied.
 
   ```bash title="Check OCIRepository status"
   kubectl get ocirepository -n flux-system
@@ -63,7 +63,7 @@ Everything below uses `kubectl`, because it's always available. Two other tools 
 
 - **Kustomization Status**
 
-  **Why it matters:** this shows whether the artifact's manifests have been applied, and whether what they created is healthy.
+  This shows whether the artifact's manifests have been applied, and whether what they created is healthy.
 
   ```bash title="Check Kustomization status"
   kubectl get kustomization -n flux-system
@@ -76,7 +76,7 @@ Everything below uses `kubectl`, because it's always available. Two other tools 
 
 - **HelmRelease Status**
 
-  **Why it matters:** where an application is deployed as a Helm chart, this shows whether the install or upgrade succeeded.
+  Where an application is deployed as a Helm chart, this shows whether the install or upgrade succeeded.
 
   ```bash title="Check HelmRelease status"
   kubectl get helmrelease -n my-app
@@ -152,7 +152,7 @@ kubectl describe deployment my-app -n production | grep Image
 # Image:  registry.company.com/my-app:v4.7.0   ← image declared by artifact v2.1.0
 ```
 :::
-:::tab[Pending — Not Reconciled Yet]
+:::tab[Pending: Not Reconciled Yet]
 
 **What you see:**
 
@@ -299,17 +299,17 @@ Read the **Conditions** section near the bottom. Its `Message` field holds the a
 
 ### Official Documentation
 
-- [FluxCD: Troubleshooting Cheatsheet](https://fluxcd.io/flux/cheatsheets/troubleshooting/) — the Flux troubleshooting reference
-- [FluxCD: Monitoring](https://fluxcd.io/flux/monitoring/) — metrics, dashboards, and alerts for Flux
+- [FluxCD: Troubleshooting Cheatsheet](https://fluxcd.io/flux/cheatsheets/troubleshooting/): the Flux troubleshooting reference
+- [FluxCD: Monitoring](https://fluxcd.io/flux/monitoring/): metrics, dashboards, and alerts for Flux
 
 ### Related Learning
 
-- [Essential kubectl Commands](/k8s/day_one/kubectl/commands/) — `kubectl get` and `kubectl describe` in more depth
-- [Your First Deployment](/k8s/day_one/kubectl/first_deploy/) — the manual deployment that GitOps replaces
+- [Essential kubectl Commands](/k8s/day_one/kubectl/commands/): `kubectl get` and `kubectl describe` in more depth
+- [Your First Deployment](/k8s/day_one/kubectl/first_deploy/): the manual deployment that GitOps replaces
 
 ### Related Articles
 
-- [Flux Resources Explained](/gitops/day_one/flux_resources/) — what the `OCIRepository`, `Kustomization`, and `HelmRelease` resources you just queried actually are
-- [Your Flux Workflow](/gitops/day_one/your_flux_workflow/) — making changes through GitOps
-- [What Is GitOps?](/gitops/day_one/what_is_gitops/) — the paradigm behind what you just learned
-- [Day One Overview](/gitops/flux/) — the full Day One learning path
+- [Flux Resources Explained](/gitops/day_one/flux_resources/): what the `OCIRepository`, `Kustomization`, and `HelmRelease` resources you just queried actually are
+- [Your Flux Workflow](/gitops/day_one/your_flux_workflow/): making changes through GitOps
+- [What Is GitOps?](/gitops/day_one/what_is_gitops/): the paradigm behind what you just learned
+- [Day One Overview](/gitops/flux/): the full Day One learning path

@@ -6,9 +6,9 @@ date: "2026-08-05 09:00"
 level: Efficiency
 ---
 
-Platform teams routinely manage dozens of servers across several environments, some reachable only through a jump host. Typed by hand, every connection looks like `ssh -i ~/.ssh/prod-key.pem ec2-user@10.0.4.122`, and every private host takes two logins. **SSH's client configuration removes nearly all of that.**
+Platform teams routinely manage dozens of servers across several environments, some reachable only through a jump host. Typed by hand, every connection looks like `ssh -i ~/.ssh/prod-key.pem ec2-user@10.0.4.122`, and every private host takes two logins. **The Secure Shell (SSH) client configuration removes nearly all of that.**
 
-SSH (Secure Shell) is the primary interface for remote platform work. This page covers connecting directly and through a jump host, setting up key-based authentication safely, the `~/.ssh/config` file that turns long commands into short aliases, connection reuse, and three shortcuts worth knowing. Port forwarding gets a short treatment here; [SSH Tunnels Explained](/networking/essentials/tunneling/ssh_tunnels/) in the Networking section covers it in depth.
+SSH is the primary interface for remote platform work. This page covers connecting directly and through a jump host, setting up key-based authentication safely, the `~/.ssh/config` file that turns long commands into short aliases, connection reuse, and three shortcuts worth knowing. Port forwarding gets a short treatment here; [SSH Tunnels Explained](/networking/essentials/tunneling/ssh_tunnels/) in the Networking section covers it in depth.
 
 ## Installation
 
@@ -27,7 +27,7 @@ sudo dnf install openssh-clients
 :::
 :::tab[macOS]
 
-OpenSSH ships with macOS out of the box — no install needed. Verify with:
+OpenSSH comes with macOS. Check the version with:
 
 ```bash title="Check for SSH"
 ssh -V
@@ -123,7 +123,7 @@ The `internal-svc` entry does real work: the client connects to the jump host fi
 <figcaption>Two hops, one command, and nothing readable on the jump host.</figcaption>
 </figure>
 
-"Tunnel" here means exactly what it sounds like: your second connection, to `internal-svc`, doesn't open its own path to the private subnet — it rides inside the first connection, to the jump host, which is the only one that actually needed network access to both sides. None of this requires a manual two-step login; `ProxyJump` folds the hop into the one command. (`-L`, `-R`, and `-D` forwarding work the same way for non-SSH traffic; see [SSH Tunnels Explained](/networking/essentials/tunneling/ssh_tunnels/) in the Networking section.) `IdentityFile` in the `prod-db` entry points at the key you set up in the last section, so each alias remembers which key goes with which host.
+The second connection, to `internal-svc`, travels inside the first one, to the jump host. Only the jump host needs network access to both sides. None of this requires a manual two-step login; `ProxyJump` folds the hop into the one command. (`-L`, `-R`, and `-D` forwarding work the same way for non-SSH traffic; see [SSH Tunnels Explained](/networking/essentials/tunneling/ssh_tunnels/) in the Networking section.) `IdentityFile` in the `prod-db` entry points at the key you set up in the last section, so each alias remembers which key goes with which host.
 
 ## Why SSH Mastery Matters for Platform Work
 
@@ -181,7 +181,7 @@ Everything above covers connecting. These three come up less often, and each sol
 
 - **The Escape Sequence (`~.`)**
 
-  **Why it matters:** A session to a frozen or unreachable server won't respond to `exit`. The escape sequence is handled by the local `ssh` client, so it closes the connection with no response needed from the far end.
+  A session to a frozen or unreachable server won't respond to `exit`. The escape sequence is handled by the local `ssh` client, so it closes the connection with no response needed from the far end.
 
   ```text title="Force-Close a Frozen SSH Session"
   <Enter>
@@ -192,7 +192,7 @@ Everything above covers connecting. These three come up less often, and each sol
 
 - **SCP and SFTP**
 
-  **Why it matters:** File transfer uses the same credentials and `~/.ssh/config` aliases as the SSH session, with no separate server or authentication to manage.
+  File transfer uses the same credentials and `~/.ssh/config` aliases as the SSH session, with no separate server or authentication to manage.
 
   ```bash title="Copy a File, Two Ways"
   scp local-script.sh user@host:/tmp/
@@ -203,7 +203,7 @@ Everything above covers connecting. These three come up less often, and each sol
 
 - **Remote Port Forwarding (`-R`)**
 
-  **Why it matters:** It lets someone else reach a service running on *your* laptop, through a server they already have access to. Use it with caution: this exposes a local port.
+  It lets someone else reach a service running on *your* laptop, through a server they already have access to. Use it with caution: this exposes a local port.
 
   ```bash title="Expose a Local Server Through a Remote Host"
   ssh -R 9000:localhost:3000 shared-host
@@ -259,9 +259,9 @@ Is it safe to use SSH Agent Forwarding (`-A`) when connecting to a server you do
 
 ## What's Next
 
-- **[Terminal Multiplexing with tmux](/tools/efficiency/tmux/)** — sessions that survive the SSH connection dropping.
-- **[Terminal Diagnostics: The SRE's Vital Signs](/tools/essentials/terminal_diagnostics/)** — what to check first once you've reached the box during an incident.
-- **[SSH Tunnels Explained (Networking)](/networking/essentials/tunneling/ssh_tunnels/)** — local, remote and dynamic forwarding in depth.
+- **[Terminal Multiplexing with tmux](/tools/efficiency/tmux/)**: sessions that survive the SSH connection dropping.
+- **[Terminal Diagnostics: The SRE's Vital Signs](/tools/essentials/terminal_diagnostics/)**: what to check first once you've reached the box during an incident.
+- **[SSH Tunnels Explained (Networking)](/networking/essentials/tunneling/ssh_tunnels/)**: local, remote and dynamic forwarding in depth.
 
 ## Further Reading
 

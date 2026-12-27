@@ -73,7 +73,7 @@ Three habits separate a workflow that scales to a team from one that only works 
 
 - **Pull Request (PR) Culture**
 
-  **Why it matters:** For infrastructure, the PR reviews the *effect* as well as the code. Including the `terraform plan` or `kustomize build` output shows reviewers what will change in production, not just the text diff.
+  For infrastructure, the PR reviews the *effect* as well as the code. Including the `terraform plan` or `kustomize build` output shows reviewers what will change in production, not just the text diff.
 
   ```bash title="Include the Plan Output in the PR Body"
   terraform plan -no-color > plan.txt
@@ -84,7 +84,7 @@ Three habits separate a workflow that scales to a team from one that only works 
 
 - **Protected Branches**
 
-  **Why it matters:** The workflow only holds if `main` can't be changed outside it. Branch protection is a repository setting, off by default, that blocks direct pushes and requires approvals and passing CI before a merge; it can also require **signed commits**, so every change on `main` is cryptographically tied to its author (`git config commit.gpgsign true`, with a GPG or SSH signing key).
+  The workflow only holds if `main` can't be changed outside it. Branch protection is a repository setting, off by default, that blocks direct pushes and requires approvals and passing CI before a merge; it can also require **signed commits**, so every change on `main` is cryptographically tied to its author (`git config commit.gpgsign true`, with a GPG or SSH signing key).
 
   ```bash title="Check Whether main Is Actually Protected"
   gh api repos/{owner}/{repo}/branches/main/protection   # (1)!
@@ -96,7 +96,7 @@ Three habits separate a workflow that scales to a team from one that only works 
 
 - **Revert Strategy**
 
-  **Why it matters:** If an infrastructure change causes an incident, the fastest way back is often `git revert`, not a hand-rolled fix. Practice it before it's needed under pressure.
+  If an infrastructure change causes an incident, the fastest way back is often `git revert`, not a hand-rolled fix. Practice it before it's needed under pressure.
 
   ```bash title="Revert a Bad Commit Without Rewriting History"
   git switch -c revert/egress-rule origin/main
@@ -156,7 +156,7 @@ Validate it. `git diff --check` finds leftover conflict markers, `yq` or `yamlli
 
 ## What's Next
 
-- **[GitHub CLI (gh): Workflow Automation](/tools/efficiency/github_cli/)** — opening and reviewing the pull requests this workflow builds toward, without leaving the terminal.
+- **[GitHub CLI (gh): Workflow Automation](/tools/efficiency/github_cli/)**: opening and reviewing the pull requests this workflow builds toward, without leaving the terminal.
 
 ## Further Reading
 

@@ -54,7 +54,9 @@ One caveat. If every replica depends on the same database, every replica goes no
 
 Every example so far used http Get, but Kubernetes can probe a container four ways, and the right one depends on what the container exposes:
 
-HTTP.
+There are four to cover here: HTTP, TCP, gRPC, and Exec.
+
+First: HTTP.
 
 The most common type. The kubelet sends an HTTP GET; any status from 200 to 399 is a success.
 
@@ -64,7 +66,7 @@ Note two. The container's port (or its name from ports), not the Service's port.
 
 Use for: anything with an HTTP interface, which is most services.
 
-TCP.
+Next: TCP.
 
 The simplest check: can the kubelet open a TCP connection to the port?
 
@@ -72,7 +74,7 @@ For example, 6379 for Redis.
 
 Use for: services that speak neither HTTP nor gRPC. Limitation: it confirms something is listening, nothing about whether the application behind the port works.
 
-gRPC.
+Next: gRPC.
 
 For services that implement the standard gRPC health checking protocol, the kubelet can call it directly (stable since Kubernetes 1.27):
 
@@ -80,7 +82,7 @@ The port the gRPC server listens on. The service must answer the standard grpc d
 
 Use for: gRPC services, which otherwise needed a helper binary inside the image and an exec probe.
 
-Exec.
+Last: Exec.
 
 Runs a command inside the container; success is exit code 0.
 
@@ -92,9 +94,11 @@ Use for: checks the other mechanisms can't express. Caution: starting a process 
 
 Every probe shares the same timing fields, and the defaults matter, because most probes rely on them:
 
-The page has a table here, comparing field, purpose, default, and recommendation.
+The page has a table here of five fields. For each one, it gives the purpose, the default, and the recommendation.
 
 A fast-starting service (a small Go binary, say) needs little beyond the defaults. A slow-starting one (a JVM application warming up for a minute or two) needs a startup probe, so the liveness probe isn't racing the startup:
+
+The code is on the page.
 
 Without the startup probe, the liveness probe would fail three times, 30 seconds in, long before a two-minute startup finished, and Kubernetes would restart the container again and again without ever letting it finish starting.
 
@@ -116,11 +120,13 @@ With readiness probes on the way in and graceful shutdown on the way out, a roll
 
 ## Quick Recap.
 
-Liveness: Purpose, Is the process alive?; On Failure, Container restarted.
+Here are three probes and, for each one, the purpose and what happens when it fails.
 
-Readiness: Purpose, Ready for traffic?; On Failure, Marked not ready in the EndpointSlice; not restarted.
+Liveness: purpose, Is the process alive?; on failure, Container restarted.
 
-Startup: Purpose, Finished starting?; On Failure, Holds off liveness and readiness until it passes once.
+Readiness: purpose, Ready for traffic?; on failure, Marked not ready in the EndpointSlice; not restarted.
+
+Startup: purpose, Finished starting?; on failure, Holds off liveness and readiness until it passes once.
 
 Mechanisms: HTTP (most common), TCP (port open only), gRPC (the standard health protocol), exec (a custom command, with overhead).
 

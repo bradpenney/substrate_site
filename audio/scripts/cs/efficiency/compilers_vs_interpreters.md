@@ -14,7 +14,7 @@ Learning Objectives.
 
 By the end of this article, you'll be able to:
 
-Describe the compilation pipeline: source code, then tokens, then AST, then IR, then machine code. Distinguish compilers, interpreters, bytecode VMs, and JIT compilers. And give real examples of each. Explain why compiled and interpreted languages report errors at different times.
+Describe the compilation pipeline: source code, then tokens, then abstract syntax tree (AST), then intermediate representation (IR), then machine code. Distinguish compilers, interpreters, bytecode VMs, and JIT compilers. And give real examples of each. Explain why compiled and interpreted languages report errors at different times.
 
 Connect build times, deployment artifacts, and stack trace formats to the compile or interpret choice. Reason about the performance trade-offs between ahead-of-time compilation and JIT compilation.
 
@@ -32,7 +32,9 @@ IDE autocomplete: TypeScript's language server can autocomplete and flag errors 
 
 The translation strategy shows up in four places: speed, error timing, deployment, and debugging.
 
-Performance Characteristics.
+There are four to cover here: Performance Characteristics, Error Detection Timing, Deployment and Portability, and Debugging Experience.
+
+First: Performance Characteristics.
 
 Compiled languages (C, C plus plus, Rust, Go) translate source code into native machine instructions before the program runs. At runtime, the CPU executes those instructions directly, with no translation overhead.
 
@@ -42,27 +44,27 @@ For CPU-bound code the difference is commonly one to two orders of magnitude; th
 
 JIT compilers (the JVM's HotSpot, V8 for JavaScript, PyPy for Python) narrow this gap by compiling hot code paths to native machine code at runtime, trading startup time for sustained performance.
 
-Error Detection Timing.
+Next: Error Detection Timing.
 
 When compilation happens affects when you discover bugs:
 
-Type mismatch: Compiled (before run), Caught (in statically typed languages); Interpreted (at runtime), Only if that code path runs.
+Type mismatch: for Compiled (before run), Caught (in statically typed languages); for Interpreted (at runtime), Only if that code path runs.
 
-Missing variable: Compiled (before run), Always caught; Interpreted (at runtime), Only when that line executes.
+Missing variable: for Compiled (before run), Always caught; for Interpreted (at runtime), Only when that line executes.
 
-Syntax error: Compiled (before run), Always caught; Interpreted (at runtime), At startup, when the file is compiled to bytecode.
+Syntax error: for Compiled (before run), Always caught; for Interpreted (at runtime), At startup, when the file is compiled to bytecode.
 
-Logic error: Compiled (before run), Never caught by either; Interpreted (at runtime), Only when triggered.
+Logic error: for Compiled (before run), Never caught by either; for Interpreted (at runtime), Only when triggered.
 
 This is why interpreted and dynamically typed tend to go together: without a compilation step, type checking has to happen at runtime anyway. And it's why adding TypeScript to JavaScript (a compiled type-checking layer over a dynamically typed language) catches so many real bugs: it moves type errors from runtime to compile time. (Compiled doesn't guarantee strict, though: C's implicit conversions let many mismatches through, and pre-C99 C even accepted calls to undeclared functions.)
 
-Deployment and Portability.
+Next: Deployment and Portability.
 
 Compiled binaries are platform-specific: code compiled for Linux or amd64 won't run on macOS or arm64 without recompilation. This is why Go and Rust projects use cross-compilation targets (GOOS equals linux GOARCH equals amd64 go build).
 
 Interpreted languages trade this for portability: Python code runs on any platform with a Python interpreter. Bytecode formats add another layer: a dot class file runs on any compatible JVM, the Write Once, Run Anywhere promise Sun made for Java in 1995. (Python's dot pyc files are tied to one Python version and are a cache, not a distribution format.)
 
-Debugging Experience.
+Last: Debugging Experience.
 
 Interpreters can provide extremely precise error location: line 47 of utils dot py because the interpreter knows exactly which source line it's currently executing. Source maps in transpiled JavaScript provide the same experience.
 
@@ -76,9 +78,9 @@ The compilation pipeline has distinct phases:
 
 In the figure: Three execution models on one map, split into before the program runs and while it runs, with the ahead-of-time compiler route highlighted. Ahead-of-time compiler (Go, Rust, C): source, lexer, parser, semantic analysis and code generation all happen before it runs, producing machine code that the CPU runs; the compiler is gone by then. Tree-walking interpreter: the source is parsed to an AST and walked, executing, every time it runs. Bytecode and virtual machine (Python, Java): a bytecode compiler produces bytecode, which a virtual machine executes; javac runs at build time, while CPython compiles on import and caches.pyc files.
 
-Lexing (tokenizing): the source text is split into tokens: keywords (func, if), identifiers (user Name), operators (plus, equals), literals (42, hello). Parsing: tokens are arranged into an Abstract Syntax Tree (AST) that represents the grammatical structure of the program (see How Parsers Work).
+Lexing (tokenizing): the source text is split into tokens: keywords (func, if), identifiers (user Name), operators (plus, equals), literals (42, hello). Parsing: tokens are arranged into an AST that represents the grammatical structure of the program (see How Parsers Work). Semantic analysis: type checking, name resolution, scope analysis; this is where undefined variable and type mismatch errors come from.
 
-Semantic analysis: type checking, name resolution, scope analysis; this is where undefined variable and type mismatch errors come from. Code generation: the verified AST is translated into machine instructions or an intermediate representation.
+Code generation: the verified AST is translated into machine instructions or an intermediate representation.
 
 All of this happens before the program runs. When it fails, you get a compile error. When it succeeds, you get a binary.
 
@@ -104,6 +106,8 @@ A full, fast, automated restart. What Flask's or Django's dev-server reloader ac
 
 That's easy to prove. A trivial Flask app returns its own process ID (PID) and an in-memory counter that increments per request:
 
+The page shows it.
+
 New PID, counter back to 1: a different process, and Werkzeug's own log calls it restarting.
 
 REPL-style redefinition. A Python, Ruby, or Node read-eval-print loop (REPL), or a Jupyter kernel, lets you redefine a function directly, and the next call uses the new version, in the same process, with all its state intact. This is closer to true live editing.
@@ -116,7 +120,7 @@ Natively compiled languages can only get close to the last two with heavy machin
 
 The most concrete difference between compiled and interpreted languages is when a type error gets caught. The same logical mistake (passing a number where a string is expected) is caught at completely different points:
 
-The page has versions of this for Python, JavaScript, Go, Rust, Java, and C plus plus. This is the one for Python.
+The page has this in Python, JavaScript, Go, Rust, Java, and C plus plus. Here is the Python version.
 
 When caught: runtime, only if the code path executes.
 
@@ -146,11 +150,13 @@ The trade-off is warmup: the first requests run slowly while the JIT gathers pro
 
 The four approaches side by side:
 
-The page has a table here, comparing approach, when translation happens, examples, and trade-offs.
+The page has a table here of five approaches. For each one, it gives when translation happens, some examples, and the trade-offs.
 
 In practice the table collapses into three tiers. C plus plus, Go, and Rust hand the CPU real opcodes, produced at compile time: nothing stands between the program and the hardware at runtime. CPython hands its own bytecode to its own interpreter, a compiled C program running a fetch-decode-execute loop of its own on every operation. Java and JavaScript (in Node) start the same way, through the JVM and V8, but with a JIT built in to remove that extra layer for code that runs often enough. No program skips the CPU's fetch-decode-execute cycle; some pay for an extra layer on top of it, until a JIT decides that layer is worth removing.
 
 ## Key Takeaways.
+
+Here are seven concepts and, for each one, what to remember.
 
 Compiler: Translates entire program to machine code before runtime; errors at build time.
 

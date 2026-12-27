@@ -6,9 +6,9 @@ date: "2026-07-26 09:00"
 level: Essentials
 ---
 
-Profiling a hot loop and watching a flame graph collapse into one function that eats most of the CPU time is routine work. "Instructions per cycle" shows up in a `perf` report, and `top` shows a process pinned at 100% CPU. Both describe *something* running, without saying what "running" means at the level of the hardware.
+`top` shows a process at 100% CPU. `perf` reports its "instructions per cycle", and a flame graph shows that most of the time goes into one function. All of them describe *something* running on the CPU, and it isn't the code you wrote.
 
-The fact underneath them: **a CPU never executes a line of Python, Go, JavaScript, or Rust.** It executes exactly one language, machine code, and this page shows what that language looks like, the loop the CPU runs it with, and how each of six languages gets from source code to it.
+**A CPU never executes a line of Python, Go, JavaScript, or Rust.** It executes machine code. This article shows what machine code looks like, the loop the CPU runs it in, and how each of six languages gets from source code to it.
 
 ## Where You Might Have Seen This
 
@@ -226,7 +226,7 @@ objdump -dC add.o
   13:   c3                      ret
 ```
 
-Nine instructions to add two numbers and return. `a + b` in source code isn't one operation to the hardware. It's "load `a` into a register, load `b` into a register, add them, put the result somewhere the caller can find it." The hex bytes on the left (`55`, `48 89 e5`, ...) are the literal opcodes: the numbers the fetch step reads directly out of memory. `objdump` translates them into names a human can read; the CPU never sees `mov` or `add`, only `48 89 e5`.
+Nine instructions to add two numbers and return. `a + b` in source code is several operations to the hardware: "load `a` into a register, load `b` into a register, add them, put the result somewhere the caller can find it." The hex bytes on the left (`55`, `48 89 e5`, ...) are the literal opcodes: the numbers the fetch step reads directly out of memory. `objdump` translates them into names a human can read; the CPU never sees `mov` or `add`, only `48 89 e5`.
 :::
 ::::
 
@@ -245,7 +245,7 @@ Four everyday production facts follow directly from the loop:
 
 Two interview questions turn on this layer:
 
-- **"Why is Python slower than C for CPU-bound work?":** the honest answer isn't "Python is interpreted" as a fact to recite; it's that CPython's bytecode interpreter is itself a compiled C program executing its own fetch-decode-execute loop for every one of your bytecode instructions, adding a full layer of indirection C code skipped entirely.
+- **"Why is Python slower than C for CPU-bound work?":** CPython's bytecode interpreter is itself a compiled C program executing its own fetch-decode-execute loop for every one of your bytecode instructions, adding a full layer of indirection C code skipped entirely.
 - **"What does 'undefined behavior' actually mean in C?":** often, it means the compiler generated a machine instruction sequence that assumed something about your program (like signed integer overflow never happening) that turned out to be false, and there's no fetch-decode-execute step that checks for it. The hardware does exactly what the instructions say, even when the instructions encode a mistake.
 
 ## Practice Problems
@@ -285,7 +285,7 @@ Everything you write eventually becomes this: a long list of opcodes and a CPU t
 
 ## What's Next
 
-This article started from machine code and never explained how your source code actually became those instructions. That translation step (compiling or interpreting) is its own subject. **[Compilers vs. Interpreters](/cs/efficiency/compilers_vs_interpreters/)** covers it in full.
+This article started from machine code. **[Compilers vs. Interpreters](/cs/efficiency/compilers_vs_interpreters/)** covers how your source code becomes those instructions.
 
 ## Further Reading
 

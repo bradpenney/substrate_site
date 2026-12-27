@@ -82,6 +82,8 @@ This policy is worth more than it looks. Once every namespace denies by default,
 
 Labels only match Pods. For a database outside the cluster, or a payment provider's servers, name the addresses with an ip Block:
 
+The code is on the page.
+
 NetworkPolicy works with addresses and ports, and can't be given a hostname. For services whose addresses change, some plugins add a policy type of their own that takes names, and many teams send outbound traffic through a proxy that keeps the list.
 
 The Kubernetes API often needs this treatment as well. On many clusters the API server isn't a Pod, so no label matches it, and an app that calls the API needs an ip Block for its address. Most apps never call it and need nothing.
@@ -90,9 +92,13 @@ The Kubernetes API often needs this treatment as well. On many clusters the API 
 
 The easiest mistake to make in a NetworkPolicy is a single character. These two rules differ by one dash:
 
+The code is on the page.
+
 In the figure: Two versions of a rule and who each lets in. Without the second dash, only the exporter Pod in the reporting namespace is allowed. With it, every Pod in reporting is allowed, and so is any Pod labelled exporter in this namespace.
 
 The first allows Pods labelled exporter in the reporting namespace. The second allows every Pod in reporting, and also any Pod labelled exporter in your own namespace. The exporter works in both cases, so testing that it works won't find the mistake. kubectl describe shows how Kubernetes read it:
+
+The code is on the page.
 
 Two selectors listed together under one From are both required. If each has a From of its own, they're alternatives.
 
@@ -107,6 +113,8 @@ A database pool can hold its connections for days, so a missing rule shows up at
 This adds a temporary container to the running Pod. It shares the Pod's network, so the same policies apply to it. The command needs permission to debug Pods, and the container stays listed in the Pod until the Pod is replaced.
 
 Then try something that must be refused, which is the half people skip:
+
+The code is on the page.
 
 A timeout is the usual sign of a policy at work, because most plugins drop the traffic without answering. If this connection opens, the policy isn't being enforced, or something allows more than you meant.
 
@@ -138,9 +146,13 @@ The teams that keep it are the ones where it arrives by default. Whatever create
 
 To see where a cluster stands today, list the namespaces that have one:
 
+The code is on the page.
+
 Compare it with kubectl get namespaces. Any namespace that's missing is open, and one that shows only Ingress is half done.
 
 ## Quick Recap.
+
+Here are six questions and, for each one, the answer.
 
 What's the default?: Every Pod can reach every other, and be reached.
 

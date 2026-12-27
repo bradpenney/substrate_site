@@ -129,7 +129,7 @@ Switching contexts doesn't log you in again; each context's user entry still hol
 
 ### Context Safety
 
-Switching contexts is quick, which is exactly what makes it risky.
+Switching contexts is quick, and that makes it easy to run a command on the wrong cluster.
 
 The classic accident is running a command against production while believing you're in dev. Every habit below exists to make that mistake visible before it happens.
 

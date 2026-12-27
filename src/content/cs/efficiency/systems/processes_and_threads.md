@@ -89,7 +89,7 @@ Two threads in the same C or Java process both increment a shared counter (`coun
 
 :::tip[Solution]{collapsed}
 
-`counter++` is three separate steps under the hood: read the current value, add one, write it back (echoing the multi-instruction reality from **[What Actually Happens When Your Code Runs](/cs/essentials/cpu_and_machine_code/)**). If the two threads overlap between the read and the write, whether on two cores at once or through a context switch on one, both can read the same value, each add one, and each write back the same result: one increment is silently lost. With no lock (or atomic increment), nothing guarantees that "read, add, write" happens as one uninterrupted unit.
+`counter++` is three separate steps: read the current value, add one, write it back (echoing the multi-instruction reality from **[What Actually Happens When Your Code Runs](/cs/essentials/cpu_and_machine_code/)**). If the two threads overlap between the read and the write, whether on two cores at once or through a context switch on one, both can read the same value, each add one, and each write back the same result: one increment is silently lost. With no lock (or atomic increment), nothing guarantees that "read, add, write" happens as one uninterrupted unit.
 
 The same loop in default CPython often prints exactly two million (it did in a CPython 3.15 test), because the GIL switches threads only at certain points in the bytecode. That's luck, not safety: the language doesn't guarantee it, and a free-threaded build loses increments like C does. Use a lock either way.
 :::
@@ -118,7 +118,7 @@ A process at minimum, and in practice more than that. Untrusted code is exactly 
 | **Race condition** | Two threads accessing shared memory with no coordination, and no guaranteed ordering |
 | **Concurrency vs. parallelism** | Structuring work as interleavable (possible on one core) vs. actually running it at once (needs multiple cores) |
 
-Which threads or processes run *when* isn't left to chance. It's a deliberate decision made thousands of times a second by a specific piece of kernel code with its own rules and trade-offs.
+A piece of kernel code decides which thread or process runs next, thousands of times a second.
 
 ## What's Next
 
@@ -131,7 +131,7 @@ Which threads or processes run *when* isn't left to chance. It's a deliberate de
 - **[Operating System Basics](/cs/efficiency/systems/operating_system_basics/):** the privilege boundary and syscall mechanism a context switch operates alongside.
 - **[The Stack, the Heap, and Virtual Memory](/cs/essentials/stack_heap_virtual_memory/):** the isolated address space a process gets and a thread shares.
 - **[How the OS Scheduler Actually Decides](/cs/efficiency/systems/os_scheduler/):** what actually triggers and governs the context switch described here.
-- **[Is This Whole Stack Healthy? (Python)](/python/efficiency/stack_health/):** the GIL and shared-memory trade-off covered here, applied to a real task — when threading a fan-out of network calls actually helps, and why it stops helping the moment the work turns CPU-bound.
+- **[Is This Whole Stack Healthy? (Python)](/python/efficiency/stack_health/):** the GIL and shared-memory trade-off covered here, applied to a real task: when threading a fan-out of network calls actually helps, and why it stops helping the moment the work turns CPU-bound.
 
 ### External Resources
 

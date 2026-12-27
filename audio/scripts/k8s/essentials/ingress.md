@@ -8,9 +8,9 @@ Substrate. Kubernetes, Getting Traffic In. Kubernetes Ingress: Reading the Front
 
 New exposure work belongs on Gateway API. Existing clusters are another matter: on a cluster that's been running for a few years, kubectl get ingress dash capital eh commonly returns dozens of objects, all serving production traffic, none of them going away this quarter. Ingress ran the front door of nearly every Kubernetes cluster built between 2016 and the mid-2020s, so reading it fluently is a current skill, needed on any cluster older than Gateway API.
 
-There's a deadline, too. The most widely deployed controller behind those objects, ingress-nginx, was retired in March 2026: no more releases, no more security fixes. A cluster running it needs a migration plan, not just someone who can read its configuration. This article covers both: the resource as you'll find it, and the way off.
+It's also urgent. The most widely deployed controller behind those objects, ingress-nginx, was retired in March 2026: no more releases, no more security fixes. A cluster running it needs a migration plan, not just someone who can read its configuration. This article covers both: the resource as you'll find it, and the way off.
 
-One idea organizes all of it: an Ingress is only data, and every hard question about it is answered by its controller, not by Kubernetes. What does this path match? What does that annotation do? Why doesn't it route at all, and is it safe to keep running? Each answer depends on which controller reads this.
+An Ingress is only data. Its controller decides what that data does. What a path matches, what an annotation does, whether traffic is routed at all, and whether it's safe to keep running all depend on which controller is reading it.
 
 What You'll Learn.
 
@@ -28,7 +28,7 @@ Here's a representative specimen: not a tidy tutorial example, but the shape tha
 
 Note one. Controller-specific behavior lives in annotations; these two belong to ingress-nginx. More on this below, because it's the resource's defining flaw.
 
-Note two. Which controller should act on this object. nginx here: the retired one, which is exactly what you'll inherit most often.
+Note two. Which controller should act on this object. nginx here: the retired one, and the one you're most likely to inherit.
 
 Note three. TLS termination: the certificate is a standard kubernetes dot io slash tls Secret in this namespace, the same Secret shape a Gateway listener references. Certificates outlive the resource kind that mounts them.
 
@@ -58,7 +58,7 @@ If the controller layer sounds familiar, it should: a controller like Traefik si
 
 Every path rule carries a path Type, and the differences are sharp enough to page you:
 
-The page has a table here, comparing pathType, path slash app matches, doesn't match, and notes.
+The page has a table here, showing what each path type matches.
 
 The two that bite: Prefix is element-wise: slash app does not match slash application, which surprises everyone who reads prefix as a string operation. And Implementation Specific is a portability landmine: the match semantics belong to the controller, so a migration that just swaps the controller can silently change which requests route where. When auditing an inherited estate for migration, grep for it first.
 
@@ -70,7 +70,7 @@ You can't read the annotations without knowing the controller. nginx dot ingress
 
 The config isn't portable. Swap controllers and the rules or tls sections carry over, but every annotation must be translated into the new controller's dialect, or into typed Gateway API fields, which is the actual fix.
 
-This is precisely the gap Gateway API closed with typed rules: the redirect that's an annotation string here is a Request Redirect filter there, spec'd, validated, and portable. When you meet an annotation you don't recognize, the controller's docs, not the Kubernetes docs, are where its meaning lives.
+This is the gap Gateway API closed with typed rules: the redirect that's an annotation string here is a Request Redirect filter there, spec'd, validated, and portable. When you meet an annotation you don't recognize, the controller's docs, not the Kubernetes docs, are where its meaning lives.
 
 ## The ingress-nginx Retirement: Your Inherited Clock.
 
@@ -78,7 +78,7 @@ Every section so far ends at the same answer: ask the controller. In many existi
 
 Danger: ingress-nginx is dead software. Never use it for new work, and migrate off it now.
 
-After years of chronic under-maintainership, Kubernetes SIG Network announced ingress-nginx's retirement in November 2025 and halted all maintenance in March 2026: no further releases, no bug fixes, and, the part that matters at a security boundary, no fixes for newly discovered CVEs, ever. Deployments keep running and the artifacts remain downloadable, which is exactly what makes it dangerous: nothing forces the issue while an unpatchable L7 proxy holds your TLS keys and faces the internet.
+After years of chronic under-maintainership, Kubernetes SIG Network announced ingress-nginx's retirement in November 2025 and halted all maintenance in March 2026: no further releases, no bug fixes, and, the part that matters at a security boundary, no fixes for newly discovered CVEs, ever. Deployments keep running and the artifacts remain downloadable, so it's easy to put off the migration. Meanwhile a proxy that can't be patched holds your TLS keys and faces the internet.
 
 So let there be zero ambiguity:
 
@@ -112,19 +112,23 @@ Annotations: Typed fields and filters, or they don't survive, on purpose.
 
 ## Common Pitfalls.
 
-Created it, nothing happened.
+There are three to cover here.
+
+First: Created it, nothing happened.
 
 The Ingress applies cleanly, gets no ADDRESS, routes nothing. It's data with no reader: either no controller is installed, or ingress Class Name names a class no controller serves (or the manifest relies on the legacy annotation while the controller only honors the field). kubectl get ingressclass tells you what machinery exists; kubectl describe ingress shows whether anything is emitting events about it. No events equals nobody's reading it.
 
-The annotation that does nothing.
+Next: The annotation that does nothing.
 
 Someone copies an nginx dot ingress dot kubernetes dot io slash, annotation onto an Ingress served by Traefik's standard Ingress provider. No error, no warning, no effect: annotations are inert strings to a controller that doesn't look for them. When a behavior worked in the old cluster but not here, compare the annotation prefixes against the controller actually serving the class.
 
-Works at slash app slash cart, 404s at slash application.
+Last: Works at slash app slash cart, 404s at slash application.
 
 Someone assumed Prefix means string-prefix. It matches whole path elements: slash app covers slash app and everything under slash app, and nothing else. The inverse bite: an Exact rule for slash app 404s on slash app. When a sometimes 404 correlates with URL shape, read the path Type before the backend logs.
 
 ## Quick Recap.
+
+Here are eight concepts and, for each one, what to know.
 
 Ingress: Host or path to Service routing data; ran the K8s front door for a decade.
 

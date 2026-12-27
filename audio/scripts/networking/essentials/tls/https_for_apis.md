@@ -6,19 +6,19 @@ Substrate. Networking, TLS and Certificates. HTTPS for APIs: Where the Connectio
 
 [pause 1]
 
-Putting HTTPS in front of an application programming interface (API) is usually where the security conversation ends. Mostly that's fair, but secured hides a question that matters the moment you design the system: where, physically, does the encryption stop? It rarely stops where people assume, and that gap is the difference between an API that's actually private and one that quietly ships sensitive data in the clear inside your own network.
+Putting HTTPS in front of an application programming interface (API) is often where the security discussion ends. If you're designing the system, there's one more question: where does the encryption stop? It often stops before the request reaches your application, and then sensitive data crosses your own network unencrypted.
 
-This article answers it in three steps: what HTTPS protects, where it terminates, and the mutual TLS (mTLS) handshake that has become the standard for every hop behind the edge. It builds on how an endpoint gets exposed and the base handshake in TLS Basics, and adds the lock to the door.
+This article covers what HTTPS protects, where it terminates, and the mutual Transport Layer Security (mTLS) handshake that has become the standard for every hop behind the edge. It builds on how an endpoint gets exposed and the base handshake in TLS Basics.
 
 ## What HTTPS Actually Protects (and What It Doesn't).
 
-HTTPS (HTTP Secure) is HTTP (Hypertext Transfer Protocol) carried inside a connection encrypted with TLS (Transport Layer Security). It gives you three guarantees while data is in transit:
+HTTPS is the Hypertext Transfer Protocol (HTTP) carried inside a connection encrypted with Transport Layer Security (TLS). It gives you three guarantees while data is in transit:
 
-Confidentiality, eavesdroppers on the network can't read the request or response. Integrity, the data can't be tampered with en route without detection. Authenticity, the certificate proves you're talking to the real server, not an impostor (the chain of trust).
+Confidentiality: eavesdroppers on the network can't read the request or response. Integrity: the data can't be tampered with en route without detection. Authenticity: the certificate proves you're talking to the real server, not an impostor (the chain of trust).
 
 What HTTPS does not do is just as important to internalize:
 
-It does not authenticate the caller. HTTPS proves the server's identity to the client, not the other way around. Knowing who is calling is authentication, a separate layer that rides inside the encrypted channel. It does not protect data at rest or after the connection terminates. The instant TLS is decrypted, the data is plaintext again, and that instant is the whole story of this article.
+It does not authenticate the caller. HTTPS proves the server's identity to the client, not the other way around. Knowing who is calling is authentication, a separate layer that rides inside the encrypted channel. It does not protect data at rest or after the connection terminates. The instant TLS is decrypted, the data is plaintext again.
 
 A warning: HTTPS secures the pipe, not the payload's whole life.
 
@@ -44,7 +44,9 @@ The catch: after termination, that forwarded request is plaintext unless you sec
 
 Edge termination handles the client leg. It says nothing about the hop after it (proxy to backend, service to service), and that hop is where production practice has moved decisively. Zero-trust is the baseline now: no network is assumed safe, internal or not, so every hop is encrypted and every caller is authenticated. That is mutual TLS. The older patterns still turn up in the wild, but they're debt, not designs.
 
-Mutual TLS (mTLS), the standard.
+There are three to cover here.
+
+First: Mutual TLS (mTLS): the standard.
 
 This is the pattern to design for. Both ends present certificates: the client verifies the server and the server verifies the client. Every hop is encrypted, and every caller is cryptographically identified.
 
@@ -54,13 +56,13 @@ The connection itself becomes identity. A stolen bearer token is far less useful
 
 The cost is operational, not architectural: issuance and rotation, and a mesh absorbs most of it. mTLS is too heavy was a fair objection a decade ago; the tooling closed that gap.
 
-One-way re-encryption, legacy.
+Next: One-way re-encryption: legacy.
 
 You will meet this in older estates. The proxy terminates the client's TLS, then opens a new, server-authenticated TLS connection to the backend. Both legs are encrypted, but the backend still can't verify who is calling.
 
 Where you'll meet it: estates that encrypted the wire before caller identity became table stakes. It protects the data but not the identity, so it stops half-way. Treat it as a migration source, not a destination. You're already running TLS on the internal hop; adding client certificates to reach mTLS is a short step. Take it.
 
-Edge termination to plaintext, insecure.
+Last: Edge termination to plaintext: insecure.
 
 This is the anti-pattern behind most internal data leaks. TLS is decrypted at the proxy and traffic to the backend is plain HTTP. Tokens, payloads, everything travels readable on the internal network.
 
@@ -100,13 +102,13 @@ A proxy beside each service performs the mTLS handshake on its behalf: Envoy in 
 
 A control plane (Istio's istiod, Linkerd's identity service, or SPIRE for plain SPIFFE) is the internal CA: it mints per-workload certs, pushes them to the proxies, and rotates them automatically, every 24 hours by default in both Istio and Linkerd.
 
-The result is mTLS on every hop with no certificates in your application code and no manual rotation. That automation is precisely why mTLS moved from advanced to default.
+The result is mTLS on every hop with no certificates in your application code and no manual rotation. That automation is why mTLS is now a reasonable default.
 
 A full mesh isn't the only way to get there. For a single service, or anywhere you don't want to run a mesh, a sidecar auth proxy can terminate mTLS in front of your app and hand it plain HTTP, the same separation a mesh provides at smaller scale. forevd is one such proxy: it terminates mTLS (and can add OpenID Connect (OIDC) login and group or user authorization on top), so the application never touches a certificate.
 
 Disclosure.
 
-I contribute to forevd and I recommend it, I have no financial stake in it, so the recommendation isn't a paid placement, just a genuine one.
+I contribute to forevd and I recommend it. I have no financial stake in it.
 
 The server sends a Certificate Request; offering no client cert aborts the handshake with an alert like tlsv13 alert certificate required. That rejection is mTLS doing its job. Look for the alert itself: in TLS 1.3 it arrives after the client's half has finished, so Verify return code 0 ok is printed either way, and speaks only for the server's certificate.
 
@@ -128,27 +130,31 @@ The termination point decides where both the risk and the fix live:
 
 We use HTTPS is an incomplete answer to is the API secure in transit? The real answer depends on where TLS terminates and what happens on the hops after it. If a token travels plaintext from the load balancer to the app across a shared network, an attacker on that network has it. Certificates usually live at the termination point. When TLS breaks (certificate expired, hostname mismatch), the fix is almost always at the proxy or load balancer that terminates it, not in your application. Knowing this saves debugging the wrong layer.
 
-Behind the edge, mTLS is the baseline, not an upgrade. Zero-trust assumes the internal network is hostile, so the production standard is mutual TLS on every hop: encrypted and caller-authenticated. A plaintext internal hop is debt that surfaces as an audit finding; one-way re-encryption is only a stop on the way to mTLS.
+Behind the edge, mTLS is the baseline. Zero-trust assumes the internal network is hostile, so the production standard is mutual TLS on every hop: encrypted and caller-authenticated. A plaintext internal hop is debt that surfaces as an audit finding; one-way re-encryption is only a stop on the way to mTLS.
 
 ## Common Scenarios.
 
 Each of these traces back to the termination point:
 
-'Certificate expired' but the app is fine.
+There are three to cover here.
+
+First: 'Certificate expired' but the app is fine.
 
 The app server is healthy, but clients get TLS errors. The certificate lives at the termination point (load balancer, proxy, or content delivery network (CDN)), and that's what expired. Renewing it on the app server does nothing. Identify what terminates TLS (the openssl s client issuer or subject is a hint), and fix the cert there. Automate renewal so it never recurs.
 
-A token leaked on the internal network.
+Next: A token leaked on the internal network.
 
 Traffic was sniffed inside the virtual private cloud (VPC) and bearer tokens were visible. The edge terminated TLS and forwarded plaintext over a network that was never as isolated as assumed. First, rotate every token that crossed that hop: a token that was readable must be treated as stolen. Then apply the standard: mTLS on the backend hop, so every internal call is encrypted and the caller is authenticated, and a token on its own no longer gets a caller through. One-way re-encryption removes the plaintext but not the impersonation risk, so it's a stopgap at best. Treat every internal network as hostile.
 
-Redirect loop after adding a proxy.
+Last: Redirect loop after adding a proxy.
 
 After putting a TLS-terminating proxy in front, the app keeps redirecting http, then https in a loop. The proxy speaks plain HTTP to the app, so the app thinks the request is insecure and redirects, forever. The fix is the X-Forwarded-Proto header: the proxy tells the app the original request was HTTPS, so the app stops redirecting. Configure the app to trust that header only from the proxy's own address, or any client can send it. The header exists at all because termination happens upstream.
 
 ## Key Takeaways.
 
-HTTPS equals HTTP over TLS: Confidentiality, integrity, server authenticity, in transit only.
+Here are seven concepts and, for each one, what it means.
+
+HTTPS equals HTTP over TLS: Confidentiality, integrity, server authenticity: in transit only.
 
 Not caller auth: HTTPS proves the server; identifying the client is a separate layer.
 

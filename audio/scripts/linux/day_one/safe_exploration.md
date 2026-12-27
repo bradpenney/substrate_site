@@ -20,21 +20,43 @@ In the figure: Two zones. Inside the read-only zone, which changes nothing: look
 
 The two tabs below list the same split as the figure: commands that only read, and commands that change something:
 
-The page has versions of this for Safe Commands (Read-Only) and Dangerous Commands (Modify Data). This is the one for Safe Commands (Read-Only).
+There are two to cover here: Safe Commands (Read-Only) and Dangerous Commands (Modify Data).
+
+First: Safe Commands (Read-Only).
 
 These commands only read data, so you can use them freely:
 
-ls: What It Does, List files and directories; Safety Level, Completely safe.
+ls: what it does, List files and directories; safety level, Completely safe.
 
-tree: What It Does, Show directory structure; Safety Level, Completely safe.
+tree: what it does, Show directory structure; safety level, Completely safe.
 
-cat, less: What It Does, View file contents; Safety Level, Completely safe.
+cat, less: what it does, View file contents; safety level, Completely safe.
 
-head, tail: What It Does, View beginning or end of files; Safety Level, Completely safe.
+head, tail: what it does, View beginning or end of files; safety level, Completely safe.
 
-pwd, cd: What It Does, Check or change location; Safety Level, Completely safe.
+pwd, cd: what it does, Check or change location; safety level, Completely safe.
 
-whoami, id: What It Does, Check your identity; Safety Level, Completely safe.
+whoami, id: what it does, Check your identity; safety level, Completely safe.
+
+Second: Dangerous Commands (Modify Data).
+
+These commands change things, so leave them out of exploration:
+
+rm: what it does, Delete files; why it's dangerous, Cannot be undone.
+
+mv: what it does, Move or rename files; why it's dangerous, Can overwrite files.
+
+cp: what it does, Copy files; why it's dangerous, Silently overwrites a file already at the destination.
+
+chmod, chown: what it does, Change permissions; why it's dangerous, Can break access control.
+
+systemctl restart slash stop: what it does, Modify services; why it's dangerous, Can disrupt service.
+
+vim, nano: what it does, Open editor; why it's dangerous, Might accidentally save changes (use less to read instead).
+
+greater than or double greater than: what it does, Redirect output to file; why it's dangerous, Can overwrite or create files.
+
+sudo anything: what it does, Run as root; why it's dangerous, Maximum impact if wrong.
 
 ## Exploring Directories.
 
@@ -53,6 +75,8 @@ dash L: long format (permissions, owner, size, date). dash eh: also show hidden 
 ## What Those Columns Mean.
 
 Understanding Your Permissions decoded the permission string; here's the whole ls dash L eh line, column by column:
+
+The page shows it.
 
 For exploration, focus on: filename, size, and last modified date. These tell you what's here, how big it is, and how recent it is.
 
@@ -75,6 +99,8 @@ Which reading tool to use depends on the file's size, and on whether you want al
 ## Quick Peek at Small Files.
 
 cat prints a whole file to the terminal, which is exactly right for a file of a few lines:
+
+The command is on the page.
 
 On a large file, cat scrolls thousands of lines past faster than you can read them. Check the size with ls dash L first.
 
@@ -104,7 +130,9 @@ q: Quit.
 
 Often you don't need the entire file: the start shows its format, and the end shows its most recent activity.
 
-Beginning (head).
+There are three to cover here: Beginning (head), End (tail), and Headers plus Recent.
+
+First: Beginning (head).
 
 When to use this:
 
@@ -114,7 +142,7 @@ Head dash N 20 slash var slash log slash nginx slash access dot log.
 
 Head slash etc slash hosts.
 
-End (tail).
+Next: End (tail).
 
 When to use this:
 
@@ -126,7 +154,7 @@ Tail slash var slash log slash nginx slash error dot log.
 
 Application logs like these are often readable by more accounts than the system logs. If one gives Permission denied, Understanding Your Permissions explains why, and who to ask.
 
-Headers plus Recent.
+Last: Headers plus Recent.
 
 A tip: Advanced Pattern, Don't Worry About Memorizing This.
 
@@ -141,6 +169,8 @@ open brace dot dot dot semicolon close brace groups commands so they share one i
 What you see: the header row explaining the columns, then just the last 3 filesystem mounts, skipping everything in between.
 
 The same pattern works on any command that prints a table with a header row:
+
+The command is on the page.
 
 You'll sometimes see this written with head dash N 1 in place of read. That version only works by luck: head reads a large block from the pipe to find the first line, and the lines it doesn't print are gone, so tail often gets nothing. read takes one line and leaves the rest.
 
@@ -180,7 +210,9 @@ Am I only reading or viewing data?: Go ahead.
 
 Three questions come up on almost every first visit, and each tab answers one:
 
-What's in This Directory?
+There are three to cover here.
+
+First: What's in This Directory?
 
 ls dash L eh answers it in one command:
 
@@ -190,21 +222,29 @@ Look for:
 
 Files and directories (first column: dash equals file, d equals directory). File sizes (helpful to know before opening). Last modified dates (when was this last touched?)
 
-Where Are the Logs?
+Next: Where Are the Logs?
 
 The system's own logs live in slash var slash log, but their names depend on the distribution family:
 
 Ls dash L eh slash var slash log.
 
-The page has versions of this for RHEL or Fedora and Debian or Ubuntu. This is the one for RHEL or Fedora.
+The page covers this for RHEL or Fedora and Debian or Ubuntu.
+
+Now, for RHEL or Fedora.
 
 messages: general system messages. secure: logins, sudo use, and other authentication events. dnf dot log: package installs and updates. audit: the security audit log.
 
 messages and secure are readable only by root (-rw-------), so less slash var slash log slash messages gives a regular account Permission denied.
 
+Now, for Debian or Ubuntu.
+
+syslog: general system messages. auth dot log: logins, sudo use, and other authentication events. kern dot log: kernel messages. dpkg dot log and apt: package installs and updates.
+
+These are readable by root and the adm group. Debian 12 and later no longer install rsyslog, the service that writes them, by default, so on a newer Debian server they may not exist at all.
+
 Applications usually add their own directories alongside these (nginx, httpd or apache2, and so on). Whatever the family, if the system log files are missing or unreadable, the same messages are in the systemd journal, which Reading Logs covers.
 
-What's in This File?
+Last: What's in This File?
 
 Pick the tool by the file's size:
 
@@ -224,7 +264,7 @@ Tail dash N 20 slash var slash log slash nginx slash access dot log.
 
 The commands from this article, by task:
 
-The page has a table here, comparing task, safe Commands, what to Look For, and avoid.
+The page has a table here of five tasks. For each one, it gives the safe commands, what to look for, and what to avoid.
 
 Golden rule: If you're just looking, you're safe. If you're changing, stop and think.
 

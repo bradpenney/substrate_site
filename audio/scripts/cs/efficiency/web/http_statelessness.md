@@ -46,7 +46,7 @@ Statelessness moves the burden of memory from the server to the request. The ser
 
 ## The Cost: Every Request Re-Proves Itself.
 
-If the server forgets who the client is, being logged in can't be something the server remembers. It has to be something the client proves again on every request, which is exactly why authentication shows up on every call (the topic of authentication versus authorization).
+If the server forgets who the client is, being logged in can't be something the server remembers. It has to be something the client proves again on every request, so authentication shows up on every call (the topic of authentication versus authorization).
 
 Consider logging in:
 
@@ -58,7 +58,9 @@ By step 3, the server has completely forgotten step 1. So how does it know you'r
 
 Both approaches solve the same problem, carrying proof of identity on every request, but they store the memory in opposite places. It's a genuine design fork, so it's worth seeing them side by side. (The security mechanics are covered in depth in authentication versus authorization; here we focus on where the state lives.)
 
-Server-Side Sessions.
+There are two to cover here: Server-Side Sessions and Self-Contained Tokens.
+
+First: Server-Side Sessions.
 
 The server does keep memory after all, but in a shared store (a database or cache), not in the server process. On login it creates a session record and hands the client a small opaque session ID, usually in a cookie set with three attributes that matter: Http Only (page scripts can't read it), Secure (sent only over HTTPS), and Same Site equals Lax or Strict (not sent on most cross-site requests, which blunts cross-site request forgery).
 
@@ -66,7 +68,7 @@ The server remembers you, in a store every server can read.
 
 The memory lives: server-side, in a shared store. The client carries: a meaningless ID, like a coat-check ticket. Trade-off: easy to revoke (delete the record), but every request costs a lookup in the shared store.
 
-Self-Contained Tokens.
+Second: Self-Contained Tokens.
 
 The server keeps no per-user memory. On login it hands the client a signed token (often a JSON Web Token, JWT) that contains the user's identity and is cryptographically signed so it can't be forged. The signature is either a keyed hash with a shared secret (HMAC) or, as in the figure, a public-key signature that any server can check with the issuer's public key.
 
@@ -80,17 +82,19 @@ The deep symmetry: sessions keep the state on the server and give the client a p
 
 A tip: The fine print on stateless tokens.
 
-Two practical caveats sit behind no lookup. First, to verify a public-key signature a server needs the issuer's public key, which it fetches once and caches from a standard JWKS (JSON Web Key Set) endpoint. Second, no lookup only covers verifying identity; revoking a token before it expires (a logout, a compromised account) requires either a central blocklist check, usually in something fast like Redis, or waiting out a short expiry. Both quietly reintroduce a little of the state tokens were meant to avoid.
+Two practical caveats sit behind no lookup. First, to verify a public-key signature a server needs the issuer's public key, which it fetches once and caches from a standard JWKS (JSON Web Key Set) endpoint. Second, no lookup only covers verifying identity; revoking a token before it expires (a logout, a compromised account) requires either a central blocklist check, usually in something fast like Redis, or waiting out a short expiry. Both bring back a little of the state tokens were meant to avoid.
 
 ## A Note on Stateless versus Stateful Data.
 
 A frequent confusion: If APIs are stateless, how does my bank remember my balance? Statelessness is about the protocol's memory of the conversation, not about whether data persists. The balance lives in a database: durable application state, supposed to persist. What's stateless is the request handling: the server doesn't remember that the same user asked about the balance 10 seconds ago. Every request re-establishes who you are, then reads the durable data fresh.
 
-Example: Conversational state, This client is logged in as Alice; Application data, Alice's account balance.
+Here is how Conversational state and Application data compare, point by point.
 
-Where it lives: Conversational state, In the request (token) or shared store (session); Application data, In the database.
+Example: for Conversational state, This client is logged in as Alice; for Application data, Alice's account balance.
 
-HTTP's stance: Conversational state, Forgotten between requests (stateless); Application data, Untouched by HTTP; persists normally.
+Where it lives: for Conversational state, In the request (token) or shared store (session); for Application data, In the database.
+
+HTTP's stance: for Conversational state, Forgotten between requests (stateless); for Application data, Untouched by HTTP; persists normally.
 
 ## Why This Matters for Production Code.
 
@@ -105,6 +109,8 @@ A tip: Where this shows up: Kubernetes.
 Statelessness is the assumption Kubernetes is built around for ordinary workloads. It treats app instances as disposable Pods it can kill and reschedule at will, with a Service load-balancing requests across the interchangeable replicas. That works because no request belongs to a particular instance: if a Pod vanishes mid-traffic, the next request simply lands on another.
 
 ## Key Takeaways.
+
+Here are six concepts and, for each one, what it means.
 
 Stateless: Each request is self-contained; the server keeps no memory of prior requests.
 

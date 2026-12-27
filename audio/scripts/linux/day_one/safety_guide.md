@@ -20,6 +20,8 @@ Three rules come before any specific command, because they apply to all of them.
 
 A forum answer, a chat message, or an AI assistant suggests just run this:
 
+The command is on the page.
+
 Never do this. It downloads code you haven't seen, over an unencrypted connection anyone in between could tamper with, and runs it as root. Even from a trusted site, piping straight into a shell means running whatever arrives. If a vendor's install instructions really do use a script, download it, read it, and only then run it, or install from the distribution's package manager instead.
 
 Even when a command looks harmless, understand each part before running it:
@@ -40,11 +42,13 @@ If you can't answer these questions, you're not ready to make the change.
 
 Teams keep separate environments so that changes can fail somewhere cheap first:
 
+The page shows it.
+
 A mistake in development affects you, one in staging affects your colleagues, and one in production affects customers. Never try a change in production for the first time when a staging environment exists.
 
 ## The Dangerous Commands.
 
-A handful of commands do the most damage when they're run by mistake. Each one below has a legitimate use, which is exactly why you'll be tempted to run it.
+A handful of commands do the most damage when they're run by mistake. Each one below has a legitimate use, so you will be tempted to run it.
 
 ## rm, Delete With Extreme Prejudice.
 
@@ -95,6 +99,8 @@ Chmod 750 slash path slash to slash directory. Owner has full access, group can 
 ## Restarting Services in Production.
 
 Restarting a service, or the whole server, is one of the most common production changes, and one of the most disruptive:
+
+The code is on the page.
 
 These commands cause downtime. Even a quick restart drops the connections in progress.
 
@@ -180,7 +186,7 @@ Makes a temporary copy of the file. Opens the copy in your own editor, running a
 
 If you quit without saving, the original file is untouched.
 
-Set your preferred editor (add this to your home slash.bashrc):
+Set your preferred editor (add this to your home slash dot bashrc):
 
 Or vim, micro, and so on: whichever editor you prefer.
 
@@ -272,15 +278,21 @@ When something is going wrong, three moves stop the damage or undo it.
 
 If a command is running and you want to stop it, press:
 
+The page shows it.
+
 It sends SIGINT, which asks the command to stop; most stop at once.
 
 ## Undo Recent File Edit.
 
 If you just edited a file and the service is broken:
 
+The code is on the page.
+
 ## Check What Changed.
 
 diff compares the backup with the current file and prints only the lines that differ:
+
+The command is on the page.
 
 ## The Golden Rules Summary.
 

@@ -16,9 +16,9 @@ What You'll Learn.
 
 By the end of this article, you'll understand:
 
-Why type Load Balancer is a request, and who fulfills it where. The full traffic path: how the external load balancer, NodePorts and ClusterIP stack on each other. MetalLB in depth: how bare-metal clusters answer for an external IP, in Layer 2 or BGP mode. external Traffic Policy: the trade between an extra hop and the real client IP.
+Why type Load Balancer is a request, and who fulfills it where. The full traffic path: how the external load balancer, NodePorts and ClusterIP stack on each other. MetalLB in depth: how bare-metal clusters answer for an external IP, in Layer 2 or Border Gateway Protocol (BGP) mode.
 
-Why production clusters don't run one LoadBalancer per app: cost, IP addresses, and the front-door pattern.
+external Traffic Policy: the trade between an extra hop and the real client IP. Why production clusters don't run one LoadBalancer per app: cost, IP addresses, and the front-door pattern.
 
 In the figure: A client on the internet sends traffic to the external IP 203.0.113.10, which lives on a load balancer outside the Pods: a cloud load balancer, or Metal LB on bare metal. The load balancer forwards to Node Port 31672 on any node. On each node, kube-proxy's Cluster IP rules pick a Pod, which may be on another node. Each layer is built on the one below: Load Balancer, then Node Port, then Cluster IP.
 
@@ -72,11 +72,13 @@ Both are configured declaratively, with custom resources (objects whose types Me
 
 Note one. Addresses MetalLB may assign: real IPs on your local network, outside your DHCP server's range so nothing else is ever given them. The range is an agreement between you and whoever runs the network.
 
-Note two. Announce this pool's addresses in Layer 2 mode. Replacing this object with a BGP Advertisement (plus a BGP Peer) announces them over the Border Gateway Protocol (BGP) instead.
+Note two. Announce this pool's addresses in Layer 2 mode. Replacing this object with a BGP Advertisement (plus a BGP Peer) announces them over BGP instead.
 
 With that applied, the same web-lb dot yaml gets 192 dot 168 dot 10 dot 240 in EXTERNAL-IP within seconds: the same Service manifest, a different fulfiller. If a cluster has more than one fulfiller (MetalLB for the local network, a second one for something else), a Service picks one with spec dot load Balancer Class, which can't be changed after the Service is created. The interesting engineering is in how the announcement works, and MetalLB has two modes:
 
-Layer 2 mode: one node answers for the IP.
+There are two to cover here.
+
+First: Layer 2 mode: one node answers for the IP.
 
 MetalLB runs a speaker on every node (a DaemonSet, which puts one Pod on each node). In Layer 2 (L2) mode, the speakers elect one node per Service IP, and that node answers Address Resolution Protocol (ARP) requests for it (on IPv6, Neighbor Discovery Protocol, NDP): when anything on the local network asks who has 192 dot 168 dot 10 dot 240? the elected node replies me. All traffic for that Service arrives at that one node, and from there the layers above, kube-proxy's rules, spread it to Pods anywhere in the cluster.
 
@@ -86,7 +88,7 @@ It is failover, not load balancing. One node carries all ingress traffic for the
 
 It requires nothing from your network. No router config, no protocols: any flat LAN works. This is why L2 is the default answer for homelabs and small on-prem clusters.
 
-BGP mode: the routers spread the load.
+Second: BGP mode: the routers spread the load.
 
 In BGP mode, each speaker opens a BGP session with your routers (configured in a BGP Peer resource: the router's IP and Autonomous System Number, ASN, and the cluster's own ASN) and advertises a route: the Service IP is reachable through me. Every node advertises the same IP, so the router sees several equal paths and uses Equal-Cost Multi-Path routing (ECMP), hashing each connection onto one of them.
 
@@ -118,15 +120,15 @@ The two stacked load-balancing layers force a choice. When the load balancer sen
 
 The external Traffic Policy field picks your trade:
 
-Routing: Cluster (default), Any node accepts traffic, forwards anywhere; Local, A node only accepts traffic for Pods it hosts.
+Routing: for Cluster (default), Any node accepts traffic, forwards anywhere; for Local, A node only accepts traffic for Pods it hosts.
 
-Client IP: Cluster (default), Lost (SNAT rewrites it); Local, Preserved: the app sees the real caller.
+Client IP: for Cluster (default), Lost (SNAT rewrites it); for Local, Preserved: the app sees the real caller.
 
-Extra hop: Cluster (default), Possible (node to node); Local, Never.
+Extra hop: for Cluster (default), Possible (node to node); for Local, Never.
 
-Load spread: Cluster (default), Even across all Pods; Local, Only as even as your Pod placement.
+Load spread: for Cluster (default), Even across all Pods; for Local, Only as even as your Pod placement.
 
-LB health checks: Cluster (default), Every node passes; Local, Nodes without a Pod deliberately fail.
+LB health checks: for Cluster (default), Every node passes; for Local, Nodes without a Pod deliberately fail.
 
 Local is what you want when the application needs the caller's address: per-IP rate limiting, allowlists, honest access logs. The catch is placement: with three Pods on two nodes of a six-node cluster, four nodes fail the cloud load balancer's health checks by design, which is the mechanism working, not an outage. With Local, spread the Pods across nodes (a node with two Pods still gets the same share of traffic as a node with one).
 
@@ -140,30 +142,32 @@ No auth, no rate limits, no rewrites. It never reads an HTTP request, so it can'
 
 And each LoadBalancer Service provisions its own cloud load balancer with its own public IP and its own monthly cost. Twenty microservices as twenty LoadBalancer Services means twenty cloud load balancers: twenty charges and twenty addresses to manage and secure.
 
-Production clusters converge on the same shape: one LoadBalancer Service, pointed at an in-cluster L7 router that handles TLS, hostname and path routing, and policy for every app behind it. Building that front door is exactly what Gateway API is for. type Load Balancer isn't the wrong tool; it's the entrance, and it's how your router itself gets exposed. (A dedicated LB per Service still earns its keep for raw non-HTTP TCP, such as a message broker's protocol, where L7 routing can't help.)
+Production clusters converge on the same shape: one LoadBalancer Service, pointed at an in-cluster L7 router that handles TLS, hostname and path routing, and policy for every app behind it. You build that shared entrance with Gateway API. You still need one type Load Balancer Service, because that's how the router itself is exposed. (A dedicated LB per Service still earns its keep for raw non-HTTP TCP, such as a message broker's protocol, where L7 routing can't help.)
 
 ## Common Pitfalls.
 
-EXTERNAL-IP stuck on pending.
+There are five to cover here.
+
+First: EXTERNAL-IP stuck on pending.
 
 Minutes are normal; forever means nothing is fulfilling the request. On bare metal with no MetalLB (or on kind or minikube), that's expected: install and configure the fulfiller (see the MetalLB section). With MetalLB installed, pending usually means the address pool is exhausted or missing; check kubectl get ipaddresspool dash N metallb-system and the Service's events. On a managed cloud cluster, it points at the cloud controller's permissions or configuration; the events in kubectl describe svc web-lb say what failed.
 
-One node carries all the traffic (MetalLB L2).
+Next: One node carries all the traffic (MetalLB L2).
 
 Every packet for the Service lands on the same node while the others sit idle. That's Layer 2 mode working as designed: one elected node answers ARP for the Service IP, and its NIC is the Service's throughput ceiling. If a single Service is outgrowing one node's bandwidth, the fix isn't tuning L2; it's BGP mode, where every node advertises the IP and the routers spread connections across them.
 
-Every request logs the same client IP.
+Next: Every request logs the same client IP.
 
 Your access logs show one internal IP (or a node's IP) for all callers. That's external Traffic Policy Cluster doing SNAT on the node-to-node hop: the real client address was rewritten in transit. Switch the Service to Local (and accept the placement caveats above), and the application sees genuine caller IPs again.
 
-The cloud console shows unhealthy nodes.
+Next: The cloud console shows unhealthy nodes.
 
 Half your nodes are failing the cloud LB's health checks, but nothing is wrong with them. With external Traffic Policy Local, nodes that don't host a Pod for this Service fail the health check on purpose: that's how the LB learns where it's allowed to send traffic. Only investigate if a node that does host a ready Pod is marked unhealthy.
 
-Which nodes belong in the target pool?
+Last: Which nodes belong in the target pool?
 
 Hand-building the front end (an external HAProxy pointed at NodePorts, say) raises a question managed clouds answer for you: which nodes should the balancer target? Not a dedicated control plane. User traffic doesn't belong on the machines running etcd and the API server: an ingress spike shouldn't threaten cluster control, and on managed clouds you don't own those nodes anyway. Target the nodes where the Pods behind the Service are eligible to run, which usually means all workers, and let health checks trim the set: with external Traffic Policy Local, nodes without a local Pod exclude themselves. (Small clusters whose managers are untainted and double as workers get a pragmatic pass; there, the managers are the worker pool.)
 
 ## Quick Recap.
 
-The page has a table here, comparing concept and what to Know.
+The page has a table here of eleven concepts. For each one, it gives what to know.

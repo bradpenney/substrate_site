@@ -70,7 +70,7 @@ A Service's `type` decides **who can reach it**, and how.
 ::::tabs
 :::tab[ClusterIP (default)]
 
-**Why it matters:** it's the narrowest exposure. The address only works from inside the cluster: other Pods can reach it, nothing outside can.
+It's the narrowest exposure. The address only works from inside the cluster: other Pods can reach it, nothing outside can.
 
 **When to use it:** anything that only other parts of your application need to call.
 
@@ -83,7 +83,7 @@ A Service's `type` decides **who can reach it**, and how.
 :::
 :::tab[NodePort]
 
-**Why it matters:** it opens the same port on **every node's** IP address and forwards it to the Service, so anything that can reach a node can reach the Service.
+It opens the same port on **every node's** IP address and forwards it to the Service, so anything that can reach a node can reach the Service.
 
 **When to use it:** rarely on its own. It's the building block most LoadBalancer implementations use underneath, and a stopgap for testing.
 
@@ -93,7 +93,7 @@ A Service's `type` decides **who can reach it**, and how.
 :::
 :::tab[LoadBalancer]
 
-**Why it matters:** it asks the platform for a real load balancer with its own address in front of the Service.
+It asks the platform for a real load balancer with its own address in front of the Service.
 
 **When to use it:** exposing a Service outside the cluster, usually just the cluster's one entry point (a Gateway or Ingress controller) rather than each application.
 
@@ -105,7 +105,7 @@ What gets created, and why one per application gets expensive, is covered in [Lo
 :::
 :::tab[ExternalName]
 
-**Why it matters:** it gives something *outside* the cluster a Service name inside it. There are no Pods and no selector; the cluster's DNS answers the Service's name with another DNS name.
+It gives something *outside* the cluster a Service name inside it. There are no Pods and no selector; the cluster's DNS answers the Service's name with another DNS name.
 
 **When to use it:** to give in-cluster callers one stable name for an external dependency (a managed database, a partner's API) that can later be repointed without touching every caller.
 
@@ -223,7 +223,7 @@ A selector is an AND of every key and value in it: a Pod must carry **all** of t
 An application has three components:
 
 1. A payments API, which only the order service should call, and never the internet
-2. A public web frontend, reachable from the internet, on Amazon EKS (Elastic Kubernetes Service)
+2. A public web frontend, reachable from the internet, on Amazon Elastic Kubernetes Service (EKS)
 3. An internal metrics dashboard that you want to look at from your own machine while developing
 
 What Service type, or tool, fits each one?

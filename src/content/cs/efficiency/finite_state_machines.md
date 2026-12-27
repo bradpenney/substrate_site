@@ -6,11 +6,9 @@ date: "2025-11-21 22:09"
 level: Efficiency
 ---
 
-Authentication flows move users through states: unauthenticated → logging in → authenticated → session expired. TCP connections report their status in exactly the same shape, right in debugging output: `LISTEN`, `SYN_SENT`, `ESTABLISHED`, `CLOSE_WAIT`. Form validation that changes behavior based on whether input is empty, invalid, or valid is the same pattern again. All three are implementations of the same theoretical model.
+A login flow moves users through states: unauthenticated → logging in → authenticated → session expired. A TCP connection does the same, and shows you its state when you debug it: `LISTEN`, `SYN_SENT`, `ESTABLISHED`, `CLOSE_WAIT`. A form that is empty, invalid, or valid is a third example.
 
-**This is that model.**
-
-A finite state machine (FSM) is a formal model of computation that describes any system which moves through a fixed set of states based on inputs. The formal version gives a precise vocabulary for designing state-dependent systems, and explains why regex engines, lexers, and network protocols work the way they do. This page builds the model from a light switch to its formal definition, then marks the boundary of what it can recognize, and ends with code.
+All three are **finite state machines (FSMs)**: systems with a fixed set of states that move from one to another depending on the input. Regex engines, lexers, and network protocols are built on the same model. This article starts with a light switch, works up to the formal definition, shows what an FSM can't recognize, and ends with code.
 
 Understanding FSMs requires [computational thinking](/cs/efficiency/computational_thinking/): **decomposing** systems into states, **recognizing patterns** in transitions, **abstracting** away implementation details, and **designing algorithms** to process inputs.
 
@@ -22,7 +20,7 @@ By the end of this article, you'll be able to:
 - Design an FSM from a prose description of a system's behavior
 - Distinguish deterministic (DFA) from non-deterministic (NFA) finite automata and explain the tradeoffs
 - Implement an FSM in code and explain why explicit state machines improve testability
-- Identify what FSMs cannot do — and why that boundary matters for regex and parsers
+- Identify what FSMs cannot do, and why that boundary matters for regex and parsers
 :::
 
 ## Where You Might Have Seen This
@@ -74,7 +72,7 @@ A classic FSM example is a subway turnstile:
 
 <figure>
 <img src="/images/cs/finite_state_machines/turnstile.svg" alt="A turnstile with two states. In Locked, a coin moves to Unlocked and a push does nothing. In Unlocked, a push moves back to Locked and an extra coin is wasted. One run: starting Locked, the inputs coin, push, push, coin, coin, push visit Locked, Unlocked, Locked, Locked, Unlocked, Unlocked, Locked: the two pushes in a row behave differently because the state differs." loading="lazy">
-<figcaption>The same push does different things depending on the state: that is the whole point of a state machine.</figcaption>
+<figcaption>The same push does different things depending on the state.</figcaption>
 </figure>
 
 **States:** Locked, Unlocked
@@ -137,7 +135,7 @@ What about "1001" (binary for 9)?
 
 ## Deterministic vs Non-Deterministic
 
-FSMs come in two flavors, which turn out to be equally powerful.
+FSMs come in two flavors, which can recognize exactly the same languages.
 
 ### Deterministic FSM (DFA)
 
@@ -661,7 +659,7 @@ Hint: How many states do you need? What do they represent?
 
 **Trace for `"aba"`:** S0 →(a)→ S1 →(b)→ S1 →(a)→ S0. Accepted, and correctly so: "aba" has 2 a's. ✓
 
-**Key insight:** You never need to count the actual *number* of a's — only the *parity* (even or odd). Two states perfectly capture parity. This is a general pattern: if you only care about a value modulo N, you need exactly N states.
+You never need to count the actual *number* of a's, only the *parity* (even or odd). Two states perfectly capture parity. This is a general pattern: if you only care about a value modulo N, you need exactly N states.
 :::
 
 ::::
@@ -716,7 +714,7 @@ To build the FSM, you'd need one state for "seen 0 a's," another for "seen 1 a,"
 
 **Formal argument (pumping lemma sketch):** The pumping lemma says every regular language has a *pump length* `p`: any string in the language at least `p` long can be split as `xyz`, with `y` non-empty and `xy` no longer than `p`, so that repeating `y` any number of times keeps the string in the language. (Intuition: a long enough input must revisit some state, and the loop between visits can be repeated.) Suppose `L` were regular with pump length `p`. Consider the string `a^p b^p`. Because `xy` is at most `p` long, the pumped part `y` falls entirely within the a's. Repeating the pump — pumping up — produces `a^{p+k} b^p` for some `k > 0`. This string is not in `L` because it has more a's than b's. Contradiction. Therefore `L` is not regular.
 
-**Why this matters in practice:** `{a^n b^n}` is the canonical example of why regex cannot match balanced parentheses or validate matching XML/HTML tags. Those structures require counting depth, which requires a stack, which is exactly what parsers provide.
+**Why this matters in practice:** `{a^n b^n}` is the canonical example of why regex cannot match balanced parentheses or validate matching XML/HTML tags. Those structures require counting depth, which requires a stack, and parsers have one.
 :::
 
 ::::
@@ -736,17 +734,17 @@ To build the FSM, you'd need one state for "seen 0 a's," another for "seen 1 a,"
 
 ## What's Next
 
-- **[Regular Expressions: The Formal Model](/cs/efficiency/regular_expressions/)** — how regex patterns compile to the automata on this page, why backtracking causes ReDoS, and what regex cannot match.
+- **[Regular Expressions: The Formal Model](/cs/efficiency/regular_expressions/)**: how regex patterns compile to the automata on this page, why backtracking causes ReDoS, and what regex cannot match.
 
 ## Further Reading
 
-**On This Site**
+**Related Articles**
 
-- [How Parsers Work](/cs/efficiency/how_parsers_work/) — the stack-based machinery that picks up where FSMs stop
+- [How Parsers Work](/cs/efficiency/how_parsers_work/): the stack-based machinery that picks up where FSMs stop
 
 **External**
 
-- Sipser, Michael. *Introduction to the Theory of Computation* — the standard university text; Chapter 1 covers finite automata and regular languages in full formal detail
-- Cox, Russ. ["Regular Expression Matching Can Be Simple And Fast"](https://swtch.com/~rsc/regexp/regexp1.html) — explains why automaton-based engines guarantee linear time; directly relevant to the ReDoS discussion above
+- Sipser, Michael. *Introduction to the Theory of Computation*: the standard university text; Chapter 1 covers finite automata and regular languages in full formal detail
+- Cox, Russ. ["Regular Expression Matching Can Be Simple And Fast"](https://swtch.com/~rsc/regexp/regexp1.html): explains why automaton-based engines guarantee linear time; directly relevant to the ReDoS discussion above
 
 FSMs are the "hello world" of computation theory: simple enough to understand fully, and useful enough to show up in every layer of the stack. They're also a practical engineering tool: making state explicit, transitions enumerable, and behavior testable. When a system's complexity comes from the number of states rather than the logic within each state, an FSM is usually the right model.

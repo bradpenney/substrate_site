@@ -6,9 +6,9 @@ Substrate. Computer Science, The Machine. How the OS Scheduler Actually Decides.
 
 [pause 1]
 
-nice dash N 19 my batch job is a routine prefix before a backup or a compile, usually with no clear picture of what the number does. top's state column shows R for a process that may not be on a CPU at all, because R means runnable, not running. And noisy neighbor incidents on shared hosts keep happening, where one process starves everything else of CPU time it should have been entitled to.
+People put nice dash N 19 in front of a backup or a compile without knowing what the number does. top shows R for a process that may not be on a CPU at all, because R means runnable. And on a shared host, one busy process can leave the others short of CPU time.
 
-Processes and Threads established that the kernel context-switches between runnable threads to create the illusion of simultaneity. It left one question open: which thread runs next? That's the scheduler's entire job. This page covers the problem it solves, Linux's fairness model and its vruntime bookkeeping, what nice really changes, and how the same machinery produces container CPU throttling.
+Processes and Threads established that the kernel context-switches between runnable threads so that they appear to run at the same time. The scheduler decides which thread runs next. This article covers how it chooses, Linux's fairness model and its vruntime bookkeeping, what nice really changes, and how the same machinery produces container CPU throttling.
 
 ## Where You Might Have Seen This.
 
@@ -32,7 +32,7 @@ CFS tracks, for every runnable thread, a value called virtual runtime (vruntime)
 
 In the figure: Two snapshots of runnable threads on a vruntime axis. First, A at 120 milliseconds, B at 135 and C at 160: the scheduler picks the leftmost, A. A runs for 20 milliseconds, so its vruntime rises to 140 and it is reinserted after B, which now has the least and runs next. The threads are kept in a red-black tree, so finding the leftmost is cheap. The values are illustrative.
 
-Kernels from 6.6 onward replace CFS's pick rule with EEVDF (Earliest Eligible Virtual Deadline First), described in the kernel's EEVDF documentation. It keeps the weights, vruntime, and red-black tree, but instead of lowest vruntime it picks, among threads that haven't received more than their fair share (the eligible ones), the one with the earliest virtual deadline, which gives latency-sensitive threads tighter guarantees. Current distributions run EEVDF; the proportional-fairness model above describes both.
+Kernels from 6.6 onward replace CFS's pick rule with Earliest Eligible Virtual Deadline First (EEVDF), described in the kernel's EEVDF documentation. It keeps the weights, vruntime, and red-black tree, but instead of lowest vruntime it picks, among threads that haven't received more than their fair share (the eligible ones), the one with the earliest virtual deadline, which gives latency-sensitive threads tighter guarantees. Current distributions run EEVDF; the proportional-fairness model above describes both.
 
 ## nice: Adjusting the Weight, Not a Suggestion.
 
@@ -59,6 +59,8 @@ Noisy neighbor incidents on shared hosts are often a fairness-weight problem wit
 A process in D state doesn't compete for CPU at all. It's blocked, off the runnable list entirely, yet Linux counts it in the load average, which is why a host can show a load of 40 with idle CPUs: the bottleneck is I O (often a hung network file system), not CPU fairness. Real-time or latency-sensitive workloads sometimes need a different scheduling class entirely (SCHED FIFO or SCHED RR, set with chrt). Real-time classes don't use vruntime at all: a runnable real-time thread always beats every normal thread, which is what latency guarantees need and also why a runaway real-time thread can lock up a core (the kernel reserves a slice of each second for normal tasks by default to limit the damage).
 
 ## Key Takeaways.
+
+Here are six concepts and, for each one, what it means.
 
 CFS and EEVDF: Linux's fair schedulers (EEVDF since 6.6): every runnable thread gets a weight-proportional share of CPU.
 

@@ -40,7 +40,7 @@ Matching Control.
 
 Grep dash I error logfile. Case-insensitive (dash I).
 
-Grep dash V debug logfile. Invert, exclude matching lines (dash V).
+Grep dash V debug logfile. Invert: exclude matching lines (dash V).
 
 Grep dash W fail logfile. Whole word only (dash W): matches fail but not failure.
 
@@ -70,7 +70,7 @@ Grep dash capital B 3 error logfile. 3 lines before the match (dash capital B).
 
 Grep dash capital C 3 error logfile. 3 lines on both sides (dash capital C, context).
 
-Key insight: in logs, the line that says error is often the least informative one. The lines before it usually show what led up to the failure, and dash capital B shows them; groups of matches are separated by dash dash lines.
+In logs, the line that says error is often the least informative one. The lines before it usually show what led up to the failure, and dash capital B shows them; groups of matches are separated by dash dash lines.
 
 Recursive Search.
 
@@ -108,9 +108,9 @@ Grep err dot r logfile. dot matches any single character.
 
 . star matches any sequence of characters.
 
-the expression on the page makes the previous character optional (BRE), matches color and colour.
+the expression on the page makes the previous character optional (BRE): matches color and colour.
 
-Grep dash capital E colou r logfile. ERE equivalent, no backslash needed.
+Grep dash capital E colou r logfile. ERE equivalent: no backslash needed.
 
 ## Character Classes.
 
@@ -132,7 +132,7 @@ caret as the first character inside square brackets means NOT: a line containing
 
 Quantifiers say how many times the item before them repeats, and pipe separates alternatives. With dash capital E, they need no backslashes:
 
-Alternation, match any of these patterns.
+Alternation: match any of these patterns.
 
 Grep dash capital E err logfile. plus equals one or more of the previous character: err, errr, and so on.
 
@@ -206,32 +206,40 @@ Users with a real login shell.
 
 ## Common Scenarios.
 
-Something Is Failing: Find the Error.
+There are four to cover here.
+
+First: Something Is Failing: Find the Error.
 
 Something's wrong, but you don't know what yet. Start broad and narrow down.
 
 dash N prints each match's line number, and sed dash N 11601200p prints a range of lines around it. journalctl dash P err (step 1) selects by priority instead of searching for the word, so it also catches errors whose text never says error.
 
-Config Change: What's Actually Set?
+Next: Config Change: What's Actually Set?
 
 After editing configuration, check what's actually set:
 
+The code is on the page.
+
 dash F expected dot conf reads the patterns from a file, one per line, and dash F X makes each one a literal whole-line match. Add dash V to list the lines of actual dot conf that aren't in expected dot conf; for a full comparison, diff expected dot conf actual dot conf shows both directions.
 
-Security Audit: Find Suspicious Patterns.
+Next: Security Audit: Find Suspicious Patterns.
 
 Looking for signs of unauthorized access. These read the SSH server's journal, whose unit is sshd on the RHEL family and ssh on Debian and Ubuntu:
 
+The code is on the page.
+
 dash O cat prints only the messages. In an Accepted line the address sits between from and port, and sed keeps just that. Counting fields from the end, as in the failed-login exercise, only works for password logins: a key login adds the key type and fingerprint to the end of the line. COMM equals sudo selects journal entries written by the sudo program, whose COMMAND equals field records what was run. Searching for files with unsafe permissions is a job for find, covered in Finding Files.
 
-Find Which File Contains Something.
+Last: Find Which File Contains Something.
 
 A setting exists somewhere, but you don't know which file:
 
+The code is on the page.
+
 ## Quick Recap.
 
-Default grep: basic regular expressions, case-sensitive, prints matching lines. dash capital E: extended regular expressions, so pipe, plus, question mark and n need no backslashes, the dialect to use by default; dash capital P for Perl-style features like d and lookahead. dash I: Case-insensitive; dash V: invert; dash W: whole word; dash capital F: literal string; single-quote patterns so the shell leaves dollar sign alone.
+Default grep: basic regular expressions, case-sensitive, prints matching lines. dash capital E: extended regular expressions, so pipe, plus, question mark and n need no backslashes: the dialect to use by default; dash capital P for Perl-style features like d and lookahead. dash I: Case-insensitive; dash V: invert; dash W: whole word; dash capital F: literal string; single-quote patterns so the shell leaves dollar sign alone.
 
-dash R: recursive directory search; dash L: filenames only; dash N: line numbers. -A slash -B slash -C: context lines, essential for log analysis. dash C: count; dash O: print only matched part. Config trick: the expression on the page removes comments and blank lines; the daemon's own dump (sshd dash capital T, nginx dash capital T) shows what's really in effect.
+dash R: recursive directory search; dash L: filenames only; dash N: line numbers. -A slash -B slash -C: context lines: essential for log analysis. dash C: count; dash O: print only matched part. Config trick: the expression on the page removes comments and blank lines; the daemon's own dump (sshd dash capital T, nginx dash capital T) shows what's really in effect.
 
 Process trick: p attern in brackets stops grep matching itself; pgrep dash eh avoids the problem.

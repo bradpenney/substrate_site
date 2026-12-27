@@ -60,7 +60,7 @@ That's two repositories, two pipelines and two artifacts, both landing in the sa
 An OCI artifact is any content stored in a container registry using the Open Container Initiative's format; here, it's a bundle of YAML files rather than a runnable image.
 
 :::question[What's Actually Inside 'CI Builds Image']
-This article treats the image build as a black box, since it's separate from the GitOps pipeline. The mechanics behind that box (writing the Dockerfile, choosing a base image, building, tagging and pushing) are covered in [Exploring Containers](/containers/), from [Writing Your First Dockerfile](/containers/day_one/app/first_dockerfile/) through [Sharing It With Your Team](/containers/day_one/app/sharing_with_your_team/), which does by hand the push that CI automates here.
+This article treats the image build as a black box, since it's separate from the GitOps pipeline. The mechanics behind that box (writing the Dockerfile, choosing a base image, building, tagging and pushing) are covered in [Containers](/containers/), from [Writing Your First Dockerfile](/containers/day_one/app/first_dockerfile/) through [Sharing It With Your Team](/containers/day_one/app/sharing_with_your_team/), which does by hand the push that CI automates here.
 :::
 
 Once both are in the registry, the second half begins: Flux reconciles the cluster from the manifest artifact.
@@ -206,18 +206,18 @@ The SRE owns the rollback and the developers own the fix, so each can act withou
 
 ### Official Documentation
 
-- [FluxCD: OCIRepository](https://fluxcd.io/flux/components/source/ocirepositories/) — the Flux source type that watches your artifact registry; covers the full spec, authentication, and status fields
+- [FluxCD: OCIRepository](https://fluxcd.io/flux/components/source/ocirepositories/): the Flux source type that watches your artifact registry; covers the full spec, authentication, and status fields
 
 ### The Alternative
 
-- [Argo CD Documentation](https://argo-cd.readthedocs.io/en/stable/) — the other widely used GitOps tool, with the same principles and a different architecture
+- [Argo CD Documentation](https://argo-cd.readthedocs.io/en/stable/): the other widely used GitOps tool, with the same principles and a different architecture
 
 ### Related Learning
 
-- [Sharing It With Your Team](/containers/day_one/app/sharing_with_your_team/) — the manual `docker build` / `docker push` that "CI builds image" automates in this article
-- [Essential kubectl Commands](/k8s/day_one/kubectl/commands/) — `kubectl get` and `kubectl describe` for verifying changes applied after a reconciliation
+- [Sharing It With Your Team](/containers/day_one/app/sharing_with_your_team/): the manual `docker build` / `docker push` that "CI builds image" automates in this article
+- [Essential kubectl Commands](/k8s/day_one/kubectl/commands/): `kubectl get` and `kubectl describe` for verifying changes applied after a reconciliation
 
 ### Related Articles
 
-- [What Is GitOps?](/gitops/day_one/what_is_gitops/) — the paradigm behind everything in this article
-- [Day One Overview](/gitops/flux/) — the full Day One learning path
+- [What Is GitOps?](/gitops/day_one/what_is_gitops/): the paradigm behind everything in this article
+- [Day One Overview](/gitops/flux/): the full Day One learning path

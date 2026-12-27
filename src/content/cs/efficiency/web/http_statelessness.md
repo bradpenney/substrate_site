@@ -51,7 +51,7 @@ Statelessness moves the burden of memory **from the server to the request**. The
 
 ## The Cost: Every Request Re-Proves Itself
 
-If the server forgets who the client is, "being logged in" can't be something the server *remembers*. It has to be something the client *proves again on every request*, which is exactly why authentication shows up on every call (the topic of [authentication vs authorization](/cs/efficiency/web/authentication_vs_authorization/)).
+If the server forgets who the client is, "being logged in" can't be something the server *remembers*. It has to be something the client *proves again on every request*, so authentication shows up on every call (the topic of [authentication vs authorization](/cs/efficiency/web/authentication_vs_authorization/)).
 
 Consider logging in:
 
@@ -98,7 +98,7 @@ The deep symmetry: **sessions keep the state on the server and give the client a
 
 :::tip[The fine print on stateless tokens]{collapsed}
 
-Two practical caveats sit behind "no lookup." First, to verify a public-key signature a server needs the issuer's **public key**, which it fetches once and caches from a standard **JWKS** (JSON Web Key Set) endpoint. Second, "no lookup" only covers *verifying identity*; **revoking** a token before it expires (a logout, a compromised account) requires either a central blocklist check, usually in something fast like Redis, or waiting out a short expiry. Both quietly reintroduce a little of the state tokens were meant to avoid.
+Two practical caveats sit behind "no lookup." First, to verify a public-key signature a server needs the issuer's **public key**, which it fetches once and caches from a standard **JWKS** (JSON Web Key Set) endpoint. Second, "no lookup" only covers *verifying identity*; **revoking** a token before it expires (a logout, a compromised account) requires either a central blocklist check, usually in something fast like Redis, or waiting out a short expiry. Both bring back a little of the state tokens were meant to avoid.
 :::
 
 ## A Note on "Stateless" vs "Stateful Data"
@@ -178,17 +178,17 @@ Statelessness is the quiet decision that lets the web scale to billions of reque
 
 ## What's Next
 
-- **[Anatomy of an HTTP Request and Response](/cs/efficiency/web/anatomy_of_request_response/)** — exactly what's inside each self-contained request and response: methods, status codes, headers, and body.
+- **[Anatomy of an HTTP Request and Response](/cs/efficiency/web/anatomy_of_request_response/)**: exactly what's inside each self-contained request and response: methods, status codes, headers, and body.
 
 ## Further Reading
 
 ### Related Reading
 
-- **[What Is Kubernetes? (Kubernetes)](/k8s/day_one/what_is_kubernetes/)** — the platform that treats stateless app instances as disposable and self-healing.
-- **[Pods Deep Dive (Kubernetes)](/k8s/essentials/pods/)** — why Kubernetes can delete and recreate your app's instances at will.
-- **[Services: Stable Networking for Pods (Kubernetes)](/k8s/essentials/services/)** — one stable endpoint load-balancing across interchangeable replicas.
+- **[What Is Kubernetes? (Kubernetes)](/k8s/day_one/what_is_kubernetes/)**: the platform that treats stateless app instances as disposable and self-healing.
+- **[Pods Deep Dive (Kubernetes)](/k8s/essentials/pods/)**: why Kubernetes can delete and recreate your app's instances at will.
+- **[Services: Stable Networking for Pods (Kubernetes)](/k8s/essentials/services/)**: one stable endpoint load-balancing across interchangeable replicas.
 
 ### External Resources
 
-- [MDN: HTTP cookies](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Cookies) — the classic carrier for session IDs.
-- [RFC 7519: JSON Web Tokens](https://datatracker.ietf.org/doc/html/rfc7519) — the specification behind self-contained tokens.
+- [MDN: HTTP cookies](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Cookies): the classic carrier for session IDs.
+- [RFC 7519: JSON Web Tokens](https://datatracker.ietf.org/doc/html/rfc7519): the specification behind self-contained tokens.

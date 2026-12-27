@@ -8,6 +8,8 @@ Substrate. Kubernetes, Security Essentials. Meeting Pod Security Standards.
 
 A Pod that ran for months on one cluster can be refused by the next, before it starts:
 
+The page shows it.
+
 It says Forbidden, but this isn't about who you are. You were allowed to create a Pod; this Pod wasn't acceptable. The check is Pod Security Admission, it's built into Kubernetes, and it compares each new Pod with one of three published profiles, the Pod Security Standards.
 
 That makes it a contract with two sides. The namespace states what it will accept, and the Pod shows that it complies. This article takes the Pod's side first, because that's where the error lands, and then the namespace's: how to turn the check on without breaking what's already running.
@@ -34,15 +36,15 @@ Aim for restricted for anything you wrote. The four things it asks for are four 
 
 Each clause of the message has two parts: the rule that failed, and in brackets the container and field that would satisfy it. The fixes are mechanical:
 
-allow Privilege Escalation not equal false: Add this, allow Privilege Escalation false; Where, Every container.
+allow Privilege Escalation not equal false: add this, allow Privilege Escalation false; where, Every container.
 
-unrestricted capabilities: Add this, the expression on the page; Where, Every container.
+unrestricted capabilities: add this, the expression on the page; where, Every container.
 
-run As Non Root not equal true: Add this, run As Non Root true; Where, The Pod, once.
+run As Non Root not equal true: add this, run As Non Root true; where, The Pod, once.
 
-seccomp Profile: Add this, seccomp Profile type Runtime Default; Where, The Pod, once.
+seccomp Profile: add this, seccomp Profile type Runtime Default; where, The Pod, once.
 
-restricted volume types: Add this, Replace host Path and similar with empty Dir, a ConfigMap, a Secret or a PersistentVolumeClaim; Where, spec dot volumes.
+restricted volume types: add this, Replace host Path and similar with empty Dir, a ConfigMap, a Secret or a PersistentVolumeClaim; where, spec dot volumes.
 
 Every container includes init containers and any sidecar that something else injected. When a Pod you've hardened is still refused, read the container names in the brackets: it's usually one you didn't write.
 
@@ -58,6 +60,8 @@ Find out before you merge.
 
 A server-side dry run goes through the same check and creates nothing. It needs the same permission as creating the Pod for real:
 
+The command is on the page.
+
 Run it on the Pod itself. For a Deployment, a clean result can mislead you, which is the next section.
 
 ## The Deployment That Succeeds and Does Nothing.
@@ -67,6 +71,8 @@ This is the version of the problem that costs people an afternoon. You apply a D
 In the figure: A Deployment is accepted, with a warning at most. It creates a Replica Set, which is accepted. The Replica Set tries to create a Pod, and Pod Security Admission refuses it. The error is recorded as a Failed Create event on the Replica Set, so kubectl apply reports success and the Deployment shows zero of two ready.
 
 Enforcement applies to Pods and to nothing else. The refusal goes to whatever tried to create the Pod, so that's where to look:
+
+The code is on the page.
 
 The remedy is on the namespace's side of the contract: a second mode that does speak up early.
 
@@ -88,6 +94,8 @@ Adding enforce to a busy namespace doesn't touch the Pods already running. It re
 
 Ask what would fail. A dry run of the label checks every running Pod against the profile and changes nothing:
 
+The code is on the page.
+
 Set warn and audit to restricted, in Git. If the namespace has no enforce yet, set that to baseline now; most workloads already pass.
 
 Fix what warns, one workload at a time.
@@ -106,7 +114,11 @@ Check that it's enforced, not just labelled.
 
 A label shows what was configured. Pods that were already running aren't checked again, so a namespace can say restricted and still be full of Pods that aren't. First, list the labels. A blank gets the cluster's default:
 
+The command is on the page.
+
 Then try something that must be refused. This creates nothing, though it needs permission to create Pods:
+
+The code is on the page.
 
 If it's admitted, restricted isn't being enforced there.
 
@@ -118,14 +130,18 @@ Pod Security Admission is deliberately simple. It has three profiles and no cust
 
 ## Quick Recap.
 
-privileged: Allows, Anything; Use it for, Node agents, network and storage plugins.
+Here are three profiles and, for each one, what it allows and what to use it for.
 
-baseline: Allows, No known ways out to the node; Use it for, A first step for existing workloads.
+privileged: allows, Anything; use it for, Node agents, network and storage plugins.
 
-restricted: Allows, Only Pods that give up root, capabilities, escalation and unfiltered system calls; Use it for, Every application.
+baseline: allows, No known ways out to the node; use it for, A first step for existing workloads.
 
-enforce: Checks, Pods only; Effect, Refuses.
+restricted: allows, Only Pods that give up root, capabilities, escalation and unfiltered system calls; use it for, Every application.
 
-warn: Checks, Pods and what creates them; Effect, Tells whoever applied it.
+Here are three modes and, for each one, what it checks and the effect.
 
-audit: Checks, Pods and what creates them; Effect, Writes to the audit log.
+enforce: checks, Pods only; effect, Refuses.
+
+warn: checks, Pods and what creates them; effect, Tells whoever applied it.
+
+audit: checks, Pods and what creates them; effect, Writes to the audit log.

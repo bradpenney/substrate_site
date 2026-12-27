@@ -7,7 +7,7 @@ level: Day One
 ---
 
 :::tip[Choose Your Path]
-Read this before [Writing Your First Dockerfile](/containers/day_one/app/first_dockerfile/) or [Why the Monolith Has to Move](/containers/day_one/monolith/why_it_has_to_move/) — both pathways build on it.
+Read this before [Writing Your First Dockerfile](/containers/day_one/app/first_dockerfile/) or [Why the Monolith Has to Move](/containers/day_one/monolith/why_it_has_to_move/). Both build on it.
 :::
 
 The most common explanation of a container is "a lightweight virtual machine." It's close enough to get started, and wrong in ways that surface later: when the host can see a container's processes in its own process list, or when two "isolated" containers slow each other down because neither had a memory limit.
@@ -32,7 +32,7 @@ A container virtualizes nothing. It's a process started directly on the host's k
 - **Namespaces** give the process a private view of the filesystem, network interfaces, process list and hostname, instead of the host's.
 - **Control groups (cgroups)** limit how much CPU, memory and disk input/output the process can use, so one container can't starve the others.
 
-Day One needs only the shape of the idea: the kernel shows the process a narrower world; there's no hardware boundary keeping it in. [Namespaces and cgroups](/linux/efficiency/namespaces_cgroups/) on Exploring Linux shows both at work with ordinary commands.
+Day One needs only the shape of the idea: the kernel shows the process a narrower world; there's no hardware boundary keeping it in. [Namespaces and cgroups](/linux/efficiency/namespaces_cgroups/) shows both at work with ordinary commands.
 
 :::warning[Why This Distinction Matters Later]
 Because a container shares the host's kernel, a Linux image needs a Linux kernel to run on. On macOS and Windows, Docker and Podman run a small Linux VM to provide one, as [Getting Docker Running](/containers/day_one/getting_docker_running/) shows. Sharing the kernel also makes the boundary thinner than a VM's: a bug in the kernel can let a process escape its container, where escaping a VM means also breaking the hypervisor. That's why containers run with a reduced set of [root's privileges](/linux/efficiency/capabilities/), and why running them as an ordinary user rather than root, the default in Podman, matters.
@@ -42,8 +42,8 @@ Because a container shares the host's kernel, a Linux image needs a Linux kernel
 
 The other early confusion is treating "image" and "container" as the same thing. They're related the way a blueprint is related to a building.
 
-- **Image** — a read-only package of everything the app needs to run: its code, a language runtime if it needs one, system libraries, and the command that starts it. It sits on disk or in a registry and does nothing by itself.
-- **Container** — what a runtime makes from an image: a running process, plus a writable layer on top where the container can create and change files. None of that changes the image underneath.
+- **Image:** a read-only package of everything the app needs to run: its code, a language runtime if it needs one, system libraries, and the command that starts it. It sits on disk or in a registry and does nothing by itself.
+- **Container:** what a runtime makes from an image: a running process, plus a writable layer on top where the container can create and change files. None of that changes the image underneath.
 
 <figure>
 <img src="/images/containers/what_is_a_container/image_vs_container.svg" alt="An image is a stack of read-only layers on disk: base layer, dependencies and app code. docker run hands it to the runtime, which can start any number of containers from it, each a running process with its own writable layer. Delete a container and its writable layer goes with it; the image is untouched." loading="lazy">
@@ -88,7 +88,7 @@ One image: `docker pull` fetched one read-only nginx image, and running it doesn
 | **Virtual machine** | Virtualizes hardware; own kernel, own OS, boots like a computer |
 | **Container** | A process on the host's kernel, isolated by kernel features, starts like a process |
 | **Image** | Read-only, packaged bundle of code + dependencies + start instructions |
-| **Container (running)** | An image, executed — a process plus a writable layer on top |
+| **Container (running)** | An image, executed: a process plus a writable layer on top |
 | **Disposability** | Containers are replaced, not patched; the image is the source of truth |
 
 ## What's Next
@@ -99,14 +99,14 @@ One image: `docker pull` fetched one read-only nginx image, and running it doesn
 
 ### Official Documentation
 
-- [Open Container Initiative](https://opencontainers.org/) — the vendor-neutral specs that define what an image and a runtime actually are
-- [Docker Docs: What Is a Container?](https://www.docker.com/resources/what-container/) — Docker's own framing of the concept
+- [Open Container Initiative](https://opencontainers.org/): the vendor-neutral specs that define what an image and a runtime actually are
+- [Docker Docs: What Is a Container?](https://www.docker.com/resources/what-container/): Docker's own framing of the concept
 
 ### Deep Dives
 
-- [Namespaces and cgroups](/linux/efficiency/namespaces_cgroups/) — the two kernel features, tried by hand without any container tool
-- [Linux Capabilities](/linux/efficiency/capabilities/) — why root inside a container is weaker than root on the host
+- [Namespaces and cgroups](/linux/efficiency/namespaces_cgroups/): the two kernel features, tried by hand without any container tool
+- [Linux Capabilities](/linux/efficiency/capabilities/): why root inside a container is weaker than root on the host
 
 ### Related Articles
 
-- [Day One Overview](/containers/basics/) — see both Day One pathways
+- [Day One Overview](/containers/basics/): see both Day One pathways

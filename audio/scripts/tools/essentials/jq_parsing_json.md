@@ -14,11 +14,13 @@ jq is a lightweight command-line JSON processor: sed, awk, and grep, designed fo
 
 jq is a single binary, packaged everywhere:
 
-Verify installation:
+The page has the details for Linux, macOS, and Windows.
 
 ## Quick Start: Get Productive in 5 Minutes.
 
 Four patterns cover most first uses of jq:
+
+The code is on the page.
 
 ## How JQ Works.
 
@@ -30,21 +32,21 @@ Three filters cover most day-to-day jq use:
 
 The Identity Filter (dot).
 
-Why it matters: The simplest filter. It takes the input and outputs it exactly as is, but pretty-printed by default.
+The simplest filter. It takes the input and outputs it exactly as is, but pretty-printed by default.
 
-Key insight: Use this as your first pass to understand the structure of unknown JSON.
+Use this as your first pass to understand the structure of unknown JSON.
 
 Object Identifier (dot foo).
 
-Why it matters: Extracts the value associated with a key.
+Extracts the value associated with a key.
 
-Key insight: You can chain these for nested data: dot metadata dot name.
+You can chain these for nested data: dot metadata dot name.
 
 Array Iterator.
 
-Why it matters: Unpacks an array, outputting each element individually.
+Unpacks an array, outputting each element individually.
 
-Key insight: Essential for processing lists of pods, nodes, or log entries.
+Essential for processing lists of pods, nodes, or log entries.
 
 ## Why JQ Matters for Platform Work.
 
@@ -54,9 +56,27 @@ Most platform APIs speak JSON: Kubernetes (dash O json), cloud CLIs, audit logs 
 
 The same filter patterns apply across sources:
 
-The page has versions of this for Kubernetes Debugging, Cloud API Parsing, and Log Analysis. This is the one for Kubernetes Debugging.
+There are three to cover here: Kubernetes Debugging, Cloud API Parsing, and Log Analysis.
+
+First: Kubernetes Debugging.
 
 Extract all pod names and their statuses from a namespace:
+
+The command is on the page.
+
+Next: Cloud API Parsing.
+
+Find the Instance ID of all running EC2 instances with a specific tag:
+
+The command is on the page.
+
+Last: Log Analysis.
+
+Parse structured logs (one JSON object per line) to find high-latency requests:
+
+The command is on the page.
+
+jq reads a stream of JSON values, so a file of one object per line needs no special handling; dash C prints each result on one line.
 
 ## Common Pitfalls.
 
@@ -66,21 +86,29 @@ Forgetting to Quote the Filter.
 
 An unquoted filter is processed by the shell first:, is a glob pattern, and so on, triggers brace expansion, pipe becomes a shell pipe, and spaces split the filter into separate arguments. Results vary by shell: zsh stops with no matches found dot items, while bash passes the pattern through only when no file happens to match. Single-quote the filter and the shell leaves it alone:
 
+The command is on the page.
+
 Pipe Confusion.
 
 jq uses pipe for its own pipeline. Don't confuse it with shell pipes:
+
+The command is on the page.
 
 Array versus Array Elements.
 
 dot items returns the whole array. dot items iterates elements:
 
+The command is on the page.
+
 ## Key Takeaways.
+
+Here are seven filters and, for each one, the description.
 
 dot: The identity filter (pretty-prints input).
 
 dot foo: Extract field foo from an object.
 
-.: Iterate over elements in an array.
+: Iterate over elements in an array.
 
 select condition: Keep only elements matching the condition.
 

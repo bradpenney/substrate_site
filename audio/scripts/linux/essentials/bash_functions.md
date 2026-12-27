@@ -46,7 +46,9 @@ A Bash function's only return value is an exit code, from 0 to 255. Anything els
 
 In the figure: A decision for getting data out of a Bash function, which can only return an exit code. Pass or fail: return a status, which works directly with if. One string or number: echo it and capture it with command substitution. Several values: set global variables, and document the coupling.
 
-Exit Code.
+There are three to cover here: Exit Code, String via echo, and Global Variable.
+
+First: Exit Code.
 
 For pass or fail, the exit code is the natural channel. It works directly with if, double ampersand and double pipe, and with the guard clauses from Conditionals:
 
@@ -54,7 +56,7 @@ Return 2. return ends the function with the given exit code, the way exit ends t
 
 Without a return, a function's exit code is that of its last command. nc dash Z connects without sending anything and exits 0 if the port accepted the connection; dash W 3 gives up after 3 seconds. nc comes from the nmap-ncat package on the RHEL family and netcat-openbsd on Debian and Ubuntu.
 
-String via echo.
+Next: String via echo.
 
 To return a string or a number, print it, and capture it in the caller with command substitution:
 
@@ -62,7 +64,7 @@ Whatever the function prints to standard output is its result; here date prints 
 
 The caller captures it with dollar sign open paren dot dot dot close paren, the same command substitution used anywhere else. local and the assignment are on separate lines so that the exit code survives.
 
-Global Variable.
+Last: Global Variable.
 
 When a function has several values to hand back, it can set global variables. That couples the function to its callers, which have to know the variable names, so document them in a comment above the function:
 
@@ -72,19 +74,23 @@ After the call, the three variables are available to the caller.
 
 ## Practical Function Patterns.
 
-Logging Functions.
+There are three to cover here: Logging Functions, Validation Functions, and Main Function Pattern.
+
+First: Logging Functions.
 
 Logging functions put a timestamp and a severity on every message without repeating date throughout the script:
 
 dollar star joins all the arguments into one string, which suits a log message. Both functions write to standard error, which keeps standard output for the script's actual results. That way a function that returns a value by printing it can also log, without the log lines ending up in the value.
 
-Validation Functions.
+Next: Validation Functions.
 
 Guard checks moved into named functions make the top of the script read as a list of requirements:
 
+The code is on the page.
+
 These use exit, not return, on purpose: a missing prerequisite should stop the whole script, and exit inside a function does that.
 
-Main Function Pattern.
+Last: Main Function Pattern.
 
 For a script with more than a few functions, put the top-level logic in a function called main too, and call it on the last line. Every other line of the file is then a definition, so the functions can appear in any order, and main's own variables can be local:
 
@@ -93,6 +99,8 @@ Main dollar sign at sign. The only line that runs directly. It passes all the sc
 ## Sourcing Function Libraries.
 
 Functions that several scripts need can live in one shared file, which each script loads with source (or its short form, dot). source runs the file's commands in the current shell, so its functions become available to the script:
+
+The code is on the page.
 
 Finds the library relative to the script, so it works from any current directory. the expression on the page is the path of the file being run, and readlink dash F resolves it to a full path, following symbolic links. The shorter dollar sign open paren dirname dollar sign 0 close paren breaks when the script is run through a symbolic link in another directory, such as slash usr slash local slash bin slash deploy, because it looks for lib beside the link.
 

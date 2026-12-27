@@ -6,11 +6,11 @@ Substrate. Computer Science, Web, APIs and Security. Client and Server: The Requ
 
 [pause 1]
 
-A request leaves application code and, a few milliseconds later, JSON comes back. The part in between, where the front end hands off to the back end, is routinely treated as a black box, until someone has to design that boundary and the vague questions turn sharp: what runs where, and who is responsible for what?
+Your code sends a request and, a few milliseconds later, JSON comes back. You can ignore what happened in between until you have to design it. Then you need to know what runs where, and whether the front end or the back end is responsible for each part.
 
-The way through is to trace the middle as a sequence. Follow one request from the instant it's initiated to the instant the response renders, name every actor it touches, and the front-end or back-end split becomes a diagram to point at. This page defines the two roles, traces one request end to end, untangles the three overlaps that blur the split, and shows the same request in six languages.
+The easiest way to see it is to follow one request from start to finish and name everything it touches. This article defines the two roles, traces one request end to end, covers three cases where the split isn't obvious, and shows the same request in six languages.
 
-This builds on the idea that an API is a contract. Here we watch that contract get executed, one round trip at a time.
+This builds on the idea that an API is a contract. Here you see that contract in use.
 
 ## The Only Two Roles That Exist.
 
@@ -20,7 +20,7 @@ The client: whoever initiates the request. It asks for something. The server: wh
 
 That's the whole model. The subtlety is that client and server are roles, not machines, and a single program can play both at different moments.
 
-A tip: The insight that clears the fog.
+A tip: Client and server are roles.
 
 Front end and back end are not the same axis as client and server. The front end is almost always a client. But your back end is also a client whenever it calls another service. The role is defined by who initiates this particular request, not by where the code lives.
 
@@ -42,29 +42,31 @@ Your API becomes a client again. To enrich the response it calls the payments se
 
 Before step 1 can even start, the browser does setup work the first time it talks to a server: a DNS lookup to find the IP address, a TCP handshake to open a connection, and a TLS handshake to encrypt it (HTTP/3 replaces TCP with QUIC, which combines the transport and TLS handshakes). That setup is why the first request to a new host is slower than the rest; From URL to Endpoint covers it.
 
-Nothing in that sequence is mysterious once you see that each arrow is one request or response pair, and the labels client and server apply per arrow, not per box.
+Each arrow is one request or response pair, and the labels client and server apply per arrow, not per box.
 
 ## Why the Front-End or Back-End Split Feels Muddy.
 
 The confusion almost always comes from three real overlaps, and naming them dissolves them.
 
-'The front end has logic too'.
+There are three to cover here.
+
+First: 'The front end has logic too'.
 
 Modern front ends (React, Vue) run real code in the browser: validation, routing, state. So it feels like a back end. But that code is still running on the client, on the user's machine, where the user can read and modify all of it. That single fact is why front-end checks are never security: anything the client enforces, the client can bypass. The server must re-check everything. The front end's job is experience; the back end's job is truth.
 
-'The back end calls other back ends'.
+Next: 'The back end calls other back ends'.
 
-Your service calls payments, which calls a bank, which calls a fraud system. Each hop is a fresh client server pair. There is no single the back end, there's a chain of servers, each acting as a client to the next. Trace one arrow at a time and the chain is simple.
+Your service calls payments, which calls a bank, which calls a fraud system. Each hop is a fresh client server pair. The back end is really a chain of servers, each acting as a client to the next, so trace it one arrow at a time.
 
-'Who holds the data?'.
+Last: 'Who holds the data?'.
 
-The muddiness peaks around state. Where does the logged-in user live? Where does the shopping cart live? The answer drives the whole design, and it's subtle enough that statelessness gets its own article. The short version: by default the server remembers nothing between requests, so the client must re-send whatever context the server needs.
+The muddiness peaks around state. Where does the logged-in user live? Where does the shopping cart live? The answer drives the whole design, and it's subtle enough that statelessness gets its own article. By default the server remembers nothing between requests, so the client must re-send whatever context the server needs.
 
 ## The Same Request in Code.
 
 The lifecycle is identical whatever language the client is written in, because they all speak the same contract over the same protocol. Here's the client side of one request:
 
-Python.
+The page has this in Python, JavaScript, Go, Rust, Java, and C plus plus. Here is the Python version.
 
 Note one. This line initiates: the program is now the client, and blocks until the server answers or the 10-second timeout expires (without timeout, requests would wait forever).
 
@@ -73,56 +75,6 @@ Note two. The token is how the server will know who's asking: context the client
 Note three. The status code is the contract's headline: did it work?
 
 Note four. The body is the payload the contract promised.
-
-JavaScript.
-
-Note one. fetch initiates the request; await waits for the response.
-
-Note two. The client supplies its identity on every call.
-
-Note three. The status code first, always.
-
-Note four. Then the body.
-
-Go.
-
-Note one. Attach the caller's identity.
-
-Note two. Do initiates and blocks for the response; http dot Default Client has no timeout, so a dedicated client sets one.
-
-Note three. Inspect the status code before trusting the body.
-
-Rust.
-
-Note one. Attach the caller's identity.
-
-Note two. send initiates and blocks until the server answers.
-
-Note three. The status code is the headline.
-
-Note four. Then parse the body.
-
-Java.
-
-Note one. Attach the caller's identity.
-
-Note two. send initiates and blocks for the response.
-
-Note three. Read the status code first.
-
-Note four. Then the body.
-
-C plus plus.
-
-Note one. Attach the caller's identity.
-
-Note two. curl easy perform initiates and blocks for the response.
-
-Note three. Read the status code.
-
-Note four. The body is delivered through a write callback (C plus plus has no HTTP client in its standard library, so libcurl is the de facto choice).
-
-Note five. Free the header list and the handle: libcurl won't do it for you, so omitting this leaks memory.
 
 What's identical across every one of them: initiate, wait, read the status, read the body. That sameness is the contract doing its job.
 
@@ -143,6 +95,8 @@ It tells you where to put security. Truth lives on the server because the client
 It tells you what can fail. Every arrow can time out or error independently. The order service is down might really mean the payments service your order service depends on is down. Tracing the lifecycle is the first step of every incident.
 
 ## Key Takeaways.
+
+Here are six concepts and, for each one, what it means.
 
 Client: Whoever initiates a request, defined per request rather than per machine.
 

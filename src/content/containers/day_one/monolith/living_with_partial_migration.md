@@ -82,13 +82,13 @@ The change-ownership signal now fails in practice, however it looked at extracti
 
 ## What's Next
 
-Running many containers across several machines is what Kubernetes does, and [What Is Kubernetes?](/k8s/day_one/what_is_kubernetes/) on Exploring Kubernetes starts there.
+Running many containers across several machines is what Kubernetes does, and [What Is Kubernetes?](/k8s/day_one/what_is_kubernetes/) starts there.
 
 ## Further Reading
 
 ### Related Articles
 
-- [Containerizing the First Slice](/containers/day_one/monolith/first_slice/) — the extraction process this article assumes is ongoing
-- [Finding the Seams](/containers/day_one/monolith/finding_the_seams/) — the same four signals, revisited here for services already extracted
-- [Martin Fowler: Circuit Breaker](https://martinfowler.com/bliki/CircuitBreaker.html) — the pattern for not calling a failing service
-- [Day One Overview](/containers/basics/) — see both Day One pathways
+- [Containerizing the First Slice](/containers/day_one/monolith/first_slice/): the extraction process this article assumes is ongoing
+- [Finding the Seams](/containers/day_one/monolith/finding_the_seams/): the same four signals, revisited here for services already extracted
+- [Martin Fowler: Circuit Breaker](https://martinfowler.com/bliki/CircuitBreaker.html): the pattern for not calling a failing service
+- [Day One Overview](/containers/basics/): see both Day One pathways

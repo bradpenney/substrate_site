@@ -14,7 +14,7 @@ The same holds for Bash scripts, Python automation, and infrastructure as code (
 
 Git is a distributed version control system. In plain English: it tracks every change you make to your files, who made it, when, and why. Think of it as an unlimited undo button combined with a time machine for your code.
 
-Under the hood, Git manages these changes as a Directed Acyclic Graph (DAG) of commits. Each commit points to its parent(s) and is identified by a hash of its contents, so history is tamper-evident: change an old commit and every later hash changes. Committed work is hard to lose; uncommitted work is not, as the undo section below shows. Trees in the Computer Science section covers the structure (a commit's file snapshot is a tree; the history is a DAG).
+Git manages these changes as a Directed Acyclic Graph (DAG) of commits. Each commit points to its parent(s) and is identified by a hash of its contents, so history is tamper-evident: change an old commit and every later hash changes. Committed work is hard to lose; uncommitted work is not, as the undo section below shows. Trees in the Computer Science section covers the structure (a commit's file snapshot is a tree; the history is a DAG).
 
 For platform engineers, Git solves real problems:
 
@@ -29,6 +29,42 @@ The fastest way in is to put one existing script under version control.
 ## Installation.
 
 Git is in every major package manager; this page assumes Git 2.23 or later (for git restore), so check with git dash dash version.
+
+The page covers this for Linux, macOS, and Windows.
+
+For Linux, the commands are on the page.
+
+For macOS, the commands are on the page.
+
+Now, for Windows.
+
+Choose your approach based on your workflow:
+
+The page covers this for Git for Windows and WSL2 (Linux Subsystem).
+
+Now, for Git for Windows.
+
+Best for: Working primarily on Windows, deploying to Linux servers.
+
+Download from git-scm.com.
+
+Run the installer with these critical settings:
+
+Default editor: Choose VS Code, Vim, or Nano (NOT Notepad). PATH environment: Git from the command line and also from 3rd-party software. Line ending conversions: Checkout as-is, commit Unix-style line endings (1). Terminal emulator: Use MinTTY (Git Bash) or Windows Terminal. Credential helper: Git Credential Manager (enables GitHub or GitLab auth).
+
+After installation, use Git Bash for Unix-like commands or PowerShell if you prefer Windows-native tools.
+
+Critical post-installation configuration:
+
+Git config dash dash global core dot autocrlf input. Windows uses CRLF (r n) line endings, Linux and macOS use LF (n); the wrong setting causes spurious diffs and breaks shell scripts deployed to Linux servers. core dot autocrlf input (the installer's Checkout as-is, commit Unix-style option) means: leave files alone when checking out, but convert CRLF to LF when committing. This prevents Windows line endings from breaking scripts on Linux servers. A per-repository dot gitattributes file with star text equals auto eol equals lf is more robust still, because it travels with the repository and applies to every contributor regardless of their settings.
+
+Now, for WSL2 (Linux Subsystem).
+
+Best for: Managing Linux infrastructure from Windows, need native Linux tools.
+
+Why WSL2:
+
+Native Linux Git behavior (no line ending issues). Access to Linux-native tools (bash, ssh, grep, and so on). Same commands as your production Linux servers. Can edit files with Windows tools, commit with Linux Git.
 
 ## Configure Git (One-Time Setup).
 
@@ -90,13 +126,17 @@ In your workflow: You can return to this version at any time, as long as a branc
 
 Three situations come up constantly: tracking scripts, undoing mistakes, and reading history.
 
-Tracking Script Changes.
+There are three to cover here: Tracking Script Changes, Undoing Mistakes, and Viewing History.
+
+First: Tracking Script Changes.
 
 You maintain a collection of operational scripts. Version control them properly:
 
+The code is on the page.
+
 Why per-file staging matters: You might have test files, credentials, or temporary scripts you don't want to commit.
 
-Undoing Mistakes.
+Next: Undoing Mistakes.
 
 Git has a safe undo for each stage, and one of them deletes work for good:
 
@@ -108,7 +148,7 @@ Git commit dash dash amend dash M Better message. Replace the most recent commit
 
 Git reset dash dash soft HEAD 1. Uncommit but keep the changes staged: useful after committing too early, again before pushing.
 
-Viewing History.
+Last: Viewing History.
 
 Who changed the firewall rules last Tuesday? Git knows:
 
@@ -142,24 +182,26 @@ Use.gitignore Strategically.
 
 The problem: Temporary files, logs, and build artifacts don't belong in version control.
 
-Key insight: If it's generated, temporary, or secret, it doesn't belong in Git.
+If it's generated, temporary, or secret, it doesn't belong in Git.
 
 ## Key Takeaways.
 
-Repository: What It Means, A project tracked by Git (the dot git folder); Why It Matters, Your scripts or configs have complete history.
+Here are nine concepts and, for each one, what it means and why it matters.
 
-Modified: What It Means, Changed files in working directory; Why It Matters, Unsaved edits: git restore discards them for good.
+Repository: what it means, A project tracked by Git (the dot git folder); why it matters, Your scripts or configs have complete history.
 
-Staged: What It Means, Files marked for the next commit; Why It Matters, Precise control over what gets saved.
+Modified: what it means, Changed files in working directory; why it matters, Unsaved edits: git restore discards them for good.
 
-Committed: What It Means, Saved in Git history; Why It Matters, A snapshot you can return to.
+Staged: what it means, Files marked for the next commit; why it matters, Precise control over what gets saved.
 
-Committed secret: What It Means, Stays in history after deletion; Why It Matters, Rotate it first; then rewrite history with git filter-repo.
+Committed: what it means, Saved in Git history; why it matters, A snapshot you can return to.
 
-Remote: What It Means, Repository on GitHub or GitLab or etc; Why It Matters, Collaboration and backup.
+Committed secret: what it means, Stays in history after deletion; why it matters, Rotate it first; then rewrite history with git filter-repo.
 
-Clone: What It Means, Download a repository copy; Why It Matters, Get teammates' code with full history.
+Remote: what it means, Repository on GitHub or GitLab or etc; why it matters, Collaboration and backup.
 
-Pull: What It Means, Get latest changes from remote; Why It Matters, Stay in sync with team.
+Clone: what it means, Download a repository copy; why it matters, Get teammates' code with full history.
 
-Push: What It Means, Send your commits to remote; Why It Matters, Share your work with team.
+Pull: what it means, Get latest changes from remote; why it matters, Stay in sync with team.
+
+Push: what it means, Send your commits to remote; why it matters, Share your work with team.

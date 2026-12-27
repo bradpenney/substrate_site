@@ -14,7 +14,7 @@ The same holds for Bash scripts, Python automation, and infrastructure as code (
 
 Git is a **distributed version control system**. In plain English: it tracks every change you make to your files, who made it, when, and why. Think of it as an unlimited undo button combined with a time machine for your code.
 
-Under the hood, Git manages these changes as a **Directed Acyclic Graph (DAG)** of commits. Each commit points to its parent(s) and is identified by a hash of its contents, so history is tamper-evident: change an old commit and every later hash changes. Committed work is hard to lose; *uncommitted* work is not, as the undo section below shows. [Trees](/cs/essentials/trees_basics/) in the Computer Science section covers the structure (a commit's file snapshot is a tree; the history is a DAG).
+Git manages these changes as a **Directed Acyclic Graph (DAG)** of commits. Each commit points to its parent(s) and is identified by a hash of its contents, so history is tamper-evident: change an old commit and every later hash changes. Committed work is hard to lose; *uncommitted* work is not, as the undo section below shows. [Trees](/cs/essentials/trees_basics/) in the Computer Science section covers the structure (a commit's file snapshot is a tree; the history is a DAG).
 
 **For platform engineers, Git solves real problems:**
 
@@ -324,7 +324,7 @@ Three habits prevent most early Git trouble. The first matters most, because a c
   *.log
   ```
 
-  **Key insight:** If it's generated, temporary, or secret, it doesn't belong in Git.
+  If it's generated, temporary, or secret, it doesn't belong in Git.
 
 :::
 
@@ -430,7 +430,7 @@ This undoes the most recent commit but leaves your changes in the staging area. 
 
 ## What's Next
 
-- **[Git Collaboration](/tools/essentials/git/git_collaboration/)** — working with remotes: clone, push, pull, and branching with a team.
+- **[Git Collaboration](/tools/essentials/git/git_collaboration/)**: working with remotes: clone, push, pull, and branching with a team.
 
 ## Further Reading
 

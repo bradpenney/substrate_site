@@ -28,7 +28,9 @@ In the figure: The remote loop. A remote repository on Git Hub or Git Lab is the
 
 Platform engineers encounter two main scenarios with remote repositories:
 
-Joining an Existing Project.
+There are two to cover here: Joining an Existing Project and Sharing Your Own Scripts.
+
+First: Joining an Existing Project.
 
 The situation: Your team already has a repository with scripts or configs. You need to get the code and start contributing.
 
@@ -40,9 +42,9 @@ Cd ops-scripts. Navigate into the cloned directory.
 
 Ls dash L eh. See all the files: a complete working copy.
 
-Key insight: clone creates a new directory with the repository name. You get everything: files, history, branches.
+clone creates a new directory with the repository name. You get everything: files, history, branches.
 
-Sharing Your Own Scripts.
+Second: Sharing Your Own Scripts.
 
 The situation: You've been working on scripts locally (using Git Basics). Now you want to share them with your team.
 
@@ -62,13 +64,15 @@ Pushing straight to main is only for this one-time setup of a new repository. On
 
 Three commands control collaboration:
 
-The page has a table here, comparing command, direction, what It Does, and when You Use It.
+The page has a table here of three commands. For each one, it gives the direction, what it does, and when you use it.
 
 ## Setting Up Remote Repositories.
 
-The exact steps depend on where your team hosts its Git server, the underlying git remote add and git push dash U commands are the same everywhere, only the web UI for creating the repository changes.
+The exact steps depend on where your team hosts its Git server, but only the web page for creating the repository changes. The git remote add and git push dash U commands are the same everywhere.
 
-GitHub.
+There are three to cover here: GitHub, GitLab, and Company Git Server.
+
+First: GitHub.
 
 Step 1: Create repository on GitHub.
 
@@ -78,7 +82,7 @@ Step 2: Link your local repository.
 
 SSH versus HTTPS: SSH URLs (git github dot com,) authenticate with an SSH key. HTTPS URLs authenticate with a personal access token (GitHub no longer accepts account passwords for Git), which a credential helper stores so it isn't requested on every push.
 
-GitLab.
+Next: GitLab.
 
 Step 1: Create project on GitLab.
 
@@ -86,13 +90,15 @@ Go to gitlab.com and click New project. Choose Create blank project. Name it and
 
 Step 2: Link your local repository.
 
-Company Git Server.
+Last: Company Git Server.
 
 Your company likely has:
 
 GitHub Enterprise (self-hosted GitHub). Self-hosted GitLab. Bitbucket Data Center. Azure DevOps Repos.
 
 The process is the same:
+
+The code is on the page.
 
 Ask your team: What's the Git server URL? Do you need VPN access? Are there naming conventions?
 
@@ -117,6 +123,8 @@ Git pull origin main. Get latest changes from the team.
 Git checkout dash B feature slash disk-monitoring. Create a new branch for your work (branch names often use feature, fix, or chore prefixes).
 
 What happens: git pull is git fetch (download new commits) followed by integrating them into the current branch. When local main has no commits of its own, which is the point of never committing to it, the integration is a fast-forward: Git just moves the branch pointer ahead. A typical pull looks like this (Git 2.56):
+
+The page shows it.
 
 A teammate changed five lines of backup dot sh (five lines removed, five added).
 
@@ -148,6 +156,8 @@ Pushing the branch is the first step toward getting code into main; the GitHub C
 
 The full workflow fits on one screen:
 
+The code is on the page.
+
 Key habits:
 
 Always work on a branch: main changes only through pull requests. Sync main before creating a branch: start with the latest code. Commit often: small, focused commits are easier to review. Push your branch regularly: it backs up work to the remote. Write clear commit messages: reviewers read them first.
@@ -156,17 +166,23 @@ Always work on a branch: main changes only through pull requests. Sync main befo
 
 Beyond the daily rhythm above, four situations come up often enough that the exact commands are worth having ready instead of reconstructing them mid-incident:
 
-The Morning Sync.
+There are four to cover here: The Morning Sync, Checking Who Changed What, Checking Remote Status, and Getting Specific Versions.
+
+First: The Morning Sync.
 
 Start every day with git pull:
 
+The code is on the page.
+
 Why this matters: It prevents working on outdated code, and shows straight away whether teammates changed files you're about to edit.
 
-Checking Who Changed What.
+Next: Checking Who Changed What.
 
 Someone broke the deployment script. Who was it? Use the git log and git blame commands from Git Basics, but now for team investigation:
 
-Checking Remote Status.
+The code is on the page.
+
+Next: Checking Remote Status.
 
 Am I ahead or behind the team?
 
@@ -174,9 +190,7 @@ Git fetch origin. Updates remote tracking info (doesn't change your files).
 
 Git status. Shows if you're ahead or behind or diverged from origin or main.
 
-Example output:
-
-Getting Specific Versions.
+Last: Getting Specific Versions.
 
 Need the version from last week for rollback?
 
@@ -214,6 +228,8 @@ Setup: Git Basics covers dot gitignore; set it up before the first push. Note th
 
 Pre-push check: review what's leaving, and let a scanner look for credentials:
 
+The command is on the page.
+
 A dedicated scanner such as gitleaks (or TruffleHog) knows hundreds of credential formats that a grep for password misses; run it automatically from a pre-commit hook so nobody has to remember.
 
 If you pushed a secret: rotate the credential immediately. Once in remote history, deleting it doesn't help: anyone may already have pulled it.
@@ -222,17 +238,11 @@ Integrate Before Pushing.
 
 The problem: If the remote branch has commits the local one doesn't (a teammate pushed to it, or the branch was pushed from another machine), Git rejects the push rather than discard them.
 
-Error you'll see:
-
-The fix:
-
 After rebasing a branch that was already pushed, its history differs from the remote copy, and the push needs git push dash dash force with lease: unlike dash dash force, it refuses if the remote branch moved since you last fetched, so it can't overwrite a teammate's work. Never force-push main.
 
 ## When Things Go Wrong.
 
 Scenario: I pulled and now there are conflicts.
-
-The pull stops with:
 
 What this means: both sides changed the same or adjacent lines of the same file since they diverged, so Git can't tell which version to keep. Changes to different parts of a file, or to different files, merge automatically.
 
@@ -256,20 +266,22 @@ Don't rewrite pushed shared history with git push dash dash force: it replaces t
 
 ## Key Takeaways.
 
-Clone: Command, git clone url; When to Use, First time getting a repository.
+Here are nine concepts and, for each one, the command and when to use.
 
-Branch: Command, git checkout dash B feature slash name; When to Use, Create branch for your work.
+Clone: command, git clone url; when to use, First time getting a repository.
 
-Pull: Command, git pull origin main; When to Use, Sync main with team's latest changes.
+Branch: command, git checkout dash B feature slash name; when to use, Create branch for your work.
 
-Push: Command, git push origin feature slash name; When to Use, Share your branch with team.
+Pull: command, git pull origin main; when to use, Sync main with team's latest changes.
 
-Remote: Command, git remote dash V; When to Use, See configured remote repositories.
+Push: command, git push origin feature slash name; when to use, Share your branch with team.
 
-Fetch: Command, git fetch origin; When to Use, Update remote tracking (doesn't change files).
+Remote: command, git remote dash V; when to use, See configured remote repositories.
 
-Divergent pull: Command, pull dot ff only or pull dot rebase true; When to Use, Decide once how git pull integrates.
+Fetch: command, git fetch origin; when to use, Update remote tracking (doesn't change files).
 
-Safe force-push: Command, git push dash dash force with lease; When to Use, Only on your own branch, after a rebase.
+Divergent pull: command, pull dot ff only or pull dot rebase true; when to use, Decide once how git pull integrates.
 
-Status: Command, git status; When to Use, Check if ahead or behind remote.
+Safe force-push: command, git push dash dash force with lease; when to use, Only on your own branch, after a rebase.
+
+Status: command, git status; when to use, Check if ahead or behind remote.

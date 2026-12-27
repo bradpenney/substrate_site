@@ -6,7 +6,7 @@ Substrate. Kubernetes, Workloads. Jobs and CronJobs: Batch and Scheduled Tasks.
 
 [pause 1]
 
-A Deployment exists to keep something running forever. A schema migration, a nightly report or a batch of image resizing has the opposite goal: run, finish, stop. For a Job, not finishing is the failure, and everything below follows from that inversion. Once a resource's purpose is to finish, three questions define its features: how many times does it need to succeed, on what schedule, and what happens when it doesn't?
+A Deployment exists to keep something running forever. A schema migration, a nightly report or a batch of image resizing has the opposite goal: run, finish, stop. For a Job, not finishing is the failure. Its settings answer three questions: how many times does it need to succeed, on what schedule, and what happens when it doesn't?
 
 ## Jobs versus Deployments.
 
@@ -44,8 +44,6 @@ Note four. Allow up to 4 retries before marking the Job failed.
 
 template, backoff Limit, and the completion or parallelism fields covered below all live on one real Go struct: Job Spec, batch or v1/types.go in the Kubernetes API source.
 
-Caution (Modifies Resources):
-
 That's a Job that succeeds exactly once. The first question, how many times it needs to succeed, is answered by two more fields: completions and parallelism.
 
 ## Job Patterns.
@@ -82,8 +80,6 @@ Note four. Retry up to 3 times if the migration fails.
 
 By hand, the sequence is apply, wait, read:
 
-Caution (Modifies Resources):
-
 The order matters: the migration must finish before the new Deployment rolls out, or new Pods query a schema that doesn't exist yet. Because the new code then runs against the migrated schema while old Pods are still draining, migrations that can run before the code change ships (adding a column rather than renaming one) keep a rolling update safe.
 
 Under GitOps, Flux applies the migration too, and enforces the order. The Flux guide to running Jobs puts the migration Job in its own Flux Kustomization with wait true, so Flux waits for it to complete, and force true, because a Job's template can't be changed: a new image tag means Flux deletes the old Job and creates a new one, which runs the migration again. The application's Kustomization lists the migration's in depends On, so the new Deployment is applied only after the migration succeeds, and not at all if it fails.
@@ -108,6 +104,8 @@ schedule, job Template, concurrency Policy and the history limits are all fields
 
 Unlike the migration Job, a CronJob stays in the cluster permanently, so it's managed like a Deployment: in Git, reconciled by Flux. kubectl apply here is for learning, as the GitOps note in Deployments explains.
 
+Here are six schedules and, for each one, the meaning.
+
 star star star star star: Every minute.
 
 0 star star star star: Every hour.
@@ -126,17 +124,25 @@ crontab.guru translates a cron expression into words, which is worth doing befor
 
 A schedule creates a problem a one-off Job never has: what happens if the previous run is still going when the next one is due?
 
-The page has versions of this for Allow (default), Forbid, and Replace. This is the one for Allow (default).
+There are three to cover here: Allow, Forbid, and Replace.
+
+First: Allow (default).
 
 Runs may overlap. Fine only when runs are independent and safe to run at the same time.
+
+Next: Forbid.
+
+Skips the new run if the previous one is still active. Use it when overlap would cause a real problem: two exports writing the same file, two cleanups deleting the same rows.
+
+Last: Replace.
+
+Stops the running Job and starts the new one. Use it when only the latest run's result matters.
 
 Blast radius: Allow is the API's default, but it's the wrong default for most work. On a job that assumes it runs alone, such as a cleanup that takes a lock, a slow run plus the next scheduled one means two Jobs racing over the same rows. Set Forbid unless you've confirmed concurrent runs are safe.
 
 ## Suspend, Resume, and History.
 
 Concurrency policy handles overlap. To stop the schedule entirely without deleting the CronJob, set suspend true in its manifest and apply it: no new Jobs are created, and any running Job still finishes. Setting it back to false resumes the schedule. As a one-off on a cluster you apply by hand:
-
-Caution (Modifies Resources):
 
 Under Flux, a patch like this is reverted at the next reconcile, so the change belongs in Git.
 
@@ -158,15 +164,11 @@ Each of those failure modes leaves a trace in a different place.
 
 The Pod is running, but the completion count never goes up:
 
-Safe (Read-Only):
-
 Likely causes: the process never exits (stuck in a loop, or a long-running server started by mistake), or it's blocked waiting on something external. kubectl logs job slash my-job is the first move. Setting active Deadline Seconds turns a hang like this into a visible failure.
 
 ## Job Fails Repeatedly.
 
 The opposite problem: it exits, but never successfully.
-
-Safe (Read-Only):
 
 Read the failed Pods' logs (kubectl logs pod-name; with On Failure, add dash dash previous), not just the Job's events: the Job only knows that a Pod failed, not why.
 
@@ -177,6 +179,8 @@ Common causes: the schedule string is wrong, the time zone isn't the one you ass
 Caution (Modifies Resources): runs the job now.
 
 ## Quick Recap.
+
+Here are nine concepts and, for each one, the explanation.
 
 Job: Runs Pods to completion, not forever.
 

@@ -22,7 +22,9 @@ In the figure: A Pod in the center with four read-only commands around it. kubec
 
 Each answers a different question, so pick the tab for the one you have:
 
-kubectl get.
+There are four to cover here: kubectl get, kubectl describe, kubectl logs, and kubectl explain.
+
+First: kubectl get.
 
 ## Get (Viewing Resources).
 
@@ -30,7 +32,7 @@ The kubectl get command lists resources. This is usually your first step when ch
 
 Safe: Read-only.
 
-kubectl describe.
+Next: kubectl describe.
 
 ## Describe (Detailed Info).
 
@@ -40,7 +42,7 @@ Read the Events section at the bottom first: failed image pulls, scheduling prob
 
 Safe: Read-only.
 
-kubectl logs.
+Next: kubectl logs.
 
 ## Logs (Application Output).
 
@@ -48,7 +50,7 @@ The kubectl logs command shows what your application wrote to standard output an
 
 Safe: Read-only.
 
-kubectl explain.
+Last: kubectl explain.
 
 ## Explain (Documentation).
 
@@ -64,17 +66,35 @@ A tip: Shortcuts: aliases, tab completion, default namespace.
 
 Shell aliases for the commands you run constantly:
 
-The page has versions of this for bash or zsh (Linux or Mac) and PowerShell (Windows). This is the one for bash or zsh (Linux or Mac).
+The page covers this for bash or zsh (Linux or Mac) and PowerShell (Windows).
+
+Now, for bash or zsh (Linux or Mac).
 
 There's deliberately no alias for delete: a destructive command should take a little longer to type.
 
-After adding these, run source home slash.bashrc (or source home slash.zshrc), then you can use k get pods instead of kubectl get pods.
+After adding these, run source home slash dot bashrc (or source home slash dot zshrc), then you can use k get pods instead of kubectl get pods.
+
+Now, for PowerShell (Windows).
+
+After adding these, restart PowerShell, then you can use k get pods instead of kubectl get pods.
+
+To reload the profile without restarting, run dot dollar PROFILE.
 
 Enable kubectl autocomplete for tab completion of commands and resource names:
 
-The page has versions of this for bash, zsh, and PowerShell. This is the one for bash.
+There are three to cover here: bash, zsh, and PowerShell.
 
-After adding, run source home slash.bashrc or restart your terminal.
+First: bash.
+
+After adding, run source home slash dot bashrc or restart your terminal.
+
+Next: zsh.
+
+After adding, run source home slash dot zshrc or restart your terminal. If zsh reports command not found compdef, add autoload dash U Z compinit double ampersand compinit above that line.
+
+Last: PowerShell.
+
+After adding, restart PowerShell or run dot dollar PROFILE.
 
 With autocomplete enabled: Press Tab while typing commands:
 
@@ -88,7 +108,9 @@ The next commands change what's running. In your own dev namespace the blast rad
 
 In the figure: On the left, deployment dot yaml, kept in Git, says replicas: 3. kubectl apply makes the cluster on the right match the file: 3 Pods. kubectl scale changes the cluster but not the file, so the next apply resets it; it is break-glass only. kubectl delete removes resources with no confirmation.
 
-kubectl apply.
+There are three to cover here: kubectl apply, kubectl delete, and Scaling.
+
+First: kubectl apply.
 
 ## Apply (Create or Update Resources).
 
@@ -116,13 +138,15 @@ How it works: kubectl apply is declarative: it compares the file with what's in 
 
 Preview first. kubectl diff shows exactly what apply would change, without changing anything:
 
+The code is on the page.
+
 No output means nothing would change. diff asks the API server to work out the result, so it also catches changes the server itself would make.
 
 In many production clusters nobody runs apply by hand: you commit the file to Git and a GitOps controller applies it. What Is GitOps? explains the pattern.
 
 Caution: Creates or modifies resources. Any change to the Pod template (image, environment variables, resources) replaces the running Pods through a rolling update.
 
-kubectl delete.
+Next: kubectl delete.
 
 ## Delete (Remove Resources).
 
@@ -138,7 +162,7 @@ kubectl delete acts on your current context and namespace, and nothing about bei
 
 DANGER: Permanently deletes resources, with no confirmation prompt.
 
-Scaling.
+Last: Scaling.
 
 ## Scaling (Adjust Replicas).
 
@@ -147,6 +171,8 @@ Caution: Scaling changes running resources; check your context and namespace fir
 Scale by changing replicas in the file and applying it, so the file stays the record of what should run.
 
 Edit deployment dot yaml to change replicas 3 to replicas 5, then:
+
+The command is on the page.
 
 A tip: Break-glass only: kubectl scale.
 
@@ -158,7 +184,9 @@ When something is wrong, these commands find out where. The figure is the order 
 
 In the figure: A triage tree. First, kubectl rollout status: did the latest release finish? If not, it is a bad release: kubectl rollout undo rolls back, then fix the YAML. If it finished, kubectl port-forward tests whether the app answers directly. If it does not, the app itself is failing: look inside with kubectl logs or kubectl exec. If it does, the app is fine and the problem is in front of it, in the Service or Ingress. Investigation commands are green; rollout undo is amber because it changes the cluster, so commit the fix to your YAML afterwards.
 
-kubectl port-forward.
+There are three to cover here: kubectl port-forward, kubectl exec, and kubectl rollout.
+
+First: kubectl port-forward.
 
 ## Port Forward (Local Access).
 
@@ -172,7 +200,7 @@ Testing an application before creating an Ingress. Accessing an internal service
 
 Safe: Changes nothing in the cluster; the tunnel exists only while the command runs.
 
-kubectl exec.
+Next: kubectl exec.
 
 ## Exec (Shell Into Pod).
 
@@ -206,7 +234,7 @@ Caution:
 
 Anything you change in the container's filesystem is lost when the container restarts, and never reaches the file you deploy from. You act with the container's network access and its mounted secrets. exec sessions can be audited; use them in dev and test, and in production only when your company's process allows it.
 
-kubectl rollout.
+Last: kubectl rollout.
 
 ## Rollout (Manage Deployments).
 
@@ -224,19 +252,25 @@ Caution: undo and restart replace running Pods; status and history only read.
 
 These flags work with most kubectl commands: they pick the namespace, change the output format, filter by label, and follow changes live.
 
-Namespace.
+There are four to cover here: Namespace, Output Formats, Labels, and Watch.
+
+First: Namespace.
 
 ## Namespace.
 
 By default, kubectl commands operate on your current namespace. These flags name another one, if your permissions allow it:
 
-Output Formats.
+The command is on the page.
+
+Next: Output Formats.
 
 ## Output Formats.
 
 Get resources in different formats for parsing, saving, or detailed inspection:
 
-Labels.
+The code is on the page.
+
+Next: Labels.
 
 ## Labels.
 
@@ -246,11 +280,13 @@ A tip: Understanding Labels.
 
 A Service whose selector matches no Pods is accepted without complaint and sends traffic nowhere, so a label mismatch is one of the first things to check when a Service doesn't answer. Your First Deployment has a diagram of the matching, and Understanding What Happened explains it in full.
 
-Watch.
+Last: Watch.
 
 ## Watch.
 
 dash dash watch keeps the command running and prints each change as it happens:
+
+The code is on the page.
 
 Combine flags: You can use multiple flags together, like the expression on the page.
 
@@ -258,23 +294,39 @@ Combine flags: You can use multiple flags together, like the expression on the p
 
 The ten commands from this article you'll reach for most, with their risk labels:
 
-The page has a table here, comparing task, command, and safety.
+The page has a table here of eleven tasks. For each one, it gives the command and how safe it is.
 
 ## Real-World Workflows.
 
 Three situations that come up every week, and the commands for each, in order.
 
-The page has versions of this for Debugging a Broken Pod, Deploying an Update, and Checking Application Health. This is the one for Debugging a Broken Pod.
+There are three to cover here: Debugging a Broken Pod, Deploying an Update, and Checking Application Health.
+
+First: Debugging a Broken Pod.
 
 ## Debugging a Broken Pod.
 
 When you see a pod with status Crash Loop Back Off, Error, or Image Pull Back Off:
 
+The code is on the page.
+
+Next: Deploying an Update.
+
+## Deploying an Update.
+
+A new version goes out by changing the file, previewing, applying, and watching:
+
+The command is on the page.
+
+Last: Checking Application Health.
+
 ## Real-World Pitfalls.
 
 These catch out experienced users as often as new ones, because each command looks harmless when you type it.
 
-Wrong Namespace.
+There are five to cover here: Wrong Namespace, --all Flag Danger, Label Selectors, kubectl apply Risks, and --previous Flag.
+
+First: Wrong Namespace.
 
 ## The Wrong Namespace Trap.
 
@@ -286,7 +338,7 @@ Deleting production pods by accident. Deploying test code to production. Scaling
 
 Protection: Show the context in your shell prompt, keep production in a separate kubeconfig file, and check before anything destructive. Getting kubectl Access: Context Safety sets these up.
 
---all Flag Danger.
+Next: --all Flag Danger.
 
 ## The dash dash all Flag Danger.
 
@@ -294,13 +346,13 @@ Two flags widen a command's reach: dash dash all selects every object of the typ
 
 Rule: with get and describe, these flags only widen what you see. With delete, they widen what you destroy.
 
-Label Selectors.
+Next: Label Selectors.
 
 ## The dash L Label Selector Trap.
 
 A label selector matches every object carrying that label, including ones another team or tool created with the same common label (app equals web is a frequent collision). The habit from the delete tab applies every time: run the selector with get, read the list, then delete.
 
-kubectl apply Risks.
+Next: kubectl apply Risks.
 
 ## The kubectl apply Isn't Always Safe.
 
@@ -310,11 +362,9 @@ Changing anything in the Pod template (image, resources, environment) to every P
 
 Habit: run kubectl diff dash F before every apply, and read what it says will change.
 
---previous Flag.
+Last: --previous Flag.
 
 ## The Forgotten dash dash previous Flag.
-
-When debugging crashed pods:
 
 When a Pod is crash-looping, dash dash previous shows the run that actually failed.
 
@@ -322,6 +372,6 @@ When a Pod is crash-looping, dash dash previous shows the run that actually fail
 
 The same commands grouped by job, in the order a working session uses them:
 
-The page has a table here, comparing category, command, and purpose.
+The page has a table here of eleven categories. For each one, it gives the command and the purpose.
 
 Look first, change second: get, describe and logs tell you the state before anything you run alters it.

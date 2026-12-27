@@ -332,23 +332,23 @@ Capturing everything means output appears only when each command finishes, rathe
 
 ## What's Next
 
-- **[The "Don't Do This" Guide](/python/day_one/safety_guide/)** — Security and safety rules before you run any of this in production
+- **[The "Don't Do This" Guide](/python/day_one/safety_guide/)**: Security and safety rules before you run any of this in production
 
 ## Further Reading
 
 ### Official Documentation
 
-- [`subprocess` module](https://docs.python.org/3/library/subprocess.html) — Complete reference for `subprocess.run`, `Popen`, and related
-- [`click`](https://click.palletsprojects.com/) — building proper command-line interfaces
-- [`shlex.join`](https://docs.python.org/3/library/shlex.html#shlex.join) — shell-quoting a command list for logs
+- [`subprocess` module](https://docs.python.org/3/library/subprocess.html): Complete reference for `subprocess.run`, `Popen`, and related
+- [`click`](https://click.palletsprojects.com/): building proper command-line interfaces
+- [`shlex.join`](https://docs.python.org/3/library/shlex.html#shlex.join): shell-quoting a command list for logs
 
 ### Deep Dives
 
-- [subprocess security considerations](https://docs.python.org/3/library/subprocess.html#security-considerations) — The official docs on `shell=True` risks
+- [subprocess security considerations](https://docs.python.org/3/library/subprocess.html#security-considerations): The official docs on `shell=True` risks
 
-### Exploring Linux
+### Linux
 
-- [Pipes and Redirection](/linux/essentials/pipes_and_redirection/) — The bash patterns this article replaces: `|`, `>`, `2>&1`, and why Python handles them more cleanly
-- [Command Line Fundamentals](/linux/essentials/command_line_fundamentals/) — The foundation this article assumes you already have
-- [Bash Functions](/linux/essentials/bash_functions/) — The function and library patterns this article builds on: `local` variables, `source`-based libraries, the `main "$@"` structure
-- [Arguments and Exit Codes](/linux/essentials/bash_arguments/) — `$1`, `$@`, and exit code patterns: what the bash side looks like before Python takes over
+- [Pipes and Redirection](/linux/essentials/pipes_and_redirection/): The bash patterns this article replaces: `|`, `>`, `2>&1`, and why Python handles them more cleanly
+- [Command Line Fundamentals](/linux/essentials/command_line_fundamentals/): The foundation this article assumes you already have
+- [Bash Functions](/linux/essentials/bash_functions/): The function and library patterns this article builds on: `local` variables, `source`-based libraries, the `main "$@"` structure
+- [Arguments and Exit Codes](/linux/essentials/bash_arguments/): `$1`, `$@`, and exit code patterns: what the bash side looks like before Python takes over

@@ -14,6 +14,8 @@ In the figure: Sharing an image. You docker push my-api port 1 dot 0 from your m
 
 Before an image can be pushed, its name has to say where it's going and which version it is. docker tag adds a second name to an existing image:
 
+The command is on the page.
+
 The full name reads the expression on the page: the registry's address (docker dot io is Docker Hub), the account or organization that owns the repository, the image's name, and the version. Docker fills in docker dot io when the registry is left out, but writing it keeps the name unambiguous, and Podman needs it: Podman names a locally built image localhost slash my-api, and wouldn't know where to push a short name.
 
 A warning: Tags Can Move; Digests Can't.
@@ -36,13 +38,11 @@ Docker Hub is used here because anyone can create a free account to practice on.
 
 On a teammate's machine, in CI, or on a platform, the image now arrives with one command:
 
-Safe (Read-Only):
-
 No source code changed hands. The image is exactly what was built and tested, because an image is read-only and its digest identifies those bytes. Settings and secrets still have to be supplied where it runs, as in Building and Running Your Image.
 
 Where This Push Leads in a Real Pipeline.
 
-Like docker build, this docker push usually runs in a CI pipeline rather than by hand. Your Flux Workflow on Exploring GitOps follows the image from there into a Kubernetes cluster, in a setup where two artifacts go to the registry: the image just pushed, and a separate package of the Kubernetes configuration that names which image to run. Flux, the deployment tool, watches the second one.
+Like docker build, this docker push usually runs in a CI pipeline rather than by hand. Your Flux Workflow follows the image from there into a Kubernetes cluster, in a setup where two artifacts go to the registry: the image just pushed, and a separate package of the Kubernetes configuration that names which image to run. Flux, the deployment tool, watches the second one.
 
 ## Proving What You Pushed.
 
@@ -61,6 +61,8 @@ Pushing to a public repository by accident. A Docker Hub repository created by a
 Taking a successful push to mean a working image. The registry stores images; it doesn't test them. Pull it somewhere fresh and run it before announcing it. A setting that exists only in your own dot env dot local is an easy way to ship an image that works only for you. Pushing secrets because the repository is private. Private repositories still have members, get misconfigured and get copied. The rule from the first Dockerfile, no secrets in the image, has no exception for private destinations.
 
 ## Quick Recap.
+
+Here are five commands and, for each one, what it does.
 
 docker tag src tag registry slash namespace slash name tag: Adds a full registry name to an existing image.
 

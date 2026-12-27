@@ -323,7 +323,7 @@ The function removes the repetition; a [loop](/linux/essentials/bash_loops/) ove
 Write a function called `get_disk_usage` that:
 
 1. Accepts a directory path as its argument
-2. Returns (via `echo`) the disk usage as a percentage — just the number, e.g. `63`
+2. Returns (via `echo`) the disk usage as a percentage, just the number, e.g. `63`
 3. In `main()`, call the function and print: `"/ is 63% full"`
 
 :::tip[Solution]{collapsed}
@@ -367,20 +367,20 @@ That completes Linux Essentials; [Efficiency](/linux/processes/) is next, starti
 
 ### Command References
 
-- `man bash` — the "Functions" section and the `local` and `source` builtins
-- `help local` — Bash built-in help for the `local` keyword
-- `help source` — how `source` (or `.`) loads function files
+- `man bash`: the "Functions" section and the `local` and `source` builtins
+- `help local`: Bash built-in help for the `local` keyword
+- `help source`: how `source` (or `.`) loads function files
 
 ### Deep Dives
 
-- [Google Shell Style Guide](https://google.github.io/styleguide/shellguide.html) — function naming, comments, and the `main` convention
-- [BashGuide: Compound Commands](https://mywiki.wooledge.org/BashGuide/CompoundCommands) — the Wooledge guide's section on functions and local scope
+- [Google Shell Style Guide](https://google.github.io/styleguide/shellguide.html): function naming, comments, and the `main` convention
+- [BashGuide: Compound Commands](https://mywiki.wooledge.org/BashGuide/CompoundCommands): the Wooledge guide's section on functions and local scope
 
 ### Official Documentation
 
 - [GNU Bash Manual: Shell Functions](https://www.gnu.org/software/bash/manual/bash.html#Shell-Functions)
 - [GNU Bash Manual: The local builtin](https://www.gnu.org/software/bash/manual/bash.html#index-local)
 
-### Exploring Python
+### Python
 
-- [My Bash Script Is Getting Out of Hand](/python/day_one/wrapping_bash/) — moving a script that has outgrown Bash to Python, with proper module structure
+- [My Bash Script Is Getting Out of Hand](/python/day_one/wrapping_bash/): moving a script that has outgrown Bash to Python, with proper module structure

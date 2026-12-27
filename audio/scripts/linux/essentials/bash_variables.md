@@ -48,7 +48,7 @@ Single quotes: nothing expands; this prints dollar sign open brace app underscor
 
 After Bash substitutes a variable's value, two more steps can change it, depending on the quotes around it. Word splitting breaks the value into separate arguments wherever it contains spaces, tabs or newlines. Globbing (pathname expansion) replaces any word containing star, question mark or, with the matching file names. Quoting decides which steps happen:
 
-The page has a table here, comparing context, variable expands?, word splitting?, and globbing?.
+The page has a table here, showing what the shell expands, splits and globs in each context.
 
 The default: put double quotes around every variable and command substitution. Inside double quotes, only dollar sign, backtick and backslash remain special. Use single quotes for text that must reach the command exactly as written, such as an awk program or a regular expression.
 
@@ -98,6 +98,8 @@ Arguments and Exit Codes covers these in full.
 
 You can also mark your own variables readonly, so that any later attempt to change them is an error. It suits values that must stay fixed once set:
 
+The command is on the page.
+
 ## Command Substitution.
 
 Some values exist only when the script runs: today's date, free disk space, the current Git commit. Command substitution, dollar sign open paren dot dot dot close paren, runs a command and puts its output in place, to assign to a variable or use inside a string:
@@ -122,19 +124,25 @@ A script that reads a setting from the environment has to cope when it isn't set
 
 Use the default if LOG DIR is unset or empty.
 
-Use the default only if LOG DIR is unset, an empty string is kept as-is.
+Use the default only if LOG DIR is unset: an empty string is kept as-is.
 
 Set DEPLOY ENV to production if unset or empty, and keep it set. The colon command discards the value; the side effect is the assignment.
 
 Print the message to standard error and exit with a non-zero status if API KEY is unset or empty. In an interactive shell it stops the command instead of closing the shell.
 
-The page has versions of this for Configuration Pattern and Require a Variable. This is the one for Configuration Pattern.
+There are two to cover here: Configuration Pattern and Require a Variable.
+
+First: Configuration Pattern.
 
 Run it as-is for the defaults, or override one for a single run: LOG DIR equals slash test-logs dot slash deploy dot sh. A name equals value before a command sets that variable in the command's environment for that run only.
 
+Second: Require a Variable.
+
+Put these checks at the top of any script that depends on outside settings. It then fails at once with a clear message, instead of carrying on with an empty value and failing later, somewhere harder to diagnose.
+
 ## Quick Recap.
 
-name equals value, no spaces around equals; a space makes name a command. Every value is a string. Always quote variable expansions, dollar var: unquoted, a value is split at spaces and its wildcards are expanded. Double quotes expand variables; single quotes are literal. Variables come from your script, the environment, or Bash itself, knowing the source speeds up debugging.
+name equals value: no spaces around equals; a space makes name a command. Every value is a string. Always quote variable expansions, dollar var: unquoted, a value is split at spaces and its wildcards are expanded. Double quotes expand variables; single quotes are literal. Variables come from your script, the environment, or Bash itself: knowing the source speeds up debugging.
 
 dollar sign open paren command close paren captures standard output, minus trailing newlines; quote the result like any other variable. dollar sign open brace VAR colon dash default close brace for optional settings; dollar sign open brace VAR colon question mark message close brace to stop when a required value is missing or empty.
 

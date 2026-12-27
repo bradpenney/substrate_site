@@ -26,7 +26,7 @@ These three commands only read. They change nothing in the cluster and can be ru
 
 helm list.
 
-Why it matters: it's the inventory of what's installed in your namespace: each release's name, revision, status, chart version and application version.
+It's the inventory of what's installed in your namespace: each release's name, revision, status, chart version and application version.
 
 The revision number goes up by one with every upgrade and every rollback. Revision 2 means the release has changed once since it was installed.
 
@@ -36,7 +36,7 @@ Safe (Read-Only).
 
 helm status.
 
-Why it matters: it shows the result of the last operation on the release, plus the chart author's NOTES: instructions specific to that chart, such as how to reach the application.
+It shows the result of the last operation on the release, plus the chart author's NOTES: instructions specific to that chart, such as how to reach the application.
 
 DESCRIPTION says what the last operation was: Install complete, Upgrade complete, Rollback to 1, or the error if it failed.
 
@@ -44,7 +44,7 @@ Safe (Read-Only).
 
 helm get values.
 
-Why it matters: it answers what configuration is actually running? from Helm's own record, not from the file you think you used.
+It answers what configuration is actually running? from Helm's own record, not from the file you think you used.
 
 dash dash all adds every chart default underneath your values: the complete configuration the templates were rendered with. dash dash revision 1 shows what an earlier revision used.
 
@@ -54,17 +54,21 @@ Read-only, but may show credentials: a chart that takes a password or token as a
 
 These commands change the cluster. Before any of them, confirm which cluster and namespace you're pointed at:
 
-helm upgrade.
+The command is on the page.
+
+There are three to cover here: helm upgrade, helm rollback, and helm uninstall.
+
+First: helm upgrade.
 
 ## Upgrade (Apply Changes).
 
-Why it matters: every change to a release (a new image tag, a different replica count, a new chart version) goes through helm upgrade.
+Every change to a release (a new image tag, a different replica count, a new chart version) goes through helm upgrade.
 
 The loop is always the same: edit the values file, commit it, upgrade with the full file:
 
-Caution (Modifies Resources):
-
 dash dash install makes one command work whether or not the release exists yet: it installs the first time and upgrades after that. Pipelines use it so the same step runs on every deploy:
+
+The command is on the page.
 
 dash dash rollback on failure goes one step further: if the upgrade doesn't become ready within the timeout, Helm rolls the release back to its last good revision. (Older guides call this dash dash atomic; Helm 4 still accepts that name but warns that it's deprecated.)
 
@@ -74,31 +78,29 @@ dash dash set puts configuration on the command line, where it's recorded nowher
 
 In many clusters you won't run helm upgrade by hand at all. A GitOps controller such as Flux watches a Git repository and runs the upgrade for you through a Helm Release resource: you change the values in a pull request, and merging it is the deploy. What Is GitOps? explains the model.
 
-helm rollback.
+Next: helm rollback.
 
 ## Rollback (Undo a Bad Deploy).
 
-Why it matters: Helm keeps the previous revisions of each release (the last 10, by default), so a bad upgrade can be undone without rebuilding anything.
+Helm keeps the previous revisions of each release (the last 10, by default), so a bad upgrade can be undone without rebuilding anything.
 
 Check the history first, to pick the revision to return to:
 
-Safe (Read-Only):
-
 Then roll back:
-
-Caution (Modifies Resources):
 
 What actually happens: Helm takes the stored manifests of revision 1 and applies them as a new revision, 3. Kubernetes then applies the difference as it would any other change. Where the Pods themselves change, it replaces them gradually, and whether users notice depends on the application having readiness probes (Health Checks and Probes).
 
 After a rollback, your committed values file still describes the bad revision. Fix the file to match before the next upgrade, or that upgrade will reapply the problem.
 
-helm uninstall.
+Last: helm uninstall.
 
 ## Uninstall (Clean Up Everything).
 
-Why it matters: one command removes the release and every resource it created: Deployments, Services, ConfigMaps and the rest. Use it to decommission a release or to clean up after a test.
+One command removes the release and every resource it created: Deployments, Services, ConfigMaps and the rest. Use it to decommission a release or to clean up after a test.
 
 DANGER (Destructive: removes all release resources):
+
+The command is on the page.
 
 A warning: No undo for uninstall.
 
@@ -112,11 +114,13 @@ When something's wrong, the first question is what Helm actually did. Three comm
 
 Every install, upgrade and rollback adds a revision, and helm history lists them, newest last:
 
+The code is on the page.
+
 A failed upgrade shows as failed, with the error in DESCRIPTION. The last deployed or superseded revision before it is usually the one to return to.
 
 ## View Generated YAML.
 
-Why it matters: a chart's templates turn your values into Kubernetes YAML, and helm get manifest shows that YAML exactly as it was sent to the cluster. When something is misconfigured, this is the ground truth.
+A chart's templates turn your values into Kubernetes YAML, and helm get manifest shows that YAML exactly as it was sent to the cluster. When something is misconfigured, this is the ground truth.
 
 Read-only, but may show credentials: the manifest includes any Secrets the chart created, and their contents are only base64-encoded, not encrypted.
 
@@ -134,17 +138,19 @@ Helm and kubectl both talk to the same cluster, so for any task there's a questi
 
 Helm changes what should exist: the release, its values and its chart version. kubectl investigates what does exist: the running Pods, their logs and their events.
 
-Change configuration (replicas, image tag, env vars): Use this, Helm; Command, helm upgrade my-web chart dash F my-web-values dot yaml.
+Here is what to use, depending on what you want to do.
 
-Undo a broken deploy: Use this, Helm; Command, helm rollback my-web revision.
+Change configuration (replicas, image tag, env vars): use this, Helm; command, helm upgrade my-web chart dash F my-web-values dot yaml.
 
-Read application logs: Use this, kubectl; Command, kubectl logs deployment slash my-web-podinfo.
+Undo a broken deploy: use this, Helm; command, helm rollback my-web revision.
 
-Debug a crashing Pod: Use this, kubectl; Command, kubectl describe pod pod-name.
+Read application logs: use this, kubectl; command, kubectl logs deployment slash my-web-podinfo.
 
-Test the application from your machine: Use this, kubectl; Command, kubectl port-forward deploy slash my-web-podinfo 8080 port 9898.
+Debug a crashing Pod: use this, kubectl; command, kubectl describe pod pod-name.
 
-Check what's running: Use this, kubectl; Command, kubectl get pods.
+Test the application from your machine: use this, kubectl; command, kubectl port-forward deploy slash my-web-podinfo 8080 port 9898.
+
+Check what's running: use this, kubectl; command, kubectl get pods.
 
 The one thing not to do with kubectl is change a release's resources directly (kubectl edit, kubectl scale). Helm's record doesn't include the change, so the next helm upgrade either puts its own value back or stops with a conflict error, depending on how the release was installed. Either way, the change belongs in the values file.
 
@@ -154,4 +160,4 @@ kubectl logs works the same however the Pod was deployed: Helm has no command fo
 
 ## Quick Recap.
 
-The page has a table here, comparing command, what It Does, and safe?.
+The page has a table here of ten commands. For each one, it gives what it does and whether it is safe.
