@@ -10,6 +10,7 @@ const pages = defineCollection({
     description: z.string(),
     date: z.string(),
     reviewed: z.string().optional(),   // the day Brad approved an article that the old sites never published (tools/audit.py)
+    split_from: z.string().optional(), // text moved out of an article that was already published, so it needs no `reviewed`
     level: z.enum(['Day One', 'Essentials', 'Efficiency']),
   }),
 });

@@ -7,7 +7,7 @@ level: Day One
 ---
 
 :::tip[Part of Day One: Getting Started]
-This is the final article in [Day One: Getting Started](/k8s/first_deployment/). You should have completed [Your First Deployment](/k8s/day_one/kubectl/first_deploy/) and learned the [Essential kubectl Commands](/k8s/day_one/kubectl/commands/) before reading this.
+This article is part of [Day One: Getting Started](/k8s/first_deployment/). You should have completed [Your First Deployment](/k8s/day_one/kubectl/first_deploy/) and learned the [Essential kubectl Commands](/k8s/day_one/kubectl/commands/) before reading this.
 :::
 
 One `kubectl apply` of a Deployment produces several objects, each with its own job: a Deployment, a ReplicaSet, a set of Pods, and, from a second file, a Service. Knowing what each one does is what turns `kubectl get` output from a list of names into an explanation, and it's what makes failures readable: a Pod stuck in `Pending`, a Service with no endpoints, and a rollout that never finishes are each a different object reporting its own problem.

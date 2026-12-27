@@ -66,7 +66,7 @@ SECTIONS = {
         "blurb": "Every object is a record of what someone wants, and a controller works to make it true.",
         "topics": [
             topic("first_deployment", "Your First Deployment", "What the cluster is for, how to reach it, and what each kubectl command did once your app is running.",
-                  pages("day_one/", "what_is_kubernetes kubectl/access kubectl/first_deploy kubectl/commands kubectl/understanding")),
+                  pages("day_one/", "what_is_kubernetes kubectl/access kubectl/first_deploy kubectl/commands kubectl/understanding kubectl/contexts")),
             topic("helm", "Deploying with Helm", "The same first deployment by the other common route: a chart somebody else wrote, and the objects it makes for you.",
                   pages("day_one/helm/", "access first_deploy commands understanding")),
             topic("core_objects", "Core Objects", "The control plane, then the five objects everything else is built from. Each article uses the ones before it.",

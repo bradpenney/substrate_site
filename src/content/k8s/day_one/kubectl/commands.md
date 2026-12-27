@@ -269,7 +269,7 @@ After adding, restart PowerShell or run `. $PROFILE`.
 - `kubectl describe pod my-app-` + `Tab` → shows matching pod names
 - `kubectl -n ` + `Tab` → shows available namespaces
 
-**A default namespace** saves typing `-n` on every command; [Getting kubectl Access](/k8s/day_one/kubectl/access/#step-2-check-your-namespace) sets one, and its [Switching Contexts](/k8s/day_one/kubectl/access/#switching-contexts) section covers moving between clusters.
+**A default namespace** saves typing `-n` on every command; [Getting kubectl Access](/k8s/day_one/kubectl/access/#step-2-check-your-namespace) sets one, and its [Switching Contexts](/k8s/day_one/kubectl/contexts/#switching-contexts) section covers moving between clusters.
 :::::
 
 ## Deployment Commands
@@ -830,7 +830,7 @@ kubectl config view --minify | grep namespace
 - Deploying test code to production
 - Scaling down production deployments
 
-**Protection:** Show the context in your shell prompt, keep production in a separate kubeconfig file, and check before anything destructive. [Getting kubectl Access: Context Safety](/k8s/day_one/kubectl/access/#context-safety) sets these up.
+**Protection:** Show the context in your shell prompt, keep production in a separate kubeconfig file, and check before anything destructive. [Getting kubectl Access: Context Safety](/k8s/day_one/kubectl/contexts/#context-safety) sets these up.
 :::
 :::tab[--all Flag Danger]
 

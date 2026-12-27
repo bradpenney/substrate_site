@@ -46,7 +46,8 @@
             "day_one/kubectl/access",
             "day_one/kubectl/first_deploy",
             "day_one/kubectl/commands",
-            "day_one/kubectl/understanding"
+            "day_one/kubectl/understanding",
+            "day_one/kubectl/contexts"
           ]
         },
         {

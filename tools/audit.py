@@ -63,7 +63,9 @@ def main() -> int:
     live = {f"/{k}{p}" for k, s in json.loads((root / "src/data/old_urls.json").read_text()).items() for p in s["pages"]}
     for f in (root / "src/content").rglob("*.md"):
         url = f"/{f.relative_to(root / 'src/content')}".removesuffix(".md") + "/"
-        if url not in live and not re.search(r'^reviewed: "?\d{4}-\d\d-\d\d', f.read_text().split("\n---\n")[0], re.M):
+        head = f.read_text().split("\n---\n")[0]
+        moved = re.search(r'^split_from: "([^"]+)"', head, re.M)
+        if url not in live and not (moved and f"/{moved[1]}/" in live) and not re.search(r'^reviewed: "?\d{4}-\d\d-\d\d', head, re.M):
             faults.append(f"{url}: never published before, and not marked reviewed")
     for path, p in sorted(pages.items()):
         for i in {i for i in p.ids if p.ids.count(i) > 1}:
