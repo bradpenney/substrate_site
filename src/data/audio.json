@@ -96,11 +96,11 @@
   "title": "Compilers vs. Interpreters: How Your Code Becomes Execution"
  },
  "/cs/efficiency/computational_thinking/": {
-  "hash": "128711726dbc99f2",
+  "hash": "59a302c59531cc92",
   "source": "69a14b081ff48fba",
   "voice": "bm_george",
-  "seconds": 1207,
-  "bytes": 9653881,
+  "seconds": 1230,
+  "bytes": 9843577,
   "title": "Computational Thinking"
  },
  "/cs/efficiency/finite_state_machines/": {
@@ -112,11 +112,11 @@
   "title": "Finite State Machines (FSMs)"
  },
  "/cs/efficiency/how_parsers_work/": {
-  "hash": "009719383ca5c09e",
-  "source": "13d29c09b61d40f1",
+  "hash": "6e0d1f83e0bad036",
+  "source": "9ed55c860af787e1",
   "voice": "bm_george",
-  "seconds": 1606,
-  "bytes": 12850675,
+  "seconds": 1620,
+  "bytes": 12957427,
   "title": "How Parsers Work"
  },
  "/cs/efficiency/lists_recursive_structure/": {
@@ -129,7 +129,7 @@
  },
  "/cs/efficiency/regular_expressions/": {
   "hash": "e13770e6a4ed9e4f",
-  "source": "0cee83c7bb4005c5",
+  "source": "eef26fdf25025790",
   "voice": "bm_george",
   "seconds": 1001,
   "bytes": 8008840,
@@ -208,11 +208,11 @@
   "title": "Why HTTP APIs Forget You: Statelessness Explained"
  },
  "/cs/essentials/big_o_notation/": {
-  "hash": "99e3992acc480d30",
+  "hash": "4739cb60880c584d",
   "source": "6a9978b06a56e190",
   "voice": "bm_george",
-  "seconds": 1281,
-  "bytes": 10245256,
+  "seconds": 1303,
+  "bytes": 10422088,
   "title": "Big-O Notation: Why Your Code Is Slow"
  },
  "/cs/essentials/cpu_and_machine_code/": {
@@ -232,19 +232,19 @@
   "title": "Recursion: Solving Problems by Dividing Them"
  },
  "/cs/essentials/regular_expressions/": {
-  "hash": "09bd1a4bfc7941c0",
+  "hash": "251bd7ed1d3079c9",
   "source": "2abe4055a1703e47",
   "voice": "bm_george",
-  "seconds": 933,
-  "bytes": 7466806,
+  "seconds": 958,
+  "bytes": 7664950,
   "title": "Regular Expressions"
  },
  "/cs/essentials/stack_heap_virtual_memory/": {
-  "hash": "614f2cec74b73390",
-  "source": "a6ee33b3aa2e8c52",
+  "hash": "f83706782c379555",
+  "source": "3dfd3e923b216e25",
   "voice": "bm_george",
-  "seconds": 712,
-  "bytes": 5693322,
+  "seconds": 719,
+  "bytes": 5752458,
   "title": "The Stack, the Heap, and Virtual Memory"
  },
  "/cs/essentials/trees_basics/": {
@@ -256,11 +256,11 @@
   "title": "Trees: The Data Structure Behind Your File System, JSON, and Database Indexes"
  },
  "/cs/essentials/type_systems_basics/": {
-  "hash": "45cee2fcc25549f2",
+  "hash": "0a9a7331ac176076",
   "source": "4f44194c9ea1e4d4",
   "voice": "bm_george",
-  "seconds": 839,
-  "bytes": 6713427,
+  "seconds": 857,
+  "bytes": 6853395,
   "title": "Type Systems: The Contract Behind Every Variable"
  },
  "/cs/essentials/what_is_an_api/": {
@@ -272,11 +272,11 @@
   "title": "What an API Actually Is: The Contract Behind the Curl"
  },
  "/cs/essentials/what_is_computer_science/": {
-  "hash": "59992c0cc3bc8dc3",
+  "hash": "748e70bd5e57d1ad",
   "source": "63c5827bfcb58736",
   "voice": "bm_george",
-  "seconds": 923,
-  "bytes": 7380796,
+  "seconds": 934,
+  "bytes": 7469692,
   "title": "What is Computer Science?"
  },
  "/gitops/day_one/flux_resources/": {
@@ -424,11 +424,11 @@
   "title": "Pointing Your Domain at the Cluster with external-dns"
  },
  "/k8s/efficiency/networking/gateway_api/": {
-  "hash": "5cd63c9df49a07ea",
-  "source": "af102201ed3f202f",
+  "hash": "79f89eff8ccdbda2",
+  "source": "26272cfe993c2f17",
   "voice": "bm_george",
-  "seconds": 997,
-  "bytes": 7979476,
+  "seconds": 1022,
+  "bytes": 8173204,
   "title": "Gateway API with Traefik: The Standard Front Door"
  },
  "/k8s/efficiency/scheduler/": {
@@ -472,11 +472,11 @@
   "title": "Handling Secrets Safely"
  },
  "/k8s/essentials/ingress/": {
-  "hash": "8672b753bf9a3ce1",
-  "source": "d52f387336f7a56a",
+  "hash": "34b256f2b905900d",
+  "source": "0ec156ebc5d870dd",
   "voice": "bm_george",
-  "seconds": 860,
-  "bytes": 6881817,
+  "seconds": 888,
+  "bytes": 7104537,
   "title": "Kubernetes Ingress: Reading the Front Door You Inherit"
  },
  "/k8s/essentials/jobs_cronjobs/": {
@@ -561,7 +561,7 @@
  },
  "/k8s/essentials/resource_requests_limits/": {
   "hash": "5013cd5c84555726",
-  "source": "42a9eb033a188f48",
+  "source": "4883c6c667a0d99b",
   "voice": "bm_george",
   "seconds": 801,
   "bytes": 6411039,
@@ -576,11 +576,11 @@
   "title": "Securing Your Containers"
  },
  "/k8s/essentials/services/": {
-  "hash": "ca2d61bc673f3f0a",
-  "source": "ea596a6a47c6dc38",
+  "hash": "ec4bbe89f1f2319b",
+  "source": "b0c0423ee5752d81",
   "voice": "bm_george",
-  "seconds": 881,
-  "bytes": 7046733,
+  "seconds": 889,
+  "bytes": 7111821,
   "title": "Services: How Your Apps Talk to Each Other"
  },
  "/k8s/essentials/understanding_access/": {
@@ -592,19 +592,19 @@
   "title": "Understanding Your Access"
  },
  "/linux/day_one/finding_docs/": {
-  "hash": "af48f9ce64cab1c6",
+  "hash": "c09617649c1b8346",
   "source": "02d2223e97cf3021",
   "voice": "bm_george",
-  "seconds": 982,
-  "bytes": 7860792,
+  "seconds": 1007,
+  "bytes": 8057208,
   "title": "Finding Documentation"
  },
  "/linux/day_one/getting_access/": {
-  "hash": "d2737bce4b909282",
+  "hash": "b6af721c6f1394a1",
   "source": "1f6c216531ea6af5",
   "voice": "bm_george",
-  "seconds": 888,
-  "bytes": 7103162,
+  "seconds": 905,
+  "bytes": 7238522,
   "title": "Getting Access to Linux"
  },
  "/linux/day_one/orientation/": {
@@ -640,11 +640,11 @@
   "title": "Safe Exploration"
  },
  "/linux/day_one/safety_guide/": {
-  "hash": "0650ca35a85f2706",
+  "hash": "f77932e99ef4db9e",
   "source": "ee40f78cbf66bf7d",
   "voice": "bm_george",
-  "seconds": 980,
-  "bytes": 7841980,
+  "seconds": 994,
+  "bytes": 7951228,
   "title": "The \"Don't Do This\" Guide"
  },
  "/linux/efficiency/capabilities/": {
@@ -760,19 +760,19 @@
   "title": "Finding Help"
  },
  "/linux/essentials/grep/": {
-  "hash": "27a1035360d3bee5",
-  "source": "e03423254600c12a",
+  "hash": "480b254750944166",
+  "source": "1665a8b622d5f90e",
   "voice": "bm_george",
-  "seconds": 1009,
-  "bytes": 8074279,
+  "seconds": 1016,
+  "bytes": 8131879,
   "title": "grep"
  },
  "/linux/essentials/pipes_and_redirection/": {
-  "hash": "20875d38ce419101",
-  "source": "0d193059a3bf3022",
+  "hash": "4efd6d7a64562bf1",
+  "source": "36fa7074e51dcfc9",
   "voice": "bm_george",
   "seconds": 1205,
-  "bytes": 9637944,
+  "bytes": 9642936,
   "title": "Pipes and Redirection"
  },
  "/linux/essentials/processes/": {
@@ -800,19 +800,19 @@
   "title": "Reverse Proxies and API Gateways, Demystified"
  },
  "/networking/efficiency/http/cors_explained/": {
-  "hash": "32ccf8a51788bc0c",
-  "source": "75d7ef33b92ea2f4",
+  "hash": "37437c0a92b20486",
+  "source": "8c65209764073aab",
   "voice": "bm_george",
-  "seconds": 882,
-  "bytes": 7055952,
+  "seconds": 889,
+  "bytes": 7111440,
   "title": "CORS Explained: The Front-End/Back-End Border"
  },
  "/networking/efficiency/tls/certificate_management/": {
-  "hash": "96f59fa805ec5548",
-  "source": "0fe50964139d1ee7",
+  "hash": "fe974face0ddc1d0",
+  "source": "894f56351cf57a82",
   "voice": "bm_george",
   "seconds": 792,
-  "bytes": 6333270,
+  "bytes": 6333078,
   "title": "Automating TLS Certificates: ACME and Let's Encrypt"
  },
  "/networking/essentials/dns/how_dns_works/": {
@@ -840,19 +840,19 @@
   "title": "Load Balancer Basics: One Address, Many Healthy Servers"
  },
  "/networking/essentials/tls/https_for_apis/": {
-  "hash": "8dfde69f0714e6c9",
-  "source": "aff5664b2615c865",
+  "hash": "d509f0f52c2bece1",
+  "source": "48d8e01aafc772d7",
   "voice": "bm_george",
-  "seconds": 1176,
-  "bytes": 9405652,
+  "seconds": 1186,
+  "bytes": 9489748,
   "title": "HTTPS for APIs: Where the Connection Gets Secured"
  },
  "/networking/essentials/tls/tls_basics/": {
-  "hash": "4b37a29ca67b6617",
-  "source": "ca69157b4d3374a0",
+  "hash": "ad6e22005012fb8a",
+  "source": "5e051204e9fcd7e3",
   "voice": "bm_george",
-  "seconds": 1042,
-  "bytes": 8333919,
+  "seconds": 1043,
+  "bytes": 8346207,
   "title": "TLS Basics: Certificates, Handshakes, and the Chain of Trust"
  },
  "/networking/essentials/tunneling/ssh_tunnels/": {
@@ -896,11 +896,11 @@
   "title": "Run This Everywhere"
  },
  "/python/day_one/safety_guide/": {
-  "hash": "8181b704e37ed8e6",
+  "hash": "f7001bcbf7f33e13",
   "source": "e41de9090c45e139",
   "voice": "bm_george",
-  "seconds": 319,
-  "bytes": 2556028,
+  "seconds": 333,
+  "bytes": 2666044,
   "title": "The \"Don't Do This\" Guide"
  },
  "/python/day_one/setup/": {
@@ -912,11 +912,11 @@
   "title": "The Clean Setup"
  },
  "/python/day_one/why_python/": {
-  "hash": "6c37667e4083b0f0",
+  "hash": "1c666da036adf80f",
   "source": "cc690711f130e439",
   "voice": "bm_george",
-  "seconds": 350,
-  "bytes": 2801981,
+  "seconds": 369,
+  "bytes": 2952893,
   "title": "Why Python (Not Just Bash)"
  },
  "/python/day_one/wrapping_bash/": {
@@ -928,19 +928,19 @@
   "title": "My Bash Script Is Getting Out of Hand"
  },
  "/python/efficiency/stack_health/": {
-  "hash": "542274cd961e7938",
+  "hash": "d1a779d8e38f17ca",
   "source": "15934858567d1421",
   "voice": "bm_george",
-  "seconds": 678,
-  "bytes": 5426239,
+  "seconds": 697,
+  "bytes": 5572927,
   "title": "Is This Whole Stack Healthy?"
  },
  "/python/essentials/env_and_secrets/": {
-  "hash": "e8f41d5fe9b94064",
+  "hash": "0568a4709a6a3220",
   "source": "efacd52df6bc9b04",
   "voice": "bm_george",
-  "seconds": 472,
-  "bytes": 3779268,
+  "seconds": 492,
+  "bytes": 3939012,
   "title": "Environment Variables and Secrets"
  },
  "/python/essentials/yaml/": {
@@ -968,11 +968,11 @@
   "title": "Git Workflows for Infrastructure"
  },
  "/tools/efficiency/github_cli/": {
-  "hash": "36dd3091e2790a51",
-  "source": "12fe1d098276f5da",
+  "hash": "429073240b138ead",
+  "source": "f90d524d0a916571",
   "voice": "bm_george",
-  "seconds": 349,
-  "bytes": 2791623,
+  "seconds": 352,
+  "bytes": 2819463,
   "title": "GitHub CLI (gh): Workflow Automation"
  },
  "/tools/efficiency/multiple_ai_clis_tmux/": {
@@ -1000,11 +1000,11 @@
   "title": "Terminal Multiplexing with tmux"
  },
  "/tools/essentials/git/git_basics/": {
-  "hash": "7f8bfc9ae10c01aa",
-  "source": "cb87352ed2f9d27d",
+  "hash": "7b76829a1f0f7dfa",
+  "source": "65c29b00329ad894",
   "voice": "bm_george",
-  "seconds": 635,
-  "bytes": 5082949,
+  "seconds": 637,
+  "bytes": 5097541,
   "title": "Git Basics - Your First Repository"
  },
  "/tools/essentials/git/git_collaboration/": {
@@ -1017,7 +1017,7 @@
  },
  "/tools/essentials/jq_parsing_json/": {
   "hash": "3202d09f2ff6edb9",
-  "source": "7ac343eb0b75fbee",
+  "source": "259214ebcdb771f8",
   "voice": "bm_george",
   "seconds": 277,
   "bytes": 2219077,
@@ -1041,18 +1041,18 @@
  },
  "/tools/essentials/vim_survival_mode/": {
   "hash": "e7dbf7836cf3ff75",
-  "source": "a5005433ed4d4946",
+  "source": "37d9fe9e44800759",
   "voice": "bm_george",
   "seconds": 342,
   "bytes": 2737076,
   "title": "Vim Survival Mode"
  },
  "/tools/essentials/web/inspecting_http_traffic/": {
-  "hash": "aa131e85486262e3",
-  "source": "e7911e5f67e414b3",
+  "hash": "d30a09c2c07c0f00",
+  "source": "7bc63b42ff720e67",
   "voice": "bm_george",
-  "seconds": 786,
-  "bytes": 6291026,
+  "seconds": 792,
+  "bytes": 6337490,
   "title": "Seeing API Traffic: curl -v and the Network Tab"
  },
  "/tools/essentials/yq_wrangling_yaml/": {
