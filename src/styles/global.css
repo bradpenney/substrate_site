@@ -222,7 +222,7 @@ details.callout:not([open]) > summary { margin: 0; }
 .search-form input { width: 100%; font: 1.15rem var(--body); padding: 0.7rem 0.9rem; background: var(--sunk); color: var(--text); border: 1px solid #5b6d85; border-radius: 4px; }
 .search-results { padding-left: 1.3rem; } .search-results p { margin: 0.2rem 0 1.1rem; color: var(--soft); }
 mark { background: none; color: #fff; font-weight: 600; }
-@media print { .site-header, .article-nav, .contents, .contents-fold, .pager { display: none; } html { background: #fff; } body, h1, h2, h3, h4, .prose strong { color: #000; } }
+@media print { .listen-mini, .site-header, .article-nav, .contents, .contents-fold, .pager { display: none; } html { background: #fff; } body, h1, h2, h3, h4, .prose strong { color: #000; } }
 
 /* The PACE ladder: it steps down to a solid line, as the home page does */
 .pace-goal { margin: 0 0 1rem; font-weight: 600; color: #f3f6f9; }
@@ -304,6 +304,11 @@ mark { background: none; color: #fff; font-weight: 600; }
 .listen-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.6rem; margin-top: 0.5rem; }
 .listen-bar button { font: inherit; color: var(--text); background: none; border: 1px solid #5b6d85; border-radius: 4px; padding: 0.3rem 0.6rem; min-height: 40px; cursor: pointer; }
 .listen-seek { flex: 1 1 8rem; min-width: 6rem; accent-color: var(--link); } .listen-time { font-variant-numeric: tabular-nums; color: var(--soft); }
+.listen-mini { position: fixed; z-index: 7; right: max(1rem, env(safe-area-inset-right)); bottom: max(1rem, env(safe-area-inset-bottom)); display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 0.4rem 0.6rem; max-width: min(19rem, calc(100vw - 2rem)); padding: 0.45rem; background: #2a3747; border: 1px solid #50627a; border-radius: 6px; box-shadow: 0 8px 24px #0008; font-size: 0.95rem; }
+.listen-mini[hidden], .listen-mini-more[hidden] { display: none; }
+.listen-mini-more { flex: 1 0 100%; display: flex; flex-wrap: wrap; gap: 0.4rem; } .listen-mini-title { flex: 1 0 100%; margin: 0.2rem 0.3rem; line-height: 1.35; }
+.listen-mini button { font: 600 0.95rem/1 var(--body); color: var(--text); background: none; border: 1px solid #5b6d85; border-radius: 4px; min-width: 44px; min-height: 44px; padding: 0 0.7rem; cursor: pointer; }
+.listen-mini .listen-mini-play { color: #1b1403; background: var(--link); border-color: var(--link); } .listen-mini-time { min-width: 3.2rem; text-align: center; font-variant-numeric: tabular-nums; }
 
 /* the reading log */
 .logbook-mark { margin: 2.5rem 0 0; padding: 1.2rem 0 0; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1rem; }
