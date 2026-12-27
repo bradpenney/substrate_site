@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 330" width="900" height="330" role="img" font-family="IBM Plex Sans, Helvetica, Arial, sans-serif">
+<title>One artifact, three clusters, three overlays</title>
+<defs><radialGradient id="eball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#ffffff"/><stop offset="0.45" stop-color="#cbd5e0"/><stop offset="1" stop-color="#4a5568"/></radialGradient><radialGradient id="vball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#fff7e0"/><stop offset="0.45" stop-color="#f59e0b"/><stop offset="1" stop-color="#92400e"/></radialGradient><radialGradient id="core" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#e2e8f0"/><stop offset="0.45" stop-color="#718096"/><stop offset="1" stop-color="#1a202c"/></radialGradient><radialGradient id="silverball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#ffffff"/><stop offset="0.45" stop-color="#c0c6cf"/><stop offset="1" stop-color="#5a6270"/></radialGradient><radialGradient id="copperball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#ffd2b0"/><stop offset="0.45" stop-color="#c8733c"/><stop offset="1" stop-color="#5e2b10"/></radialGradient><radialGradient id="goldball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#fff3b0"/><stop offset="0.45" stop-color="#e6b422"/><stop offset="1" stop-color="#7a5a00"/></radialGradient><radialGradient id="alball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#f0f6ff"/><stop offset="0.45" stop-color="#a8b8cc"/><stop offset="1" stop-color="#4a5868"/></radialGradient><radialGradient id="glow" r="50%"><stop offset="0" stop-color="#f59e0b" stop-opacity="0.55"/><stop offset="1" stop-color="#f59e0b" stop-opacity="0"/></radialGradient><linearGradient id="panel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2d3748" stop-opacity="0.45"/><stop offset="1" stop-color="#1a202c" stop-opacity="0.15"/></linearGradient><linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity="0.45"/><stop offset="0.45" stop-color="#ffffff" stop-opacity="0.05"/><stop offset="0.55" stop-color="#000000" stop-opacity="0"/><stop offset="1" stop-color="#000000" stop-opacity="0.35"/></linearGradient><filter id="softglow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#f59e0b"/></marker></defs>
+<rect x="15" y="15" width="870" height="300" rx="14" fill="url(#panel)" stroke="#4a5568" stroke-opacity="0.6"/>
+<rect x="36" y="56" width="196" height="236" rx="12" fill="#718096" fill-opacity="0.1" stroke="#718096" stroke-width="2"/>
+<text x="134.0" y="82.0" font-size="16" fill="#e6e6e6" text-anchor="middle" font-weight="bold">config repo</text>
+<ellipse cx="141.7" cy="155.0" rx="88.7" ry="5.0" fill="#000" fill-opacity="0.4"/>
+<polygon points="59.0,110.0 209.0,110.0 224.4,100.1 74.4,100.1" fill="#aa8850"/>
+<rect x="59.0" y="110.0" width="150.0" height="40.0" fill="#865606"/>
+<rect x="59.0" y="110.0" width="150.0" height="40.0" fill="url(#gloss)" opacity="0.6"/>
+<polygon points="209.0,150.0 209.0,110.0 224.4,100.1 224.4,140.1" fill="#492f03"/>
+<text x="134.0" y="135.0" font-size="14" fill="#e6e6e6" text-anchor="middle" font-weight="bold">base</text>
+<rect x="56" y="168" width="156" height="30" rx="12" fill="#48bb78" fill-opacity="0.22" stroke="#48bb78" stroke-width="2"/>
+<text font-family="JetBrains Mono, Consolas, monospace" x="134.0" y="188.0" font-size="13" fill="#e6e6e6" text-anchor="middle" font-weight="normal">overlays/dev</text>
+<rect x="56" y="206" width="156" height="30" rx="12" fill="#4299e1" fill-opacity="0.22" stroke="#4299e1" stroke-width="2"/>
+<text font-family="JetBrains Mono, Consolas, monospace" x="134.0" y="226.0" font-size="13" fill="#e6e6e6" text-anchor="middle" font-weight="normal">overlays/staging</text>
+<rect x="56" y="244" width="156" height="30" rx="12" fill="#fc8181" fill-opacity="0.22" stroke="#fc8181" stroke-width="2"/>
+<text font-family="JetBrains Mono, Consolas, monospace" x="134.0" y="264.0" font-size="13" fill="#e6e6e6" text-anchor="middle" font-weight="normal">overlays/prod</text>
+<line x1="238" y1="174" x2="296" y2="174" stroke="#f59e0b" stroke-width="3" marker-end="url(#arrow)"/>
+<text x="267.0" y="160.0" font-size="13" fill="#a0aec0" text-anchor="middle" font-weight="normal">release</text>
+<ellipse cx="383.7" cy="221.0" rx="84.7" ry="5.0" fill="#000" fill-opacity="0.4"/>
+<polygon points="305.0,132.0 447.0,132.0 462.4,122.1 320.4,122.1" fill="#aa8850"/>
+<rect x="305.0" y="132.0" width="142.0" height="84.0" fill="#865606"/>
+<rect x="305.0" y="132.0" width="142.0" height="84.0" fill="url(#gloss)" opacity="0.6"/>
+<polygon points="447.0,216.0 447.0,132.0 462.4,122.1 462.4,206.1" fill="#492f03"/>
+<text x="376.0" y="170.0" font-size="14" fill="#e6e6e6" text-anchor="middle" font-weight="bold">one artifact</text>
+<text x="376.0" y="190.0" font-size="13" fill="#cbd5e0" text-anchor="middle" font-weight="normal">base and overlays</text>
+<text x="376.0" y="240.0" font-size="13" fill="#a0aec0" text-anchor="middle" font-weight="normal">signed, versioned</text>
+<line x1="460" y1="174" x2="536" y2="82" stroke="#f59e0b" stroke-width="3" marker-end="url(#arrow)"/>
+<rect x="544" y="44" width="320" height="76" rx="12" fill="#48bb78" fill-opacity="0.13" stroke="#48bb78" stroke-width="2"/>
+<text x="562.0" y="74.0" font-size="17" fill="#e6e6e6" text-anchor="start" font-weight="bold">dev</text>
+<text x="846.0" y="74.0" font-size="12" fill="#a0aec0" text-anchor="end" font-weight="normal">accepts</text>
+<text font-family="JetBrains Mono, Consolas, monospace" x="846.0" y="96.0" font-size="14" fill="#fbbf24" text-anchor="end" font-weight="normal">&gt;=1.0.0-0</text>
+<text font-family="JetBrains Mono, Consolas, monospace" x="562.0" y="98.0" font-size="14" fill="#e6e6e6" text-anchor="start" font-weight="normal">overlays/dev</text>
+<line x1="460" y1="174" x2="536" y2="172" stroke="#f59e0b" stroke-width="3" marker-end="url(#arrow)"/>
+<rect x="544" y="134" width="320" height="76" rx="12" fill="#4299e1" fill-opacity="0.13" stroke="#4299e1" stroke-width="2"/>
+<text x="562.0" y="164.0" font-size="17" fill="#e6e6e6" text-anchor="start" font-weight="bold">staging</text>
+<text x="846.0" y="164.0" font-size="12" fill="#a0aec0" text-anchor="end" font-weight="normal">accepts</text>
+<text font-family="JetBrains Mono, Consolas, monospace" x="846.0" y="186.0" font-size="14" fill="#fbbf24" text-anchor="end" font-weight="normal">&gt;=1.0.0-0</text>
+<text font-family="JetBrains Mono, Consolas, monospace" x="562.0" y="188.0" font-size="14" fill="#e6e6e6" text-anchor="start" font-weight="normal">overlays/staging</text>
+<line x1="460" y1="174" x2="536" y2="262" stroke="#f59e0b" stroke-width="3" marker-end="url(#arrow)"/>
+<rect x="544" y="224" width="320" height="76" rx="12" fill="#fc8181" fill-opacity="0.13" stroke="#fc8181" stroke-width="3"/>
+<text x="562.0" y="254.0" font-size="17" fill="#e6e6e6" text-anchor="start" font-weight="bold">production</text>
+<text x="846.0" y="254.0" font-size="12" fill="#a0aec0" text-anchor="end" font-weight="normal">accepts</text>
+<text font-family="JetBrains Mono, Consolas, monospace" x="846.0" y="276.0" font-size="14" fill="#fbbf24" text-anchor="end" font-weight="normal">v1.3.0 exactly</text>
+<text font-family="JetBrains Mono, Consolas, monospace" x="562.0" y="278.0" font-size="14" fill="#e6e6e6" text-anchor="start" font-weight="normal">overlays/prod</text>
+</svg>

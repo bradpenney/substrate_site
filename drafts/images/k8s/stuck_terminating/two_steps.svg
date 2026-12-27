@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 310" width="900" height="310" role="img" font-family="IBM Plex Sans, Helvetica, Arial, sans-serif">
+<title>What happens between a delete and an object being gone</title>
+<defs><radialGradient id="eball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#ffffff"/><stop offset="0.45" stop-color="#cbd5e0"/><stop offset="1" stop-color="#4a5568"/></radialGradient><radialGradient id="vball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#fff7e0"/><stop offset="0.45" stop-color="#f59e0b"/><stop offset="1" stop-color="#92400e"/></radialGradient><radialGradient id="core" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#e2e8f0"/><stop offset="0.45" stop-color="#718096"/><stop offset="1" stop-color="#1a202c"/></radialGradient><radialGradient id="silverball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#ffffff"/><stop offset="0.45" stop-color="#c0c6cf"/><stop offset="1" stop-color="#5a6270"/></radialGradient><radialGradient id="copperball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#ffd2b0"/><stop offset="0.45" stop-color="#c8733c"/><stop offset="1" stop-color="#5e2b10"/></radialGradient><radialGradient id="goldball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#fff3b0"/><stop offset="0.45" stop-color="#e6b422"/><stop offset="1" stop-color="#7a5a00"/></radialGradient><radialGradient id="alball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#f0f6ff"/><stop offset="0.45" stop-color="#a8b8cc"/><stop offset="1" stop-color="#4a5868"/></radialGradient><radialGradient id="glow" r="50%"><stop offset="0" stop-color="#f59e0b" stop-opacity="0.55"/><stop offset="1" stop-color="#f59e0b" stop-opacity="0"/></radialGradient><linearGradient id="panel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2d3748" stop-opacity="0.45"/><stop offset="1" stop-color="#1a202c" stop-opacity="0.15"/></linearGradient><linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity="0.45"/><stop offset="0.45" stop-color="#ffffff" stop-opacity="0.05"/><stop offset="0.55" stop-color="#000000" stop-opacity="0"/><stop offset="1" stop-color="#000000" stop-opacity="0.35"/></linearGradient><filter id="softglow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#f59e0b"/></marker></defs>
+<rect x="15" y="15" width="870" height="280" rx="14" fill="url(#panel)" stroke="#4a5568" stroke-opacity="0.6"/>
+<ellipse cx="127.7" cy="195.0" rx="88.7" ry="5.0" fill="#000" fill-opacity="0.4"/>
+<polygon points="45.0,136.0 195.0,136.0 210.4,126.1 60.4,126.1" fill="#6587a2"/>
+<rect x="45.0" y="136.0" width="150.0" height="54.0" fill="#24547b"/>
+<rect x="45.0" y="136.0" width="150.0" height="54.0" fill="url(#gloss)" opacity="0.6"/>
+<polygon points="195.0,190.0 195.0,136.0 210.4,126.1 210.4,180.1" fill="#132e43"/>
+<text x="120.0" y="168.0" font-size="14" fill="#e6e6e6" text-anchor="middle" font-weight="bold">kubectl delete</text>
+<line x1="202" y1="160" x2="246" y2="160" stroke="#f59e0b" stroke-width="3" marker-end="url(#arrow)"/>
+<path d="M330,92 L414,160 L330,228 L246,160 Z" fill="#4299e1" fill-opacity="0.18" stroke="#4299e1" stroke-width="2.5"/>
+<text x="330.0" y="156.0" font-size="15" fill="#e6e6e6" text-anchor="middle" font-weight="bold">any</text>
+<text x="330.0" y="175.0" font-size="15" fill="#e6e6e6" text-anchor="middle" font-weight="bold">finalizers?</text>
+<line x1="330" y1="90" x2="330" y2="66" stroke="#f59e0b" stroke-width="3" marker-end="url(#arrow)"/>
+<text x="344.0" y="82.0" font-size="13" fill="#48bb78" text-anchor="start" font-weight="bold">none</text>
+<text x="330.0" y="52.0" font-size="16" fill="#48bb78" text-anchor="middle" font-weight="bold">gone at once</text>
+<line x1="418" y1="160" x2="470" y2="160" stroke="#f59e0b" stroke-width="3" marker-end="url(#arrow)"/>
+<text x="444.0" y="148.0" font-size="13" fill="#fbbf24" text-anchor="middle" font-weight="bold">some</text>
+<ellipse cx="567.7" cy="201.0" rx="95.7" ry="5.0" fill="#000" fill-opacity="0.4"/>
+<polygon points="478.0,130.0 642.0,130.0 657.4,120.1 493.4,120.1" fill="#aa8850"/>
+<rect x="478.0" y="130.0" width="164.0" height="66.0" fill="#865606"/>
+<rect x="478.0" y="130.0" width="164.0" height="66.0" fill="url(#gloss)" opacity="0.6"/>
+<polygon points="642.0,196.0 642.0,130.0 657.4,120.1 657.4,186.1" fill="#492f03"/>
+<text x="560.0" y="159.0" font-size="14" fill="#e6e6e6" text-anchor="middle" font-weight="bold">Terminating</text>
+<text x="560.0" y="179.0" font-size="13" fill="#cbd5e0" text-anchor="middle" font-weight="normal">a deletion time, and a wait</text>
+<line x1="654" y1="152" x2="700" y2="112" stroke="#48bb78" stroke-width="3" marker-end="url(#arrow)"/>
+<line x1="654" y1="178" x2="700" y2="236" stroke="#fc8181" stroke-width="3" marker-end="url(#arrow)"/>
+<rect x="706" y="62" width="164" height="84" rx="12" fill="#48bb78" fill-opacity="0.14" stroke="#48bb78" stroke-width="2"/>
+<text x="788.0" y="88.0" font-size="14" fill="#e6e6e6" text-anchor="middle" font-weight="bold">its controller</text>
+<text x="788.0" y="107.0" font-size="14" fill="#e6e6e6" text-anchor="middle" font-weight="normal">cleans up, signs off,</text>
+<text x="788.0" y="128.0" font-size="14" fill="#48bb78" text-anchor="middle" font-weight="bold">and it's gone</text>
+<rect x="706" y="194" width="164" height="84" rx="12" fill="#fc8181" fill-opacity="0.14" stroke="#fc8181" stroke-width="2"/>
+<text x="788.0" y="220.0" font-size="14" fill="#e6e6e6" text-anchor="middle" font-weight="bold">no controller,</text>
+<text x="788.0" y="239.0" font-size="14" fill="#e6e6e6" text-anchor="middle" font-weight="normal">or one that's failing:</text>
+<text x="788.0" y="260.0" font-size="14" fill="#fc8181" text-anchor="middle" font-weight="bold">it waits for ever</text>
+</svg>

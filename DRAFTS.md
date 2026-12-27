@@ -1,6 +1,6 @@
 # Drafts, in the order I'd review them
 
-116 articles the old sites never published, and one new one, in `drafts/`. Nothing here goes live until Brad has reviewed it
+116 articles the old sites never published, and two new ones, in `drafts/`. Nothing here goes live until Brad has reviewed it
 (README.md, "Publishing a draft"). The grouping is Claude's suggestion, from length, structure and what's
 already published. It is not a check of the facts.
 
@@ -12,6 +12,10 @@ a Mastery level that no longer exists; take that out as each is reviewed.
 | Draft | Why it matters here |
 |---|---|
 | `k8s/essentials/admission_policies` | New, 2026-12-26: ValidatingAdmissionPolicy, to sit between `pod_security_standards` and `network_policies` in Security Essentials. Examples run on a local 1.37 API server. On publishing, point the end of `pod_security_standards` at it |
+| `k8s/essentials/service_connectivity` | Rewritten 2026-12-26: a Service that doesn't answer, told apart by its EndpointSlice. Output from a local 1.37 API server and controllers. Goes after `pod_failure_states` |
+| `k8s/essentials/stuck_terminating` | Rewritten 2026-12-26: finalizers, dead APIs, volume claims, Pods. Reproduced the same way. Goes after `service_connectivity` |
+| `gitops/essentials/many_environments` | New, 2026-12-26: Kustomize base and overlays, one artifact, promotion by version. Overlays built and dry-run; the Flux resources weren't run. Goes before `deploying_the_edge_stack` |
+| `c/fundamentals/what_is_a_pointer`, `stack_vs_heap`, `compilation_process` | Rewritten 2026-12-26 as a set, in this order after `hello_world`, at `/c/<name>/`. Every program and error was run with GCC 16 |
 | `cs/efficiency/web/api_design_principles` | Was the planned last step of the How APIs Work pathway |
 | `cs/essentials/stacks_and_queues`, `cs/efficiency/abstract_data_types` | The two data structures the published set skips |
 | `cs/efficiency/information_theory` | Stands alone |
@@ -36,7 +40,6 @@ About 400 to 950 words each: outlines with prose, not finished articles.
 - **Networking:** `dns_debugging_basics`, `network_troubleshooting_basics`, `advanced_debugging`, `vpc_design`, `services_and_ingress`. The section has no subnetting article: search for "subnet" finds only SSH.
 - **Dev Tools:** `github_actions_sre` (planned end of the terminal pathway), `makefiles`, `automation_patterns`, `git_internals`, `semantic_versioning`, `direnv`, `local_testing_docker`, `shell_productivity`, `advanced_shell`, `neovim_full_setup`, `vscode_remote`
 - **Linux:** `storage_and_filesystems`, `lvm`, `network_file_shares`, `sed`, `working_efficiently_with_remote_systems`, `accessing_network_storage`, `rootless_containers_as_services`
-- **C:** `what_is_a_pointer`, `stack_vs_heap`, `compilation_process`
 - **Computer science, distributed systems first:** `database_fundamentals`, `database_acid_and_normalization`, `big_data_and_nosql`, `network_fundamentals`, `virtual_machines`, `information_security_basics`, `cryptography_basics`
 - **Computer science, algorithms:** `searching_linear_vs_binary`, `sorting_elementary`, `sorting_insertion`, `sorting_merge`, `sorting_quick`, `linked_lists`, `queues_and_deques`, `binary_search_trees`, `graph_traversal`, `big_o_space_complexity`
 - **Computer science, theory:** `turing_machines`, `the_halting_problem`, `how_interpreters_work`, `programming_paradigms`, `oop_classes_and_objects`, `oop_encapsulation`, `oop_inheritance`, `oop_polymorphism`
