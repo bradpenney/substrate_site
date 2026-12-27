@@ -9,7 +9,6 @@ npm ci
 npm run build      # the real site, to dist/, with every check on links, old addresses and review marks
 npm run preview    # everything, sign-in and narration included, on http://localhost:4472 (this network only)
 npm run check      # the Worker's tests, and that every script and narration is up to date
-python3 tools/launch.py   # what still stands between here and going live
 ```
 
 | Where | What |
@@ -18,7 +17,6 @@ python3 tools/launch.py   # what still stands between here and going live
 | `drafts/<section>/` | 116 articles the old sites never published. Never built. `DRAFTS.md` is the review queue |
 | `tools/sections.py` | Which article belongs to which topic, in what order; also the PACE ladders. Writes `src/data/sections.json` |
 | `src/data/routes.json` | Pathways and Day One sequences. The source: edit it here |
-| `tools/convert.py` | The one-time move from MkDocs. Rerunning it overwrites `src/content`: not after cutover |
 | `tools/redirects.py` | Every old address still lands (`--check` on a build, `--live` after a section's cutover) |
 | `worker/` | Reading log and signed-in audio (`/api/*`). Its README has the Cloudflare set-up |
 | `audio/script.mjs`, `audio/render.py` | Article to spoken script, script to MP3 |
