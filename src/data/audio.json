@@ -806,5 +806,125 @@
   "seconds": 1042,
   "bytes": 8333919,
   "title": "TLS Basics: Certificates, Handshakes, and the Chain of Trust"
+ },
+ "/networking/essentials/tunneling/ssh_tunnels/": {
+  "hash": "bd3710ef76754230",
+  "source": "d2cc77a90f0a11c8",
+  "voice": "bm_george",
+  "seconds": 798,
+  "bytes": 6382031,
+  "title": "SSH Tunnels: One Connection Carrying Another"
+ },
+ "/python/day_one/comparing_configs/": {
+  "hash": "3218e8756694c156",
+  "source": "c36f68f736629134",
+  "voice": "bm_george",
+  "seconds": 392,
+  "bytes": 3138553,
+  "title": "Did the Config Change?"
+ },
+ "/python/day_one/health_check/": {
+  "hash": "ab7fb2f11e7a3ca1",
+  "source": "bb3e5a2e275bdc7b",
+  "voice": "bm_george",
+  "seconds": 376,
+  "bytes": 3006258,
+  "title": "Is It Still Up?"
+ },
+ "/python/day_one/parsing_logs/": {
+  "hash": "0e2baae33224ebe5",
+  "source": "e296c51c45248081",
+  "voice": "bm_george",
+  "seconds": 385,
+  "bytes": 3080947,
+  "title": "What Just Broke?"
+ },
+ "/python/day_one/run_everywhere/": {
+  "hash": "3ea0261536a836fc",
+  "source": "eabf399ed38afcb2",
+  "voice": "bm_george",
+  "seconds": 418,
+  "bytes": 3346870,
+  "title": "Run This Everywhere"
+ },
+ "/python/day_one/safety_guide/": {
+  "hash": "8181b704e37ed8e6",
+  "source": "7369536000c75d7d",
+  "voice": "bm_george",
+  "seconds": 319,
+  "bytes": 2556028,
+  "title": "The \"Don't Do This\" Guide"
+ },
+ "/python/day_one/setup/": {
+  "hash": "7c9349d5a27f2fdf",
+  "source": "3a43a8de015c9354",
+  "voice": "bm_george",
+  "seconds": 335,
+  "bytes": 2684466,
+  "title": "The Clean Setup"
+ },
+ "/python/day_one/why_python/": {
+  "hash": "6c37667e4083b0f0",
+  "source": "638c0c54466f0a64",
+  "voice": "bm_george",
+  "seconds": 350,
+  "bytes": 2801981,
+  "title": "Why Python (Not Just Bash)"
+ },
+ "/python/day_one/wrapping_bash/": {
+  "hash": "c6be69d445ec1f2f",
+  "source": "7f7eb271d507de3a",
+  "voice": "bm_george",
+  "seconds": 539,
+  "bytes": 4310920,
+  "title": "My Bash Script Is Getting Out of Hand"
+ },
+ "/python/efficiency/stack_health/": {
+  "hash": "542274cd961e7938",
+  "source": "3de420449cb53fe1",
+  "voice": "bm_george",
+  "seconds": 678,
+  "bytes": 5426239,
+  "title": "Is This Whole Stack Healthy?"
+ },
+ "/python/essentials/env_and_secrets/": {
+  "hash": "e8f41d5fe9b94064",
+  "source": "b02cd4fd213e9860",
+  "voice": "bm_george",
+  "seconds": 472,
+  "bytes": 3779268,
+  "title": "Environment Variables and Secrets"
+ },
+ "/python/essentials/yaml/": {
+  "hash": "bdfb1d81ca0a3f41",
+  "source": "93aa6f540e9b3e59",
+  "voice": "bm_george",
+  "seconds": 478,
+  "bytes": 3828404,
+  "title": "Working with YAML"
+ },
+ "/tools/efficiency/fzf_advanced/": {
+  "hash": "d3eb78382afe24b5",
+  "source": "953d618ae2a71303",
+  "voice": "bm_george",
+  "seconds": 354,
+  "bytes": 2834052,
+  "title": "FZF Mastery: The Interactive Glue"
+ },
+ "/tools/efficiency/git_workflows/": {
+  "hash": "3e63e096718c2ef4",
+  "source": "a3d65febc4da1a94",
+  "voice": "bm_george",
+  "seconds": 476,
+  "bytes": 3811715,
+  "title": "Git Workflows for Infrastructure"
+ },
+ "/tools/efficiency/github_cli/": {
+  "hash": "36dd3091e2790a51",
+  "source": "12fe1d098276f5da",
+  "voice": "bm_george",
+  "seconds": 349,
+  "bytes": 2791623,
+  "title": "GitHub CLI (gh): Workflow Automation"
  }
 }
