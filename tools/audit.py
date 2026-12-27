@@ -47,6 +47,10 @@ class Page(HTMLParser):
             self.text.append(data)
 
 
+# Answered by worker/index.js and by Cloudflare Access, not by a file in dist/.
+SERVED = {"/api/login", "/api/progress", "/cdn-cgi/access/logout"}
+
+
 def main() -> int:
     argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter).parse_args()
     pages = {}
@@ -73,6 +77,8 @@ def main() -> int:
                 continue
             links += 1
             dest = unquote(u.path) or path
+            if dest in SERVED:
+                continue
             if dest in pages:
                 if u.fragment and unquote(u.fragment) not in pages[dest].ids:
                     faults.append(f"{path}: no #{u.fragment} on {dest}")

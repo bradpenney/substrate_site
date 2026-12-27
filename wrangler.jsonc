@@ -16,7 +16,7 @@
     "run_worker_first": ["/api/*"]
   },
   "d1_databases": [
-    { "binding": "DB", "database_name": "substrate-log", "database_id": "TODO" }
+    { "binding": "DB", "database_name": "substrate-log", "database_id": "3c65944c-c6ba-426b-99f6-66ab78f4b59d" }
   ],
   // narration MP3s, uploaded by audio/render.py; private, served only through /api/audio/
   "r2_buckets": [
@@ -24,6 +24,6 @@
   ],
   "vars": {
     "ACCESS_TEAM": "bradpenney.cloudflareaccess.com",
-    "ACCESS_AUD": "TODO"
+    "ACCESS_AUD": "449c01e9f1569678f18fb8aaa9cc21b44baf434bb125ff700cb006d553e19249"
   }
 }

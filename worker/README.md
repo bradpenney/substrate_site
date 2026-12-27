@@ -16,12 +16,13 @@ topic's cards, and fills in the reading-log page.
 
 ## Setting it up (once, in the Cloudflare dashboard)
 
-1. **The database.** Workers & Pages → D1 SQL Database → Create, named `substrate-log`.
+1. **The database.** Storage & databases → D1 SQL database → Create Database, named `substrate-log`.
    Open its Console, paste `worker/schema.sql`, and run it. Note the **Database ID**.
-2. **The bucket.** R2 → Create bucket, named `substrate-audio`, no public access. Then Manage API tokens →
-   Create, Object Read & Write, this bucket only. Its values go in `~/.config/substrate-audio/r2.env`
+2. **The bucket.** R2 → Create bucket, named `substrate-audio`, no public access. Then R2 Overview → API Tokens →
+   Manage → Create Account API token, Object Read & Write, this bucket only. Its values go in `~/.config/substrate-audio/r2.env`
    (chmod 600), laid out like `~/.config/flux-audio/r2.env`. Never in this repo.
-3. **Sign-in.** Zero Trust (team `bradpenney`, shared with Flux & Filament) → Access → Applications → Add → Self-hosted.
+3. **Sign-in.** Zero Trust (team `bradpenney`, shared with Flux & Filament) → Access controls → Applications →
+   Create new application → Self-hosted and private → Add public hostname.
    - Name: Substrate reading log. Domain: `substrate.bradpenney.io`, path `api`. Session: a month.
    - Policy: Allow, Include → Everyone, as on Flux & Filament. Or Emails → your own address, to keep it to yourself.
      The free plan covers 50 users across both sites.
