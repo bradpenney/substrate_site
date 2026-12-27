@@ -6,7 +6,7 @@ date: "2025-12-22 22:21"
 level: Efficiency
 ---
 
-Every time you call `json.loads()`, `yaml.safe_load()`, or `JSON.parse()`, a parser runs. Every time Python reports `SyntaxError: unexpected indent` or Go says `syntax error: unexpected {`, a parser has analyzed your code and found the exact point where it stopped making sense. Every SQL query you write is parsed before it touches a database.
+Every time you call `json.loads()`, `yaml.safe_load()`, or `JSON.parse()`, a parser runs. Every time Python reports `IndentationError: unexpected indent` or Go says `syntax error: unexpected {`, a parser has analyzed your code and found the exact point where it stopped making sense. Every SQL query you write is parsed before it touches a database.
 
 **Parsers are everywhere in a production stack, and every tool built on one is easier to use once the parser is understood.**
 
@@ -43,7 +43,7 @@ Four parts of a production stack sit directly on a parser:
 ::::tabs
 :::tab[Language Runtimes]
 
-Every `SyntaxError: unexpected indent` or `unexpected token` message comes from a parser. The line and column numbers pinpoint where the parser was in the input stream when it failed. Run `python -m ast your_file.py` (Python 3.9+) to print the abstract syntax tree for any Python file, the structure CPython compiles to bytecode.
+Every `unexpected indent` or `unexpected token` message comes from a parser. The line and column numbers pinpoint where the parser was in the input stream when it failed. Run `python -m ast your_file.py` (Python 3.9+) to print the abstract syntax tree for any Python file, the structure CPython compiles to bytecode.
 
 Knowing what the parser was doing is what makes those error messages readable.
 :::
@@ -53,7 +53,7 @@ YAML, JSON, TOML, HCL, XML: every configuration format in an infrastructure stac
 :::
 :::tab[Query Languages]
 
-Every SQL query is parsed before it touches a database. The query planner that decides whether to use an index or a full table scan operates on the parsed AST. GraphQL servers parse every incoming query against the schema grammar. ORMs generate SQL strings that get parsed again on the database side.
+Every SQL query is parsed before it touches a database. The query planner that decides whether to use an index or a full table scan operates on the parsed AST. GraphQL servers parse every incoming query, then validate it against the schema. ORMs generate SQL strings that get parsed again on the database side.
 
 The parse step also explains why parameterized queries are safer than string interpolation, covered in the next tab.
 :::
@@ -535,10 +535,10 @@ You write the grammar, the tool generates the parser code. Parser generators mak
 ```python title="Parser Generator with Lark"
 from lark import Lark
 
-grammar = """  # (1)!
+grammar = r"""  # (1)!
     start: expr  # (2)!
-    expr: term (("+"|"-") term)*  # (3)!
-    term: factor (("*"|"/") factor)*  # (4)!
+    !expr: term (("+"|"-") term)*  # (3)!
+    !term: factor (("*"|"/") factor)*  # (4)!
     factor: NUMBER | "(" expr ")"  # (5)!
     NUMBER: /\d+/  # (6)!
     %ignore " "  # (7)!
@@ -549,9 +549,9 @@ tree = parser.parse("2 + 3 * 4")
 print(tree.pretty())
 ```
 
-1. Define grammar using EBNF-like syntax as a multi-line string
+1. Define grammar using EBNF-like syntax as a multi-line raw string (`r"""`), so Python leaves the backslash in `\d` alone
 2. Entry point of the grammar: the input must be one expression
-3. Expression handles lowest precedence: addition and subtraction
+3. Expression handles lowest precedence: addition and subtraction. The `!` keeps the operators in the tree; without it, Lark drops unnamed tokens, and `2 + 3` and `2 - 3` give the same tree
 4. Term handles higher precedence: multiplication and division
 5. Factor handles highest precedence: numbers and parenthesized expressions
 6. Define what a NUMBER token looks like using regex

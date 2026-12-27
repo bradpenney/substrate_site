@@ -169,10 +169,10 @@ To call a ClusterIP Service from your own machine during development, `kubectl p
 
 ```bash title="Forward a local port to a Service"
 kubectl port-forward service/backend-svc 8080:80
-# Forwarding from 127.0.0.1:8080 -> 80
+# Forwarding from 127.0.0.1:8080 -> 8080
 ```
 
-Requests to `http://localhost:8080` now reach the application in the cluster.
+Requests to `http://localhost:8080` now reach the application in the cluster. You name the Service's port (`80`); the output shows the Pod port it maps to (`8080`, the `targetPort`).
 
 :::warning[A port-forward reaches one Pod, not the Service]
 `kubectl port-forward service/...` uses the Service only to pick **one** of its Pods when it starts, then forwards every connection to that Pod: no spreading across replicas, and no readiness checks. If that Pod is deleted, the forward ends and has to be restarted. It's a debugging tunnel, and it runs until you press `Ctrl+C`. [Essential kubectl Commands](/k8s/day_one/kubectl/commands/) covers the details.

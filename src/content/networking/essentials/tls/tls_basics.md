@@ -19,7 +19,7 @@ TLS (Transport Layer Security, the protocol behind the `s` in `https`) has one j
 <figcaption>Asymmetric crypto for the introduction, symmetric for everything after.</figcaption>
 </figure>
 
-Three things in that diagram carry most of the weight:
+Four things in that diagram carry most of the weight:
 
 - **The certificate is the server's opening claim:** "I am `api.example.com`, and here is my public key." The client doesn't take that on faith. The verification step in the middle is where trust is earned, and it's where almost every TLS failure lives.
 - **The key exchange produces a shared secret an eavesdropper can't derive**, even though they watched every message. That this is possible at all is the work of [public-key cryptography](/cs/efficiency/security/public_key_cryptography/), which explains *why* it works.
@@ -38,7 +38,7 @@ A certificate is a structured document binding a **name** to a **public key**, s
 
 | Field | What it says | Where it bites |
 | :--- | :--- | :--- |
-| **Subject / SAN** | The hostnames this cert is valid for | Hostname verification checks the **SAN** (Subject Alternative Name) list ; modern browsers ignore the legacy Common Name (CN) field, and libraries fall back to it only when a certificate has no SAN at all |
+| **Subject / SAN** | The hostnames this cert is valid for | Hostname verification checks the **SAN** (Subject Alternative Name) list; modern browsers ignore the legacy Common Name (CN) field, and the libraries that still fall back to it do so only when a certificate has no SAN hostnames |
 | **Issuer** | The Certificate Authority (CA) that signed it | This is the link into the chain of trust below |
 | **Validity** | Not-before and not-after dates | Expiry is the most common TLS outage; clients also reject certs from the "future". Public certificates have been capped at 200 days since March 2026, falling to 47 days by 2029 |
 | **Public key** | The key the handshake will use | The server must hold the matching *private* key — the cert alone is public information |

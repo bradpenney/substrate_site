@@ -124,7 +124,7 @@ A Service can also be headless: with cluster IP None, it gets no virtual IP, and
 
 To call a ClusterIP Service from your own machine during development, kubectl port-forward opens a tunnel from a local port into the cluster.
 
-Requests to localhost port 8080 now reach the application in the cluster.
+Requests to localhost port 8080 now reach the application in the cluster. You name the Service's port (80); the output shows the Pod port it maps to (8080, the target Port).
 
 A warning: A port-forward reaches one Pod, not the Service.
 

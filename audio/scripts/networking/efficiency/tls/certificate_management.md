@@ -6,7 +6,7 @@ Substrate. Networking, TLS and Certificates. Automating TLS Certificates: ACME a
 
 [pause 1]
 
-The site is down. SSL ERROR EXPIRED CERT. The incident review finds the same story it usually does: exactly one certificate lifetime since someone last renewed by hand, and that person changed teams months ago.
+The site is down. SEC ERROR EXPIRED CERTIFICATE. The incident review finds the same story it usually does: exactly one certificate lifetime since someone last renewed by hand, and that person changed teams months ago.
 
 Certificate expiry is one of the most preventable outages in production, because the problem has been solved at the protocol level: ACME (Automatic Certificate Management Environment), a protocol that lets machines prove domain control and get certificates issued with no human in the loop, and Let's Encrypt, the free certificate authority (CA) built around it. This article follows that machinery in order: the tools that run it, how the proof works, when to renew as certificate lifetimes shrink, and the discipline that keeps you inside the CA's rate limits. Understand the protocol once, and every ACME client, from a systemd timer to a cluster controller, becomes the same story with different packaging.
 

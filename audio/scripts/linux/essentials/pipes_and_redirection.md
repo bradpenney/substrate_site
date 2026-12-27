@@ -146,7 +146,7 @@ Keep only the lines that match a pattern. grep covers it in depth.
 
 Lines containing Failed in the journal since the last boot.
 
-Grep dash V nologin slash etc slash passwd. dash V inverts the match: accounts that can log in. grep reads a file directly, so there's no need for cat in front of it.
+Grep dash V nologin slash etc slash passwd. dash V inverts the match: accounts whose shell isn't nologin. grep reads a file directly, so there's no need for cat in front of it.
 
 ps aux pipe grep nginx is a common way to find processes, but it also lists the grep command itself, because its own command line contains nginx. pgrep dash eh nginx asks the right question directly.
 

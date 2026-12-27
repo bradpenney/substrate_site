@@ -63,7 +63,7 @@ spec:
               number: 80  # (6)!
 ```
 
-1. Controller-specific behavior lives in annotations; these two only mean something to ingress-nginx. More on this below, because it's the resource's defining flaw.
+1. Controller-specific behavior lives in annotations; these two belong to ingress-nginx. More on this below, because it's the resource's defining flaw.
 2. Which controller should act on this object. `nginx` here: the retired one, which is exactly what you'll inherit most often.
 3. TLS termination: the certificate is a standard `kubernetes.io/tls` Secret in this namespace, the *same* Secret shape a Gateway listener references. Certificates outlive the resource kind that mounts them.
 4. Host-based routing: this rule only applies to requests whose `Host` header says `shop.example.com`. A rule with no `host` matches everything; worth noticing when auditing.
@@ -82,9 +82,9 @@ Which controller acts on which object is decided by `ingressClassName`, which na
 
 ```bash title="Match objects to machinery"
 kubectl get ingressclass  # (1)!
-# NAME      CONTROLLER                     AGE
-# nginx     k8s.io/ingress-nginx           4y
-# traefik   traefik.io/ingress-controller  90d
+# NAME      CONTROLLER                      PARAMETERS   AGE
+# nginx     k8s.io/ingress-nginx            <none>       4y
+# traefik   traefik.io/ingress-controller   <none>       90d
 
 kubectl get ingress -A -o custom-columns=NS:.metadata.namespace,NAME:.metadata.name,CLASS:.spec.ingressClassName  # (2)!
 ```
@@ -110,7 +110,7 @@ The two that bite: **`Prefix` is element-wise**: `/app` does *not* match `/appli
 
 The Ingress spec standardized only host/path/Service/TLS. Everything else a real front door needs (redirects, rewrites, timeouts, body-size limits, rate limits, authentication) was left to **controller-specific annotations**. Two consequences define the reading experience:
 
-- **You can't read the annotations without knowing the controller.** `nginx.ingress.kubernetes.io/rewrite-target` means something to ingress-nginx and *nothing* to Traefik, which won't error or warn; it just won't do it. An annotation is a string to Kubernetes; only its controller gives it meaning.
+- **You can't read the annotations without knowing the controller.** `nginx.ingress.kubernetes.io/rewrite-target` means something to ingress-nginx and *nothing* to Traefik's standard Ingress provider, which won't error or warn; it just won't do it. (Traefik also has a separate provider that does read these annotations, built for the migration below.) An annotation is a string to Kubernetes; only its controller gives it meaning.
 - **The config isn't portable.** Swap controllers and the rules/tls sections carry over, but every annotation must be translated into the new controller's dialect, or into typed Gateway API fields, which is the actual fix.
 
 This is precisely the gap [Gateway API](/k8s/efficiency/networking/gateway_api/) closed with typed rules: the redirect that's an annotation string here is a `RequestRedirect` filter there, spec'd, validated, and portable. When you meet an annotation you don't recognize, the controller's docs, not the Kubernetes docs, are where its meaning lives.
@@ -132,7 +132,7 @@ So let there be zero ambiguity:
 
 If your inherited estate runs `k8s.io/ingress-nginx` (check `kubectl get ingressclass`), you have two honest paths:
 
-1. **Swap the controller, keep the resources**: roll out a maintained controller that consumes Ingress objects, like Traefik, point the `IngressClass` at it, and translate the annotations to its dialect. Least change, fastest off the unpatched proxy, and a legitimate first move. But you've migrated onto the *format* that's in maintenance mode, so you'll do a second migration eventually.
+1. **Swap the controller, keep the resources**: roll out a maintained controller that consumes Ingress objects, like Traefik. Its [ingress-nginx provider](https://doc.traefik.io/traefik/reference/install-configuration/providers/kubernetes/kubernetes-ingress-nginx/) picks up the existing `nginx` class and understands many of the `nginx.ingress.kubernetes.io` annotations, so most objects need no edits; check yours against its list of unsupported ones. With any other controller, move each Ingress to the new class (an `IngressClass`'s `controller` can't be changed once created) and translate the annotations to its dialect. Least change, fastest off the unpatched proxy, and a legitimate first move. But you've migrated onto the *format* that's in maintenance mode, so you'll do a second migration eventually.
 2. **Migrate to Gateway API**: the destination the Kubernetes project itself recommends, covered in [Gateway API with Traefik](/k8s/efficiency/networking/gateway_api/). One move instead of two, and the annotations become typed spec instead of a new dialect.
 
 For path 2, you don't start from a blank page. **`ingress2gateway`**, the official SIG tool, translates existing Ingress resources (annotations included, per-provider) into Gateway API equivalents:
@@ -168,7 +168,7 @@ The Ingress applies cleanly, gets no ADDRESS, routes nothing. It's data with no 
 :::
 :::tab[The annotation that does nothing]
 
-Someone copies an `nginx.ingress.kubernetes.io/...` annotation onto an Ingress served by Traefik. No error, no warning, no effect: annotations are inert strings to every controller except their own. When a behavior "worked in the old cluster" but not here, compare the annotation prefixes against the controller actually serving the class.
+Someone copies an `nginx.ingress.kubernetes.io/...` annotation onto an Ingress served by Traefik's standard Ingress provider. No error, no warning, no effect: annotations are inert strings to a controller that doesn't look for them. When a behavior "worked in the old cluster" but not here, compare the annotation prefixes against the controller actually serving the class.
 :::
 :::tab[Works at `/app/cart`, 404s at `/application`]
 
@@ -179,10 +179,10 @@ Someone assumed `Prefix` means string-prefix. It matches whole path elements: `/
 ## Practice Exercises
 
 ::::question[Exercise 1: Read the Inherited Object]{collapsed}
-Using the annotated specimen at the top of this article: (a) which requests does it route, to where? (b) Walk through what happens to a request for `http://shop.example.com/checkout`. (c) If this object moves, unchanged, to a class served by Traefik, what breaks?
+Using the annotated specimen at the top of this article: (a) which requests does it route, to where? (b) Walk through what happens to a request for `http://shop.example.com/checkout`. (c) If this object moves, unchanged, to a class served by Traefik's standard Ingress provider, what breaks?
 
 :::tip[Solution]{collapsed}
-(a) Requests with `Host: shop.example.com`, any path (`/` + `Prefix` matches everything), go to `shop-svc:80`; TLS for that hostname terminates at the controller using the `shop-tls` Secret. (b) Plain HTTP arrives at the controller; the `ssl-redirect: "true"` **annotation** has ingress-nginx answer with a redirect to `https://shop.example.com/checkout`; the retried HTTPS request matches the rule and reaches `shop-svc`. (c) The rules and TLS carry over, but **both annotations silently die**: Traefik ignores `nginx.ingress.kubernetes.io/*`, so the HTTP→HTTPS redirect and the 10 MB body limit vanish without an error. The app "works," insecurely and with default limits: the annotation-portability trap in one object.
+(a) Requests with `Host: shop.example.com`, any path (`/` + `Prefix` matches everything), go to `shop-svc:80`; TLS for that hostname terminates at the controller using the `shop-tls` Secret. (b) Plain HTTP arrives at the controller; the `ssl-redirect: "true"` **annotation** has ingress-nginx answer with a redirect to `https://shop.example.com/checkout`; the retried HTTPS request matches the rule and reaches `shop-svc`. (c) The rules and TLS carry over, but **both annotations silently die**: that provider ignores `nginx.ingress.kubernetes.io/*`, so the HTTP→HTTPS redirect and the 10 MB body limit vanish without an error. The app "works," insecurely and with default limits: the annotation-portability trap in one object.
 :::
 
 ::::

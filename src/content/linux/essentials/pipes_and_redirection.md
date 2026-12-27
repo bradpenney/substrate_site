@@ -234,7 +234,7 @@ grep -v "nologin" /etc/passwd          # (2)!
 ```
 
 1. Lines containing `Failed` in the journal since the last boot.
-2. `-v` inverts the match: accounts that *can* log in. `grep` reads a file directly, so there's no need for `cat` in front of it.
+2. `-v` inverts the match: accounts whose shell isn't `nologin`. `grep` reads a file directly, so there's no need for `cat` in front of it.
 
 `ps aux | grep nginx` is a common way to find processes, but it also lists the `grep` command itself, because its own command line contains "nginx". `pgrep -a nginx` asks the right question directly.
 :::

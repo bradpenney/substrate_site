@@ -168,7 +168,7 @@ The goal on day one isn't perfect numbers; it's not leaving them blank.
 A service shows a steady 35% CPU on its dashboard (limit `1000m`, so about 350m on average), but users report intermittent slow requests with no errors in the logs. What's the most likely cause, and how would you confirm it (confirm, not fix)?
 
 :::tip[Solution]{collapsed}
-**Most likely cause:** CPU throttling in short bursts that a time-averaged graph doesn't show. The service is probably multi-threaded, or runs a runtime with background threads, and sometimes works on several threads at once, spending its 100 ms quota in a few milliseconds and then waiting out the rest of the window.
+**Most likely cause:** CPU throttling in short bursts that a time-averaged graph doesn't show. The service is probably multi-threaded, or runs a runtime with background threads, and sometimes works on several threads at once, spending its 100 ms quota early in the window (eight busy threads do it in 12.5 ms) and then waiting out the rest.
 
 **To confirm:**
 

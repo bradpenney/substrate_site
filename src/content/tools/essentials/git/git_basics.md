@@ -231,7 +231,7 @@ git commit --amend -m "Better message"  # (3)!
 git reset --soft HEAD~1  # (4)!
 ```
 
-1. Throw away local edits and go back to the last committed version. **This is permanent:** changes that were never staged or committed were never stored in Git, so nothing can bring them back (the same goes for `git reset --hard` and `git checkout -- <file>`)
+1. Throw away local edits and go back to the staged version, or the last commit if nothing is staged. **This is permanent:** changes that were never staged or committed were never stored in Git, so nothing can bring them back (the same goes for `git reset --hard` and `git checkout -- <file>`)
 2. Remove the file from the staging area but keep your local changes
 3. Replace the most recent commit (new message, or more files). Only do this before pushing: it rewrites the commit, and anyone who already pulled it will diverge
 4. Uncommit but keep the changes staged: useful after committing too early, again before pushing

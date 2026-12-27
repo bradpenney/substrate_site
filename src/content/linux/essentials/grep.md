@@ -319,7 +319,8 @@ Looking for signs of unauthorized access. These read the SSH server's journal, w
 sudo journalctl -u sshd -o cat | grep "Failed password" | tail -n 50
 
 # Successful logins, counted by source address
-sudo journalctl -u sshd -o cat | grep "Accepted" | awk '{print $(NF-3)}' | sort | uniq -c
+sudo journalctl -u sshd -o cat | grep "Accepted" \
+  | sed -E 's/.* from ([^ ]+) port .*/\1/' | sort | uniq -c
 
 # Root sessions opened, by any route
 sudo journalctl -o cat | grep "session opened for user root"
@@ -328,7 +329,7 @@ sudo journalctl -o cat | grep "session opened for user root"
 sudo journalctl _COMM=sudo -o cat | grep "COMMAND=" | tail -n 20
 ```
 
-`-o cat` prints only the messages. In an "Accepted" line the address is fourth from the end, as in the [failed-login exercise](/linux/essentials/pipes_and_redirection/#practice-exercises). `_COMM=sudo` selects journal entries written by the `sudo` program, whose `COMMAND=` field records what was run. Searching for files with unsafe permissions is a job for `find`, covered in [Finding Files](/linux/essentials/finding_files/#filtering-by-owner-and-permissions).
+`-o cat` prints only the messages. In an "Accepted" line the address sits between `from` and `port`, and `sed` keeps just that. Counting fields from the end, as in the [failed-login exercise](/linux/essentials/pipes_and_redirection/#practice-exercises), only works for password logins: a key login adds the key type and fingerprint to the end of the line. `_COMM=sudo` selects journal entries written by the `sudo` program, whose `COMMAND=` field records what was run. Searching for files with unsafe permissions is a job for `find`, covered in [Finding Files](/linux/essentials/finding_files/#filtering-by-owner-and-permissions).
 :::
 :::tab[Find Which File Contains Something]
 
@@ -386,7 +387,7 @@ grep -n -B 2 -A 2 "orders-api.internal" /etc/myapp/config.yml
 | <code>-E 'a&#124;b'</code> | Either "a" or "b" |
 | `-E 'err+'` | "er" then one or more "r" |
 | `[^0-9]` | One character that isn't a digit |
-| `-E "[0-9]{3}"` | Exactly three digits |
+| `-E "[0-9]{3}"` | Three digits in a row (a longer run also matches) |
 
 ## Practice Exercises
 

@@ -286,7 +286,7 @@ kubectl describe httproute shop -n team-shop  # (1)!
 # Conditions:
 #   Type:     Accepted
 #   Status:   False
-#   Reason:   NotAllowedByListeners  (2)
+#   Reason:   NotAllowedByListeners  # (2)!
 ```
 
 1. Check the route's status first, the Gateway's second (`kubectl describe gateway -n infra` shows each listener's `attachedRoutes` count).
@@ -297,11 +297,11 @@ kubectl describe httproute shop -n team-shop  # (1)!
 ::::tabs
 :::tab[Nothing recognizes `kind: Gateway`]
 
-`error: resource mapping not found for ... "gateway.networking.k8s.io/v1"`: the CRDs aren't installed. They ship separately from Kubernetes *and* from Traefik, so the vendored CRD manifest is missing from the platform kustomization (or, under Flux, the CRDs and the objects that use them are in one Kustomization that fails its dry run; the usual fix is a separate CRD Kustomization that the rest `dependsOn`). If the GatewayClass exists but `ACCEPTED` stays `Unknown`, nothing has claimed it: `--providers.kubernetesgateway=true` is missing from Traefik's args, or its `controllerName` doesn't match.
+`error: resource mapping not found for ... "gateway.networking.k8s.io/v1"`: the CRDs aren't installed. They ship separately from Kubernetes *and* from Traefik, so the vendored CRD manifest is missing from the platform kustomization (Flux applies the CRDs in a Kustomization before the objects that use them; when the CRDs come from a *different* Kustomization, the one that uses them needs a `dependsOn`). If the GatewayClass exists but `ACCEPTED` stays `Unknown`, nothing has claimed it: `--providers.kubernetesgateway=true` is missing from Traefik's args, or its `controllerName` doesn't match.
 :::
 :::tab[Route exists, traffic 404s]
 
-First, is the route attached? `describe` it and read `Accepted` and `ResolvedRefs` (above). If it's accepted and the test was `curl https://203.0.113.42/`, the 404 is the hostname: routing matches on `shop.example.com`, and the request carried the raw IP as its Host and SNI. Test the way real traffic arrives, before DNS exists: `curl --resolve shop.example.com:443:203.0.113.42 https://shop.example.com/`.
+First, is the route attached? `describe` it and read `Accepted` and `ResolvedRefs` (above). If it's accepted and the test was `curl -k https://203.0.113.42/`, the 404 is the hostname: routing matches on `shop.example.com`, and the request carried the raw IP as its Host and SNI. Test the way real traffic arrives, before DNS exists: `curl --resolve shop.example.com:443:203.0.113.42 https://shop.example.com/`.
 :::
 :::tab[Gateway PROGRAMMED but no ADDRESS]
 

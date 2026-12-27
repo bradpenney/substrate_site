@@ -222,7 +222,7 @@ Security Audit: Find Suspicious Patterns.
 
 Looking for signs of unauthorized access. These read the SSH server's journal, whose unit is sshd on the RHEL family and ssh on Debian and Ubuntu:
 
-dash O cat prints only the messages. In an Accepted line the address is fourth from the end, as in the failed-login exercise. COMM equals sudo selects journal entries written by the sudo program, whose COMMAND equals field records what was run. Searching for files with unsafe permissions is a job for find, covered in Finding Files.
+dash O cat prints only the messages. In an Accepted line the address sits between from and port, and sed keeps just that. Counting fields from the end, as in the failed-login exercise, only works for password logins: a key login adds the key type and fingerprint to the end of the line. COMM equals sudo selects journal entries written by the sudo program, whose COMMAND equals field records what was run. Searching for files with unsafe permissions is a job for find, covered in Finding Files.
 
 Find Which File Contains Something.
 

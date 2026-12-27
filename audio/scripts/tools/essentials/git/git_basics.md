@@ -100,7 +100,7 @@ Undoing Mistakes.
 
 Git has a safe undo for each stage, and one of them deletes work for good:
 
-Git restore backup dot sh. Throw away local edits and go back to the last committed version. This is permanent: changes that were never staged or committed were never stored in Git, so nothing can bring them back (the same goes for git reset dash dash hard and git checkout dash dash file).
+Git restore backup dot sh. Throw away local edits and go back to the staged version, or the last commit if nothing is staged. This is permanent: changes that were never staged or committed were never stored in Git, so nothing can bring them back (the same goes for git reset dash dash hard and git checkout dash dash file).
 
 Git restore dash dash staged secret dot env. Remove the file from the staging area but keep your local changes.
 

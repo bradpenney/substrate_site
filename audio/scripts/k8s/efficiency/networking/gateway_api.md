@@ -134,15 +134,17 @@ Gateway API's other quiet win is that it reports back, and that's what keeps the
 
 Check the route's status first, the Gateway's second (kubectl describe gateway dash N infra shows each listener's attached Routes count).
 
+This reason means the listener's allowed Routes doesn't admit the route's namespace: the namespace label or the selector needs fixing, by the platform team. No Matching Listener Hostname means the route's hostname falls outside the listener's. Resolved Refs False concerns backends: Backend Not Found for a Service that doesn't exist, Ref Not Permitted for one in another namespace with no ReferenceGrant.
+
 ## Common Pitfalls.
 
 Nothing recognizes kind Gateway.
 
-the expression on the page: the CRDs aren't installed. They ship separately from Kubernetes and from Traefik, so the vendored CRD manifest is missing from the platform kustomization (or, under Flux, the CRDs and the objects that use them are in one Kustomization that fails its dry run; the usual fix is a separate CRD Kustomization that the rest depends On). If the GatewayClass exists but ACCEPTED stays Unknown, nothing has claimed it: --providers dot kubernetesgateway equals true is missing from Traefik's args, or its controller Name doesn't match.
+the expression on the page: the CRDs aren't installed. They ship separately from Kubernetes and from Traefik, so the vendored CRD manifest is missing from the platform kustomization (Flux applies the CRDs in a Kustomization before the objects that use them; when the CRDs come from a different Kustomization, the one that uses them needs a depends On). If the GatewayClass exists but ACCEPTED stays Unknown, nothing has claimed it: --providers dot kubernetesgateway equals true is missing from Traefik's args, or its controller Name doesn't match.
 
 Route exists, traffic 404s.
 
-First, is the route attached? describe it and read Accepted and Resolved Refs (above). If it's accepted and the test was curl 203 dot 0 dot 113 dot 42, the 404 is the hostname: routing matches on shop dot example dot com, and the request carried the raw IP as its Host and SNI. Test the way real traffic arrives, before DNS exists: curl dash dash resolve shop dot example dot com port 443 port 203 dot 0 dot 113 dot 42 shop dot example dot com.
+First, is the route attached? describe it and read Accepted and Resolved Refs (above). If it's accepted and the test was curl dash K 203 dot 0 dot 113 dot 42, the 404 is the hostname: routing matches on shop dot example dot com, and the request carried the raw IP as its Host and SNI. Test the way real traffic arrives, before DNS exists: curl dash dash resolve shop dot example dot com port 443 port 203 dot 0 dot 113 dot 42 shop dot example dot com.
 
 Gateway PROGRAMMED but no ADDRESS.
 

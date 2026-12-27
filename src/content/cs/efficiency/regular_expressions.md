@@ -378,7 +378,7 @@ c. "All valid IPv4 addresses (four octets 0–255)"
 
 **b. Not regular.** Matching `ww` requires remembering the exact string `w`, which could be arbitrarily long. This is the same class of problem as backreferences, and no FSM can solve it.
 
-**c. Regular.** Every finite language is regular, and each octet is bounded (0–255), so a finite regex exists. Each octet is bounded (0–255), so you can write a finite regex for it. In practice, the pattern (`(?:25[0-5]|2[0-4]\d|[01]?\d\d?)` per octet) is complex enough that parsing and range-checking in code is more readable and maintainable.
+**c. Regular.** Every finite language is regular, and each octet is bounded (0–255), so a finite regex exists. In practice, the pattern (`(?:25[0-5]|2[0-4]\d|[01]?\d\d?)` per octet) is complex enough that parsing and range-checking in code is more readable and maintainable.
 :::
 
 ::::

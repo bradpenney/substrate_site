@@ -113,7 +113,7 @@ You've typed a bunch of random keys and now Vim is beeping at you and showing we
 
 :::tip[Solution]{collapsed}
 
-Press `Esc` a couple of times, which always ends in **Normal Mode**. Then type `:q!` and `Enter` to quit, discarding every change since the last save. (If you'd saved accidental edits, reopen the file and press `u` to undo them, or restore it from Git.)
+Press `Esc` a couple of times, which always ends in **Normal Mode**. Then type `:q!` and `Enter` to quit, discarding every change since the last save. (If accidental edits were already saved, press `u` to undo them *before* quitting, then `:w`: by default the undo history is lost when Vim closes. After that, restore the file from Git or a backup.)
 :::
 
 ::::

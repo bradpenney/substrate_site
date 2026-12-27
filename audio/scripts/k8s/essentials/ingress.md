@@ -26,7 +26,7 @@ In the figure: On the left, a stack of Ingress objects, the 40 you inherited, ea
 
 Here's a representative specimen: not a tidy tutorial example, but the shape that turns up in real namespaces, annotations and all.
 
-Note one. Controller-specific behavior lives in annotations; these two only mean something to ingress-nginx. More on this below, because it's the resource's defining flaw.
+Note one. Controller-specific behavior lives in annotations; these two belong to ingress-nginx. More on this below, because it's the resource's defining flaw.
 
 Note two. Which controller should act on this object. nginx here: the retired one, which is exactly what you'll inherit most often.
 
@@ -66,7 +66,7 @@ The two that bite: Prefix is element-wise: slash app does not match slash applic
 
 The Ingress spec standardized only host or path or Service or TLS. Everything else a real front door needs (redirects, rewrites, timeouts, body-size limits, rate limits, authentication) was left to controller-specific annotations. Two consequences define the reading experience:
 
-You can't read the annotations without knowing the controller. nginx dot ingress dot kubernetes dot io slash rewrite-target means something to ingress-nginx and nothing to Traefik, which won't error or warn; it just won't do it. An annotation is a string to Kubernetes; only its controller gives it meaning.
+You can't read the annotations without knowing the controller. nginx dot ingress dot kubernetes dot io slash rewrite-target means something to ingress-nginx and nothing to Traefik's standard Ingress provider, which won't error or warn; it just won't do it. (Traefik also has a separate provider that does read these annotations, built for the migration below.) An annotation is a string to Kubernetes; only its controller gives it meaning.
 
 The config isn't portable. Swap controllers and the rules or tls sections carry over, but every annotation must be translated into the new controller's dialect, or into typed Gateway API fields, which is the actual fix.
 
@@ -88,7 +88,7 @@ Never deploy ingress-nginx for a new project. Not prefer something else: it is r
 
 If your inherited estate runs k8s dot io slash ingress-nginx (check kubectl get ingressclass), you have two honest paths:
 
-Swap the controller, keep the resources: roll out a maintained controller that consumes Ingress objects, like Traefik, point the Ingress Class at it, and translate the annotations to its dialect. Least change, fastest off the unpatched proxy, and a legitimate first move. But you've migrated onto the format that's in maintenance mode, so you'll do a second migration eventually.
+Swap the controller, keep the resources: roll out a maintained controller that consumes Ingress objects, like Traefik. Its ingress-nginx provider picks up the existing nginx class and understands many of the nginx dot ingress dot kubernetes dot io annotations, so most objects need no edits; check yours against its list of unsupported ones. With any other controller, move each Ingress to the new class (an Ingress Class's controller can't be changed once created) and translate the annotations to its dialect. Least change, fastest off the unpatched proxy, and a legitimate first move. But you've migrated onto the format that's in maintenance mode, so you'll do a second migration eventually.
 
 Migrate to Gateway API: the destination the Kubernetes project itself recommends, covered in Gateway API with Traefik. One move instead of two, and the annotations become typed spec instead of a new dialect.
 
@@ -118,7 +118,7 @@ The Ingress applies cleanly, gets no ADDRESS, routes nothing. It's data with no 
 
 The annotation that does nothing.
 
-Someone copies an nginx dot ingress dot kubernetes dot io slash, annotation onto an Ingress served by Traefik. No error, no warning, no effect: annotations are inert strings to every controller except their own. When a behavior worked in the old cluster but not here, compare the annotation prefixes against the controller actually serving the class.
+Someone copies an nginx dot ingress dot kubernetes dot io slash, annotation onto an Ingress served by Traefik's standard Ingress provider. No error, no warning, no effect: annotations are inert strings to a controller that doesn't look for them. When a behavior worked in the old cluster but not here, compare the annotation prefixes against the controller actually serving the class.
 
 Works at slash app slash cart, 404s at slash application.
 

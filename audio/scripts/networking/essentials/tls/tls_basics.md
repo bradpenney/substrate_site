@@ -16,7 +16,7 @@ TLS (Transport Layer Security, the protocol behind the s in https) has one job a
 
 In the figure: The TLS handshake between a client and a server. The client sends Client Hello with the TLS versions and ciphers it supports. The server replies with Server Hello, what they will use, and its certificate. The client verifies the certificate: trusted issuer, hostname match, valid dates. A key exchange establishes a shared secret, and both sides derive the same symmetric session keys. Each side sends an encrypted Finished, and everything after that uses fast symmetric encryption. TLS 1.3 sends the key shares inside the two Hello messages, so it completes in one round trip.
 
-Three things in that diagram carry most of the weight:
+Four things in that diagram carry most of the weight:
 
 The certificate is the server's opening claim: I am api dot example dot com, and here is my public key. The client doesn't take that on faith. The verification step in the middle is where trust is earned, and it's where almost every TLS failure lives. The key exchange produces a shared secret an eavesdropper can't derive, even though they watched every message. That this is possible at all is the work of public-key cryptography, which explains why it works.
 
@@ -32,7 +32,7 @@ The handshake's middle step, verify the certificate, is where the rest of this a
 
 A certificate is a structured document binding a name to a public key, signed by someone whose job is to have checked the binding. Four fields do almost all the work:
 
-Subject or SAN: What it says, The hostnames this cert is valid for; Where it bites, Hostname verification checks the SAN (Subject Alternative Name) list; modern browsers ignore the legacy Common Name (CN) field, and libraries fall back to it only when a certificate has no SAN at all.
+Subject or SAN: What it says, The hostnames this cert is valid for; Where it bites, Hostname verification checks the SAN (Subject Alternative Name) list; modern browsers ignore the legacy Common Name (CN) field, and the libraries that still fall back to it do so only when a certificate has no SAN hostnames.
 
 Issuer: What it says, The Certificate Authority (CA) that signed it; Where it bites, This is the link into the chain of trust below.
 
