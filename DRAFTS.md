@@ -1,6 +1,6 @@
 # Drafts, in the order I'd review them
 
-116 articles the old sites never published, in `drafts/`. Nothing here goes live until Brad has reviewed it
+116 articles the old sites never published, and one new one, in `drafts/`. Nothing here goes live until Brad has reviewed it
 (README.md, "Publishing a draft"). The grouping is Claude's suggestion, from length, structure and what's
 already published. It is not a check of the facts.
 
@@ -11,6 +11,7 @@ a Mastery level that no longer exists; take that out as each is reviewed.
 
 | Draft | Why it matters here |
 |---|---|
+| `k8s/essentials/admission_policies` | New, 2026-12-26: ValidatingAdmissionPolicy, to sit between `pod_security_standards` and `network_policies` in Security Essentials. Examples run on a local 1.37 API server. On publishing, point the end of `pod_security_standards` at it |
 | `cs/efficiency/web/api_design_principles` | Was the planned last step of the How APIs Work pathway |
 | `cs/essentials/stacks_and_queues`, `cs/efficiency/abstract_data_types` | The two data structures the published set skips |
 | `cs/efficiency/information_theory` | Stands alone |

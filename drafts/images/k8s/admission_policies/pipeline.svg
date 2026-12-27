@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 400" width="900" height="400" role="img" font-family="IBM Plex Sans, Helvetica, Arial, sans-serif">
+<title>Admission changes an object first and checks it second</title>
+<defs><radialGradient id="eball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#ffffff"/><stop offset="0.45" stop-color="#cbd5e0"/><stop offset="1" stop-color="#4a5568"/></radialGradient><radialGradient id="vball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#fff7e0"/><stop offset="0.45" stop-color="#f59e0b"/><stop offset="1" stop-color="#92400e"/></radialGradient><radialGradient id="core" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#e2e8f0"/><stop offset="0.45" stop-color="#718096"/><stop offset="1" stop-color="#1a202c"/></radialGradient><radialGradient id="silverball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#ffffff"/><stop offset="0.45" stop-color="#c0c6cf"/><stop offset="1" stop-color="#5a6270"/></radialGradient><radialGradient id="copperball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#ffd2b0"/><stop offset="0.45" stop-color="#c8733c"/><stop offset="1" stop-color="#5e2b10"/></radialGradient><radialGradient id="goldball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#fff3b0"/><stop offset="0.45" stop-color="#e6b422"/><stop offset="1" stop-color="#7a5a00"/></radialGradient><radialGradient id="alball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#f0f6ff"/><stop offset="0.45" stop-color="#a8b8cc"/><stop offset="1" stop-color="#4a5868"/></radialGradient><radialGradient id="glow" r="50%"><stop offset="0" stop-color="#f59e0b" stop-opacity="0.55"/><stop offset="1" stop-color="#f59e0b" stop-opacity="0"/></radialGradient><linearGradient id="panel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2d3748" stop-opacity="0.45"/><stop offset="1" stop-color="#1a202c" stop-opacity="0.15"/></linearGradient><linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity="0.45"/><stop offset="0.45" stop-color="#ffffff" stop-opacity="0.05"/><stop offset="0.55" stop-color="#000000" stop-opacity="0"/><stop offset="1" stop-color="#000000" stop-opacity="0.35"/></linearGradient><filter id="softglow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#f59e0b"/></marker></defs>
+<rect x="15" y="15" width="870" height="370" rx="14" fill="url(#panel)" stroke="#4a5568" stroke-opacity="0.6"/>
+<rect x="334" y="44" width="396" height="306" rx="12" fill="#48bb78" fill-opacity="0.07" stroke="#48bb78" stroke-width="2"/>
+<text x="532.0" y="72.0" font-size="17" fill="#48bb78" text-anchor="middle" font-weight="bold">admission</text>
+<ellipse cx="107.7" cy="175.0" rx="74.7" ry="5.0" fill="#000" fill-opacity="0.4"/>
+<polygon points="39.0,112.0 161.0,112.0 176.4,102.1 54.4,102.1" fill="#6587a2"/>
+<rect x="39.0" y="112.0" width="122.0" height="58.0" fill="#24547b"/>
+<rect x="39.0" y="112.0" width="122.0" height="58.0" fill="url(#gloss)" opacity="0.6"/>
+<polygon points="161.0,170.0 161.0,112.0 176.4,102.1 176.4,160.1" fill="#132e43"/>
+<text x="100.0" y="137.0" font-size="14" fill="#e6e6e6" text-anchor="middle" font-weight="bold">Who are you?</text>
+<text x="100.0" y="157.0" font-size="13" fill="#cbd5e0" text-anchor="middle" font-weight="normal">authentication</text>
+<ellipse cx="257.7" cy="175.0" rx="74.7" ry="5.0" fill="#000" fill-opacity="0.4"/>
+<polygon points="189.0,112.0 311.0,112.0 326.4,102.1 204.4,102.1" fill="#6587a2"/>
+<rect x="189.0" y="112.0" width="122.0" height="58.0" fill="#24547b"/>
+<rect x="189.0" y="112.0" width="122.0" height="58.0" fill="url(#gloss)" opacity="0.6"/>
+<polygon points="311.0,170.0 311.0,112.0 326.4,102.1 326.4,160.1" fill="#132e43"/>
+<text x="250.0" y="137.0" font-size="14" fill="#e6e6e6" text-anchor="middle" font-weight="bold">Allowed?</text>
+<text x="250.0" y="157.0" font-size="13" fill="#cbd5e0" text-anchor="middle" font-weight="normal">RBAC</text>
+<ellipse cx="435.7" cy="175.0" rx="88.7" ry="5.0" fill="#000" fill-opacity="0.4"/>
+<polygon points="353.0,112.0 503.0,112.0 518.4,102.1 368.4,102.1" fill="#897ba6"/>
+<rect x="353.0" y="112.0" width="150.0" height="58.0" fill="#574380"/>
+<rect x="353.0" y="112.0" width="150.0" height="58.0" fill="url(#gloss)" opacity="0.6"/>
+<polygon points="503.0,170.0 503.0,112.0 518.4,102.1 518.4,160.1" fill="#2f2446"/>
+<text x="428.0" y="137.0" font-size="14" fill="#e6e6e6" text-anchor="middle" font-weight="bold">Change it</text>
+<text x="428.0" y="157.0" font-size="13" fill="#cbd5e0" text-anchor="middle" font-weight="normal">first</text>
+<ellipse cx="641.7" cy="175.0" rx="88.7" ry="5.0" fill="#000" fill-opacity="0.4"/>
+<polygon points="559.0,112.0 709.0,112.0 724.4,102.1 574.4,102.1" fill="#67937a"/>
+<rect x="559.0" y="112.0" width="150.0" height="58.0" fill="#276642"/>
+<rect x="559.0" y="112.0" width="150.0" height="58.0" fill="url(#gloss)" opacity="0.6"/>
+<polygon points="709.0,170.0 709.0,112.0 724.4,102.1 724.4,160.1" fill="#153824"/>
+<text x="634.0" y="137.0" font-size="14" fill="#e6e6e6" text-anchor="middle" font-weight="bold">Check it</text>
+<text x="634.0" y="157.0" font-size="13" fill="#cbd5e0" text-anchor="middle" font-weight="normal">second</text>
+<ellipse cx="807.7" cy="175.0" rx="74.7" ry="5.0" fill="#000" fill-opacity="0.4"/>
+<polygon points="739.0,112.0 861.0,112.0 876.4,102.1 754.4,102.1" fill="#6587a2"/>
+<rect x="739.0" y="112.0" width="122.0" height="58.0" fill="#24547b"/>
+<rect x="739.0" y="112.0" width="122.0" height="58.0" fill="url(#gloss)" opacity="0.6"/>
+<polygon points="861.0,170.0 861.0,112.0 876.4,102.1 876.4,160.1" fill="#132e43"/>
+<text x="800.0" y="137.0" font-size="14" fill="#e6e6e6" text-anchor="middle" font-weight="bold">Stored</text>
+<text x="800.0" y="157.0" font-size="13" fill="#cbd5e0" text-anchor="middle" font-weight="normal">etcd</text>
+<line x1="174" y1="142" x2="184" y2="142" stroke="#f59e0b" stroke-width="3" marker-end="url(#arrow)"/>
+<line x1="324" y1="142" x2="348" y2="142" stroke="#f59e0b" stroke-width="3" marker-end="url(#arrow)"/>
+<line x1="516" y1="142" x2="554" y2="142" stroke="#f59e0b" stroke-width="3" marker-end="url(#arrow)"/>
+<line x1="722" y1="142" x2="740" y2="142" stroke="#f59e0b" stroke-width="3" marker-end="url(#arrow)"/>
+<text x="428.0" y="206.0" font-size="14" fill="#e6e6e6" text-anchor="middle" font-weight="normal">a LimitRange fills in</text>
+<text x="428.0" y="226.0" font-size="14" fill="#e6e6e6" text-anchor="middle" font-weight="normal">a missing memory limit</text>
+<text x="634.0" y="206.0" font-size="14" fill="#e6e6e6" text-anchor="middle" font-weight="normal">Pod Security</text>
+<text x="634.0" y="226.0" font-size="14" fill="#fbbf24" text-anchor="middle" font-weight="bold">your own rules</text>
+<path d="M634,240 L634,284" stroke="#fc8181" stroke-width="3" stroke-dasharray="6 5"/>
+<path d="M625,287 L643,305 M643,287 L625,305" stroke="#fc8181" stroke-width="5" stroke-linecap="round"/>
+<text x="634.0" y="330.0" font-size="14" fill="#fc8181" text-anchor="middle" font-weight="bold">refused: nothing is stored</text>
+<text x="175.0" y="206.0" font-size="14" fill="#a0aec0" text-anchor="middle" font-weight="normal">about the person</text>
+<text x="428.0" y="296.0" font-size="14" fill="#a0aec0" text-anchor="middle" font-weight="normal">about the object</text>
+</svg>
