@@ -72,5 +72,8 @@ const full = Astro.url.pathname === '/' ? title : `${title} | ${NAME}`;
         set(); wide.addEventListener('change', set);
       })();
     </script>
+    {!process.env.PREVIEW && (
+      <script is:inline type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "07772503ff3646368feccf293a3a7f4c"}'></script>
+    )}
   </body>
 </html>

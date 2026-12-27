@@ -5,7 +5,7 @@
 // behind a Cloudflare Access application on substrate.bradpenney.io/api. None of these values is a secret.
 // While any value below still says TODO, the build leaves sign-in, the log and the player out (src/data/mode.ts).
 {
-  "name": "substrate",
+  "name": "substrate-site",
   "compatibility_date": "2026-12-22",
   "main": "worker/index.js",
   "assets": {
