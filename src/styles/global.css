@@ -47,10 +47,16 @@ summary { cursor: pointer; }
 
 /* home: the cutaway */
 .home { max-width: 82rem; margin: 0 auto; padding: clamp(2rem, 5vw, 4rem) clamp(1rem, 3vw, 2.5rem) 0; }
-.home-head { display: grid; gap: 1rem 4rem; align-items: end; margin-bottom: clamp(1.75rem, 4vw, 3rem); }
+.home-head { margin-bottom: clamp(1.75rem, 4vw, 3rem); }
+.home-head img { display: block; width: 100%; height: auto; margin-top: 1.75rem; }
 .home-head h1 { font-size: clamp(2.2rem, 5.2vw, 4rem); font-weight: 750; font-stretch: 122%; line-height: 1.04; letter-spacing: -0.02em; }
-.home-head p { margin: 0; font-size: 1.15rem; color: var(--soft); max-width: 34rem; }
-@media (min-width: 60rem) { .home-head { grid-template-columns: 1.7fr 1fr; } }
+.home-head p { margin: 1.25rem 0 0; font-size: 1.15rem; color: var(--soft); max-width: 34rem; }
+@media (min-width: 60rem) {
+  /* the chip comes out of the page behind the headline */
+  .home-head { position: relative; display: flex; align-items: center; min-height: 31rem; margin-top: calc(-1 * clamp(2rem, 5vw, 4rem)); }
+  .home-head > div { position: relative; z-index: 1; width: min(39rem, 47%); }
+  .home-head img { position: absolute; top: 0; right: 0; width: 66%; height: 100%; margin: 0; object-fit: cover; object-position: 60% 50%; mask-image: linear-gradient(to right, transparent, #000 48%, #000 86%, transparent), linear-gradient(to bottom, #000 82%, transparent); mask-composite: intersect; }
+}
 .cutaway a { color: var(--text); text-decoration: none; }
 .layer { display: grid; align-items: center; gap: 0.5rem 2rem; padding: 1.15rem 1.4rem; min-height: 8rem;
   background: color-mix(in oklab, var(--c) calc(15% + var(--i) * 1.5%), var(--sunk)); border-top: 5px solid color-mix(in oklab, var(--c) 75%, var(--sunk)); }
