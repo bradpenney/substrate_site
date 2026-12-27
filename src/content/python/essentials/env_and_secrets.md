@@ -29,6 +29,11 @@ Docker Compose reads `.env` files. Kubernetes can expose a Secret as environment
 
 ## Reading from the Environment
 
+<figure>
+<img src="/images/python/env_and_secrets/where_values_come_from.svg" alt="A secrets manager, CI/CD secrets, a Kubernetes Secret and a development .env file all feed os.environ. A check at startup lets the script run when every value is there, and otherwise stops it and names what is missing. Values written in the script are marked never." loading="lazy">
+<figcaption>Several sources, one place to read them, and one check before any work starts.</figcaption>
+</figure>
+
 Python exposes the environment as a dictionary, `os.environ`, with three ways to read it:
 
 ```python title="Reading environment variables"

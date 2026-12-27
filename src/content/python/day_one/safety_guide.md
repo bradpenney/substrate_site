@@ -27,6 +27,11 @@ No exceptions. Before you run a new script against production:
 
 This sounds like it slows you down. It doesn't. Cleaning up a fleet-wide mistake takes far longer than testing on one server.
 
+<figure>
+<img src="/images/python/safety_guide/one_before_all.svg" alt="Four steps shown on a grid of twenty servers. A dry run touches none, the first real run touches one, the result is checked by hand on that one, and only then are all twenty changed." loading="lazy">
+<figcaption>How many servers a mistake reaches at each step.</figcaption>
+</figure>
+
 ## Don't Put Credentials in Your Script
 
 The most common mistake is also the most permanent:

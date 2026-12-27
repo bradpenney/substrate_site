@@ -44,6 +44,8 @@ jq is powerful, but it's its own language. Nested conditions and multi-step tran
 
 ## The Flip-Over Point.
 
+In the figure: On the left, work that suits bash: piping commands, quick file operations, environment setup, one-off tasks. On the right, signs it is time for Python: results collected across a loop, a third awk, ifs nested four deep, tests or JSON output, someone else maintaining it.
+
 These are rules of thumb, not laws. Reach for Python when your bash script hits any of them:
 
 More than 3 levels of nested if: Logic is hard to follow and harder to test.

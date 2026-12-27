@@ -63,6 +63,11 @@ This is why Big-O feels intentionally imprecise at first. It captures growth beh
 
 ### The Numbers That Matter
 
+<figure>
+<img src="/images/cs/big_o_notation/growth.svg" alt="A chart of operations against input size from 1 to 100. The constant and logarithmic curves lie along the bottom, the linear curve reaches 100, n log n reaches 664, and the quadratic and exponential curves leave the top of the chart at about 32 and 10 items." loading="lazy">
+<figcaption>Six growth rates on one scale. O(n²) passes 1,000 operations at 32 items; O(2ⁿ) gets there at 10.</figcaption>
+</figure>
+
 Approximate operation counts make the gap between classes concrete:
 
 | Big-O | n=10 | n=100 | n=1,000 | n=1,000,000 |

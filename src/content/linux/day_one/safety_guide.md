@@ -334,6 +334,11 @@ The rules above, as a list to run through before any change in production:
 
 If any answer is "no", **stop and get help**.
 
+<figure>
+<img src="/images/linux/safety_guide/before_you_run.svg" alt="Four questions in a row: do I understand it, was it tested somewhere lower, can I roll it back, is there a backup. Four yes answers lead to running it. Any no leads to stopping and getting help." loading="lazy">
+<figcaption>The first four checks, in order. Any “no” ends it.</figcaption>
+</figure>
+
 ## Practice Problems
 
 The first problem walks through a real change on a test server; the second is a judgement call with no commands at all.

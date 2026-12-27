@@ -456,6 +456,11 @@ then have someone follow them *literally*. You'll quickly discover your assumpti
 
 Here are all four pillars applied to one problem, **building a search feature for a website**. They're shown as numbered steps for clarity; in real work they overlap and repeat.
 
+<figure>
+<img src="/images/cs/computational_thinking/four_pillars.svg" alt="One problem, building a search feature, seen four ways. Decomposition: read the query, find matches, rank them, show them, handle none. Pattern recognition: finding is filtering a list, ranking is sorting. Abstraction: ranking and display can't see inside each other. Algorithm design: split into words, count words per item, sort by count, return the top 20." loading="lazy">
+<figcaption>The same search feature through each of the four lenses.</figcaption>
+</figure>
+
 ### Step 1: Decomposition
 
 Break it down:

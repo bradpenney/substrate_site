@@ -146,6 +146,8 @@ Note two. Prints 555-1234: group 0 is always the entire matched string.
 
 Note three. Prints 555: groups 1, 2, 3, are numbered by their left parentheses, in order.
 
+In the figure: The pattern of three digits, a hyphen and four digits laid over the text Call 555-1234. The word Call and the space don't match. 555 is group 1, 1234 is group 2, and 555-1234 is group 0, the whole match.
+
 Practical use: reformatting phone numbers.
 
 ## Non-Capturing Groups: open paren question mark colon close paren.

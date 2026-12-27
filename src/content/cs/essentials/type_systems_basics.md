@@ -122,6 +122,11 @@ You write informal versions of this every time you write a function signature. C
 The `×` between input types comes from set theory. If a function takes two Boolean inputs, its input space is the **Cartesian product** `Boolean × Boolean`, which has `2 × 2 = 4` possible input combinations. The notation makes the size of the input space explicit. For `Integer × Integer`, that's an infinite number of input pairs, but the type still constrains which values are acceptable.
 :::
 
+<figure>
+<img src="/images/cs/type_systems_basics/types_as_sets.svg" alt="Boolean drawn as a set of two values and Integer as a set with no end. Not true is allowed, while not of the text abc isn't, because abc isn't in the set. Below, Boolean times Boolean has four values, and Boolean or Null has three." loading="lazy">
+<figcaption>Types as sets: a product holds every combination, a sum holds one value or the other.</figcaption>
+</figure>
+
 ### Composite Types: Building Complex from Simple
 
 Starting from primitive types, languages build composite types:

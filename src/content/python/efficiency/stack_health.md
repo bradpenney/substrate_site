@@ -196,6 +196,11 @@ Python 3.13 added an optional *free-threaded* build without the GIL ([PEP 703](h
 
 ## Choosing Between Threads and Processes
 
+<figure>
+<img src="/images/python/stack_health/threads_or_processes.svg" alt="Two bar charts. Forty hanging services take 120 seconds one at a time and 6 seconds with 20 threads. Loading and comparing four large configs takes 2.1 seconds one at a time, 2.3 with threads and 0.6 with processes." loading="lazy">
+<figcaption>Threads shorten waiting; processes shorten computing. The right-hand times are the measurements from the table above.</figcaption>
+</figure>
+
 The measurements reduce to a short decision table:
 
 | Situation | Use |

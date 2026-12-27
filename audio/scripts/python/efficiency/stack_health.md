@@ -78,6 +78,8 @@ Python 3.13 added an optional free-threaded build without the GIL (PEP 703), and
 
 ## Choosing Between Threads and Processes.
 
+In the figure: Two bar charts. Forty hanging services take 120 seconds one at a time and 6 seconds with 20 threads. Loading and comparing four large configs takes 2.1 seconds one at a time, 2.3 with threads and 0.6 with processes.
+
 The measurements reduce to a short decision table:
 
 Waiting on network calls (HTTP requests, database queries): Thread Pool Executor: the GIL releases during the wait.

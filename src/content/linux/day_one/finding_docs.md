@@ -14,6 +14,11 @@ Being handed access to a server running an application nobody has explained is a
 
 Before asking anyone, ask the server. Linux carries a manual for nearly every installed command and file format, systemd records exactly how each service is started, and application teams leave a trail in READMEs, deployment scripts, Git history and config comments. This article works outward through those sources, from the system's built-in manual to the application's own history.
 
+<figure>
+<img src="/images/linux/finding_docs/ask_the_server.svg" alt="Six questions, each matched to its source: how a command works, man and --help; what runs here, systemctl list-units and systemctl cat; what the team meant, README files and deploy scripts; how a package behaves, rpm -qd and /usr/share/doc; who changed it, git log and git blame; what it is set to do, the files in /etc." loading="lazy">
+<figcaption>Pick the source by the question you have.</figcaption>
+</figure>
+
 ## The Built-in Manual System
 
 The first source is the one most often skipped: Linux ships a manual for installed commands and file formats. It's always there, it works offline, and it describes the exact version installed on this server, which online documentation may not.

@@ -66,6 +66,11 @@ curl -s http://api/status | jq '.services[] | select(.healthy == false) | .name'
 
 ## The Flip-Over Point
 
+<figure>
+<img src="/images/python/why_python/flip_over.svg" alt="On the left, work that suits bash: piping commands, quick file operations, environment setup, one-off tasks. On the right, signs it is time for Python: results collected across a loop, a third awk, ifs nested four deep, tests or JSON output, someone else maintaining it." loading="lazy">
+<figcaption>The line runs between passing data along and doing something with it.</figcaption>
+</figure>
+
 These are rules of thumb, not laws. Reach for Python when your `bash` script hits any of them:
 
 | Signal | Why it matters |

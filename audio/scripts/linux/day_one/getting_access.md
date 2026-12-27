@@ -36,6 +36,8 @@ Cat home slash .ssh slash id ed25519 dot pub. Prints the public key, a single li
 
 Once your public key is on the server, ssh uses the key automatically; you'll be asked for the passphrase, not a server password. The Dev Tools site's SSH article goes further, into the key agent and a config file that saves typing.
 
+In the figure: Your machine holds a private key that never leaves it and a public key that is copied once into authorized keys on the server. The server holds a host key and sends its fingerprint to your machine, to be compared with the one your team publishes.
+
 ## Choose Your Platform.
 
 The connection command is the same on every platform; only where you type it differs.

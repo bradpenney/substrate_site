@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 345" width="900" height="345" role="img" font-family="IBM Plex Sans, Helvetica, Arial, sans-serif">
+<title>Questions to answer before a change in production</title>
+<defs><radialGradient id="eball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#ffffff"/><stop offset="0.45" stop-color="#cbd5e0"/><stop offset="1" stop-color="#4a5568"/></radialGradient><radialGradient id="vball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#fff7e0"/><stop offset="0.45" stop-color="#f59e0b"/><stop offset="1" stop-color="#92400e"/></radialGradient><radialGradient id="core" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#e2e8f0"/><stop offset="0.45" stop-color="#718096"/><stop offset="1" stop-color="#1a202c"/></radialGradient><radialGradient id="silverball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#ffffff"/><stop offset="0.45" stop-color="#c0c6cf"/><stop offset="1" stop-color="#5a6270"/></radialGradient><radialGradient id="copperball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#ffd2b0"/><stop offset="0.45" stop-color="#c8733c"/><stop offset="1" stop-color="#5e2b10"/></radialGradient><radialGradient id="goldball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#fff3b0"/><stop offset="0.45" stop-color="#e6b422"/><stop offset="1" stop-color="#7a5a00"/></radialGradient><radialGradient id="alball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#f0f6ff"/><stop offset="0.45" stop-color="#a8b8cc"/><stop offset="1" stop-color="#4a5868"/></radialGradient><radialGradient id="glow" r="50%"><stop offset="0" stop-color="#f59e0b" stop-opacity="0.55"/><stop offset="1" stop-color="#f59e0b" stop-opacity="0"/></radialGradient><linearGradient id="panel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2d3748" stop-opacity="0.45"/><stop offset="1" stop-color="#1a202c" stop-opacity="0.15"/></linearGradient><linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity="0.45"/><stop offset="0.45" stop-color="#ffffff" stop-opacity="0.05"/><stop offset="0.55" stop-color="#000000" stop-opacity="0"/><stop offset="1" stop-color="#000000" stop-opacity="0.35"/></linearGradient><filter id="softglow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#f59e0b"/></marker></defs>
+<rect x="15" y="15" width="870" height="315" rx="14" fill="url(#panel)" stroke="#4a5568" stroke-opacity="0.6"/>
+<path d="M112,62 L192,122 L112,182 L32,122 Z" fill="#4299e1" fill-opacity="0.18" stroke="#4299e1" stroke-width="2.5"/>
+<text x="112.0" y="118.0" font-size="14" fill="#e6e6e6" text-anchor="middle" font-weight="bold">Do I understand</text>
+<text x="112.0" y="138.0" font-size="14" fill="#e6e6e6" text-anchor="middle" font-weight="bold">it?</text>
+<line x1="112" y1="186" x2="112" y2="246" stroke="#fc8181" stroke-width="3" marker-end="url(#arrow)"/>
+<text x="124.0" y="220.0" font-size="14" fill="#fc8181" text-anchor="start" font-weight="bold">no</text>
+<line x1="192" y1="122" x2="212" y2="122" stroke="#f59e0b" stroke-width="3" marker-end="url(#arrow)"/>
+<text x="203.0" y="104.0" font-size="13" fill="#48bb78" text-anchor="middle" font-weight="bold">yes</text>
+<path d="M294,62 L374,122 L294,182 L214,122 Z" fill="#4299e1" fill-opacity="0.18" stroke="#4299e1" stroke-width="2.5"/>
+<text x="294.0" y="118.0" font-size="14" fill="#e6e6e6" text-anchor="middle" font-weight="bold">Tested</text>
+<text x="294.0" y="138.0" font-size="14" fill="#e6e6e6" text-anchor="middle" font-weight="bold">somewhere lower?</text>
+<line x1="294" y1="186" x2="294" y2="246" stroke="#fc8181" stroke-width="3" marker-end="url(#arrow)"/>
+<text x="306.0" y="220.0" font-size="14" fill="#fc8181" text-anchor="start" font-weight="bold">no</text>
+<line x1="374" y1="122" x2="394" y2="122" stroke="#f59e0b" stroke-width="3" marker-end="url(#arrow)"/>
+<text x="385.0" y="104.0" font-size="13" fill="#48bb78" text-anchor="middle" font-weight="bold">yes</text>
+<path d="M476,62 L556,122 L476,182 L396,122 Z" fill="#4299e1" fill-opacity="0.18" stroke="#4299e1" stroke-width="2.5"/>
+<text x="476.0" y="118.0" font-size="14" fill="#e6e6e6" text-anchor="middle" font-weight="bold">Can I roll it</text>
+<text x="476.0" y="138.0" font-size="14" fill="#e6e6e6" text-anchor="middle" font-weight="bold">back?</text>
+<line x1="476" y1="186" x2="476" y2="246" stroke="#fc8181" stroke-width="3" marker-end="url(#arrow)"/>
+<text x="488.0" y="220.0" font-size="14" fill="#fc8181" text-anchor="start" font-weight="bold">no</text>
+<line x1="556" y1="122" x2="576" y2="122" stroke="#f59e0b" stroke-width="3" marker-end="url(#arrow)"/>
+<text x="567.0" y="104.0" font-size="13" fill="#48bb78" text-anchor="middle" font-weight="bold">yes</text>
+<path d="M658,62 L738,122 L658,182 L578,122 Z" fill="#4299e1" fill-opacity="0.18" stroke="#4299e1" stroke-width="2.5"/>
+<text x="658.0" y="118.0" font-size="14" fill="#e6e6e6" text-anchor="middle" font-weight="bold">Is there a</text>
+<text x="658.0" y="138.0" font-size="14" fill="#e6e6e6" text-anchor="middle" font-weight="bold">backup?</text>
+<line x1="658" y1="186" x2="658" y2="246" stroke="#fc8181" stroke-width="3" marker-end="url(#arrow)"/>
+<text x="670.0" y="220.0" font-size="14" fill="#fc8181" text-anchor="start" font-weight="bold">no</text>
+<line x1="738" y1="122" x2="772" y2="122" stroke="#f59e0b" stroke-width="3" marker-end="url(#arrow)"/>
+<text x="756.0" y="104.0" font-size="13" fill="#48bb78" text-anchor="middle" font-weight="bold">yes</text>
+<ellipse cx="827.7" cy="153.0" rx="50.7" ry="5.0" fill="#000" fill-opacity="0.4"/>
+<polygon points="783.0,96.0 857.0,96.0 872.4,86.1 798.4,86.1" fill="#67937a"/>
+<rect x="783.0" y="96.0" width="74.0" height="52.0" fill="#276642"/>
+<rect x="783.0" y="96.0" width="74.0" height="52.0" fill="url(#gloss)" opacity="0.6"/>
+<polygon points="857.0,148.0 857.0,96.0 872.4,86.1 872.4,138.1" fill="#153824"/>
+<text x="820.0" y="127.0" font-size="14" fill="#e6e6e6" text-anchor="middle" font-weight="bold">run it</text>
+<rect x="32" y="254" width="640" height="60" rx="12" fill="#fc8181" fill-opacity="0.16" stroke="#fc8181" stroke-width="2"/>
+<text x="352.0" y="291.0" font-size="17" fill="#e6e6e6" text-anchor="middle" font-weight="bold">Stop and get help. One “no” is enough.</text>
+</svg>

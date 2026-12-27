@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 370" width="900" height="370" role="img" font-family="IBM Plex Sans, Helvetica, Arial, sans-serif">
+<title>One context is current, and every command goes there</title>
+<defs><radialGradient id="eball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#ffffff"/><stop offset="0.45" stop-color="#cbd5e0"/><stop offset="1" stop-color="#4a5568"/></radialGradient><radialGradient id="vball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#fff7e0"/><stop offset="0.45" stop-color="#f59e0b"/><stop offset="1" stop-color="#92400e"/></radialGradient><radialGradient id="core" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#e2e8f0"/><stop offset="0.45" stop-color="#718096"/><stop offset="1" stop-color="#1a202c"/></radialGradient><radialGradient id="silverball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#ffffff"/><stop offset="0.45" stop-color="#c0c6cf"/><stop offset="1" stop-color="#5a6270"/></radialGradient><radialGradient id="copperball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#ffd2b0"/><stop offset="0.45" stop-color="#c8733c"/><stop offset="1" stop-color="#5e2b10"/></radialGradient><radialGradient id="goldball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#fff3b0"/><stop offset="0.45" stop-color="#e6b422"/><stop offset="1" stop-color="#7a5a00"/></radialGradient><radialGradient id="alball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#f0f6ff"/><stop offset="0.45" stop-color="#a8b8cc"/><stop offset="1" stop-color="#4a5868"/></radialGradient><radialGradient id="glow" r="50%"><stop offset="0" stop-color="#f59e0b" stop-opacity="0.55"/><stop offset="1" stop-color="#f59e0b" stop-opacity="0"/></radialGradient><linearGradient id="panel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2d3748" stop-opacity="0.45"/><stop offset="1" stop-color="#1a202c" stop-opacity="0.15"/></linearGradient><linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity="0.45"/><stop offset="0.45" stop-color="#ffffff" stop-opacity="0.05"/><stop offset="0.55" stop-color="#000000" stop-opacity="0"/><stop offset="1" stop-color="#000000" stop-opacity="0.35"/></linearGradient><filter id="softglow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#f59e0b"/></marker></defs>
+<rect x="15" y="15" width="870" height="340" rx="14" fill="url(#panel)" stroke="#4a5568" stroke-opacity="0.6"/>
+<rect x="40" y="44" width="250" height="300" rx="12" fill="#718096" fill-opacity="0.1" stroke="#718096" stroke-width="2"/>
+<text x="165.0" y="72.0" font-size="15" fill="#e6e6e6" text-anchor="middle" font-weight="bold">your kubeconfig file</text>
+<rect x="56" y="96" width="218" height="62" rx="12" fill="#48bb78" fill-opacity="0.3" stroke="#48bb78" stroke-width="3"/>
+<text font-family="JetBrains Mono, Consolas, monospace" x="165.0" y="124.0" font-size="15" fill="#e6e6e6" text-anchor="middle" font-weight="normal">company-dev</text>
+<text x="165.0" y="145.0" font-size="13" fill="#48bb78" text-anchor="middle" font-weight="bold">current</text>
+<rect x="520" y="96" width="340" height="62" rx="12" fill="#48bb78" fill-opacity="0.12" stroke="#48bb78" stroke-width="2"/>
+<text x="690.0" y="122.0" font-size="16" fill="#e6e6e6" text-anchor="middle" font-weight="bold">dev cluster</text>
+<text font-family="JetBrains Mono, Consolas, monospace" x="690.0" y="144.0" font-size="13" fill="#fbbf24" text-anchor="middle" font-weight="normal">namespace: my-team-dev</text>
+<line x1="280" y1="127" x2="510" y2="127" stroke="#f59e0b" stroke-width="3" marker-end="url(#arrow)"/>
+<rect x="56" y="178" width="218" height="62" rx="12" fill="#4299e1" fill-opacity="0.06" stroke="#4299e1" stroke-width="1.5"/>
+<text font-family="JetBrains Mono, Consolas, monospace" x="165.0" y="206.0" font-size="15" fill="#e6e6e6" text-anchor="middle" font-weight="normal">company-staging</text>
+<text x="165.0" y="227.0" font-size="13" fill="#48bb78" text-anchor="middle" font-weight="bold"></text>
+<rect x="520" y="178" width="340" height="62" rx="12" fill="#4299e1" fill-opacity="0.04" stroke="#4299e1" stroke-width="2"/>
+<text x="690.0" y="204.0" font-size="16" fill="#a0aec0" text-anchor="middle" font-weight="bold">staging cluster</text>
+<text font-family="JetBrains Mono, Consolas, monospace" x="690.0" y="226.0" font-size="13" fill="#718096" text-anchor="middle" font-weight="normal">namespace: my-team-staging</text>
+<line x1="280" y1="209" x2="510" y2="209" stroke="#718096" stroke-width="1.5" stroke-dasharray="4 6"/>
+<rect x="56" y="260" width="218" height="62" rx="12" fill="#fc8181" fill-opacity="0.06" stroke="#fc8181" stroke-width="1.5"/>
+<text font-family="JetBrains Mono, Consolas, monospace" x="165.0" y="288.0" font-size="15" fill="#e6e6e6" text-anchor="middle" font-weight="normal">company-prod</text>
+<text x="165.0" y="309.0" font-size="13" fill="#48bb78" text-anchor="middle" font-weight="bold"></text>
+<rect x="520" y="260" width="340" height="62" rx="12" fill="#fc8181" fill-opacity="0.04" stroke="#fc8181" stroke-width="2"/>
+<text x="690.0" y="286.0" font-size="16" fill="#a0aec0" text-anchor="middle" font-weight="bold">production cluster</text>
+<text font-family="JetBrains Mono, Consolas, monospace" x="690.0" y="308.0" font-size="13" fill="#718096" text-anchor="middle" font-weight="normal">namespace: my-team-prod</text>
+<line x1="280" y1="291" x2="510" y2="291" stroke="#718096" stroke-width="1.5" stroke-dasharray="4 6"/>
+<text font-family="JetBrains Mono, Consolas, monospace" x="395.0" y="112.0" font-size="14" fill="#e6e6e6" text-anchor="middle" font-weight="normal">kubectl delete …</text>
+<text x="395.0" y="150.0" font-size="13" fill="#a0aec0" text-anchor="middle" font-weight="normal">goes wherever</text>
+<text x="395.0" y="167.0" font-size="13" fill="#a0aec0" text-anchor="middle" font-weight="normal">current points</text>
+<text x="690.0" y="72.0" font-size="15" fill="#e6e6e6" text-anchor="middle" font-weight="bold">cluster, login and namespace</text>
+</svg>

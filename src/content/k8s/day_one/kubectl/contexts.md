@@ -34,6 +34,11 @@ Once you work with more than one cluster or namespace, the kubeconfig file holds
 
 Think of contexts as saved profiles, like browser profiles or AWS CLI profiles. Every setup command you ran to [get access](/k8s/day_one/kubectl/access/) added one.
 
+<figure>
+<img src="/images/k8s/contexts/three_parts.svg" alt="A kubeconfig file holding three contexts: company-dev, marked current, company-staging and company-prod. A kubectl delete command follows the current context to the dev cluster and its namespace; the other two are connected only by dotted lines." loading="lazy">
+<figcaption>Nothing in the command names a cluster. The current context decides.</figcaption>
+</figure>
+
 ### Why Multiple Contexts?
 
 Contexts accumulate over time:

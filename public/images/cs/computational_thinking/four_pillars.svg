@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 390" width="900" height="390" role="img" font-family="IBM Plex Sans, Helvetica, Arial, sans-serif">
+<title>Four ways of looking at one problem</title>
+<defs><radialGradient id="eball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#ffffff"/><stop offset="0.45" stop-color="#cbd5e0"/><stop offset="1" stop-color="#4a5568"/></radialGradient><radialGradient id="vball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#fff7e0"/><stop offset="0.45" stop-color="#f59e0b"/><stop offset="1" stop-color="#92400e"/></radialGradient><radialGradient id="core" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#e2e8f0"/><stop offset="0.45" stop-color="#718096"/><stop offset="1" stop-color="#1a202c"/></radialGradient><radialGradient id="silverball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#ffffff"/><stop offset="0.45" stop-color="#c0c6cf"/><stop offset="1" stop-color="#5a6270"/></radialGradient><radialGradient id="copperball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#ffd2b0"/><stop offset="0.45" stop-color="#c8733c"/><stop offset="1" stop-color="#5e2b10"/></radialGradient><radialGradient id="goldball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#fff3b0"/><stop offset="0.45" stop-color="#e6b422"/><stop offset="1" stop-color="#7a5a00"/></radialGradient><radialGradient id="alball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#f0f6ff"/><stop offset="0.45" stop-color="#a8b8cc"/><stop offset="1" stop-color="#4a5868"/></radialGradient><radialGradient id="glow" r="50%"><stop offset="0" stop-color="#f59e0b" stop-opacity="0.55"/><stop offset="1" stop-color="#f59e0b" stop-opacity="0"/></radialGradient><linearGradient id="panel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2d3748" stop-opacity="0.45"/><stop offset="1" stop-color="#1a202c" stop-opacity="0.15"/></linearGradient><linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity="0.45"/><stop offset="0.45" stop-color="#ffffff" stop-opacity="0.05"/><stop offset="0.55" stop-color="#000000" stop-opacity="0"/><stop offset="1" stop-color="#000000" stop-opacity="0.35"/></linearGradient><filter id="softglow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#f59e0b"/></marker></defs>
+<rect x="15" y="15" width="870" height="360" rx="14" fill="url(#panel)" stroke="#4a5568" stroke-opacity="0.6"/>
+<ellipse cx="457.7" cy="97.0" rx="178.7" ry="5.0" fill="#000" fill-opacity="0.4"/>
+<polygon points="285.0,42.0 615.0,42.0 630.4,32.1 300.4,32.1" fill="#aa8850"/>
+<rect x="285.0" y="42.0" width="330.0" height="50.0" fill="#865606"/>
+<rect x="285.0" y="42.0" width="330.0" height="50.0" fill="url(#gloss)" opacity="0.6"/>
+<polygon points="615.0,92.0 615.0,42.0 630.4,32.1 630.4,82.1" fill="#492f03"/>
+<text x="450.0" y="72.0" font-size="14" fill="#e6e6e6" text-anchor="middle" font-weight="bold">build a search feature</text>
+<line x1="450" y1="100" x2="126" y2="138" stroke="#a0aec0" stroke-width="2"/>
+<rect x="26" y="140" width="200" height="224" rx="12" fill="#4299e1" fill-opacity="0.12" stroke="#4299e1" stroke-width="2"/>
+<text x="126.0" y="168.0" font-size="16" fill="#e6e6e6" text-anchor="middle" font-weight="bold">Decomposition</text>
+<text x="126.0" y="190.0" font-size="14" fill="#fbbf24" text-anchor="middle" font-weight="normal">split it into parts</text>
+<text x="126.0" y="226.0" font-size="14" fill="#e6e6e6" text-anchor="middle" font-weight="normal">read the query</text>
+<text x="126.0" y="252.0" font-size="14" fill="#e6e6e6" text-anchor="middle" font-weight="normal">find matches</text>
+<text x="126.0" y="278.0" font-size="14" fill="#e6e6e6" text-anchor="middle" font-weight="normal">rank them</text>
+<text x="126.0" y="304.0" font-size="14" fill="#e6e6e6" text-anchor="middle" font-weight="normal">show them</text>
+<text x="126.0" y="330.0" font-size="14" fill="#e6e6e6" text-anchor="middle" font-weight="normal">handle none</text>
+<line x1="450" y1="100" x2="342" y2="138" stroke="#a0aec0" stroke-width="2"/>
+<rect x="242" y="140" width="200" height="224" rx="12" fill="#9f7aea" fill-opacity="0.12" stroke="#9f7aea" stroke-width="2"/>
+<text x="342.0" y="168.0" font-size="16" fill="#e6e6e6" text-anchor="middle" font-weight="bold">Pattern recognition</text>
+<text x="342.0" y="190.0" font-size="14" fill="#fbbf24" text-anchor="middle" font-weight="normal">seen this before?</text>
+<text x="342.0" y="226.0" font-size="14" fill="#e6e6e6" text-anchor="middle" font-weight="normal">find = filter a list</text>
+<text x="342.0" y="252.0" font-size="14" fill="#e6e6e6" text-anchor="middle" font-weight="normal">rank = sort</text>
+<text x="342.0" y="278.0" font-size="14" fill="#e6e6e6" text-anchor="middle" font-weight="normal">show = the</text>
+<text x="342.0" y="304.0" font-size="14" fill="#e6e6e6" text-anchor="middle" font-weight="normal">usual template</text>
+<line x1="450" y1="100" x2="558" y2="138" stroke="#a0aec0" stroke-width="2"/>
+<rect x="458" y="140" width="200" height="224" rx="12" fill="#48bb78" fill-opacity="0.12" stroke="#48bb78" stroke-width="2"/>
+<text x="558.0" y="168.0" font-size="16" fill="#e6e6e6" text-anchor="middle" font-weight="bold">Abstraction</text>
+<text x="558.0" y="190.0" font-size="14" fill="#fbbf24" text-anchor="middle" font-weight="normal">hide what's inside</text>
+<text x="558.0" y="226.0" font-size="14" fill="#e6e6e6" text-anchor="middle" font-weight="normal">ranking can't see</text>
+<text x="558.0" y="252.0" font-size="14" fill="#e6e6e6" text-anchor="middle" font-weight="normal">the display;</text>
+<text x="558.0" y="278.0" font-size="14" fill="#e6e6e6" text-anchor="middle" font-weight="normal">the display can't</text>
+<text x="558.0" y="304.0" font-size="14" fill="#e6e6e6" text-anchor="middle" font-weight="normal">see the ranking</text>
+<line x1="450" y1="100" x2="774" y2="138" stroke="#a0aec0" stroke-width="2"/>
+<rect x="674" y="140" width="200" height="224" rx="12" fill="#dd6b20" fill-opacity="0.12" stroke="#dd6b20" stroke-width="2"/>
+<text x="774.0" y="168.0" font-size="16" fill="#e6e6e6" text-anchor="middle" font-weight="bold">Algorithm design</text>
+<text x="774.0" y="190.0" font-size="14" fill="#fbbf24" text-anchor="middle" font-weight="normal">write the steps</text>
+<text x="774.0" y="226.0" font-size="14" fill="#e6e6e6" text-anchor="middle" font-weight="normal">split into words</text>
+<text x="774.0" y="252.0" font-size="14" fill="#e6e6e6" text-anchor="middle" font-weight="normal">count words per item</text>
+<text x="774.0" y="278.0" font-size="14" fill="#e6e6e6" text-anchor="middle" font-weight="normal">sort by count</text>
+<text x="774.0" y="304.0" font-size="14" fill="#e6e6e6" text-anchor="middle" font-weight="normal">return the top 20</text>
+</svg>

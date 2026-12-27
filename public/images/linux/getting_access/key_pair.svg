@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 370" width="900" height="370" role="img" font-family="IBM Plex Sans, Helvetica, Arial, sans-serif">
+<title>What each side holds, and what it proves</title>
+<defs><radialGradient id="eball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#ffffff"/><stop offset="0.45" stop-color="#cbd5e0"/><stop offset="1" stop-color="#4a5568"/></radialGradient><radialGradient id="vball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#fff7e0"/><stop offset="0.45" stop-color="#f59e0b"/><stop offset="1" stop-color="#92400e"/></radialGradient><radialGradient id="core" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#e2e8f0"/><stop offset="0.45" stop-color="#718096"/><stop offset="1" stop-color="#1a202c"/></radialGradient><radialGradient id="silverball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#ffffff"/><stop offset="0.45" stop-color="#c0c6cf"/><stop offset="1" stop-color="#5a6270"/></radialGradient><radialGradient id="copperball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#ffd2b0"/><stop offset="0.45" stop-color="#c8733c"/><stop offset="1" stop-color="#5e2b10"/></radialGradient><radialGradient id="goldball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#fff3b0"/><stop offset="0.45" stop-color="#e6b422"/><stop offset="1" stop-color="#7a5a00"/></radialGradient><radialGradient id="alball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#f0f6ff"/><stop offset="0.45" stop-color="#a8b8cc"/><stop offset="1" stop-color="#4a5868"/></radialGradient><radialGradient id="glow" r="50%"><stop offset="0" stop-color="#f59e0b" stop-opacity="0.55"/><stop offset="1" stop-color="#f59e0b" stop-opacity="0"/></radialGradient><linearGradient id="panel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2d3748" stop-opacity="0.45"/><stop offset="1" stop-color="#1a202c" stop-opacity="0.15"/></linearGradient><linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity="0.45"/><stop offset="0.45" stop-color="#ffffff" stop-opacity="0.05"/><stop offset="0.55" stop-color="#000000" stop-opacity="0"/><stop offset="1" stop-color="#000000" stop-opacity="0.35"/></linearGradient><filter id="softglow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#f59e0b"/></marker></defs>
+<rect x="15" y="15" width="870" height="340" rx="14" fill="url(#panel)" stroke="#4a5568" stroke-opacity="0.6"/>
+<rect x="36" y="44" width="370" height="300" rx="12" fill="#4299e1" fill-opacity="0.08" stroke="#4299e1" stroke-width="2"/>
+<text x="221.0" y="72.0" font-size="16" fill="#e6e6e6" text-anchor="middle" font-weight="bold">your machine</text>
+<rect x="494" y="44" width="370" height="300" rx="12" fill="#48bb78" fill-opacity="0.08" stroke="#48bb78" stroke-width="2"/>
+<text x="679.0" y="72.0" font-size="16" fill="#e6e6e6" text-anchor="middle" font-weight="bold">the server</text>
+<ellipse cx="228.7" cy="155.0" rx="148.7" ry="5.0" fill="#000" fill-opacity="0.4"/>
+<polygon points="86.0,100.0 356.0,100.0 371.4,90.1 101.4,90.1" fill="#ad7d7d"/>
+<rect x="86.0" y="100.0" width="270.0" height="50.0" fill="#8a4646"/>
+<rect x="86.0" y="100.0" width="270.0" height="50.0" fill="url(#gloss)" opacity="0.6"/>
+<polygon points="356.0,150.0 356.0,100.0 371.4,90.1 371.4,140.1" fill="#4b2626"/>
+<text x="221.0" y="121.0" font-size="14" fill="#e6e6e6" text-anchor="middle" font-weight="bold">private key</text>
+<text x="221.0" y="141.0" font-size="13" fill="#cbd5e0" text-anchor="middle" font-weight="normal">id_ed25519: never leaves</text>
+<ellipse cx="228.7" cy="255.0" rx="148.7" ry="5.0" fill="#000" fill-opacity="0.4"/>
+<polygon points="86.0,200.0 356.0,200.0 371.4,190.1 101.4,190.1" fill="#67937a"/>
+<rect x="86.0" y="200.0" width="270.0" height="50.0" fill="#276642"/>
+<rect x="86.0" y="200.0" width="270.0" height="50.0" fill="url(#gloss)" opacity="0.6"/>
+<polygon points="356.0,250.0 356.0,200.0 371.4,190.1 371.4,240.1" fill="#153824"/>
+<text x="221.0" y="221.0" font-size="14" fill="#e6e6e6" text-anchor="middle" font-weight="bold">public key</text>
+<text x="221.0" y="241.0" font-size="13" fill="#cbd5e0" text-anchor="middle" font-weight="normal">id_ed25519.pub: safe to share</text>
+<ellipse cx="686.7" cy="255.0" rx="158.7" ry="5.0" fill="#000" fill-opacity="0.4"/>
+<polygon points="534.0,200.0 824.0,200.0 839.4,190.1 549.4,190.1" fill="#67937a"/>
+<rect x="534.0" y="200.0" width="290.0" height="50.0" fill="#276642"/>
+<rect x="534.0" y="200.0" width="290.0" height="50.0" fill="url(#gloss)" opacity="0.6"/>
+<polygon points="824.0,250.0 824.0,200.0 839.4,190.1 839.4,240.1" fill="#153824"/>
+<text x="679.0" y="221.0" font-size="14" fill="#e6e6e6" text-anchor="middle" font-weight="bold">authorized_keys</text>
+<text x="679.0" y="241.0" font-size="13" fill="#cbd5e0" text-anchor="middle" font-weight="normal">your public key, copied here</text>
+<ellipse cx="686.7" cy="155.0" rx="158.7" ry="5.0" fill="#000" fill-opacity="0.4"/>
+<polygon points="534.0,100.0 824.0,100.0 839.4,90.1 549.4,90.1" fill="#897ba6"/>
+<rect x="534.0" y="100.0" width="290.0" height="50.0" fill="#574380"/>
+<rect x="534.0" y="100.0" width="290.0" height="50.0" fill="url(#gloss)" opacity="0.6"/>
+<polygon points="824.0,150.0 824.0,100.0 839.4,90.1 839.4,140.1" fill="#2f2446"/>
+<text x="679.0" y="121.0" font-size="14" fill="#e6e6e6" text-anchor="middle" font-weight="bold">host key</text>
+<text x="679.0" y="141.0" font-size="13" fill="#cbd5e0" text-anchor="middle" font-weight="normal">proves it's the right server</text>
+<line x1="368" y1="228" x2="524" y2="228" stroke="#f59e0b" stroke-width="3" marker-end="url(#arrow)"/>
+<text x="446.0" y="212.0" font-size="13" fill="#a0aec0" text-anchor="middle" font-weight="normal">once</text>
+<line x1="524" y1="128" x2="368" y2="128" stroke="#f59e0b" stroke-width="3" marker-end="url(#arrow)"/>
+<text x="446.0" y="112.0" font-size="13" fill="#a0aec0" text-anchor="middle" font-weight="normal">fingerprint</text>
+<text x="221.0" y="288.0" font-size="14" fill="#e6e6e6" text-anchor="middle" font-weight="normal">At login your machine proves it holds the</text>
+<text x="221.0" y="308.0" font-size="14" fill="#e6e6e6" text-anchor="middle" font-weight="normal">private key, without sending it</text>
+<text x="679.0" y="288.0" font-size="14" fill="#e6e6e6" text-anchor="middle" font-weight="normal">Compare its fingerprint with the one your</text>
+<text x="679.0" y="308.0" font-size="14" fill="#e6e6e6" text-anchor="middle" font-weight="normal">team publishes, before you type yes</text>
+</svg>

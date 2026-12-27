@@ -193,6 +193,11 @@ print(match.group(2))  # "1234"
 2. Prints `555-1234`: group 0 is always the entire matched string
 3. Prints `555`: groups 1, 2, 3... are numbered by their left parentheses, in order
 
+<figure>
+<img src="/images/cs/regular_expressions/pattern_match.svg" alt="The pattern of three digits, a hyphen and four digits laid over the text Call 555-1234. The word Call and the space don't match. 555 is group 1, 1234 is group 2, and 555-1234 is group 0, the whole match." loading="lazy">
+<figcaption>Which part of the text each piece of the pattern matched, and the group number it can be read back with.</figcaption>
+</figure>
+
 **Practical use: reformatting phone numbers.**
 
 ```python title="Reformatting with Capture Groups"

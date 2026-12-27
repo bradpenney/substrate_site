@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 300" width="900" height="300" role="img" font-family="IBM Plex Sans, Helvetica, Arial, sans-serif">
+<title>Try it on one before you run it on all</title>
+<defs><radialGradient id="eball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#ffffff"/><stop offset="0.45" stop-color="#cbd5e0"/><stop offset="1" stop-color="#4a5568"/></radialGradient><radialGradient id="vball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#fff7e0"/><stop offset="0.45" stop-color="#f59e0b"/><stop offset="1" stop-color="#92400e"/></radialGradient><radialGradient id="core" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#e2e8f0"/><stop offset="0.45" stop-color="#718096"/><stop offset="1" stop-color="#1a202c"/></radialGradient><radialGradient id="silverball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#ffffff"/><stop offset="0.45" stop-color="#c0c6cf"/><stop offset="1" stop-color="#5a6270"/></radialGradient><radialGradient id="copperball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#ffd2b0"/><stop offset="0.45" stop-color="#c8733c"/><stop offset="1" stop-color="#5e2b10"/></radialGradient><radialGradient id="goldball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#fff3b0"/><stop offset="0.45" stop-color="#e6b422"/><stop offset="1" stop-color="#7a5a00"/></radialGradient><radialGradient id="alball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#f0f6ff"/><stop offset="0.45" stop-color="#a8b8cc"/><stop offset="1" stop-color="#4a5868"/></radialGradient><radialGradient id="glow" r="50%"><stop offset="0" stop-color="#f59e0b" stop-opacity="0.55"/><stop offset="1" stop-color="#f59e0b" stop-opacity="0"/></radialGradient><linearGradient id="panel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2d3748" stop-opacity="0.45"/><stop offset="1" stop-color="#1a202c" stop-opacity="0.15"/></linearGradient><linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity="0.45"/><stop offset="0.45" stop-color="#ffffff" stop-opacity="0.05"/><stop offset="0.55" stop-color="#000000" stop-opacity="0"/><stop offset="1" stop-color="#000000" stop-opacity="0.35"/></linearGradient><filter id="softglow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#f59e0b"/></marker></defs>
+<rect x="15" y="15" width="870" height="270" rx="14" fill="url(#panel)" stroke="#4a5568" stroke-opacity="0.6"/>
+<text x="128.0" y="60.0" font-size="18" fill="#e6e6e6" text-anchor="middle" font-weight="bold">1. --dry-run</text>
+<text x="128.0" y="84.0" font-size="14" fill="#a0aec0" text-anchor="middle" font-weight="normal">says what it would do</text>
+<circle cx="64" cy="122" r="9" fill="none" stroke="#718096" stroke-width="2"/>
+<circle cx="96" cy="122" r="9" fill="none" stroke="#718096" stroke-width="2"/>
+<circle cx="128" cy="122" r="9" fill="none" stroke="#718096" stroke-width="2"/>
+<circle cx="160" cy="122" r="9" fill="none" stroke="#718096" stroke-width="2"/>
+<circle cx="192" cy="122" r="9" fill="none" stroke="#718096" stroke-width="2"/>
+<circle cx="64" cy="154" r="9" fill="none" stroke="#718096" stroke-width="2"/>
+<circle cx="96" cy="154" r="9" fill="none" stroke="#718096" stroke-width="2"/>
+<circle cx="128" cy="154" r="9" fill="none" stroke="#718096" stroke-width="2"/>
+<circle cx="160" cy="154" r="9" fill="none" stroke="#718096" stroke-width="2"/>
+<circle cx="192" cy="154" r="9" fill="none" stroke="#718096" stroke-width="2"/>
+<circle cx="64" cy="186" r="9" fill="none" stroke="#718096" stroke-width="2"/>
+<circle cx="96" cy="186" r="9" fill="none" stroke="#718096" stroke-width="2"/>
+<circle cx="128" cy="186" r="9" fill="none" stroke="#718096" stroke-width="2"/>
+<circle cx="160" cy="186" r="9" fill="none" stroke="#718096" stroke-width="2"/>
+<circle cx="192" cy="186" r="9" fill="none" stroke="#718096" stroke-width="2"/>
+<circle cx="64" cy="218" r="9" fill="none" stroke="#718096" stroke-width="2"/>
+<circle cx="96" cy="218" r="9" fill="none" stroke="#718096" stroke-width="2"/>
+<circle cx="128" cy="218" r="9" fill="none" stroke="#718096" stroke-width="2"/>
+<circle cx="160" cy="218" r="9" fill="none" stroke="#718096" stroke-width="2"/>
+<circle cx="192" cy="218" r="9" fill="none" stroke="#718096" stroke-width="2"/>
+<text x="128.0" y="266.0" font-size="14" fill="#48bb78" text-anchor="middle" font-weight="bold">nothing changes</text>
+<line x1="216" y1="168" x2="252" y2="168" stroke="#f59e0b" stroke-width="3" marker-end="url(#arrow)"/>
+<text x="343.0" y="60.0" font-size="18" fill="#e6e6e6" text-anchor="middle" font-weight="bold">2. one server</text>
+<text x="343.0" y="84.0" font-size="14" fill="#a0aec0" text-anchor="middle" font-weight="normal">not a critical one</text>
+<radialGradient id="bf59e0b" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#fff"/><stop offset="0.4" stop-color="#f59e0b"/><stop offset="1" stop-color="#623f04"/></radialGradient><circle cx="279" cy="122" r="10" fill="url(#bf59e0b)"/>
+<circle cx="311" cy="122" r="9" fill="none" stroke="#718096" stroke-width="2"/>
+<circle cx="343" cy="122" r="9" fill="none" stroke="#718096" stroke-width="2"/>
+<circle cx="375" cy="122" r="9" fill="none" stroke="#718096" stroke-width="2"/>
+<circle cx="407" cy="122" r="9" fill="none" stroke="#718096" stroke-width="2"/>
+<circle cx="279" cy="154" r="9" fill="none" stroke="#718096" stroke-width="2"/>
+<circle cx="311" cy="154" r="9" fill="none" stroke="#718096" stroke-width="2"/>
+<circle cx="343" cy="154" r="9" fill="none" stroke="#718096" stroke-width="2"/>
+<circle cx="375" cy="154" r="9" fill="none" stroke="#718096" stroke-width="2"/>
+<circle cx="407" cy="154" r="9" fill="none" stroke="#718096" stroke-width="2"/>
+<circle cx="279" cy="186" r="9" fill="none" stroke="#718096" stroke-width="2"/>
+<circle cx="311" cy="186" r="9" fill="none" stroke="#718096" stroke-width="2"/>
+<circle cx="343" cy="186" r="9" fill="none" stroke="#718096" stroke-width="2"/>
+<circle cx="375" cy="186" r="9" fill="none" stroke="#718096" stroke-width="2"/>
+<circle cx="407" cy="186" r="9" fill="none" stroke="#718096" stroke-width="2"/>
+<circle cx="279" cy="218" r="9" fill="none" stroke="#718096" stroke-width="2"/>
+<circle cx="311" cy="218" r="9" fill="none" stroke="#718096" stroke-width="2"/>
+<circle cx="343" cy="218" r="9" fill="none" stroke="#718096" stroke-width="2"/>
+<circle cx="375" cy="218" r="9" fill="none" stroke="#718096" stroke-width="2"/>
+<circle cx="407" cy="218" r="9" fill="none" stroke="#718096" stroke-width="2"/>
+<text x="343.0" y="266.0" font-size="14" fill="#fbbf24" text-anchor="middle" font-weight="bold">a mistake costs one</text>
+<line x1="431" y1="168" x2="467" y2="168" stroke="#f59e0b" stroke-width="3" marker-end="url(#arrow)"/>
+<text x="558.0" y="60.0" font-size="18" fill="#e6e6e6" text-anchor="middle" font-weight="bold">3. look at it</text>
+<text x="558.0" y="84.0" font-size="14" fill="#a0aec0" text-anchor="middle" font-weight="normal">check the result by hand</text>
+<radialGradient id="b9f7aea" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#fff"/><stop offset="0.4" stop-color="#9f7aea"/><stop offset="1" stop-color="#3f305d"/></radialGradient><circle cx="494" cy="122" r="10" fill="url(#b9f7aea)"/>
+<circle cx="526" cy="122" r="9" fill="none" stroke="#718096" stroke-width="2"/>
+<circle cx="558" cy="122" r="9" fill="none" stroke="#718096" stroke-width="2"/>
+<circle cx="590" cy="122" r="9" fill="none" stroke="#718096" stroke-width="2"/>
+<circle cx="622" cy="122" r="9" fill="none" stroke="#718096" stroke-width="2"/>
+<circle cx="494" cy="154" r="9" fill="none" stroke="#718096" stroke-width="2"/>
+<circle cx="526" cy="154" r="9" fill="none" stroke="#718096" stroke-width="2"/>
+<circle cx="558" cy="154" r="9" fill="none" stroke="#718096" stroke-width="2"/>
+<circle cx="590" cy="154" r="9" fill="none" stroke="#718096" stroke-width="2"/>
+<circle cx="622" cy="154" r="9" fill="none" stroke="#718096" stroke-width="2"/>
+<circle cx="494" cy="186" r="9" fill="none" stroke="#718096" stroke-width="2"/>
+<circle cx="526" cy="186" r="9" fill="none" stroke="#718096" stroke-width="2"/>
+<circle cx="558" cy="186" r="9" fill="none" stroke="#718096" stroke-width="2"/>
+<circle cx="590" cy="186" r="9" fill="none" stroke="#718096" stroke-width="2"/>
+<circle cx="622" cy="186" r="9" fill="none" stroke="#718096" stroke-width="2"/>
+<circle cx="494" cy="218" r="9" fill="none" stroke="#718096" stroke-width="2"/>
+<circle cx="526" cy="218" r="9" fill="none" stroke="#718096" stroke-width="2"/>
+<circle cx="558" cy="218" r="9" fill="none" stroke="#718096" stroke-width="2"/>
+<circle cx="590" cy="218" r="9" fill="none" stroke="#718096" stroke-width="2"/>
+<circle cx="622" cy="218" r="9" fill="none" stroke="#718096" stroke-width="2"/>
+<text x="558.0" y="266.0" font-size="14" fill="#fbbf24" text-anchor="middle" font-weight="bold">a mistake costs one</text>
+<line x1="646" y1="168" x2="682" y2="168" stroke="#f59e0b" stroke-width="3" marker-end="url(#arrow)"/>
+<text x="773.0" y="60.0" font-size="18" fill="#e6e6e6" text-anchor="middle" font-weight="bold">4. the fleet</text>
+<text x="773.0" y="84.0" font-size="14" fill="#a0aec0" text-anchor="middle" font-weight="normal">now it's worth the speed</text>
+<radialGradient id="b48bb78" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#fff"/><stop offset="0.4" stop-color="#48bb78"/><stop offset="1" stop-color="#1c4a30"/></radialGradient><circle cx="709" cy="122" r="10" fill="url(#b48bb78)"/>
+<radialGradient id="b48bb78" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#fff"/><stop offset="0.4" stop-color="#48bb78"/><stop offset="1" stop-color="#1c4a30"/></radialGradient><circle cx="741" cy="122" r="10" fill="url(#b48bb78)"/>
+<radialGradient id="b48bb78" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#fff"/><stop offset="0.4" stop-color="#48bb78"/><stop offset="1" stop-color="#1c4a30"/></radialGradient><circle cx="773" cy="122" r="10" fill="url(#b48bb78)"/>
+<radialGradient id="b48bb78" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#fff"/><stop offset="0.4" stop-color="#48bb78"/><stop offset="1" stop-color="#1c4a30"/></radialGradient><circle cx="805" cy="122" r="10" fill="url(#b48bb78)"/>
+<radialGradient id="b48bb78" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#fff"/><stop offset="0.4" stop-color="#48bb78"/><stop offset="1" stop-color="#1c4a30"/></radialGradient><circle cx="837" cy="122" r="10" fill="url(#b48bb78)"/>
+<radialGradient id="b48bb78" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#fff"/><stop offset="0.4" stop-color="#48bb78"/><stop offset="1" stop-color="#1c4a30"/></radialGradient><circle cx="709" cy="154" r="10" fill="url(#b48bb78)"/>
+<radialGradient id="b48bb78" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#fff"/><stop offset="0.4" stop-color="#48bb78"/><stop offset="1" stop-color="#1c4a30"/></radialGradient><circle cx="741" cy="154" r="10" fill="url(#b48bb78)"/>
+<radialGradient id="b48bb78" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#fff"/><stop offset="0.4" stop-color="#48bb78"/><stop offset="1" stop-color="#1c4a30"/></radialGradient><circle cx="773" cy="154" r="10" fill="url(#b48bb78)"/>
+<radialGradient id="b48bb78" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#fff"/><stop offset="0.4" stop-color="#48bb78"/><stop offset="1" stop-color="#1c4a30"/></radialGradient><circle cx="805" cy="154" r="10" fill="url(#b48bb78)"/>
+<radialGradient id="b48bb78" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#fff"/><stop offset="0.4" stop-color="#48bb78"/><stop offset="1" stop-color="#1c4a30"/></radialGradient><circle cx="837" cy="154" r="10" fill="url(#b48bb78)"/>
+<radialGradient id="b48bb78" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#fff"/><stop offset="0.4" stop-color="#48bb78"/><stop offset="1" stop-color="#1c4a30"/></radialGradient><circle cx="709" cy="186" r="10" fill="url(#b48bb78)"/>
+<radialGradient id="b48bb78" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#fff"/><stop offset="0.4" stop-color="#48bb78"/><stop offset="1" stop-color="#1c4a30"/></radialGradient><circle cx="741" cy="186" r="10" fill="url(#b48bb78)"/>
+<radialGradient id="b48bb78" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#fff"/><stop offset="0.4" stop-color="#48bb78"/><stop offset="1" stop-color="#1c4a30"/></radialGradient><circle cx="773" cy="186" r="10" fill="url(#b48bb78)"/>
+<radialGradient id="b48bb78" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#fff"/><stop offset="0.4" stop-color="#48bb78"/><stop offset="1" stop-color="#1c4a30"/></radialGradient><circle cx="805" cy="186" r="10" fill="url(#b48bb78)"/>
+<radialGradient id="b48bb78" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#fff"/><stop offset="0.4" stop-color="#48bb78"/><stop offset="1" stop-color="#1c4a30"/></radialGradient><circle cx="837" cy="186" r="10" fill="url(#b48bb78)"/>
+<radialGradient id="b48bb78" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#fff"/><stop offset="0.4" stop-color="#48bb78"/><stop offset="1" stop-color="#1c4a30"/></radialGradient><circle cx="709" cy="218" r="10" fill="url(#b48bb78)"/>
+<radialGradient id="b48bb78" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#fff"/><stop offset="0.4" stop-color="#48bb78"/><stop offset="1" stop-color="#1c4a30"/></radialGradient><circle cx="741" cy="218" r="10" fill="url(#b48bb78)"/>
+<radialGradient id="b48bb78" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#fff"/><stop offset="0.4" stop-color="#48bb78"/><stop offset="1" stop-color="#1c4a30"/></radialGradient><circle cx="773" cy="218" r="10" fill="url(#b48bb78)"/>
+<radialGradient id="b48bb78" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#fff"/><stop offset="0.4" stop-color="#48bb78"/><stop offset="1" stop-color="#1c4a30"/></radialGradient><circle cx="805" cy="218" r="10" fill="url(#b48bb78)"/>
+<radialGradient id="b48bb78" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#fff"/><stop offset="0.4" stop-color="#48bb78"/><stop offset="1" stop-color="#1c4a30"/></radialGradient><circle cx="837" cy="218" r="10" fill="url(#b48bb78)"/>
+<text x="773.0" y="266.0" font-size="14" fill="#fc8181" text-anchor="middle" font-weight="bold">a mistake costs them all</text>
+</svg>

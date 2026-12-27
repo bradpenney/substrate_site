@@ -20,6 +20,8 @@ Docker Compose reads dot env files. Kubernetes can expose a Secret as environmen
 
 ## Reading from the Environment.
 
+In the figure: A secrets manager, CI slash CD secrets, a Kubernetes Secret and a development.env file all feed os dot environ. A check at startup lets the script run when every value is there, and otherwise stops it and names what is missing. Values written in the script are marked never.
+
 Python exposes the environment as a dictionary, os dot environ, with three ways to read it:
 
 Note one. os dot environ API KEY raises Key Error if the variable isn't set. Use this for required variables: you want to fail immediately, not silently continue.

@@ -53,6 +53,11 @@ The common thread is **algorithms** and **information**. Computers just happen t
 
 Computer science asks fundamental questions that would matter even if silicon chips had never been invented:
 
+<figure>
+<img src="/images/cs/what_is_computer_science/core_questions.svg" alt="Four questions asked of any problem: can it be computed, how efficiently, how do we write it down, and how do we keep it working, each with a short example." loading="lazy">
+<figcaption>Four questions to ask of any problem, in any language.</figcaption>
+</figure>
+
 :::grid
 
 - __What can be computed?__

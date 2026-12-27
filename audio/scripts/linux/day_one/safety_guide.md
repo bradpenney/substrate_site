@@ -234,6 +234,8 @@ yes: Am I comfortable explaining this to my team lead?
 
 If any answer is no, stop and get help.
 
+In the figure: Four questions in a row: do I understand it, was it tested somewhere lower, can I roll it back, is there a backup. Four yes answers lead to running it. Any no leads to stopping and getting help.
+
 ## When Things Go Wrong.
 
 Mistakes happen to everyone who works on servers; what matters is the next ten minutes.

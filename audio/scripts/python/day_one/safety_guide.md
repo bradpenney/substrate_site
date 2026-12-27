@@ -20,6 +20,8 @@ Run it with dash dash dry run to see what it would do. Run it against one non-cr
 
 This sounds like it slows you down. It doesn't. Cleaning up a fleet-wide mistake takes far longer than testing on one server.
 
+In the figure: Four steps shown on a grid of twenty servers. A dry run touches none, the first real run touches one, the result is checked by hand on that one, and only then are all twenty changed.
+
 ## Don't Put Credentials in Your Script.
 
 The most common mistake is also the most permanent:

@@ -52,6 +52,8 @@ This is why Big-O feels intentionally imprecise at first. It captures growth beh
 
 ## The Numbers That Matter.
 
+In the figure: A chart of operations against input size from 1 to 100. The constant and logarithmic curves lie along the bottom, the linear curve reaches 100, n log n reaches 664, and the quadratic and exponential curves leave the top of the chart at about 32 and 10 items.
+
 Approximate operation counts make the gap between classes concrete:
 
 The page has a table here, comparing big-O, n equals 10, n equals 100, n equals 1,000, and n equals 1,000,000.

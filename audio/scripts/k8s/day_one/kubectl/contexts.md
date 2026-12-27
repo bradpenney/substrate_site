@@ -24,6 +24,8 @@ Cluster, which Kubernetes cluster to talk to. User, which credentials to use. Na
 
 Think of contexts as saved profiles, like browser profiles or AWS CLI profiles. Every setup command you ran to get access added one.
 
+In the figure: A kubeconfig file holding three contexts: company-dev, marked current, company-staging and company-prod. A kubectl delete command follows the current context to the dev cluster and its namespace; the other two are connected only by dotted lines.
+
 ## Why Multiple Contexts?
 
 Contexts accumulate over time:

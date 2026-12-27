@@ -48,6 +48,11 @@ cat ~/.ssh/id_ed25519.pub # (2)!
 
 Once your public key is on the server, `ssh` uses the key automatically; you'll be asked for the passphrase, not a server password. The Dev Tools site's [SSH article](/tools/efficiency/ssh_mastery/#setting-up-key-based-auth) goes further, into the key agent and a config file that saves typing.
 
+<figure>
+<img src="/images/linux/getting_access/key_pair.svg" alt="Your machine holds a private key that never leaves it and a public key that is copied once into authorized_keys on the server. The server holds a host key and sends its fingerprint to your machine, to be compared with the one your team publishes." loading="lazy">
+<figcaption>Two proofs in opposite directions: your key tells the server who you are, and its host key tells you which server answered.</figcaption>
+</figure>
+
 ### Choose Your Platform
 
 The connection command is the same on every platform; only where you type it differs.

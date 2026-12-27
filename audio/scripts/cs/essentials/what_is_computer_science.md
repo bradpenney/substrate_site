@@ -44,6 +44,8 @@ The common thread is algorithms and information. Computers just happen to be ver
 
 Computer science asks fundamental questions that would matter even if silicon chips had never been invented:
 
+In the figure: Four questions asked of any problem: can it be computed, how efficiently, how do we write it down, and how do we keep it working, each with a short example.
+
 What can be computed?
 
 Not everything. Some problems are undecidable: no algorithm can ever solve them. Alan Turing proved in 1936 that no general algorithm can determine whether an arbitrary program will halt or run forever.
