@@ -2,7 +2,8 @@
 title: "Handling Kubernetes Secrets Safely: Leaks and Response"
 heading: "Handling Secrets Safely"
 description: "Where Kubernetes credentials escape (images, Git, logs), how to limit what one leak exposes, and what to do in the first hour after it happens."
-date: ""
+date: "2026-12-26 21:37"
+reviewed: "2026-12-26"
 level: Essentials
 ---
 

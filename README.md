@@ -15,7 +15,7 @@ python3 tools/launch.py   # what still stands between here and going live
 | Where | What |
 |---|---|
 | `src/content/<section>/` | The articles. The path is the URL, and the URLs came from the old sites: don't rename one without a line in `public/_redirects` |
-| `drafts/<section>/` | 120 articles the old sites never published. Never built. `DRAFTS.md` is the review queue |
+| `drafts/<section>/` | 116 articles the old sites never published. Never built. `DRAFTS.md` is the review queue |
 | `tools/sections.py` | Which article belongs to which topic, in what order; also the PACE ladders. Writes `src/data/sections.json` |
 | `src/data/routes.json` | Pathways and Day One sequences. The source: edit it here |
 | `tools/convert.py` | The one-time move from MkDocs. Rerunning it overwrites `src/content`: not after cutover |
@@ -28,7 +28,7 @@ python3 tools/launch.py   # what still stands between here and going live
 1. Brad reviews it. Nothing goes live without that.
 2. Move it from `drafts/` to the same place in `src/content/`, and its images from `drafts/images/` to `public/images/`.
 3. Fill in its front matter and add `reviewed: YYYY-MM-DD`. The build fails on a new article without one.
-4. List it under a topic in `tools/sections.py` and run that with `--write`.
+4. List it under a topic in `tools/sections.py` and run it.
 5. Narrate it (below), then `npm run build`.
 
 ## Narration

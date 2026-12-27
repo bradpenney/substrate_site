@@ -2,7 +2,8 @@
 title: "Kubernetes RBAC: Reading and Granting Access"
 heading: "Understanding Your Access"
 description: "How Kubernetes decides what you may do: read a Forbidden error, check with kubectl auth can-i, and give a workload the few permissions it needs."
-date: ""
+date: "2026-12-26 21:37"
+reviewed: "2026-12-26"
 level: Essentials
 ---
 
@@ -13,7 +14,7 @@ Error from server (Forbidden): pods is forbidden: User "dana" cannot list
 resource "pods" in API group "" in the namespace "payments"
 ```
 
-Nothing is broken. The cluster checked whether Dana may do this, found no rule that says so, and refused. Kubernetes makes that check on every request, whether it comes from a person, a pipeline or a Pod, using **role-based access control (RBAC)**.
+Nothing is broken. The cluster checked whether Dana may do this, found no rule that says so, and refused. Kubernetes checks requests from people, pipelines and Pods alike, using **role-based access control (RBAC)**. One group skips the check, and it's [covered below](#the-identity-rbac-never-checks).
 
 Every RBAC rule answers one question: *who* may do *what*, *where*. The error above is that question with the answer "no", and granting access is writing the same sentence with the answer "yes". This article reads the sentence first, then writes one.
 
@@ -175,6 +176,18 @@ The first row is why a namespace is the real boundary. Two apps that must not re
 It's a common line in install instructions, because it makes every permission error disappear. It also means that a flaw in that one app hands over the whole cluster. If a tool asks for it, look for the list of what it really uses; if there isn't one, start from nothing and add what the errors name.
 :::
 
+## The Identity RBAC Never Checks
+
+Everything so far has one exception. A member of the group `system:masters` is allowed to do anything, and RBAC isn't consulted. No Role can limit it and no binding needs to exist. Many clusters hand out exactly that identity as the first admin kubeconfig, in the form of a client certificate, and Kubernetes can't revoke a certificate before it expires.
+
+So a copy of that file is the whole cluster, for as long as the certificate lasts. `kubectl auth whoami` tells you whether you're using it: `system:masters` shouldn't appear among your groups.
+
+What to use instead:
+
+- **For every day:** an identity of your own, bound to read access that leaves out Secrets.
+- **For changes that need more:** elevated access that you ask for, with a reason, and that ends by itself after a few hours. An expiry built into the credential is the safest kind, because the API server enforces it even when nothing else is running.
+- **For emergencies:** the `system:masters` file, locked away and used for nothing else.
+
 ## Why This Matters for Platform Work
 
 Access tends to grow. Each grant is made to unblock somebody, and nobody is ever blocked by having too much, so nobody asks for it to be removed. Keeping the rules in Git gives you something to review: a list of who can do what, with the reason in the commit that added it.
@@ -233,6 +246,7 @@ A Role can't fix this from inside the namespace. Your options are to keep that c
 | **Why was I refused?** | The error names all of it. Check identity and namespace first |
 | **Can I do this?** | `kubectl auth can-i <verb> <resource> -n <namespace>` |
 | **Who is my Pod?** | Its service account: `default`, unless you name another |
+| **What does RBAC not cover?** | `system:masters`, which is allowed everything. Keep it for emergencies |
 | **What should I grant?** | The verb and resource in the request, to an identity used for nothing else |
 
 ## What's Next?

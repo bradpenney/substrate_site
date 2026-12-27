@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Figures for the four Kubernetes security articles (drafts/k8s/essentials/).
+"""Figures for the four Kubernetes security articles (src/content/k8s/essentials/).
 
 Every claim is in the article the figure sits in. Sources: the Kubernetes docs
 pages on security contexts, Pod Security Standards, Pod Security Admission and
@@ -17,7 +17,7 @@ from style3d import (AMBER, AMBER_LIGHT, GREEN, MUTED, RED, TEXT, box3d,  # noqa
 
 BLUE, PURPLE = "#4299e1", "#9f7aea"
 MONO = "JetBrains Mono, Consolas, monospace"
-OUT = Path(sys.argv[1]) if len(sys.argv) > 1 else HERE.parent / "drafts" / "images" / "k8s"
+OUT = Path(sys.argv[1]) if len(sys.argv) > 1 else HERE.parent / "public" / "images" / "k8s"
 
 
 def code(x, y, s, fill=AMBER_LIGHT, size=14, anchor="middle"):

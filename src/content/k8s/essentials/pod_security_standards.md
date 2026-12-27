@@ -2,7 +2,8 @@
 title: "Pod Security Standards: Why Your Pod Was Rejected"
 heading: "Meeting Pod Security Standards"
 description: "What privileged, baseline and restricted require, how to read a PodSecurity rejection and fix it, and how to turn enforcement on without an outage."
-date: ""
+date: "2026-12-26 21:37"
+reviewed: "2026-12-26"
 level: Essentials
 ---
 
@@ -172,11 +173,36 @@ Adding `enforce` to a busy namespace doesn't touch the Pods already running. It 
 
 If one workload can't comply, move it to a namespace of its own with a looser profile. The label covers the whole namespace, so leaving it where it is lowers the bar for its neighbours too.
 
+### Who May Change the Label
+
+The label is the control, so whoever can edit it decides how secure the namespace is. If an application team can label its own namespace, `privileged` is one line away the first time an app won't start. Two decisions belong to whoever runs the cluster:
+
+- **Make `restricted` the default.** A namespace with no label is treated as `privileged` unless the API server's `PodSecurityConfiguration` says otherwise. Namespaces that a distribution or an add-on creates for itself often have no label.
+- **Make loosening it a platform decision.** Application teams don't need write access to Namespaces. Each exception is set by the platform team, with its reason in the manifest.
+
+:::success[Check that it's enforced, not just labelled]
+A label shows what was configured. Pods that were already running aren't checked again, so a namespace can say `restricted` and still be full of Pods that aren't. First, list the labels. A blank gets the cluster's default:
+
+```bash title="Every namespace's level (read-only)"
+kubectl get namespace -L pod-security.kubernetes.io/enforce
+```
+
+Then try something that must be refused. This creates nothing, though it needs permission to create Pods:
+
+```bash title="Attempt a violation"
+kubectl -n payments run probe --image=busybox:1.37 \
+  --restart=Never --dry-run=server -- true
+# Error from server (Forbidden): ... violates PodSecurity "restricted:v1.37"
+```
+
+If it's admitted, `restricted` isn't being enforced there.
+:::
+
 ## Why This Matters for Platform Work
 
 [RBAC](/k8s/essentials/understanding_access/) decides who may create Pods. This decides what those Pods may be. You need both: anyone who can create an unrestricted Pod can mount the node's filesystem and stop caring what RBAC says.
 
-Pod Security Admission is deliberately simple. It has three profiles and no custom rules. When you need "images only from our registry" or "every workload has an owner label", that's a job for a ValidatingAdmissionPolicy, which is also built in, or a policy engine. Start with this one: a namespace without these labels accepts everything, unless the cluster's administrator has set a default.
+Pod Security Admission is deliberately simple. It has three profiles and no custom rules. When you need "images only from our registry" or "every workload has an owner label", that's a job for a ValidatingAdmissionPolicy, which is also built in, or a policy engine. Start with this one.
 
 ## Practice Exercises
 
@@ -240,7 +266,7 @@ Fix the Pod if you can. If you need time, set `enforce-version` to the previous 
 
 ## What's Next?
 
-That completes the set. The container holds little power, its credentials are contained, its identity can do only its job, and the namespace refuses anything that falls short.
+The container now holds little power, its credentials are contained, its identity can do only its job, and the namespace refuses anything that falls short. What these four don't limit is the network: by default, every Pod can still reach every other Pod in the cluster.
 
 **Next:** [Diagnosing Pod Failure States](/k8s/essentials/pod_failure_states/): the other reasons a Pod doesn't run, and how to tell them apart.
 

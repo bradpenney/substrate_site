@@ -2,7 +2,8 @@
 title: "Kubernetes securityContext: Hardening a Container"
 heading: "Securing Your Containers"
 description: "Five securityContext settings that decide what an attacker can do from inside your container, how to apply them without breaking the app, and how to check."
-date: ""
+date: "2026-12-26 21:37"
+reviewed: "2026-12-26"
 level: Essentials
 ---
 
