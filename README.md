@@ -44,3 +44,7 @@ edit the script and add `hand: true` to its front matter, so the rules leave it 
 ## Levels
 
 Day One, Essentials, Efficiency. They give a reader somewhere to start. Everything is free.
+
+## Licence
+
+[MIT](LICENSE), the articles and figures included.

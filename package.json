@@ -1,10 +1,11 @@
 {
   "name": "substrate-site",
   "private": true,
+  "license": "MIT",
   "type": "module",
   "scripts": {
     "dev": "ASTRO_TELEMETRY_DISABLED=1 astro dev --port 4472",
-    "build": "python3 tools/sections.py --check && ASTRO_TELEMETRY_DISABLED=1 astro build --force && pagefind --site dist && python3 tools/feeds.py && python3 tools/audit.py && python3 tools/redirects.py --check",
+    "build": "python3 tools/sections.py --check && ASTRO_TELEMETRY_DISABLED=1 astro build --force && pagefind --site dist && python3 tools/feeds.py && python3 tools/audit.py && python3 tools/redirects.py --check && python3 tools/headers.py",
     "preview": "PREVIEW=1 ASTRO_TELEMETRY_DISABLED=1 astro build --force --outDir dist-preview && pagefind --site dist-preview && node tools/preview.mjs",
     "check": "node --test worker/ && node audio/script.mjs --check && python3 audio/render.py --check"
   },
