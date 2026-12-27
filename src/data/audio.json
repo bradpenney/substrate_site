@@ -686,5 +686,29 @@
   "seconds": 1370,
   "bytes": 10957171,
   "title": "File Permissions"
+ },
+ "/linux/essentials/filesystem_hierarchy/": {
+  "hash": "f9e7d4c6ba16e3ad",
+  "source": "734c50b83bad63f0",
+  "voice": "bm_george",
+  "seconds": 1220,
+  "bytes": 9764093,
+  "title": "Linux Filesystem Hierarchy"
+ },
+ "/linux/essentials/finding_files/": {
+  "hash": "8ee70b218d9334db",
+  "source": "4569747cf5d691cb",
+  "voice": "bm_george",
+  "seconds": 1041,
+  "bytes": 8329264,
+  "title": "Finding Files"
+ },
+ "/linux/essentials/finding_help/": {
+  "hash": "742ad3132de8c677",
+  "source": "f265dd9a54fbd80f",
+  "voice": "bm_george",
+  "seconds": 916,
+  "bytes": 7328943,
+  "title": "Finding Help"
  }
 }
