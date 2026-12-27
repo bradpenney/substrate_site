@@ -68,6 +68,7 @@
 
   const pop = document.createElement('div');
   pop.className = 'note-pop';
+  pop.setAttribute('role', 'status');
   pop.hidden = true;
   document.body.append(pop);
   let open: HTMLElement | null = null;

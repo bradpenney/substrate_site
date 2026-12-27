@@ -175,8 +175,16 @@ summary { cursor: pointer; }
 .expressive-code { margin: 1.4rem 0; }
 /* three classes deep, to outrank Expressive Code's own link and token rules */
 .expressive-code .ec-line a.annot.annot { display: inline-grid; place-items: center; min-width: 1.35rem; height: 1.35rem; margin-left: 0.7rem; border-radius: 50%; background: var(--link); color: #1b1403 !important; font: 600 0.78rem/1 var(--body); text-decoration: none; vertical-align: middle; }
+.expressive-code .ec-line a.annot::before { content: attr(data-n); }
 .expressive-code .ec-line a.annot[aria-expanded] { outline: 3px solid #fff; }
-.annotations { font-size: 0.97rem; color: var(--soft); }
+/* a note opens from its number. The list itself shows only on paper or without scripts, joined to its box */
+@media screen and (scripting: enabled) { .prose .annotations.annotations { display: none; } }
+@media print, (scripting: none) { .expressive-code:has(+ .annotations) { margin-bottom: 0; } }
+.prose .annotations { list-style: none; counter-reset: note; margin: 0 0 1.4rem; padding: 0.75rem 1rem; background: var(--raised); border: 1px solid var(--line); border-top: 0; font-size: 0.97rem; color: var(--soft); }
+.prose .annotations > li { counter-increment: note; position: relative; margin: 0; padding-left: 2.1rem; }
+.prose .annotations > li + li { margin-top: 0.55rem; }
+.prose .annotations > li::before { content: counter(note); position: absolute; left: 0; top: 0.1rem; display: grid; place-items: center; min-width: 1.35rem; height: 1.35rem; border-radius: 50%; background: var(--link); color: #1b1403; font: 600 0.78rem/1 var(--body); }
+.prose .annotations > li:target { color: var(--text); }
 .note-pop { position: absolute; z-index: 6; width: min(27rem, calc(100vw - 24px)); padding: 0.8rem 1rem; background: #2a3747; border: 1px solid #50627a; box-shadow: 0 10px 30px #0008; font-size: 0.97rem; line-height: 1.5; }
 .note-pop > :first-child { margin-top: 0; } .note-pop > :last-child { margin-bottom: 0; }
 .note-pop code { font: 0.9em var(--mono); }

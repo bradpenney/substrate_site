@@ -28,7 +28,7 @@ export function pluginAnnotations() {
         if (!n) return;
         const line = renderData.lineAst;
         const code = line.children.find((c) => c.type === 'element' && getClassNames(c).includes('code')) ?? line;
-        code.children.push(h('a', { class: 'annot', href: `#${found.id}-${n}`, 'aria-label': `Note ${n}` }, n));
+        code.children.push(h('a', { class: 'annot', href: `#${found.id}-${n}`, 'aria-label': `Note ${n}`, 'data-n': n }));  // drawn by CSS, so selecting the code by hand doesn't copy it
       },
     },
   };
