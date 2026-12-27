@@ -28,14 +28,14 @@ const bits = '0110100101110010110100101011001011';
     <header class="home-head">
       <div>
         <h1>Every flashy system runs on something. Learn to build what it runs on.</h1>
-        <p>Platforms that developers can build on: secure, resilient, and made of parts you can replace. Here is how they work, from first principles.</p>
+        <p>AI models, big data and mobile apps all run on compute. This is how the platform underneath them works, from first principles: secure, resilient, and made of parts you can replace.</p>
       </div>
       {/* tools/die.py draws it: the blocks of the die are the eight subjects, laid out as in the cutaway below */}
       <img src="/images/home/chip.webp" width="1800" height="900" fetchpriority="high" alt="A computer chip seen up close, wired into its package. Its coloured blocks are laid out like the sections below: GitOps, Kubernetes, containers and Linux in layers, computer science along the base, networking down one side, Python and dev tools down the other.">
     </header>
 
     <ul class="skyline" aria-label="What runs on top">
-      {['Websites', 'AI models', 'Mobile apps', 'Data pipelines', 'APIs'].map((t) => <li>{t}</li>)}
+      {['Websites', 'AI models', 'Mobile apps', 'Big data', 'APIs'].map((t) => <li>{t}</li>)}
     </ul>
     <div class="cutaway">
       <a class="shaft shaft-net" href="/networking/" style={`--c: ${S.networking.colour}`}>
