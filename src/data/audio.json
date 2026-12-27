@@ -97,7 +97,7 @@
  },
  "/cs/efficiency/computational_thinking/": {
   "hash": "128711726dbc99f2",
-  "source": "bccc0351a9280d6b",
+  "source": "69a14b081ff48fba",
   "voice": "bm_george",
   "seconds": 1207,
   "bytes": 9653881,
@@ -209,7 +209,7 @@
  },
  "/cs/essentials/big_o_notation/": {
   "hash": "99e3992acc480d30",
-  "source": "08c9dd8a5aadc6c9",
+  "source": "6a9978b06a56e190",
   "voice": "bm_george",
   "seconds": 1281,
   "bytes": 10245256,
@@ -233,7 +233,7 @@
  },
  "/cs/essentials/regular_expressions/": {
   "hash": "09bd1a4bfc7941c0",
-  "source": "7b9013f93f2be10d",
+  "source": "2abe4055a1703e47",
   "voice": "bm_george",
   "seconds": 933,
   "bytes": 7466806,
@@ -257,7 +257,7 @@
  },
  "/cs/essentials/type_systems_basics/": {
   "hash": "45cee2fcc25549f2",
-  "source": "83b309bb040a7ae5",
+  "source": "4f44194c9ea1e4d4",
   "voice": "bm_george",
   "seconds": 839,
   "bytes": 6713427,
@@ -273,7 +273,7 @@
  },
  "/cs/essentials/what_is_computer_science/": {
   "hash": "59992c0cc3bc8dc3",
-  "source": "784d7efb673d57e4",
+  "source": "63c5827bfcb58736",
   "voice": "bm_george",
   "seconds": 923,
   "bytes": 7380796,
@@ -352,20 +352,28 @@
   "title": "Understanding What Helm Created"
  },
  "/k8s/day_one/kubectl/access/": {
-  "hash": "f8d8a6c06efcb917",
-  "source": "86408c5a7a6775b9",
+  "hash": "73c6a201b7411356",
+  "source": "58b0d28bb94faf86",
   "voice": "bm_george",
-  "seconds": 2473,
-  "bytes": 19784953,
+  "seconds": 2165,
+  "bytes": 17319097,
   "title": "Getting kubectl Access"
  },
  "/k8s/day_one/kubectl/commands/": {
   "hash": "9d9365b4aad67dd7",
-  "source": "e51dbf890b530370",
+  "source": "d665a21c9fea016e",
   "voice": "bm_george",
   "seconds": 1261,
   "bytes": 10087229,
   "title": "Essential kubectl Commands"
+ },
+ "/k8s/day_one/kubectl/contexts/": {
+  "hash": "22e455799a47256a",
+  "source": "5d48bd618124a282",
+  "voice": "bm_george",
+  "seconds": 422,
+  "bytes": 3377215,
+  "title": "Contexts and Expiring Logins"
  },
  "/k8s/day_one/kubectl/first_deploy/": {
   "hash": "ae31678093d140f5",
@@ -377,7 +385,7 @@
  },
  "/k8s/day_one/kubectl/understanding/": {
   "hash": "38ec0af021367cf5",
-  "source": "d284a96a9c0e838d",
+  "source": "02be82e948db42e4",
   "voice": "bm_george",
   "seconds": 1117,
   "bytes": 8934846,
@@ -503,6 +511,14 @@
   "bytes": 8312408,
   "title": "Namespaces: The Boundary Everything Else Is Scoped To"
  },
+ "/k8s/essentials/network_policies/": {
+  "hash": "1e314a1be37343af",
+  "source": "00cbb1759dd01382",
+  "voice": "bm_george",
+  "seconds": 818,
+  "bytes": 6548483,
+  "title": "Limiting Who Your Pods Can Reach"
+ },
  "/k8s/essentials/pod_failure_states/": {
   "hash": "40b661aedefeeef8",
   "source": "e1eb445fd3c8561c",
@@ -577,7 +593,7 @@
  },
  "/linux/day_one/finding_docs/": {
   "hash": "af48f9ce64cab1c6",
-  "source": "7d19c46de21a6766",
+  "source": "02d2223e97cf3021",
   "voice": "bm_george",
   "seconds": 982,
   "bytes": 7860792,
@@ -585,7 +601,7 @@
  },
  "/linux/day_one/getting_access/": {
   "hash": "d2737bce4b909282",
-  "source": "9501bc39c25aca81",
+  "source": "1f6c216531ea6af5",
   "voice": "bm_george",
   "seconds": 888,
   "bytes": 7103162,
@@ -625,7 +641,7 @@
  },
  "/linux/day_one/safety_guide/": {
   "hash": "0650ca35a85f2706",
-  "source": "2d8f61d4dcff9671",
+  "source": "ee40f78cbf66bf7d",
   "voice": "bm_george",
   "seconds": 980,
   "bytes": 7841980,
@@ -881,7 +897,7 @@
  },
  "/python/day_one/safety_guide/": {
   "hash": "8181b704e37ed8e6",
-  "source": "7369536000c75d7d",
+  "source": "e41de9090c45e139",
   "voice": "bm_george",
   "seconds": 319,
   "bytes": 2556028,
@@ -897,7 +913,7 @@
  },
  "/python/day_one/why_python/": {
   "hash": "6c37667e4083b0f0",
-  "source": "638c0c54466f0a64",
+  "source": "cc690711f130e439",
   "voice": "bm_george",
   "seconds": 350,
   "bytes": 2801981,
@@ -913,7 +929,7 @@
  },
  "/python/efficiency/stack_health/": {
   "hash": "542274cd961e7938",
-  "source": "3de420449cb53fe1",
+  "source": "15934858567d1421",
   "voice": "bm_george",
   "seconds": 678,
   "bytes": 5426239,
@@ -921,7 +937,7 @@
  },
  "/python/essentials/env_and_secrets/": {
   "hash": "e8f41d5fe9b94064",
-  "source": "b02cd4fd213e9860",
+  "source": "efacd52df6bc9b04",
   "voice": "bm_george",
   "seconds": 472,
   "bytes": 3779268,

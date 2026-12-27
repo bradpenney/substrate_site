@@ -196,8 +196,8 @@ Three gotchas catch even regular `jq` users:
   `.items` returns the whole array. `.items[]` iterates elements:
 
   ```bash title="Understand the Difference"
-  echo '{"items":[1,2,3]}' | jq '.items'    # [1,2,3]
-  echo '{"items":[1,2,3]}' | jq '.items[]'  # 1\n2\n3
+  echo '{"items":[1,2,3]}' | jq -c '.items'    # [1,2,3]
+  echo '{"items":[1,2,3]}' | jq -c '.items[]'  # 1, 2 and 3, one per line
   ```
 
 :::

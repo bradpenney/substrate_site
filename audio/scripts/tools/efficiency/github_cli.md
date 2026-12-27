@@ -66,7 +66,7 @@ Gh pr diff 123. Shows the actual code diff for PR 123, right in the terminal.
 
 Actions Workflow (gh run).
 
-Why it matters: It monitors and triggers GitHub Actions, which makes failing pipelines quick to debug.
+Why it matters: It watches, reads and re-runs GitHub Actions runs (gh workflow run starts a new one), which makes failing pipelines quick to debug.
 
 Gh run list dash dash limit 5. Recent runs, with status and run IDs.
 

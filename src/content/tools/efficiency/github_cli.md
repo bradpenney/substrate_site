@@ -127,7 +127,7 @@ Three command groups cover nearly everything above:
 
 - **Actions Workflow (`gh run`)**
 
-  **Why it matters:** It monitors and triggers GitHub Actions, which makes failing pipelines quick to debug.
+  **Why it matters:** It watches, reads and re-runs GitHub Actions runs (`gh workflow run` starts a new one), which makes failing pipelines quick to debug.
 
   ```bash title="Find and Read a Failed Run's Logs"
   gh run list --limit 5            # (1)!
@@ -170,7 +170,7 @@ A GitHub Actions run failed, and you need the logs for the step that failed. How
 
 :::tip[Solution]{collapsed}
 
-```bash title="Stream Logs from the Latest Run"
+```bash title="Read the Failed Steps' Logs"
 gh run view <run-id> --log-failed
 ```
 
