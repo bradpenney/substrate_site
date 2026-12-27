@@ -3,7 +3,7 @@
 ## Once, before anything is public
 
 1. `python3 tools/launch.py` says what's left.
-2. Private GitHub repo `bradpenney/substrate_site`, pushed to main.
+2. Public GitHub repo `bradpenney/substrate_site`, pushed to main.
 3. Cloudflare set-up, `worker/README.md`: database, bucket, sign-in, and the two values in `wrangler.jsonc`.
 4. Workers & Pages, Create, connect the repo. Build command `npm run build`, deploy command `npx wrangler deploy`.
 5. Custom domain `substrate.bradpenney.io` on the Worker.

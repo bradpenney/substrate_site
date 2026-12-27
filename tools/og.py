@@ -36,7 +36,7 @@ def main() -> None:
     argparse.ArgumentParser(description=__doc__.split("\n\n")[0]).parse_args()
     out = ROOT / "public/og"
     out.mkdir(exist_ok=True)
-    jobs = {"home": page("Substrate", "Every flashy system runs on something. I build what it runs on.", None)}
+    jobs = {"home": page("Substrate", "Every flashy system runs on something. Learn to build what it runs on.", None)}
     jobs |= {k: page(s["name"], s["blurb"], k) for k, s in S.items()}
     with tempfile.TemporaryDirectory() as tmp:
         for k, html in jobs.items():
