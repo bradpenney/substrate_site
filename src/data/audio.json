@@ -758,5 +758,53 @@
   "seconds": 882,
   "bytes": 7055952,
   "title": "CORS Explained: The Front-End/Back-End Border"
+ },
+ "/networking/efficiency/tls/certificate_management/": {
+  "hash": "96f59fa805ec5548",
+  "source": "0fe50964139d1ee7",
+  "voice": "bm_george",
+  "seconds": 792,
+  "bytes": 6333270,
+  "title": "Automating TLS Certificates: ACME and Let's Encrypt"
+ },
+ "/networking/essentials/dns/how_dns_works/": {
+  "hash": "b304f9cd3a75f44c",
+  "source": "d707c9067f3d20eb",
+  "voice": "bm_george",
+  "seconds": 1007,
+  "bytes": 8059928,
+  "title": "How DNS Actually Works: Resolution, Records, and TTLs"
+ },
+ "/networking/essentials/http/from_url_to_endpoint/": {
+  "hash": "f2031a4827e928bb",
+  "source": "799fdc3f06b0a2d3",
+  "voice": "bm_george",
+  "seconds": 844,
+  "bytes": 6756432,
+  "title": "From URL to Endpoint: How an API Gets Exposed"
+ },
+ "/networking/essentials/load_balancers/load_balancer_basics/": {
+  "hash": "4e31bd644fc4b616",
+  "source": "7b66d4a655fe6ecd",
+  "voice": "bm_george",
+  "seconds": 1080,
+  "bytes": 8638618,
+  "title": "Load Balancer Basics: One Address, Many Healthy Servers"
+ },
+ "/networking/essentials/tls/https_for_apis/": {
+  "hash": "8dfde69f0714e6c9",
+  "source": "aff5664b2615c865",
+  "voice": "bm_george",
+  "seconds": 1176,
+  "bytes": 9405652,
+  "title": "HTTPS for APIs: Where the Connection Gets Secured"
+ },
+ "/networking/essentials/tls/tls_basics/": {
+  "hash": "4b37a29ca67b6617",
+  "source": "ca69157b4d3374a0",
+  "voice": "bm_george",
+  "seconds": 1042,
+  "bytes": 8333919,
+  "title": "TLS Basics: Certificates, Handshakes, and the Chain of Trust"
  }
 }
