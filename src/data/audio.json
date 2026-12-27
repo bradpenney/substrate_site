@@ -750,5 +750,13 @@
   "seconds": 861,
   "bytes": 6886032,
   "title": "Reverse Proxies and API Gateways, Demystified"
+ },
+ "/networking/efficiency/http/cors_explained/": {
+  "hash": "32ccf8a51788bc0c",
+  "source": "75d7ef33b92ea2f4",
+  "voice": "bm_george",
+  "seconds": 882,
+  "bytes": 7055952,
+  "title": "CORS Explained: The Front-End/Back-End Border"
  }
 }
