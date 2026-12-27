@@ -6,7 +6,7 @@ One Cloudflare rule per old host adds the old subdomain's name in front of the p
 public/_redirects covers what isn't a page any more: the old overviews, now topics; the 29
 addresses the old sites were already redirecting; images; feeds; and the C site's front page.
 
-    python3 tools/redirects.py --refresh   # re-read the live sitemaps and the old repos' stubs (before cutover)
+    python3 tools/redirects.py --write     # write public/_redirects (after renaming a topic)
     python3 tools/redirects.py --check     # every old address reaches a built page in at most one hop (after a build)
     python3 tools/redirects.py --live [section ...]   # request each old address for real (after a section's cutover)
 """
@@ -15,7 +15,6 @@ from __future__ import annotations
 import argparse
 import json
 import re
-import subprocess
 import sys
 import urllib.error
 import urllib.request
@@ -30,23 +29,6 @@ RULES = ROOT / "public/_redirects"
 DATA = json.loads((ROOT / "src/data/sections.json").read_text())["sections"]
 REPOS = {**{k: s["repo"] for k, s in DATA.items()}, "c": "exploring_c"}
 SITE = "https://" + re.search(r"HOST = '([^']+)'", (ROOT / "src/data/site.mjs").read_text())[1]
-
-
-def refresh() -> None:
-    old = {}
-    for key, repo in REPOS.items():
-        with urllib.request.urlopen(f"https://{key}.bradpenney.io/sitemap.xml", timeout=30) as r:
-            pages = [urlsplit(u).path for u in re.findall(r"<loc>([^<]+)</loc>", r.read().decode())]
-        docs = ROOT.parent / repo / "docs"
-        stubs = {}
-        for f in subprocess.run(["git", "ls-files", "docs"], cwd=docs.parent, capture_output=True, text=True, check=True).stdout.split():
-            if f.endswith("/index.html"):
-                to = re.search(r'canonical" href="https://[a-z0-9]+\.bradpenney\.io([^"]+)', (docs.parent / f).read_text())
-                if not to:
-                    raise SystemExit(f"{repo}/{f}: a stub with no canonical")
-                stubs["/" + f.removeprefix("docs/").removesuffix("index.html")] = to[1]
-        old[key] = {"pages": sorted(pages), "stubs": stubs}
-    OLD.write_text(json.dumps(old, indent=1) + "\n")
 
 
 def rules() -> dict[str, str]:
@@ -128,12 +110,11 @@ def live(keys: list[str]) -> int:
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     g = ap.add_mutually_exclusive_group(required=True)
-    g.add_argument("--refresh", action="store_true")
+    g.add_argument("--write", action="store_true")
     g.add_argument("--check", action="store_true")
     g.add_argument("--live", nargs="*", metavar="section")
     a = ap.parse_args()
-    if a.refresh:
-        refresh()
+    if a.write:
         write()
         return 0
     return check() if a.check else live(a.live)
