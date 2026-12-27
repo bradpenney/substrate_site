@@ -455,6 +455,14 @@
   "bytes": 6060040,
   "title": "Deployments: Scaling and Self-Healing"
  },
+ "/k8s/essentials/handling_secrets/": {
+  "hash": "e8ddf41306fb2a53",
+  "source": "ccdf77294e61e226",
+  "voice": "bm_george",
+  "seconds": 587,
+  "bytes": 4697594,
+  "title": "Handling Secrets Safely"
+ },
  "/k8s/essentials/ingress/": {
   "hash": "8672b753bf9a3ce1",
   "source": "d52f387336f7a56a",
@@ -503,6 +511,14 @@
   "bytes": 5398976,
   "title": "Diagnosing Pod Failure States"
  },
+ "/k8s/essentials/pod_security_standards/": {
+  "hash": "871cdcf18cc27729",
+  "source": "287900f27cf0ad68",
+  "voice": "bm_george",
+  "seconds": 576,
+  "bytes": 4608129,
+  "title": "Meeting Pod Security Standards"
+ },
  "/k8s/essentials/pods/": {
   "hash": "40bf47cf2bd40e3d",
   "source": "813bbffc981cfeaa",
@@ -535,6 +551,14 @@
   "bytes": 6411039,
   "title": "Resource Requests and Limits: What You're Actually Promising"
  },
+ "/k8s/essentials/security_context/": {
+  "hash": "d91eb0313f1b251b",
+  "source": "dc83c17b9e928008",
+  "voice": "bm_george",
+  "seconds": 680,
+  "bytes": 5442171,
+  "title": "Securing Your Containers"
+ },
  "/k8s/essentials/services/": {
   "hash": "ca2d61bc673f3f0a",
   "source": "ea596a6a47c6dc38",
@@ -542,6 +566,14 @@
   "seconds": 881,
   "bytes": 7046733,
   "title": "Services: How Your Apps Talk to Each Other"
+ },
+ "/k8s/essentials/understanding_access/": {
+  "hash": "4da5654a72907c49",
+  "source": "4b5e0bf89490115b",
+  "voice": "bm_george",
+  "seconds": 653,
+  "bytes": 5225596,
+  "title": "Understanding Your Access"
  },
  "/linux/day_one/finding_docs/": {
   "hash": "af48f9ce64cab1c6",
@@ -926,5 +958,93 @@
   "seconds": 349,
   "bytes": 2791623,
   "title": "GitHub CLI (gh): Workflow Automation"
+ },
+ "/tools/efficiency/multiple_ai_clis_tmux/": {
+  "hash": "698e4da50719c1a2",
+  "source": "8f00817b40175637",
+  "voice": "bm_george",
+  "seconds": 547,
+  "bytes": 4380037,
+  "title": "Multiple AI CLIs, One tmux Session"
+ },
+ "/tools/efficiency/ssh_mastery/": {
+  "hash": "5ac7e17910c46545",
+  "source": "aa62668222291275",
+  "voice": "bm_george",
+  "seconds": 763,
+  "bytes": 6106889,
+  "title": "SSH Mastery: Beyond Simple Connections"
+ },
+ "/tools/efficiency/tmux/": {
+  "hash": "138d10e7784aae91",
+  "source": "175f2d79a6215452",
+  "voice": "bm_george",
+  "seconds": 400,
+  "bytes": 3199234,
+  "title": "Terminal Multiplexing with tmux"
+ },
+ "/tools/essentials/git/git_basics/": {
+  "hash": "7f8bfc9ae10c01aa",
+  "source": "cb87352ed2f9d27d",
+  "voice": "bm_george",
+  "seconds": 635,
+  "bytes": 5082949,
+  "title": "Git Basics - Your First Repository"
+ },
+ "/tools/essentials/git/git_collaboration/": {
+  "hash": "e6f8df56f1c7bdee",
+  "source": "88f022d07397c22a",
+  "voice": "bm_george",
+  "seconds": 1015,
+  "bytes": 8117911,
+  "title": "Git Collaboration - Working with Remote Repositories"
+ },
+ "/tools/essentials/jq_parsing_json/": {
+  "hash": "3202d09f2ff6edb9",
+  "source": "7ac343eb0b75fbee",
+  "voice": "bm_george",
+  "seconds": 277,
+  "bytes": 2219077,
+  "title": "JQ: Parsing API Responses and Logs"
+ },
+ "/tools/essentials/regex_for_sres/": {
+  "hash": "9836cc3835d8f7ac",
+  "source": "aa41b0d8d6d782fb",
+  "voice": "bm_george",
+  "seconds": 431,
+  "bytes": 3447679,
+  "title": "Regular Expressions for SREs"
+ },
+ "/tools/essentials/terminal_diagnostics/": {
+  "hash": "4f39578e018f5525",
+  "source": "d0545e24c1383374",
+  "voice": "bm_george",
+  "seconds": 405,
+  "bytes": 3243790,
+  "title": "Terminal Diagnostics: The SRE's Vital Signs"
+ },
+ "/tools/essentials/vim_survival_mode/": {
+  "hash": "e7dbf7836cf3ff75",
+  "source": "a5005433ed4d4946",
+  "voice": "bm_george",
+  "seconds": 342,
+  "bytes": 2737076,
+  "title": "Vim Survival Mode"
+ },
+ "/tools/essentials/web/inspecting_http_traffic/": {
+  "hash": "aa131e85486262e3",
+  "source": "e7911e5f67e414b3",
+  "voice": "bm_george",
+  "seconds": 786,
+  "bytes": 6291026,
+  "title": "Seeing API Traffic: curl -v and the Network Tab"
+ },
+ "/tools/essentials/yq_wrangling_yaml/": {
+  "hash": "6bd7fa356d2ea23b",
+  "source": "8ebcf4ca7e6b4e65",
+  "voice": "bm_george",
+  "seconds": 402,
+  "bytes": 3218813,
+  "title": "YQ: Wrangling YAML Configs"
  }
 }
