@@ -19,8 +19,7 @@ from pathlib import Path
 
 DIST = Path(__file__).resolve().parent.parent / "dist"
 LONGEST = 2000  # Cloudflare drops a longer line
-BEACON = "https://static.cloudflareinsights.com"  # Cloudflare Web Analytics
-REPORTS = "https://cloudflareinsights.com"  # where a pasted snippet reports; one added at the edge uses our own /cdn-cgi/rum
+BEACON = "https://static.cloudflareinsights.com"  # Cloudflare Web Analytics, added at the edge; it reports to our own /cdn-cgi/rum
 
 
 class Page(HTMLParser):
@@ -58,7 +57,6 @@ def main() -> int:
         faults += [f"{f.relative_to(DIST)}: {h}= would be blocked; use addEventListener" for h in page.handlers]
     policy = "; ".join([
         "default-src 'self'",
-        f"connect-src 'self' {REPORTS}",
         f"script-src 'self' 'wasm-unsafe-eval' {BEACON} {' '.join(sorted(hashes))}",  # wasm: Pagefind's search
         "style-src 'self' 'unsafe-inline'", "img-src 'self' data:", "font-src 'self' data:",
         "object-src 'none'", "base-uri 'none'", "form-action 'self'", "frame-ancestors 'none'"])
