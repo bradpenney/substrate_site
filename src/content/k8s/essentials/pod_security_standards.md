@@ -268,7 +268,9 @@ Fix the Pod if you can. If you need time, set `enforce-version` to the previous 
 
 The container now holds little power, its credentials are contained, its identity can do only its job, and the namespace refuses anything that falls short. What these four don't limit is the network: by default, every Pod can still reach every other Pod in the cluster.
 
-**Next:** [Limiting Who Your Pods Can Reach](/k8s/essentials/network_policies/): refusing every connection, then allowing the ones the app makes.
+That gap is covered in [Limiting Who Your Pods Can Reach](/k8s/essentials/network_policies/). First, the same check at the door can hold rules of your own.
+
+**Next:** [Writing Your Own Admission Rules](/k8s/essentials/admission_policies/): refusing what your team never wants in the cluster, such as an image with no version.
 
 ## Further Reading
 

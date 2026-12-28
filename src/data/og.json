@@ -59,6 +59,7 @@
  "k8s/efficiency/networking/external_dns.jpg": "7dedcacf42483115",
  "k8s/efficiency/networking/gateway_api.jpg": "52c946f85590ae90",
  "k8s/efficiency/scheduler.jpg": "0406a6f49a4f9103",
+ "k8s/essentials/admission_policies.jpg": "3360e0eff5f7a1e3",
  "k8s/essentials/architecture.jpg": "4bab92b4f4e5d4a0",
  "k8s/essentials/config_and_secrets.jpg": "b2a7fd304aa8d668",
  "k8s/essentials/deployments.jpg": "c092c4cf3b7db547",

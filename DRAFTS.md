@@ -1,6 +1,6 @@
 # Drafts, in the order I'd review them
 
-116 articles the old sites never published, and two new ones, in `drafts/`. Nothing here goes live until Brad has reviewed it
+116 articles the old sites never published, and one new one, in `drafts/`. Nothing here goes live until Brad has reviewed it
 (README.md, "Publishing a draft"). The grouping is Claude's suggestion, from length, structure and what's
 already published. It is not a check of the facts.
 
@@ -11,7 +11,6 @@ a Mastery level that no longer exists; take that out as each is reviewed.
 
 | Draft | Why it matters here |
 |---|---|
-| `k8s/essentials/admission_policies` | New, 2026-12-26: ValidatingAdmissionPolicy, to sit between `pod_security_standards` and `network_policies` in Security Essentials. Examples run on a local 1.37 API server. On publishing, point the end of `pod_security_standards` at it |
 | `k8s/essentials/service_connectivity` | Rewritten 2026-12-26: a Service that doesn't answer, told apart by its EndpointSlice. Output from a local 1.37 API server and controllers. Goes after `pod_failure_states` |
 | `k8s/essentials/stuck_terminating` | Rewritten 2026-12-26: finalizers, dead APIs, volume claims, Pods. Reproduced the same way. Goes after `service_connectivity` |
 | `gitops/essentials/many_environments` | New, 2026-12-26: Kustomize base and overlays, one artifact, promotion by version. Overlays built and dry-run; the Flux resources weren't run. Goes before `deploying_the_edge_stack` |

@@ -2,7 +2,8 @@
 title: "ValidatingAdmissionPolicy: Your Own Kubernetes Rules"
 heading: "Writing Your Own Admission Rules"
 description: "Refuse what your team never wants in the cluster, such as unpinned images, with a ValidatingAdmissionPolicy. No webhook to run, and safe to roll out."
-date: ""
+date: "2026-12-27 21:50"
+reviewed: "2026-12-27"
 level: Essentials
 ---
 
@@ -24,7 +25,7 @@ By the end of this article, you'll understand:
 
 ## Where the Check Happens
 
-A request to create something passes through several steps. The API server works out who is asking, and whether [RBAC](/k8s/essentials/understanding_access/) lets them. Then comes **admission**, which looks at the object itself.
+A request to create something passes through several steps. The API server works out who is asking, and whether [role-based access control (RBAC)](/k8s/essentials/understanding_access/) lets them. Then comes **admission**, which looks at the object itself.
 
 <figure>
 <img src="/images/k8s/admission_policies/pipeline.svg" alt="A Pod's path through the API server: who are you, are you allowed, then admission in two stages, then stored. The first stage of admission changes the object: a LimitRange fills in a missing memory limit. The second stage checks it: Pod Security, then your own rules. A refusal there means nothing is stored." loading="lazy">
@@ -76,7 +77,7 @@ spec:
 
 The fields are defined by the [`ValidatingAdmissionPolicySpec`](https://github.com/kubernetes/api/blob/v0.36.2/admissionregistration/v1/types.go#L212) type in the Kubernetes API.
 
-The expressions are written in **CEL**, the Common Expression Language, a small language for conditions like this one. Read aloud, the rule says: *for all containers, the image has a digest, or it has a tag and the tag isn't `latest`*. When the expression is true, the object passes.
+The expressions are written in the **Common Expression Language (CEL)**, a small language for conditions like this one. Read aloud, the rule says: *for all containers, the image has a digest, or it has a tag and the tag isn't `latest`*. When the expression is true, the object passes.
 
 The odd-looking part is `':[^/]+$'`, which finds a tag at the end of the name. A simpler check for any colon would be wrong: `registry.example.com:5000/web` has one, but it belongs to the port, and the image has no tag at all. Rules are code, and they have edge cases like any other.
 
@@ -218,7 +219,7 @@ kubectl get validatingadmissionpolicybindings \
 # pinned-images   [Deny]
 ```
 
-Every policy should say `Fail`, and every one should appear in the second list with `Deny`. Anything else is a rule that's written down but not kept, which is where the wiki page was.
+Every policy should say `Fail`, and every one should appear in the second list with `Deny`. Anything else is a rule that's written down but not enforced.
 
 ## Practice Exercises
 
@@ -289,15 +290,15 @@ The message is in the ReplicaSet's events: `kubectl describe replicaset`. The mi
 
 ### Official Documentation
 
-- [Validating Admission Policy](https://kubernetes.io/docs/reference/access-authn-authz/validating-admission-policy/) - Every field, with parameters and more examples
-- [Common Expression Language in Kubernetes](https://kubernetes.io/docs/reference/using-api/cel/) - What an expression can use
-- [Admission Control in Kubernetes](https://kubernetes.io/docs/reference/access-authn-authz/admission-controllers/) - The two stages, and what's built in
+- [Validating Admission Policy](https://kubernetes.io/docs/reference/access-authn-authz/validating-admission-policy/): Every field, with parameters and more examples
+- [Common Expression Language in Kubernetes](https://kubernetes.io/docs/reference/using-api/cel/): What an expression can use
+- [Admission Control in Kubernetes](https://kubernetes.io/docs/reference/access-authn-authz/admission-controllers/): The two stages, and what's built in
 
 ### Deep Dives
 
-- [CEL Playground](https://playcel.undistro.io) - Try an expression against an object in the browser
+- [CEL Playground](https://playcel.undistro.io): Try an expression against an object in the browser
 
 ### Related Articles
 
-- [Resource Requests and Limits](/k8s/essentials/resource_requests_limits/) - Memory limits, and the `LimitRange` that fills them in
-- [Kubernetes Architecture](/k8s/essentials/architecture/) - The rest of a request's journey
+- [Resource Requests and Limits](/k8s/essentials/resource_requests_limits/): Memory limits, and the `LimitRange` that fills them in
+- [Kubernetes Architecture](/k8s/essentials/architecture/): The rest of a request's journey

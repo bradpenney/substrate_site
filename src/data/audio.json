@@ -439,6 +439,14 @@
   "bytes": 5469267,
   "title": "The Kubernetes Scheduler: How a Pod Picks a Node"
  },
+ "/k8s/essentials/admission_policies/": {
+  "hash": "23fc5e56bdabbb03",
+  "source": "3e0149c60a5b76ad",
+  "voice": "bm_george",
+  "seconds": 691,
+  "bytes": 5531459,
+  "title": "Writing Your Own Admission Rules"
+ },
  "/k8s/essentials/architecture/": {
   "hash": "7a4378811fa54647",
   "source": "7b5afa582f9d9a00",
@@ -513,7 +521,7 @@
  },
  "/k8s/essentials/network_policies/": {
   "hash": "11e097a51d3db0c5",
-  "source": "92221cd4417ef8da",
+  "source": "3e38c2d7a8048d74",
   "voice": "bm_george",
   "seconds": 835,
   "bytes": 6682691,
@@ -529,7 +537,7 @@
  },
  "/k8s/essentials/pod_security_standards/": {
   "hash": "5693563c73f0f5a1",
-  "source": "287900f27cf0ad68",
+  "source": "81fbb7ddd4c00c06",
   "voice": "bm_george",
   "seconds": 602,
   "bytes": 4817025,

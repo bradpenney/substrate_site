@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Figures for the admission policy article (drafts/k8s/essentials/admission_policies.md).
+"""Figures for the admission policy article (src/content/k8s/essentials/admission_policies.md).
 
 What each figure claims was run against a Kubernetes 1.37 API server on 2026-12-26.
 
