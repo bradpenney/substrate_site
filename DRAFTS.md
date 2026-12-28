@@ -1,6 +1,6 @@
 # Drafts, in the order I'd review them
 
-116 articles the old sites never published, and one new one, in `drafts/`. Nothing here goes live until Brad has reviewed it
+111 articles the old sites never published, in `drafts/`. Nothing here goes live until Brad has reviewed it
 (README.md, "Publishing a draft"). The grouping is Claude's suggestion, from length, structure and what's
 already published. It is not a check of the facts.
 
@@ -11,10 +11,6 @@ a Mastery level that no longer exists; take that out as each is reviewed.
 
 | Draft | Why it matters here |
 |---|---|
-| `k8s/essentials/service_connectivity` | Rewritten 2026-12-26: a Service that doesn't answer, told apart by its EndpointSlice. Output from a local 1.37 API server and controllers. Goes after `pod_failure_states` |
-| `k8s/essentials/stuck_terminating` | Rewritten 2026-12-26: finalizers, dead APIs, volume claims, Pods. Reproduced the same way. Goes after `service_connectivity` |
-| `gitops/essentials/many_environments` | New, 2026-12-26: Kustomize base and overlays, one artifact, promotion by version. Overlays built and dry-run; the Flux resources weren't run. Goes before `deploying_the_edge_stack` |
-| `c/fundamentals/what_is_a_pointer`, `stack_vs_heap`, `compilation_process` | Rewritten 2026-12-26 as a set, in this order after `hello_world`, at `/c/<name>/`. Every program and error was run with GCC 16 |
 | `cs/efficiency/web/api_design_principles` | Was the planned last step of the How APIs Work pathway |
 | `cs/essentials/stacks_and_queues`, `cs/efficiency/abstract_data_types` | The two data structures the published set skips |
 | `cs/efficiency/information_theory` | Stands alone |
@@ -36,7 +32,7 @@ Substantial (1,000 to 3,000 words), mostly YAML, oldest style. Best value first:
 
 About 400 to 950 words each: outlines with prose, not finished articles.
 
-- **Networking:** `dns_debugging_basics`, `network_troubleshooting_basics`, `advanced_debugging`, `vpc_design`, `services_and_ingress`. The section has no subnetting article: search for "subnet" finds only SSH.
+- **Networking:** `dns_debugging_basics`, `advanced_debugging`, `vpc_design`, `services_and_ingress`.
 - **Dev Tools:** `github_actions_sre` (planned end of the terminal pathway), `makefiles`, `automation_patterns`, `git_internals`, `semantic_versioning`, `direnv`, `local_testing_docker`, `shell_productivity`, `advanced_shell`, `neovim_full_setup`, `vscode_remote`
 - **Linux:** `storage_and_filesystems`, `lvm`, `network_file_shares`, `sed`, `working_efficiently_with_remote_systems`, `accessing_network_storage`, `rootless_containers_as_services`
 - **Computer science, distributed systems first:** `database_fundamentals`, `database_acid_and_normalization`, `big_data_and_nosql`, `network_fundamentals`, `virtual_machines`, `information_security_basics`, `cryptography_basics`
@@ -55,6 +51,7 @@ About 400 to 950 words each: outlines with prose, not finished articles.
 | `k8s/efficiency/cluster_architecture` | `k8s/essentials/architecture` |
 | `cs/essentials/big_o_time_complexity` | `cs/essentials/big_o_notation` |
 | `linux/efficiency/bash_scripting_basics`, `linux/essentials/bash_scripting` | the six Bash articles |
+| `networking/essentials/troubleshooting/network_troubleshooting_basics` | `networking/essentials/troubleshooting/refused_or_timed_out` |
 | `linux/level_1/_DRAFT_finding_and_filtering` | `finding_files`, `grep` |
 | `linux/getting_around/using_the_command_line`, `generating_the_manual` | `command_line_fundamentals`, `finding_help` |
 
@@ -65,10 +62,10 @@ Check each for anything the published one lacks before deleting.
 `basic_toolset/text_editors`, `development/introducingPodman`, `text_processing/sed`
 
 **Empty or a few lines:** `linux/efficiency/systemd`, `system_tuning`, `tuning/systemd`, `tuning/tuning`,
-`development/development`, `k8s/essentials/stuck_terminating`
+`development/development`
 
 **Off the theme** of what runs underneath: `computer_graphics`, `ethics_in_computing`, `generative_ai`,
 `artificial_intelligence_concepts`, `internet_vs_www`, `cloud_and_edge_computing`
 
-**Too thin to stand alone:** `k8s/essentials/service_connectivity`, `k8s/efficiency/deployment_strategies`,
+**Too thin to stand alone:** `k8s/efficiency/deployment_strategies`,
 `linux/efficiency/containers`, `shell_shortcuts`, `text_editors`, `basic_toolset/shells`, `shell_history`, `file_pagers`

@@ -223,7 +223,7 @@ For a typical application, the resources connect like this:
 
 ## What's Next
 
-[Deploying Platform Services with Flux and OCI Artifacts](/gitops/essentials/deploying_the_edge_stack/) shows these resources from the platform side, delivering a real ingress and certificate stack.
+**[One App, Many Environments](/gitops/essentials/many_environments/)**: running dev, staging and production from one config repo, with these same resources, and without copies that drift apart.
 
 ## Further Reading
 

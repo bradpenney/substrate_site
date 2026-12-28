@@ -39,7 +39,7 @@ A certificate is a structured document binding a **name** to a **public key**, s
 | Field | What it says | Where it bites |
 | :--- | :--- | :--- |
 | **Subject / SAN** | The hostnames this cert is valid for | Hostname verification checks the **Subject Alternative Name (SAN)** list; modern browsers ignore the legacy Common Name (CN) field, and the libraries that still fall back to it do so only when a certificate has no SAN hostnames |
-| **Issuer** | The Certificate Authority (CA) that signed it | This is the link into the chain of trust below |
+| **Issuer** | The [Certificate Authority](/security/essentials/certificate_authorities/) (CA) that signed it | This is the link into the chain of trust below |
 | **Validity** | Not-before and not-after dates | Expiry is the most common TLS outage; clients also reject certs from the "future". Public certificates have been capped at 200 days since March 2026, falling to 47 days by 2029 |
 | **Public key** | The key the handshake will use | The server must hold the matching *private* key; the cert alone is public information |
 

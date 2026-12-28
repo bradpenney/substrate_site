@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 402" width="900" height="402" role="img" font-family="IBM Plex Sans, Helvetica, Arial, sans-serif">
+<title>A system drawn as groups, with the arrows that cross between them</title>
+<defs><radialGradient id="eball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#ffffff"/><stop offset="0.45" stop-color="#cbd5e0"/><stop offset="1" stop-color="#4a5568"/></radialGradient><radialGradient id="vball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#fff7e0"/><stop offset="0.45" stop-color="#f59e0b"/><stop offset="1" stop-color="#92400e"/></radialGradient><radialGradient id="core" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#e2e8f0"/><stop offset="0.45" stop-color="#718096"/><stop offset="1" stop-color="#1a202c"/></radialGradient><radialGradient id="silverball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#ffffff"/><stop offset="0.45" stop-color="#c0c6cf"/><stop offset="1" stop-color="#5a6270"/></radialGradient><radialGradient id="copperball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#ffd2b0"/><stop offset="0.45" stop-color="#c8733c"/><stop offset="1" stop-color="#5e2b10"/></radialGradient><radialGradient id="goldball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#fff3b0"/><stop offset="0.45" stop-color="#e6b422"/><stop offset="1" stop-color="#7a5a00"/></radialGradient><radialGradient id="alball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#f0f6ff"/><stop offset="0.45" stop-color="#a8b8cc"/><stop offset="1" stop-color="#4a5868"/></radialGradient><radialGradient id="glow" r="50%"><stop offset="0" stop-color="#f59e0b" stop-opacity="0.55"/><stop offset="1" stop-color="#f59e0b" stop-opacity="0"/></radialGradient><linearGradient id="panel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2d3748" stop-opacity="0.45"/><stop offset="1" stop-color="#1a202c" stop-opacity="0.15"/></linearGradient><linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity="0.45"/><stop offset="0.45" stop-color="#ffffff" stop-opacity="0.05"/><stop offset="0.55" stop-color="#000000" stop-opacity="0"/><stop offset="1" stop-color="#000000" stop-opacity="0.35"/></linearGradient><filter id="softglow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#f59e0b"/></marker></defs>
+<rect x="15" y="15" width="870" height="372" rx="14" fill="url(#panel)" stroke="#4a5568" stroke-opacity="0.6"/>
+<rect x="34" y="44" width="210" height="236" rx="12" fill="#fc8181" fill-opacity="0.07" stroke="#fc8181" stroke-width="2"/>
+<text x="139.0" y="70.0" font-size="15" fill="#fc8181" text-anchor="middle" font-weight="bold">outside</text>
+<rect x="312" y="44" width="280" height="236" rx="12" fill="#4299e1" fill-opacity="0.07" stroke="#4299e1" stroke-width="2"/>
+<text x="452.0" y="70.0" font-size="15" fill="#90cdf4" text-anchor="middle" font-weight="bold">your services</text>
+<rect x="670" y="44" width="196" height="236" rx="12" fill="#48bb78" fill-opacity="0.07" stroke="#48bb78" stroke-width="2"/>
+<text x="768.0" y="70.0" font-size="15" fill="#48bb78" text-anchor="middle" font-weight="bold">your data</text>
+<ellipse cx="142.7" cy="157.0" rx="83.7" ry="5.0" fill="#000" fill-opacity="0.4"/>
+<polygon points="65.0,102.0 205.0,102.0 220.4,92.1 80.4,92.1" fill="#ad7d7d"/>
+<rect x="65.0" y="102.0" width="140.0" height="50.0" fill="#8a4646"/>
+<rect x="65.0" y="102.0" width="140.0" height="50.0" fill="url(#gloss)" opacity="0.6"/>
+<polygon points="205.0,152.0 205.0,102.0 220.4,92.1 220.4,142.1" fill="#4b2626"/>
+<text x="135.0" y="132.0" font-size="14" fill="#e6e6e6" text-anchor="middle" font-weight="bold">browser</text>
+<ellipse cx="142.7" cy="253.0" rx="83.7" ry="5.0" fill="#000" fill-opacity="0.4"/>
+<polygon points="65.0,198.0 205.0,198.0 220.4,188.1 80.4,188.1" fill="#ad7d7d"/>
+<rect x="65.0" y="198.0" width="140.0" height="50.0" fill="#8a4646"/>
+<rect x="65.0" y="198.0" width="140.0" height="50.0" fill="url(#gloss)" opacity="0.6"/>
+<polygon points="205.0,248.0 205.0,198.0 220.4,188.1 220.4,238.1" fill="#4b2626"/>
+<text x="135.0" y="228.0" font-size="14" fill="#e6e6e6" text-anchor="middle" font-weight="bold">another company</text>
+<ellipse cx="392.7" cy="157.0" rx="69.7" ry="5.0" fill="#000" fill-opacity="0.4"/>
+<polygon points="329.0,102.0 441.0,102.0 456.4,92.1 344.4,92.1" fill="#6587a2"/>
+<rect x="329.0" y="102.0" width="112.0" height="50.0" fill="#24547b"/>
+<rect x="329.0" y="102.0" width="112.0" height="50.0" fill="url(#gloss)" opacity="0.6"/>
+<polygon points="441.0,152.0 441.0,102.0 456.4,92.1 456.4,142.1" fill="#132e43"/>
+<text x="385.0" y="132.0" font-size="14" fill="#e6e6e6" text-anchor="middle" font-weight="bold">gateway</text>
+<ellipse cx="512.7" cy="253.0" rx="75.7" ry="5.0" fill="#000" fill-opacity="0.4"/>
+<polygon points="443.0,198.0 567.0,198.0 582.4,188.1 458.4,188.1" fill="#6587a2"/>
+<rect x="443.0" y="198.0" width="124.0" height="50.0" fill="#24547b"/>
+<rect x="443.0" y="198.0" width="124.0" height="50.0" fill="url(#gloss)" opacity="0.6"/>
+<polygon points="567.0,248.0 567.0,198.0 582.4,188.1 582.4,238.1" fill="#132e43"/>
+<text x="505.0" y="228.0" font-size="14" fill="#e6e6e6" text-anchor="middle" font-weight="bold">application</text>
+<ellipse cx="772.7" cy="253.0" rx="78.7" ry="5.0" fill="#000" fill-opacity="0.4"/>
+<polygon points="700.0,192.0 830.0,192.0 845.4,182.1 715.4,182.1" fill="#67937a"/>
+<rect x="700.0" y="192.0" width="130.0" height="56.0" fill="#276642"/>
+<rect x="700.0" y="192.0" width="130.0" height="56.0" fill="url(#gloss)" opacity="0.6"/>
+<polygon points="830.0,248.0 830.0,192.0 845.4,182.1 845.4,238.1" fill="#153824"/>
+<text x="765.0" y="225.0" font-size="14" fill="#e6e6e6" text-anchor="middle" font-weight="bold">database</text>
+<line x1="216" y1="126" x2="318" y2="126" stroke="#f59e0b" stroke-width="3" marker-end="url(#arrow)"/>
+<circle cx="278" cy="126" r="13" fill="#f59e0b"/><text x="278.0" y="131.0" font-size="14" fill="#1a202c" text-anchor="middle" font-weight="bold">1</text>
+<line x1="216" y1="222" x2="432" y2="222" stroke="#f59e0b" stroke-width="3" marker-end="url(#arrow)"/>
+<circle cx="278" cy="222" r="13" fill="#f59e0b"/><text x="278.0" y="227.0" font-size="14" fill="#1a202c" text-anchor="middle" font-weight="bold">2</text>
+<line x1="440" y1="154" x2="478" y2="184" stroke="#a0aec0" stroke-width="3" marker-end="url(#arrow)"/>
+<line x1="580" y1="222" x2="690" y2="222" stroke="#f59e0b" stroke-width="3" marker-end="url(#arrow)"/>
+<circle cx="631" cy="222" r="13" fill="#f59e0b"/><text x="631.0" y="227.0" font-size="14" fill="#1a202c" text-anchor="middle" font-weight="bold">3</text>
+<rect x="312" y="306" width="280" height="72" rx="12" fill="#9f7aea" fill-opacity="0.1" stroke="#9f7aea" stroke-width="2"/>
+<ellipse cx="392.7" cy="371.0" rx="74.7" ry="5.0" fill="#000" fill-opacity="0.4"/>
+<polygon points="324.0,322.0 446.0,322.0 461.4,312.1 339.4,312.1" fill="#897ba6"/>
+<rect x="324.0" y="322.0" width="122.0" height="44.0" fill="#574380"/>
+<rect x="324.0" y="322.0" width="122.0" height="44.0" fill="url(#gloss)" opacity="0.6"/>
+<polygon points="446.0,366.0 446.0,322.0 461.4,312.1 461.4,356.1" fill="#2f2446"/>
+<text x="385.0" y="349.0" font-size="14" fill="#e6e6e6" text-anchor="middle" font-weight="bold">build pipeline</text>
+<line x1="456" y1="336" x2="505" y2="256" stroke="#f59e0b" stroke-width="3" marker-end="url(#arrow)"/>
+<circle cx="488" cy="284" r="13" fill="#f59e0b"/><text x="488.0" y="289.0" font-size="14" fill="#1a202c" text-anchor="middle" font-weight="bold">4</text>
+<text x="532.0" y="350.0" font-size="13" fill="#a0aec0" text-anchor="middle" font-weight="normal">its own group</text>
+</svg>

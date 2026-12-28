@@ -2,7 +2,7 @@
 title: "Public-Key Cryptography: How Strangers Share Secrets"
 ---
 
-Substrate. Computer Science, Web, APIs and Security. Public-Key Cryptography: How Strangers Share Secrets.
+Substrate. Security, Where Trust Comes From. Public-Key Cryptography: How Strangers Share Secrets.
 
 [pause 1]
 

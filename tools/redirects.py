@@ -27,7 +27,7 @@ DIST = ROOT / "dist"
 OLD = ROOT / "src/data/old_urls.json"
 RULES = ROOT / "public/_redirects"
 DATA = json.loads((ROOT / "src/data/sections.json").read_text())["sections"]
-REPOS = {**{k: s["repo"] for k, s in DATA.items()}, "c": "exploring_c"}
+REPOS = {**{k: s["repo"] for k, s in DATA.items() if "repo" in s}, "c": "exploring_c"}
 SITE = "https://" + re.search(r"HOST = '([^']+)'", (ROOT / "src/data/site.mjs").read_text())[1]
 
 

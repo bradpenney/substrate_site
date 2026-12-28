@@ -14,7 +14,7 @@ npm run check      # the Worker's tests, and that every script and narration is 
 | Where | What |
 |---|---|
 | `src/content/<section>/` | The articles. The path is the URL, and the URLs came from the old sites: don't rename one without a line in `public/_redirects` |
-| `drafts/<section>/` | 116 articles the old sites never published. Never built. `DRAFTS.md` is the review queue |
+| `drafts/<section>/` | 111 articles the old sites never published. Never built. `DRAFTS.md` is the review queue |
 | `tools/sections.py` | Which article belongs to which topic, in what order; also the PACE ladders. Writes `src/data/sections.json` |
 | `src/data/routes.json` | Pathways and Day One sequences. The source: edit it here |
 | `tools/redirects.py` | Every old address still lands (`--check` on a build, `--live` after a section's cutover) |

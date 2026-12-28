@@ -2,7 +2,7 @@
 title: "Anatomy of an HTTP Request and Response"
 ---
 
-Substrate. Computer Science, Web, APIs and Security. Anatomy of an HTTP Request and Response.
+Substrate. Computer Science, Web and APIs. Anatomy of an HTTP Request and Response.
 
 [pause 1]
 

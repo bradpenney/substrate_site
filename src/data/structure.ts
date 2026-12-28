@@ -9,6 +9,8 @@ export const SECTIONS = data.sections as unknown as Record<string, Section>;
 /** The layers, top to bottom, then what runs through all of them. */
 export const LAYERS = ['gitops', 'k8s', 'containers', 'linux', 'cs'];
 export const THROUGH = ['networking', 'python', 'tools'];
+/** What all of it stands on. */
+export const GROUND = 'security';
 
 export type Article = CollectionEntry<'pages'>;
 const id = (section: string, page: string) => (page.startsWith('/') ? page.slice(1) : `${section}/${page}`);

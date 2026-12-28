@@ -2,7 +2,7 @@
 title: "What an API Actually Is: The Contract Behind the Curl"
 ---
 
-Substrate. Computer Science, Web, APIs and Security. What an API Actually Is: The Contract Behind the Curl.
+Substrate. Computer Science, Web and APIs. What an API Actually Is: The Contract Behind the Curl.
 
 [pause 1]
 

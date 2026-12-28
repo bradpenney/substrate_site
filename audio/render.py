@@ -72,7 +72,7 @@ SAY_AS = {
     "idempotent": "eye-dem-potent", "idempotency": "eye-dem-potency", "idempotence": "eye-dem-potence", "memoization": "memo-ization", "memoized": "memo-ized",
     "k8s": "kubernetes", "k0s": "K zero S", "spiffe": "spiffy", "etc": "et-see", "ed25519": "E D two five five one nine", "x25519": "X two five five one nine",
     "ipv4": "I P V four", "ipv6": "I P V six", "kubelet": "koob-lit", "redis": "red-iss", "sudo": "soo-doo",
-    "sha256": "shah two five six", "goarch": "go arch", "sigint": "sig int", "sighup": "sig hup",
+    "sha256": "shah two five six", "goarch": "go arch", "nonce": "nonss", "0x7ffebc963d54": "zero X seven F F E, ending in D five four", "sigint": "sig int", "sighup": "sig hup",
 }
 # Words no spelling fixes: the sounds the dictionary gives, and the right ones. "Linux" came out as
 # "lin-UHKS", its second half as strong as its first (Brad, 2026-12-27).
@@ -91,7 +91,7 @@ def say_as(text: str) -> str:
 # Case-sensitive. A plural is spelled out with a z sound on its last letter, which it otherwise drops.
 SPELL = ("AWS AST CI CLI OCI CRI CA CAA UID GID OIDC AKS EKS ISA SAN IAM BRE ERE PCRE ECR IPC IDE OCSP SOA EEVDF EBNF AXFR ASN AD "
          "SPF RHCSA ECMP CNI CSI MITM").split()
-PLURAL = "VM ID PR CRD SRE CLI TTL CA NFA DFA FSM UID AST IDE PID CTE BSD ISA PDA".split()
+PLURAL = "TPM HSM PCR VM ID PR CRD SRE CLI TTL CA NFA DFA FSM UID AST IDE PID CTE BSD ISA PDA".split()
 NAME = {"A": "eh", "H": "aitch", "W": "double-you"}
 LAST = {"A": "eh's", "D": "dees", "E": "ease", "I": "eyes", "L": "ells", "M": "ems", "R": "ars", "S": "esses", "T": "tees"}
 ACRONYMS = {w: " ".join(NAME.get(c, c) for c in w) for w in SPELL}

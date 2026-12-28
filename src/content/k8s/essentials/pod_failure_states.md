@@ -165,7 +165,9 @@ For Pod B, maybe: if its usage history shows legitimate peaks above the current 
 
 Most of the fixes above end in a change to a Pod's spec: a request, a limit, an environment variable, an image tag. In production that change goes through Git, not `kubectl edit`.
 
-**Next:** [Your Flux Workflow](/gitops/day_one/your_flux_workflow/): how a spec change travels from a commit to the cluster.
+**Next:** [A Service That Doesn't Answer](/k8s/essentials/service_connectivity/): what to check when every Pod is running and the app still can't be reached.
+
+**Related:** [Your Flux Workflow](/gitops/day_one/your_flux_workflow/): how a spec change travels from a commit to the cluster.
 
 ## Further Reading
 

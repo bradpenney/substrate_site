@@ -2,7 +2,7 @@
 title: "Authentication vs Authorization in APIs, Clearly"
 ---
 
-Substrate. Computer Science, Web, APIs and Security. Authentication versus Authorization in APIs, Clearly.
+Substrate. Computer Science, Web and APIs. Authentication versus Authorization in APIs, Clearly.
 
 [pause 1]
 

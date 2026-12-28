@@ -1,13 +1,14 @@
 ---
-// The stack in miniature: five layers, and the three things that run through them. The current section is lit.
-import { LAYERS, THROUGH, SECTIONS } from '../data/structure';
+// The stack in miniature: five layers, the three things that run through them, and what it all stands on. The current section is lit.
+import { GROUND, LAYERS, THROUGH, SECTIONS } from '../data/structure';
 interface Props { current?: string; size?: number }
 const { current, size = 26 } = Astro.props;
 const fill = (k: string) => (!current || current === k ? SECTIONS[k].colour : '#46556a');
 ---
-<svg class="stack-mark" width={size} height={size} viewBox="0 0 26 26" aria-hidden="true">
+<svg class="stack-mark" width={size} height={size} viewBox="0 0 26 30" aria-hidden="true">
   <rect x="0" y="1" width="3" height="19" rx="1" fill={fill(THROUGH[0])} />
   {LAYERS.map((k, i) => <rect x="5" y={1 + i * 5} width="13" height="4" rx="0.8" fill={fill(k)} />)}
   <rect x="20" y="1" width="2.4" height="24" rx="1" fill={fill(THROUGH[1])} />
   <rect x="23.6" y="1" width="2.4" height="24" rx="1" fill={fill(THROUGH[2])} />
+  <rect x="0" y="26" width="26" height="3" rx="0.8" fill={fill(GROUND)} />
 </svg>

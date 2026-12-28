@@ -84,6 +84,15 @@ const bits = '0110100101110010110100101011001011';
         <span class="shaft-note">What you reach for at any depth.</span>
         <span class="shaft-count">{n('tools')}</span>
       </a>
+
+      <a class="layer layer-security" href="/security/" style={`--c: ${S.security.colour}; --i: 0`}>
+        <span class="layer-text"><strong>{S.security.name}</strong><span>{S.security.blurb}</span><small>{n('security')}</small></span>
+        <svg viewBox="0 0 300 96" aria-hidden="true">
+          <path class="line" d="M52 48H112M172 48H232" />
+          {[0, 1, 2].map((j) => <rect class={j ? 'tint' : 'solid'} x={8 + j * 112} y="26" width="60" height="44" rx="5" />)}
+          <circle cx="38" cy="44" r="7" fill="var(--sunk)" stroke="none" /><path d="M38 46V58" stroke="var(--sunk)" stroke-width="5" />
+        </svg>
+      </a>
     </div>
 
     {(PREVIEW || !ladder.draft) && <section class="home-fail">

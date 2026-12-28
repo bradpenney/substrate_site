@@ -14,7 +14,8 @@
             "day_one/what_is_gitops",
             "day_one/your_flux_workflow",
             "day_one/reading_flux_status",
-            "day_one/flux_resources"
+            "day_one/flux_resources",
+            "essentials/many_environments"
           ]
         },
         {
@@ -111,14 +112,16 @@
         {
           "slug": "security",
           "name": "Security Essentials",
-          "about": "What a container may do, how credentials escape, who may do what in the cluster, the checks each Pod must pass, and what each Pod may reach.",
+          "about": "What a container may do, how credentials escape, who may do what in the cluster, the checks each Pod must pass, what each Pod may reach, and how to keep Secrets unreadable and see who asked for them.",
           "pages": [
             "essentials/security_context",
             "essentials/handling_secrets",
             "essentials/understanding_access",
             "essentials/pod_security_standards",
             "essentials/admission_policies",
-            "essentials/network_policies"
+            "essentials/network_policies",
+            "efficiency/secrets_at_rest",
+            "efficiency/audit_log"
           ]
         },
         {
@@ -133,9 +136,11 @@
         {
           "slug": "troubleshooting",
           "name": "Troubleshooting",
-          "about": "Reading a Pod's failure state and working back to its cause.",
+          "about": "Reading what the cluster reports about a failure, and working back to its cause.",
           "pages": [
-            "essentials/pod_failure_states"
+            "essentials/pod_failure_states",
+            "essentials/service_connectivity",
+            "essentials/stuck_terminating"
           ]
         }
       ],
@@ -257,7 +262,8 @@
             "essentials/processes",
             "efficiency/memory_swap_oom",
             "efficiency/namespaces_cgroups",
-            "efficiency/capabilities"
+            "efficiency/capabilities",
+            "efficiency/ssh_server"
           ]
         }
       ],
@@ -326,15 +332,14 @@
         },
         {
           "slug": "web",
-          "name": "Web, APIs and Security",
+          "name": "Web and APIs",
           "about": "What passes between a client and a server, and how each knows who the other is.",
           "pages": [
             "essentials/what_is_an_api",
             "efficiency/web/client_server_request_response",
             "efficiency/web/anatomy_of_request_response",
             "efficiency/web/http_statelessness",
-            "efficiency/web/authentication_vs_authorization",
-            "efficiency/security/public_key_cryptography"
+            "efficiency/web/authentication_vs_authorization"
           ]
         },
         {
@@ -342,7 +347,10 @@
           "name": "Programming in C",
           "about": "The language underneath operating systems, compilers and runtimes, starting with the smallest complete program.",
           "pages": [
-            "/c/hello_world"
+            "/c/hello_world",
+            "/c/what_is_a_pointer",
+            "/c/stack_vs_heap",
+            "/c/compilation_process"
           ]
         }
       ],
@@ -357,6 +365,16 @@
       "colour": "#f58f7c",
       "blurb": "How a request from outside reaches the right process, and what can stop it on the way.",
       "topics": [
+        {
+          "slug": "packets",
+          "name": "Addresses and Routes",
+          "about": "How one machine finds another, and what the error means when it can't.",
+          "pages": [
+            "essentials/addressing/ip_addresses_and_subnets",
+            "essentials/addressing/routes_and_nat",
+            "essentials/troubleshooting/refused_or_timed_out"
+          ]
+        },
         {
           "slug": "reaching",
           "name": "Reaching a Server",
@@ -392,6 +410,25 @@
         "essentials/overview": "reaching",
         "efficiency/overview": "http"
       }
+    },
+    "security": {
+      "name": "Security",
+      "colour": "#f08fc0",
+      "blurb": "What each layer believes without checking, and how to make sure that it's right to.",
+      "topics": [
+        {
+          "slug": "trust",
+          "name": "Where Trust Comes From",
+          "about": "Where a system has to check, what a check rests on, and who vouches for whom.",
+          "pages": [
+            "essentials/trust_boundaries",
+            "essentials/root_of_trust",
+            "/cs/efficiency/security/public_key_cryptography",
+            "essentials/certificate_authorities",
+            "efficiency/tpm"
+          ]
+        }
+      ]
     },
     "python": {
       "name": "Python",

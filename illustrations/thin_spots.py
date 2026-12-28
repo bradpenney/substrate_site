@@ -5,7 +5,7 @@ pointers, stack and heap, and compile stages.
 Every claim is in the article the figure sits in. The Kubernetes ones were reproduced on a local 1.37 API
 server and controller manager, the C ones with GCC 16.
 
-Usage: python3 illustrations/thin_spots.py [output directory]     (drafts/images until they're published)
+Usage: python3 illustrations/thin_spots.py [output directory]     (public/images by default)
 """
 import sys
 from pathlib import Path
@@ -14,7 +14,7 @@ from first_figures import SLATE, frame, rule
 from k8s_security import (AMBER, AMBER_LIGHT, BLUE, GREEN, HERE, MUTED, PURPLE, RED, TEXT, arrow, ball, block, card,
                           code, save, text)
 
-OUT = Path(sys.argv[1]) if len(sys.argv) > 1 else HERE.parent / "drafts" / "images"
+OUT = Path(sys.argv[1]) if len(sys.argv) > 1 else HERE.parent / "public" / "images"
 ORANGE = "#dd6b20"
 
 

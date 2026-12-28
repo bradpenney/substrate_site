@@ -2,7 +2,7 @@
 title: "Client and Server: The Request/Response Lifecycle"
 ---
 
-Substrate. Computer Science, Web, APIs and Security. Client and Server: The Request or Response Lifecycle.
+Substrate. Computer Science, Web and APIs. Client and Server: The Request or Response Lifecycle.
 
 [pause 1]
 

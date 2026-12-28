@@ -11,7 +11,7 @@ import sys
 from k8s_security import (AMBER_LIGHT, BLUE, GREEN, HERE, MUTED, PURPLE, RED, TEXT, arrow, ball, block, card, code,
                           common_defs, cross, panel, save, svg, text)
 
-OUT = Path(sys.argv[1]) if len(sys.argv) > 1 else HERE.parent / "drafts" / "images" / "k8s"
+OUT = Path(sys.argv[1]) if len(sys.argv) > 1 else HERE.parent / "public" / "images" / "k8s"
 
 
 def pipeline():

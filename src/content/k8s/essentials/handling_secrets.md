@@ -127,7 +127,7 @@ The person who sets up a namespace decides most of this before any developer wri
 
 Two cluster-wide settings are worth checking for yourself, because both fail silently:
 
-- **Encryption at rest.** Unless it's been configured, Secrets are stored readable in `etcd` and in every backup of it. Managed services differ. Look it up for your cluster.
+- **[Encryption at rest](/k8s/efficiency/secrets_at_rest/).** Unless it's been configured, Secrets are stored readable in `etcd` and in every backup of it. Managed services differ. Look it up for your cluster.
 - **Unused tokens.** Every Pod gets a credential for the Kubernetes API unless it opts out, including the many that never call it. `automountServiceAccountToken: false` removes one more thing to leak.
 
 ## Practice Exercises

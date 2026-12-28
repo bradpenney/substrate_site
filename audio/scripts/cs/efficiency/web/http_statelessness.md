@@ -2,7 +2,7 @@
 title: "Why HTTP APIs Forget You: Statelessness Explained"
 ---
 
-Substrate. Computer Science, Web, APIs and Security. Why HTTP APIs Forget You: Statelessness Explained.
+Substrate. Computer Science, Web and APIs. Why HTTP APIs Forget You: Statelessness Explained.
 
 [pause 1]
 

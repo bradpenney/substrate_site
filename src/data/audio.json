@@ -1,11 +1,35 @@
 {
+ "/c/compilation_process/": {
+  "hash": "550418412465a763",
+  "source": "e748626b233e4b8d",
+  "voice": "bm_george",
+  "seconds": 416,
+  "bytes": 3328828,
+  "title": "From Source to Executable"
+ },
  "/c/hello_world/": {
   "hash": "32f3bfaa2d47fb0c",
-  "source": "ac16fc8dd1a72a45",
+  "source": "0ba223e7984b5aea",
   "voice": "bm_george",
   "seconds": 300,
   "bytes": 2402414,
   "title": "Hello World"
+ },
+ "/c/stack_vs_heap/": {
+  "hash": "8237582ec691a203",
+  "source": "d649bde536173201",
+  "voice": "bm_george",
+  "seconds": 455,
+  "bytes": 3640633,
+  "title": "The Stack and the Heap"
+ },
+ "/c/what_is_a_pointer/": {
+  "hash": "0ad45e3a1ce1773e",
+  "source": "bccd56fef586b01a",
+  "voice": "bm_george",
+  "seconds": 442,
+  "bytes": 3537909,
+  "title": "What Is a Pointer?"
  },
  "/containers/day_one/app/build_and_run/": {
   "hash": "52238cc4d9b3142c",
@@ -136,11 +160,11 @@
   "title": "Regular Expressions: The Formal Model"
  },
  "/cs/efficiency/security/public_key_cryptography/": {
-  "hash": "0fa74d144428280e",
+  "hash": "ded61deb1f187c7e",
   "source": "ccf833fc9a035d2a",
   "voice": "bm_george",
-  "seconds": 992,
-  "bytes": 7938583,
+  "seconds": 991,
+  "bytes": 7928791,
   "title": "Public-Key Cryptography: How Strangers Share Secrets"
  },
  "/cs/efficiency/systems/operating_system_basics/": {
@@ -176,35 +200,35 @@
   "title": "x86, ARM, and RISC-V: Why Your CPU's Instruction Set Isn't a Detail"
  },
  "/cs/efficiency/web/anatomy_of_request_response/": {
-  "hash": "f52b973b439e7c37",
+  "hash": "f9447596c048bd05",
   "source": "902b1f97fd9ee1e0",
   "voice": "bm_george",
-  "seconds": 777,
-  "bytes": 6217290,
+  "seconds": 776,
+  "bytes": 6209418,
   "title": "Anatomy of an HTTP Request and Response"
  },
  "/cs/efficiency/web/authentication_vs_authorization/": {
-  "hash": "668c7093a0bf15a2",
+  "hash": "8efb040c9edadd4f",
   "source": "8a81e3468ca683d6",
   "voice": "bm_george",
-  "seconds": 768,
-  "bytes": 6146643,
+  "seconds": 767,
+  "bytes": 6140115,
   "title": "Authentication vs Authorization in APIs, Clearly"
  },
  "/cs/efficiency/web/client_server_request_response/": {
-  "hash": "e757d8a7c2fbcab9",
+  "hash": "33a91467730b3ed7",
   "source": "6a1dfb0e6395af46",
   "voice": "bm_george",
-  "seconds": 590,
-  "bytes": 4720276,
+  "seconds": 589,
+  "bytes": 4714324,
   "title": "Client and Server: The Request/Response Lifecycle"
  },
  "/cs/efficiency/web/http_statelessness/": {
-  "hash": "06414b3737520763",
+  "hash": "93a208aeefc33307",
   "source": "c1c4ec43f737fd1e",
   "voice": "bm_george",
-  "seconds": 734,
-  "bytes": 5871508,
+  "seconds": 733,
+  "bytes": 5864404,
   "title": "Why HTTP APIs Forget You: Statelessness Explained"
  },
  "/cs/essentials/big_o_notation/": {
@@ -264,11 +288,11 @@
   "title": "Type Systems: The Contract Behind Every Variable"
  },
  "/cs/essentials/what_is_an_api/": {
-  "hash": "81cfccc82dd26d8e",
+  "hash": "d804472bb7baeeb6",
   "source": "98b5428dfd1b04d6",
   "voice": "bm_george",
-  "seconds": 557,
-  "bytes": 4454552,
+  "seconds": 556,
+  "bytes": 4447448,
   "title": "What an API Actually Is: The Contract Behind the Curl"
  },
  "/cs/essentials/what_is_computer_science/": {
@@ -281,7 +305,7 @@
  },
  "/gitops/day_one/flux_resources/": {
   "hash": "7984871d5392c712",
-  "source": "a458e0198ce51df6",
+  "source": "3b0f613f6a01cebf",
   "voice": "bm_george",
   "seconds": 615,
   "bytes": 4924177,
@@ -318,6 +342,14 @@
   "seconds": 846,
   "bytes": 6769114,
   "title": "Deploying Platform Services with Flux and OCI Artifacts"
+ },
+ "/gitops/essentials/many_environments/": {
+  "hash": "e0de5741fb630d26",
+  "source": "734ddd975a067a0e",
+  "voice": "bm_george",
+  "seconds": 525,
+  "bytes": 4199549,
+  "title": "One App, Many Environments"
  },
  "/k8s/day_one/helm/access/": {
   "hash": "7711c9cb9544904d",
@@ -399,6 +431,14 @@
   "bytes": 7505982,
   "title": "What Is Kubernetes and Why?"
  },
+ "/k8s/efficiency/audit_log/": {
+  "hash": "e0337b6877545fb0",
+  "source": "15c5cc05cb428084",
+  "voice": "bm_george",
+  "seconds": 580,
+  "bytes": 4641350,
+  "title": "Who Did That? Reading the Audit Log"
+ },
  "/k8s/efficiency/container_runtime/": {
   "hash": "00c5a8df2c3a2c1d",
   "source": "76461fb6b2d48b95",
@@ -439,6 +479,14 @@
   "bytes": 5469267,
   "title": "The Kubernetes Scheduler: How a Pod Picks a Node"
  },
+ "/k8s/efficiency/secrets_at_rest/": {
+  "hash": "865349f0e4667388",
+  "source": "1214b9ac64aad2a2",
+  "voice": "bm_george",
+  "seconds": 549,
+  "bytes": 4395965,
+  "title": "Encrypting Secrets at Rest"
+ },
  "/k8s/essentials/admission_policies/": {
   "hash": "23fc5e56bdabbb03",
   "source": "3e0149c60a5b76ad",
@@ -457,7 +505,7 @@
  },
  "/k8s/essentials/config_and_secrets/": {
   "hash": "3449ce4d92de2859",
-  "source": "a1a084cd1e40b033",
+  "source": "2e8c41916af9098a",
   "voice": "bm_george",
   "seconds": 1121,
   "bytes": 8972704,
@@ -473,7 +521,7 @@
  },
  "/k8s/essentials/handling_secrets/": {
   "hash": "3f26a0af4e79110b",
-  "source": "ccdf77294e61e226",
+  "source": "ddd3c7fcf36ac527",
   "voice": "bm_george",
   "seconds": 592,
   "bytes": 4734266,
@@ -529,7 +577,7 @@
  },
  "/k8s/essentials/pod_failure_states/": {
   "hash": "f9dc2094c0c2e8c9",
-  "source": "004c3970f1505249",
+  "source": "02fb5158f6a0c807",
   "voice": "bm_george",
   "seconds": 680,
   "bytes": 5441408,
@@ -583,6 +631,14 @@
   "bytes": 5585979,
   "title": "Securing Your Containers"
  },
+ "/k8s/essentials/service_connectivity/": {
+  "hash": "d4ad7130182ba0f7",
+  "source": "f59ad1c8d2ee75e5",
+  "voice": "bm_george",
+  "seconds": 583,
+  "bytes": 4666304,
+  "title": "A Service That Doesn't Answer"
+ },
  "/k8s/essentials/services/": {
   "hash": "acc38986930417d3",
   "source": "7ea2589cb18ea811",
@@ -590,6 +646,14 @@
   "seconds": 897,
   "bytes": 7175949,
   "title": "Services: How Your Apps Talk to Each Other"
+ },
+ "/k8s/essentials/stuck_terminating/": {
+  "hash": "6e0e45ded9043a81",
+  "source": "9b3909039f6b763c",
+  "voice": "bm_george",
+  "seconds": 539,
+  "bytes": 4312833,
+  "title": "Resources Stuck in Terminating"
  },
  "/k8s/essentials/understanding_access/": {
   "hash": "0387f4aff1b0596b",
@@ -678,6 +742,14 @@
   "seconds": 899,
   "bytes": 7190521,
   "title": "Namespaces and cgroups"
+ },
+ "/linux/efficiency/ssh_server/": {
+  "hash": "cd69590fab954bff",
+  "source": "30051e4a4878b1e5",
+  "voice": "bm_george",
+  "seconds": 603,
+  "bytes": 4821245,
+  "title": "Locking Down an SSH Server"
  },
  "/linux/essentials/bash_arguments/": {
   "hash": "13d64f3d59a33990",
@@ -823,6 +895,22 @@
   "bytes": 6266838,
   "title": "Automating TLS Certificates: ACME and Let's Encrypt"
  },
+ "/networking/essentials/addressing/ip_addresses_and_subnets/": {
+  "hash": "c2aee538c0648718",
+  "source": "b98996ec4fa867c0",
+  "voice": "bm_george",
+  "seconds": 666,
+  "bytes": 5329659,
+  "title": "IP Addresses and Subnets"
+ },
+ "/networking/essentials/addressing/routes_and_nat/": {
+  "hash": "51a1298cab300b41",
+  "source": "60d9451430563f26",
+  "voice": "bm_george",
+  "seconds": 532,
+  "bytes": 4260029,
+  "title": "How Packets Find Their Way"
+ },
  "/networking/essentials/dns/how_dns_works/": {
   "hash": "bb912e7c9cc05d81",
   "source": "7616f9a5c2bb4b51",
@@ -857,11 +945,19 @@
  },
  "/networking/essentials/tls/tls_basics/": {
   "hash": "676a983298546616",
-  "source": "be5710d52fa94489",
+  "source": "95dfc9558f039923",
   "voice": "bm_george",
   "seconds": 1041,
   "bytes": 8328735,
   "title": "TLS Basics: Certificates, Handshakes, and the Chain of Trust"
+ },
+ "/networking/essentials/troubleshooting/refused_or_timed_out/": {
+  "hash": "f5fb86a2c24de241",
+  "source": "2a253ca96627acb1",
+  "voice": "bm_george",
+  "seconds": 507,
+  "bytes": 4060536,
+  "title": "Refused or Timed Out?"
  },
  "/networking/essentials/tunneling/ssh_tunnels/": {
   "hash": "4710bd42afb0b57c",
@@ -958,6 +1054,38 @@
   "seconds": 493,
   "bytes": 3944180,
   "title": "Working with YAML"
+ },
+ "/security/efficiency/tpm/": {
+  "hash": "d67414e3b8ef986e",
+  "source": "b9d1b19143248c7f",
+  "voice": "bm_george",
+  "seconds": 607,
+  "bytes": 4854462,
+  "title": "TPMs: A Safe Place for Keys"
+ },
+ "/security/essentials/certificate_authorities/": {
+  "hash": "ed6e8b10700145a9",
+  "source": "67a032690f293a46",
+  "voice": "bm_george",
+  "seconds": 648,
+  "bytes": 5186810,
+  "title": "Certificate Authorities"
+ },
+ "/security/essentials/root_of_trust/": {
+  "hash": "1f749bbdc96633b0",
+  "source": "481e81cef6ca45d7",
+  "voice": "bm_george",
+  "seconds": 504,
+  "bytes": 4031153,
+  "title": "Roots of Trust"
+ },
+ "/security/essentials/trust_boundaries/": {
+  "hash": "bbe9b14fcf59c925",
+  "source": "2bfa5c0bd381fb01",
+  "voice": "bm_george",
+  "seconds": 550,
+  "bytes": 4402099,
+  "title": "Trust Boundaries"
  },
  "/tools/efficiency/fzf_advanced/": {
   "hash": "b863a65db86e308e",

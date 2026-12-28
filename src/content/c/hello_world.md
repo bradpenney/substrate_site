@@ -165,6 +165,7 @@ The text prints without a line break, so the shell prompt appears straight after
 
 ## What's Next
 
+- **[What Is a Pointer?](/c/what_is_a_pointer/)**: variables that hold addresses, and why C needs them.
 - **[How Parsers Work (Computer Science)](/cs/efficiency/how_parsers_work/)**: the lexing and parsing the compiler does before it can reject a missing declaration.
 - **[Conditionals (Linux)](/linux/essentials/bash_conditionals/)**: branching in Bash on the exit status a C program returns.
 

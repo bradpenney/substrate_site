@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 335" width="900" height="335" role="img" font-family="IBM Plex Sans, Helvetica, Arial, sans-serif">
+<title>Each stage is measured before it runs, and the result decides whether the key is released</title>
+<defs><radialGradient id="eball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#ffffff"/><stop offset="0.45" stop-color="#cbd5e0"/><stop offset="1" stop-color="#4a5568"/></radialGradient><radialGradient id="vball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#fff7e0"/><stop offset="0.45" stop-color="#f59e0b"/><stop offset="1" stop-color="#92400e"/></radialGradient><radialGradient id="core" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#e2e8f0"/><stop offset="0.45" stop-color="#718096"/><stop offset="1" stop-color="#1a202c"/></radialGradient><radialGradient id="silverball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#ffffff"/><stop offset="0.45" stop-color="#c0c6cf"/><stop offset="1" stop-color="#5a6270"/></radialGradient><radialGradient id="copperball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#ffd2b0"/><stop offset="0.45" stop-color="#c8733c"/><stop offset="1" stop-color="#5e2b10"/></radialGradient><radialGradient id="goldball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#fff3b0"/><stop offset="0.45" stop-color="#e6b422"/><stop offset="1" stop-color="#7a5a00"/></radialGradient><radialGradient id="alball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#f0f6ff"/><stop offset="0.45" stop-color="#a8b8cc"/><stop offset="1" stop-color="#4a5868"/></radialGradient><radialGradient id="glow" r="50%"><stop offset="0" stop-color="#f59e0b" stop-opacity="0.55"/><stop offset="1" stop-color="#f59e0b" stop-opacity="0"/></radialGradient><linearGradient id="panel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2d3748" stop-opacity="0.45"/><stop offset="1" stop-color="#1a202c" stop-opacity="0.15"/></linearGradient><linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity="0.45"/><stop offset="0.45" stop-color="#ffffff" stop-opacity="0.05"/><stop offset="0.55" stop-color="#000000" stop-opacity="0"/><stop offset="1" stop-color="#000000" stop-opacity="0.35"/></linearGradient><filter id="softglow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#f59e0b"/></marker></defs>
+<rect x="15" y="15" width="870" height="305" rx="14" fill="url(#panel)" stroke="#4a5568" stroke-opacity="0.6"/>
+<text x="40.0" y="62.0" font-size="15" fill="#48bb78" text-anchor="start" font-weight="bold">a normal start</text>
+<ellipse cx="117.7" cy="143.0" rx="75.7" ry="5.0" fill="#000" fill-opacity="0.4"/>
+<polygon points="48.0,88.0 172.0,88.0 187.4,78.1 63.4,78.1" fill="#6587a2"/>
+<rect x="48.0" y="88.0" width="124.0" height="50.0" fill="#24547b"/>
+<rect x="48.0" y="88.0" width="124.0" height="50.0" fill="url(#gloss)" opacity="0.6"/>
+<polygon points="172.0,138.0 172.0,88.0 187.4,78.1 187.4,128.1" fill="#132e43"/>
+<text x="110.0" y="118.0" font-size="14" fill="#e6e6e6" text-anchor="middle" font-weight="bold">firmware</text>
+<line x1="180" y1="112" x2="226" y2="112" stroke="#f59e0b" stroke-width="3" marker-end="url(#arrow)"/>
+<ellipse cx="307.7" cy="143.0" rx="75.7" ry="5.0" fill="#000" fill-opacity="0.4"/>
+<polygon points="238.0,88.0 362.0,88.0 377.4,78.1 253.4,78.1" fill="#6587a2"/>
+<rect x="238.0" y="88.0" width="124.0" height="50.0" fill="#24547b"/>
+<rect x="238.0" y="88.0" width="124.0" height="50.0" fill="url(#gloss)" opacity="0.6"/>
+<polygon points="362.0,138.0 362.0,88.0 377.4,78.1 377.4,128.1" fill="#132e43"/>
+<text x="300.0" y="118.0" font-size="14" fill="#e6e6e6" text-anchor="middle" font-weight="bold">bootloader</text>
+<line x1="370" y1="112" x2="416" y2="112" stroke="#f59e0b" stroke-width="3" marker-end="url(#arrow)"/>
+<ellipse cx="493.7" cy="143.0" rx="72.7" ry="5.0" fill="#000" fill-opacity="0.4"/>
+<polygon points="427.0,88.0 545.0,88.0 560.4,78.1 442.4,78.1" fill="#6587a2"/>
+<rect x="427.0" y="88.0" width="118.0" height="50.0" fill="#24547b"/>
+<rect x="427.0" y="88.0" width="118.0" height="50.0" fill="url(#gloss)" opacity="0.6"/>
+<polygon points="545.0,138.0 545.0,88.0 560.4,78.1 560.4,128.1" fill="#132e43"/>
+<text x="486.0" y="118.0" font-size="14" fill="#e6e6e6" text-anchor="middle" font-weight="bold">kernel</text>
+<text x="300.0" y="162.0" font-size="13" fill="#a0aec0" text-anchor="middle" font-weight="normal">measured, then run</text>
+<text x="486.0" y="162.0" font-size="13" fill="#a0aec0" text-anchor="middle" font-weight="normal">measured, then run</text>
+<line x1="556" y1="112" x2="604" y2="112" stroke="#a0aec0" stroke-width="3" marker-end="url(#arrow)"/>
+<rect x="612" y="84" width="112" height="58" rx="12" fill="#f59e0b" fill-opacity="0.16" stroke="#f59e0b" stroke-width="2"/>
+<text x="668.0" y="106.0" font-size="13" fill="#a0aec0" text-anchor="middle" font-weight="normal">register</text>
+<text font-family="JetBrains Mono, Consolas, monospace" x="668.0" y="128.0" font-size="16" fill="#fbbf24" text-anchor="middle" font-weight="normal">7c1e…</text>
+<line x1="728" y1="112" x2="756" y2="112" stroke="#48bb78" stroke-width="3" marker-end="url(#arrow)"/>
+<rect x="762" y="84" width="104" height="58" rx="12" fill="#48bb78" fill-opacity="0.18" stroke="#48bb78" stroke-width="2"/>
+<text x="814.0" y="107.0" font-size="14" fill="#48bb78" text-anchor="middle" font-weight="bold">disk key</text>
+<text x="814.0" y="127.0" font-size="14" fill="#48bb78" text-anchor="middle" font-weight="bold">released</text>
+<text x="40.0" y="208.0" font-size="15" fill="#fc8181" text-anchor="start" font-weight="bold">a changed bootloader</text>
+<ellipse cx="117.7" cy="289.0" rx="75.7" ry="5.0" fill="#000" fill-opacity="0.4"/>
+<polygon points="48.0,234.0 172.0,234.0 187.4,224.1 63.4,224.1" fill="#6587a2"/>
+<rect x="48.0" y="234.0" width="124.0" height="50.0" fill="#24547b"/>
+<rect x="48.0" y="234.0" width="124.0" height="50.0" fill="url(#gloss)" opacity="0.6"/>
+<polygon points="172.0,284.0 172.0,234.0 187.4,224.1 187.4,274.1" fill="#132e43"/>
+<text x="110.0" y="264.0" font-size="14" fill="#e6e6e6" text-anchor="middle" font-weight="bold">firmware</text>
+<line x1="180" y1="258" x2="226" y2="258" stroke="#f59e0b" stroke-width="3" marker-end="url(#arrow)"/>
+<ellipse cx="307.7" cy="289.0" rx="75.7" ry="5.0" fill="#000" fill-opacity="0.4"/>
+<polygon points="238.0,234.0 362.0,234.0 377.4,224.1 253.4,224.1" fill="#ad7d7d"/>
+<rect x="238.0" y="234.0" width="124.0" height="50.0" fill="#8a4646"/>
+<rect x="238.0" y="234.0" width="124.0" height="50.0" fill="url(#gloss)" opacity="0.6"/>
+<polygon points="362.0,284.0 362.0,234.0 377.4,224.1 377.4,274.1" fill="#4b2626"/>
+<text x="300.0" y="264.0" font-size="14" fill="#e6e6e6" text-anchor="middle" font-weight="bold">changed</text>
+<line x1="370" y1="258" x2="416" y2="258" stroke="#f59e0b" stroke-width="3" marker-end="url(#arrow)"/>
+<ellipse cx="493.7" cy="289.0" rx="72.7" ry="5.0" fill="#000" fill-opacity="0.4"/>
+<polygon points="427.0,234.0 545.0,234.0 560.4,224.1 442.4,224.1" fill="#6587a2"/>
+<rect x="427.0" y="234.0" width="118.0" height="50.0" fill="#24547b"/>
+<rect x="427.0" y="234.0" width="118.0" height="50.0" fill="url(#gloss)" opacity="0.6"/>
+<polygon points="545.0,284.0 545.0,234.0 560.4,224.1 560.4,274.1" fill="#132e43"/>
+<text x="486.0" y="264.0" font-size="14" fill="#e6e6e6" text-anchor="middle" font-weight="bold">kernel</text>
+<text x="300.0" y="308.0" font-size="13" fill="#a0aec0" text-anchor="middle" font-weight="normal">measured, then run</text>
+<text x="486.0" y="308.0" font-size="13" fill="#a0aec0" text-anchor="middle" font-weight="normal">measured, then run</text>
+<line x1="556" y1="258" x2="604" y2="258" stroke="#a0aec0" stroke-width="3" marker-end="url(#arrow)"/>
+<rect x="612" y="230" width="112" height="58" rx="12" fill="#f59e0b" fill-opacity="0.16" stroke="#f59e0b" stroke-width="2"/>
+<text x="668.0" y="252.0" font-size="13" fill="#a0aec0" text-anchor="middle" font-weight="normal">register</text>
+<text font-family="JetBrains Mono, Consolas, monospace" x="668.0" y="274.0" font-size="16" fill="#fbbf24" text-anchor="middle" font-weight="normal">e09b…</text>
+<line x1="728" y1="258" x2="756" y2="258" stroke="#fc8181" stroke-width="3" marker-end="url(#arrow)"/>
+<rect x="762" y="230" width="104" height="58" rx="12" fill="#fc8181" fill-opacity="0.18" stroke="#fc8181" stroke-width="2"/>
+<text x="814.0" y="264.0" font-size="14" fill="#fc8181" text-anchor="middle" font-weight="bold">refused</text>
+</svg>
